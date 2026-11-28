@@ -1,19 +1,30 @@
 {
-  "vm": {
+  "aavm": {
     "scope": "csharp",
-    "prefix": "vm",
-    "description": "A view model: a ViewModelBase with generated change notification, commands and ResetToDefaults",
+    "prefix": "aavm",
+    "description": "A view model deriving from ViewModelBase with generated change notification, commands and ResetToDefaults",
     "body": [
-      "public partial class ${1:Main}ViewModel : ViewModelBase",
+      "public sealed partial class ${1:Main}ViewModel : ViewModelBase",
       "{",
       "    $0",
       "\\}"
     ]
   },
-  "vmnotify": {
+  "aavmtheme": {
     "scope": "csharp",
-    "prefix": "vmnotify",
-    "description": "Change notification for a class that already has a base: [NotifyPropertyChanged] instead of ObservableObject",
+    "prefix": "aavmtheme",
+    "description": "A view model deriving from ViewModelBase with a [Property]-exposed primary constructor theme dependency",
+    "body": [
+      "public sealed partial class ${1:Main}ViewModel([Property] ${2:DefaultTheme} theme) : ViewModelBase",
+      "{",
+      "    $0",
+      "\\}"
+    ]
+  },
+  "aanotify": {
+    "scope": "csharp",
+    "prefix": "aanotify",
+    "description": "Change notification for a class that already has a base: [NotifyPropertyChanged] instead of ViewModelBase",
     "body": [
       "[NotifyPropertyChanged]",
       "public partial class ${1:MainViewModel}",
@@ -22,17 +33,33 @@
       "\\}"
     ]
   },
-  "vmproperty": {
+  "aaprop": {
     "scope": "csharp",
-    "prefix": "vmproperty",
+    "prefix": "aaprop",
     "description": "An observable property: setting a new value raises PropertyChanged",
     "body": [
       "[Observable] public partial ${1:string} ${2:Title} { get; set; \\} = ${3:string.Empty};$0"
     ]
   },
-  "vmchanged": {
+  "aapropnotnull": {
     "scope": "csharp",
-    "prefix": "vmchanged",
+    "prefix": "aapropnotnull",
+    "description": "An [Observable(IgnoreNull = true)] property for shared multi-ListBox selection bindings",
+    "body": [
+      "[Observable(IgnoreNull = true)] public partial ${1:NavItem} ${2:ActiveItem} { get; set; \\}$0"
+    ]
+  },
+  "aanotifyfor": {
+    "scope": "csharp",
+    "prefix": "aanotifyfor",
+    "description": "Announce a dependent computed property whenever this [Observable] property changes",
+    "body": [
+      "[NotifyPropertyChangedFor(nameof(${1:Title}))]$0"
+    ]
+  },
+  "aachanged": {
+    "scope": "csharp",
+    "prefix": "aachanged",
     "description": "Reacts to an observable property's new value: the partial hook the generator calls",
     "body": [
       "partial void On${1:Title}Changed(${2:string} value)",
@@ -41,26 +68,26 @@
       "\\}"
     ]
   },
-  "vmcommand": {
+  "aacmd": {
     "scope": "csharp",
-    "prefix": "vmcommand",
-    "description": "A cached inline IRelayCommand property on ObservableObject",
+    "prefix": "aacmd",
+    "description": "A cached inline IRelayCommand property on ViewModelBase / ObservableObject",
     "body": [
       "public IRelayCommand ${1:Save}Command => Command(() => $0);"
     ]
   },
-  "vmcommandparam": {
+  "aacmdparam": {
     "scope": "csharp",
-    "prefix": "vmcommandparam",
-    "description": "A cached inline parameterized IRelayCommand<T> property on ObservableObject",
+    "prefix": "aacmdparam",
+    "description": "A cached inline parameterized IRelayCommand<T> property on ViewModelBase / ObservableObject",
     "body": [
       "public IRelayCommand<${2:string}> ${1:Open}Command => Command<$2>(item => $0);"
     ]
   },
-  "vmasynccommand": {
+  "aaasynccmd": {
     "scope": "csharp",
-    "prefix": "vmasynccommand",
-    "description": "A cached inline IAsyncRelayCommand property on ObservableObject",
+    "prefix": "aaasynccmd",
+    "description": "A cached inline IAsyncRelayCommand property on ViewModelBase / ObservableObject",
     "body": [
       "public IAsyncRelayCommand ${1:Load}Command => AsyncCommand(async ct =>",
       "{",
@@ -68,9 +95,9 @@
       "\\});"
     ]
   },
-  "designcontext": {
+  "aadesign": {
     "scope": "xml,axaml,xaml",
-    "prefix": "designcontext",
+    "prefix": "aadesign",
     "description": "Design-time data on a view's root: the view model its x:DataType names, from the app's services",
     "body": [
       "x:DataType=\"vm:${1:Main}ViewModel\"",
