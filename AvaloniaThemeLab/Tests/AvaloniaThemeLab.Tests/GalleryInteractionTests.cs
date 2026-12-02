@@ -205,7 +205,7 @@ public sealed class GalleryInteractionTests
         {
             winA.Show(); Pump(winA); winB.Show(); Pump(winB);
             var button = PushButton(pageA);
-            await Assert.IsAssignableFrom<AngelSix.Mvvm.IAsyncRelayCommand>(button.Command).ExecuteAsync(button.CommandParameter);
+            await Assert.IsAssignableFrom<AngelSix.Mvvm.Input.IAsyncRelayCommand>(button.Command).ExecuteAsync(button.CommandParameter);
             Pump(winA); Pump(winB);
 
             Assert.Single(pageA.FindControl<NavigationPage>("ModalHost")!.ModalStack);
@@ -228,7 +228,7 @@ public sealed class GalleryInteractionTests
             winA.Show(); Pump(winA); winB.Show(); Pump(winB);
             winB.Close(); Pump(winA);
             var button = PushButton(pageA);
-            await Assert.IsAssignableFrom<AngelSix.Mvvm.IAsyncRelayCommand>(button.Command).ExecuteAsync(button.CommandParameter);
+            await Assert.IsAssignableFrom<AngelSix.Mvvm.Input.IAsyncRelayCommand>(button.Command).ExecuteAsync(button.CommandParameter);
             Pump(winA);
 
             Assert.Single(pageA.FindControl<NavigationPage>("ModalHost")!.ModalStack);
