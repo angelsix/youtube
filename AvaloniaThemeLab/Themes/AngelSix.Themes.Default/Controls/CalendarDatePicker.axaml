@@ -1,0 +1,499 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="using:AngelSix.ThemeEngine.Controls"
+                    xmlns:theme="using:AngelSix.ThemeEngine.Generated"
+                    xmlns:color="using:AngelSix.ThemeEngine.Colors"
+                    xmlns:size="using:AngelSix.ThemeEngine.Sizes"
+                    xmlns:icons="using:AngelSix.ThemeEngine.Icons"
+                    xmlns:media="clr-namespace:Avalonia.Media;assembly=Avalonia.Base"
+                    xmlns:sys="using:System"
+                    xmlns:default="using:AngelSix.Themes.Default">
+  <!-- Design preview: every CalendarDatePicker state in one column. -->
+  <DataTemplate x:Key="CalendarDatePickerPreview">
+    <StackPanel Spacing="{size:SpacingXl}" HorizontalAlignment="Left">
+      <!-- Resting field with a chosen date -->
+      <CalendarDatePicker Width="{size:SurfaceWidthSm}" SelectedDate="2026-09-18" />
+      <!-- Empty field showing placeholder text -->
+      <CalendarDatePicker Width="{size:SurfaceWidthSm}" PlaceholderText="Select a date" />
+      <!-- Hover state -->
+      <CalendarDatePicker Width="{size:SurfaceWidthSm}" SelectedDate="2026-09-18" theme:Preview.State="Hover" />
+      <!-- Keyboard focus rings the frame -->
+      <CalendarDatePicker Width="{size:SurfaceWidthSm}" SelectedDate="2026-09-18" theme:Preview.State="Focused" />
+      <!-- Accent hue variant -->
+      <CalendarDatePicker Width="{size:SurfaceWidthSm}" SelectedDate="2026-09-18" theme:Accent.Kind="Warning" />
+      <!-- Disabled state -->
+      <CalendarDatePicker Width="{size:SurfaceWidthSm}" SelectedDate="2026-09-18" IsEnabled="False" />
+      <!-- Validation error state -->
+      <CalendarDatePicker Width="{size:SurfaceWidthSm}" SelectedDate="2026-09-18">
+        <DataValidationErrors.Error>
+          <sys:Exception>
+            <x:Arguments>
+              <x:String>Error</x:String>
+            </x:Arguments>
+          </sys:Exception>
+        </DataValidationErrors.Error>
+      </CalendarDatePicker>
+    </StackPanel>
+  </DataTemplate>
+
+  <Design.PreviewWith>
+    <Border>
+      <Border.Styles>
+        <default:DefaultTheme />
+      </Border.Styles>
+
+      <controls:LightDarkPreview Title="CalendarDatePicker" ContentTemplate="{StaticResource CalendarDatePickerPreview}" />
+    </Border>
+  </Design.PreviewWith>
+
+  <!-- The built-in Calendar sub-controls are hosted inside CalendarDatePicker's popup; standalone calendars use CalendarView. -->
+  <theme:PreviewShownIn x:Key="CalendarPreviewShownIn"
+                        ShownIn="{x:Type CalendarDatePicker}"
+                        Reason="The built-in Calendar is hosted inside CalendarDatePicker's popup; standalone calendars use CalendarView." />
+  <theme:PreviewShownIn x:Key="CalendarItemPreviewShownIn"
+                        ShownIn="{x:Type CalendarDatePicker}"
+                        Reason="CalendarItem is met inside CalendarDatePicker's popup Calendar." />
+  <theme:PreviewShownIn x:Key="CalendarButtonPreviewShownIn"
+                        ShownIn="{x:Type CalendarDatePicker}"
+                        Reason="CalendarButton is met inside CalendarDatePicker's popup Calendar." />
+  <theme:PreviewShownIn x:Key="CalendarDayButtonPreviewShownIn"
+                        ShownIn="{x:Type CalendarDatePicker}"
+                        Reason="CalendarDayButton is met inside CalendarDatePicker's popup Calendar." />
+
+  <!-- Inner text field: frameless so the picker frame owns every border and state, with double-disabled dimming cancelled and zero min-size so narrow pickers never overlap the trailing button. -->
+  <ControlTheme x:Key="DefaultCalendarDatePickerTextBox"
+                TargetType="TextBox"
+                BasedOn="{StaticResource DefaultFramelessTextBox}">
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Style Selector="^:disabled">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+  </ControlTheme>
+
+  <!-- Trailing calendar icon button seated inside the picker's right edge, with double-disabled dimming cancelled. -->
+  <ControlTheme x:Key="DefaultCalendarDatePickerButton"
+                TargetType="Button"
+                BasedOn="{StaticResource DefaultTextBoxFieldIconButton}">
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="CornerRadius" Value="{size:ConcentricCorners Radius={Binding $parent[CalendarDatePicker].CornerRadius}, Thickness={Binding $parent[CalendarDatePicker].BorderThickness}, Right=True}" />
+    <Style Selector="^:disabled">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+  </ControlTheme>
+
+  <!-- Navigation button inside the popup Calendar header. -->
+  <ControlTheme x:Key="DefaultCalendarNavButton" TargetType="Button">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{color:TextDefault}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="{size:Edges {size:SpacingLg}}" />
+    <Setter Property="ClipToBounds" Value="{theme:ControlClipToBounds}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="{theme:StandardAlignmentVertical}" />
+    <Setter Property="RenderTransform" Value="none" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="{theme:AnimationFastMs}" />
+      </Transitions>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ContentPresenter Name="PART_ContentPresenter"
+                          Background="{TemplateBinding Background}"
+                          Content="{TemplateBinding Content}"
+                          Margin="{TemplateBinding Padding}"
+                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Foreground" Value="{color:DimTextDefault}" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Opacity" Value="{size:DisabledOpacity}" />
+    </Style>
+  </ControlTheme>
+
+  <!-- Chevron navigation button inside the popup Calendar header: adds hover and press scale motion. -->
+  <ControlTheme x:Key="DefaultCalendarNavArrowButton"
+                TargetType="Button"
+                BasedOn="{StaticResource DefaultCalendarNavButton}">
+    <Style Selector="^:pointerover">
+      <Setter Property="RenderTransform" Value="{theme:TransformScale {size:HoverScale}}" />
+      <Setter Property="ZIndex" Value="{size:HoverZIndex}" />
+    </Style>
+    <Style Selector="^:pressed">
+      <Setter Property="RenderTransform" Value="{theme:TransformScale {size:PressedScale}}" />
+    </Style>
+  </ControlTheme>
+
+  <!-- Month/year cell inside the popup Calendar's zoomed view. -->
+  <ControlTheme x:Key="{x:Type CalendarButton}" TargetType="CalendarButton">
+    <Setter Property="ClickMode" Value="Release" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{color:TextDefault}" />
+    <Setter Property="CornerRadius" Value="{size:RadiusSm}" />
+    <Setter Property="MinWidth" Value="{size:ControlHeightMd}" />
+    <Setter Property="MinHeight" Value="{size:ControlHeightMd}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="{theme:StandardAlignmentVertical}" />
+    <Setter Property="FontSize" Value="{size:FontSizeMd}" />
+    <Setter Property="ClipToBounds" Value="{theme:ControlClipToBounds}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <Border Name="Fill"
+                  Background="{TemplateBinding Background}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  Margin="{size:ThicknessSm}"
+                  ClipToBounds="True">
+            <ContentPresenter Name="PART_ContentPresenter"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </Border>
+          <Border Name="SelectionRing"
+                  Margin="{size:ThicknessSm}"
+                  IsVisible="False"
+                  IsHitTestVisible="False"
+                  Background="Transparent"
+                  BorderThickness="{size:ThicknessMd}"
+                  CornerRadius="{size:ConcentricCorners Radius={TemplateBinding CornerRadius}, Stroke={size:ThicknessMd}, All=True}" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^:pointerover /template/ Border#Fill">
+      <Setter Property="Background" Value="{color:HoverBackgroundDefault}" />
+    </Style>
+    <Style Selector="^:pressed /template/ Border#Fill">
+      <Setter Property="Background" Value="{color:PressedBackgroundDefault}" />
+    </Style>
+    <Style Selector="^:selected">
+      <Style Selector="^ /template/ Border#Fill">
+        <Setter Property="Background" Value="{color:HoverBackgroundDefault}" />
+      </Style>
+      <Style Selector="^ /template/ Border#SelectionRing">
+        <Setter Property="IsVisible" Value="True" />
+        <Setter Property="BorderBrush" Value="{color:DimTextDefault}" />
+      </Style>
+      <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Foreground" Value="{color:HoverTextDefault}" />
+        <Setter Property="FontWeight" Value="{theme:FontWeightSemiBold}" />
+      </Style>
+    </Style>
+    <Style Selector="^:inactive /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Foreground" Value="{color:DimTextDefault}" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Opacity" Value="{size:DisabledOpacity}" />
+    </Style>
+  </ControlTheme>
+
+  <!-- Day cell inside the popup Calendar's month grid. -->
+  <ControlTheme x:Key="{x:Type CalendarDayButton}" TargetType="CalendarDayButton">
+    <Setter Property="ClickMode" Value="Release" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{color:TextDefault}" />
+    <Setter Property="CornerRadius" Value="{size:RadiusSm}" />
+    <Setter Property="MinWidth" Value="{size:ControlHeightSm}" />
+    <Setter Property="MinHeight" Value="{size:ControlHeightSm}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="{theme:StandardAlignmentVertical}" />
+    <Setter Property="FontSize" Value="{size:FontSizeMd}" />
+    <Setter Property="FontFeatures">
+      <media:FontFeatureCollection>
+        <media:FontFeature Tag="tnum" Value="1" />
+      </media:FontFeatureCollection>
+    </Setter>
+    <Setter Property="ClipToBounds" Value="{theme:ControlClipToBounds}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel Name="Root">
+          <Border Name="Fill"
+                  Background="{TemplateBinding Background}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  Margin="{size:ThicknessSm}"
+                  ClipToBounds="True">
+            <ContentPresenter Name="PART_ContentPresenter"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </Border>
+          <Border Name="SelectionRing"
+                  Margin="{size:ThicknessSm}"
+                  IsVisible="False"
+                  IsHitTestVisible="False"
+                  Background="Transparent"
+                  BorderThickness="{size:ThicknessMd}"
+                  CornerRadius="{size:ConcentricCorners Radius={TemplateBinding CornerRadius}, Stroke={size:ThicknessMd}, All=True}" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^:pointerover /template/ Border#Fill">
+      <Setter Property="Background" Value="{color:HoverBackgroundDefault}" />
+    </Style>
+    <Style Selector="^:pressed /template/ Border#Fill">
+      <Setter Property="Background" Value="{color:PressedBackgroundDefault}" />
+    </Style>
+    <Style Selector="^:inactive /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Foreground" Value="{color:DimTextDefault}" />
+    </Style>
+    <Style Selector="^:today /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Foreground" Value="{color:AccentInkDefault}" />
+      <Setter Property="FontWeight" Value="{theme:FontWeightSemiBold}" />
+    </Style>
+    <Style Selector="^:selected">
+      <Style Selector="^ /template/ Border#Fill">
+        <Setter Property="Background" Value="{color:HoverBackgroundDefault}" />
+      </Style>
+      <Style Selector="^ /template/ Border#SelectionRing">
+        <Setter Property="IsVisible" Value="True" />
+        <Setter Property="BorderBrush" Value="{color:DimTextDefault}" />
+      </Style>
+      <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Foreground" Value="{color:HoverTextDefault}" />
+        <Setter Property="FontWeight" Value="{theme:FontWeightSemiBold}" />
+      </Style>
+    </Style>
+    <!-- CalendarItem assigns Opacity=1 locally on visible day cells, so blackout/disabled dimming targets the template root. -->
+    <Style Selector="^:blackout">
+      <Style Selector="^ /template/ Panel#Root">
+        <Setter Property="Opacity" Value="{size:DisabledOpacity}" />
+      </Style>
+      <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Foreground" Value="{color:DimTextDefault}" />
+      </Style>
+      <Style Selector="^:pointerover /template/ Border#Fill">
+        <Setter Property="Background" Value="Transparent" />
+      </Style>
+      <Style Selector="^:pressed /template/ Border#Fill">
+        <Setter Property="Background" Value="Transparent" />
+      </Style>
+    </Style>
+    <Style Selector="^:disabled /template/ Panel#Root">
+      <Setter Property="Opacity" Value="{size:DisabledOpacity}" />
+    </Style>
+  </ControlTheme>
+
+  <!-- Month/year view host inside the popup Calendar. -->
+  <ControlTheme x:Key="{x:Type CalendarItem}" TargetType="CalendarItem">
+    <Setter Property="Background" Value="{color:BackgroundDefault}" />
+    <Setter Property="Foreground" Value="{color:TextDefault}" />
+    <Setter Property="BorderBrush" Value="{color:BorderDefault}" />
+    <Setter Property="BorderThickness" Value="{size:ThicknessSm}" />
+    <Setter Property="CornerRadius" Value="{size:RadiusMd}" />
+    <Setter Property="Padding" Value="{size:Edges {size:SpacingLg}}" />
+    <Setter Property="HeaderBackground" Value="Transparent" />
+    <Setter Property="ClipToBounds" Value="{theme:ControlClipToBounds}" />
+    <Setter Property="DayTitleTemplate">
+      <Template x:DataType="x:String">
+        <TextBlock Text="{Binding}"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   FontSize="{size:FontSizeSm}"
+                   Foreground="{color:DimTextDefault}" />
+      </Template>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}"
+                Padding="{TemplateBinding Padding}">
+          <!-- Rows: navigation header, then active month or year grid -->
+          <Grid RowDefinitions="Auto,*">
+            <!-- Header bar: month/year title left, previous/next chevrons right -->
+            <Border Background="{TemplateBinding HeaderBackground}"
+                    CornerRadius="{size:ConcentricCorners Padding={TemplateBinding Padding}, Top=True}">
+              <Grid ColumnDefinitions="*,Auto,Auto">
+                <Button Name="PART_HeaderButton"
+                        Theme="{StaticResource DefaultCalendarNavButton}"
+                        Foreground="{TemplateBinding Foreground}"
+                        HorizontalContentAlignment="Left"
+                        FontSize="{size:FontSizeLg}"
+                        FontWeight="{theme:FontWeightSemiBold}" />
+                <Button Name="PART_PreviousButton"
+                        Grid.Column="1"
+                        Theme="{StaticResource DefaultCalendarNavArrowButton}"
+                        Foreground="{TemplateBinding Foreground}">
+                  <PathIcon Data="{icons:ChevronLeft}"
+                            Width="{size:IconSizeMd}"
+                            Height="{size:IconSizeMd}" />
+                </Button>
+                <Button Name="PART_NextButton"
+                        Grid.Column="2"
+                        Theme="{StaticResource DefaultCalendarNavArrowButton}"
+                        Foreground="{TemplateBinding Foreground}">
+                  <PathIcon Data="{icons:ChevronRight}"
+                            Width="{size:IconSizeMd}"
+                            Height="{size:IconSizeMd}" />
+                </Button>
+              </Grid>
+            </Border>
+
+            <!-- Month and year grids overlaid; CalendarItem toggles IsVisible -->
+            <Panel Grid.Row="1">
+              <Grid Name="PART_MonthView"
+                    IsVisible="False"
+                    ColumnDefinitions="*,*,*,*,*,*,*"
+                    RowDefinitions="Auto,*,*,*,*,*,*" />
+              <Grid Name="PART_YearView"
+                    IsVisible="False"
+                    ColumnDefinitions="*,*,*,*"
+                    RowDefinitions="*,*,*" />
+            </Panel>
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <!-- Built-in Calendar hosted inside CalendarDatePicker's popup. -->
+  <ControlTheme x:Key="{x:Type Calendar}" TargetType="Calendar">
+    <Setter Property="Background" Value="{color:BackgroundDefault}" />
+    <Setter Property="Foreground" Value="{color:TextDefault}" />
+    <Setter Property="BorderBrush" Value="{color:BorderDefault}" />
+    <Setter Property="BorderThickness" Value="{size:ThicknessSm}" />
+    <Setter Property="CornerRadius" Value="{size:RadiusMd}" />
+    <Setter Property="Padding" Value="{size:Edges {size:SpacingLg}}" />
+    <Setter Property="HeaderBackground" Value="Transparent" />
+    <Setter Property="HorizontalAlignment" Value="{theme:StandardAlignmentHorizontal}" />
+    <Setter Property="VerticalAlignment" Value="{theme:StandardAlignmentVertical}" />
+    <Setter Property="ClipToBounds" Value="{theme:ControlClipToBounds}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Name="PART_Root" HorizontalAlignment="Center">
+          <CalendarItem Name="PART_CalendarItem"
+                        Background="{TemplateBinding Background}"
+                        Foreground="{TemplateBinding Foreground}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}"
+                        HeaderBackground="{TemplateBinding HeaderBackground}" />
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^:disabled">
+      <Setter Property="Opacity" Value="{size:DisabledOpacity}" />
+    </Style>
+  </ControlTheme>
+
+  <!-- CalendarDatePicker: text field with trailing calendar button that opens a Calendar popup. -->
+  <ControlTheme x:Key="{x:Type CalendarDatePicker}" TargetType="CalendarDatePicker">
+    <Setter Property="Background" Value="{color:BackgroundDefault}" />
+    <Setter Property="Foreground" Value="{color:TextDefault}" />
+    <Setter Property="BorderBrush" Value="{color:BorderDefault}" />
+    <Setter Property="BorderThickness" Value="{size:ThicknessSm}" />
+    <Setter Property="CornerRadius" Value="{size:RadiusSm}" />
+    <Setter Property="Padding" Value="{size:Edges {size:SpacingLg}}" />
+    <Setter Property="MinHeight" Value="{size:ControlHeightSm}" />
+    <Setter Property="MinWidth" Value="{size:ControlMinWidth}" />
+    <Setter Property="PlaceholderForeground" Value="{color:DimTextDefault}" />
+    <Setter Property="HorizontalAlignment" Value="{theme:StandardAlignmentHorizontal}" />
+    <Setter Property="VerticalAlignment" Value="{theme:StandardAlignmentVertical}" />
+    <Setter Property="HorizontalContentAlignment" Value="{theme:StandardAlignmentHorizontal}" />
+    <Setter Property="VerticalContentAlignment" Value="{theme:StandardAlignmentVertical}" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="ClipToBounds" Value="{theme:ControlClipToBounds}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <!-- Validation error host for the picker -->
+        <DataValidationErrors>
+          <!-- Outer field frame owning background, border and state rings -->
+          <Border Name="Background"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  MinWidth="{TemplateBinding MinWidth}"
+                  MinHeight="{TemplateBinding MinHeight}">
+            <!-- Columns: editable date text field on the left, calendar icon button on the right -->
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox Name="PART_TextBox"
+                       Grid.Column="0"
+                       Theme="{StaticResource DefaultCalendarDatePickerTextBox}"
+                       Foreground="{TemplateBinding Foreground}"
+                       Background="Transparent"
+                       BorderBrush="Transparent"
+                       BorderThickness="0"
+                       Padding="{TemplateBinding Padding}"
+                       PlaceholderText="{TemplateBinding PlaceholderText}"
+                       PlaceholderForeground="{TemplateBinding PlaceholderForeground}"
+                       UseFloatingPlaceholder="{TemplateBinding UseFloatingPlaceholder}"
+                       HorizontalAlignment="Stretch"
+                       VerticalAlignment="Stretch"
+                       HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                       VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+              <Button Name="PART_Button"
+                      Grid.Column="1"
+                      Theme="{StaticResource DefaultCalendarDatePickerButton}"
+                      Foreground="{TemplateBinding Foreground}"
+                      Focusable="False">
+                <PathIcon Data="{icons:Calendar}"
+                          Width="{size:IconSizeMd}"
+                          Height="{size:IconSizeMd}" />
+              </Button>
+              <!-- Popup hosting the built-in Calendar, forwarding the picker's accent hue -->
+              <Popup Name="PART_Popup"
+                     PlacementTarget="{TemplateBinding}"
+                     Placement="BottomEdgeAlignedLeft"
+                     WindowManagerAddShadowHint="False"
+                     IsLightDismissEnabled="True">
+                <Calendar Name="PART_Calendar"
+                          theme:Accent.Kind="{Binding (theme:Accent.Kind), RelativeSource={RelativeSource TemplatedParent}}"
+                          FirstDayOfWeek="{TemplateBinding FirstDayOfWeek}"
+                          IsTodayHighlighted="{TemplateBinding IsTodayHighlighted}"
+                          SelectedDate="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=SelectedDate, Mode=TwoWay}"
+                          DisplayDate="{TemplateBinding DisplayDate}"
+                          DisplayDateStart="{TemplateBinding DisplayDateStart}"
+                          DisplayDateEnd="{TemplateBinding DisplayDateEnd}" />
+              </Popup>
+            </Grid>
+          </Border>
+        </DataValidationErrors>
+      </ControlTemplate>
+    </Setter>
+
+    <!-- Hover state -->
+    <Style Selector="^:pointerover, ^[(theme|Preview.State)=Hover]">
+      <Style Selector="^ /template/ Border#Background">
+        <Setter Property="Background" Value="{color:HoverBackgroundDefault}" />
+      </Style>
+    </Style>
+
+    <!-- Focus state -->
+    <Style Selector="^:focus-within, ^[(theme|Preview.State)=Focused]">
+      <Style Selector="^ /template/ Border#Background">
+        <Setter Property="BorderBrush" Value="{color:AccentFocusBorder}" />
+      </Style>
+    </Style>
+
+    <!-- Disabled state -->
+    <Style Selector="^:disabled">
+      <Setter Property="Opacity" Value="{size:DisabledOpacity}" />
+      <Style Selector="^ /template/ Border#Background">
+        <Setter Property="Background" Value="{color:SurfaceBorderless}" />
+        <Setter Property="BorderBrush" Value="{color:BorderDefault}" />
+      </Style>
+    </Style>
+
+    <!-- Error state -->
+    <Style Selector="^:error /template/ Border#Background">
+      <Setter Property="BorderBrush" Value="{color:AccentErrorBrush}" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>
