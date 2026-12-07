@@ -499,13 +499,41 @@ public virtual Color AccentSurface
 
     <div class="note why">
       <h5>Override the Default theme</h5>
-      <p>The Default theme uses <code>#222222</code> for its dark surface seed. To change it in a derived theme, override <code>AccentSurface</code> and apply <code>[AccentHue, ColorRamp(DarkSeed = "…")]</code> to the override. Keep the observable property pattern if you need to edit the seed while the app runs.</p>
+      <p>The Default theme uses <code>#222222</code> for its dark surface seed. To set a fixed colour in a derived theme, override <code>AccentSurface</code> and apply <code>[AccentHue, ColorRamp(DarkSeed = "…")]</code> to the override. To let users choose the colour, <a href="#how-runtime-dark-seed">bind it to an observable property</a>.</p>
     </div>
     <ul>
       <li>With <code>DarkSeed</code> omitted, dark mode mirrors the ramp around the existing seed.</li>
       <li>The generator reports <code>ASTE037</code> and ignores <code>DarkSeed</code> if the theme has no Boolean <code>IsDark</code> property.</li>
-      <li>The generator reports <code>ASTE035</code> and ignores a malformed hex colour.</li>
+      <li>The generator reports <code>ASTE035</code> and ignores a malformed hex colour or an invalid property reference, such as a missing or static property, a non-public getter, or a property of a type other than <code>Avalonia.Media.Color</code>.</li>
     </ul>
+    <section aria-labelledby="how-runtime-dark-seed">
+      <h5 id="how-runtime-dark-seed">Edit a dark seed at runtime</h5>
+      <p>From <code>AngelSix.ThemeEngine</code> 3.0.2, <code>ColorRamp.DarkSeed</code> accepts a fixed hex colour or the name of a readable public instance <code>Avalonia.Media.Color</code> property. Use <code>nameof</code> with an <code>[Observable]</code> property to refresh the palette when its value changes.</p>
+      <p>Reference the updated engine package in the project that declares your theme. Put the class in your app’s namespace and import <code>AngelSix.Mvvm</code> for <code>[Observable]</code>. If you derive from <code>DefaultTheme</code>, override <code>AccentSurface</code> and repeat the ramp attribute.</p>
+      <pre><code>using AngelSix.Mvvm;
+using AngelSix.ThemeEngine;
+using AngelSix.Themes.Default;
+using Avalonia.Media;
+
+namespace MyApp;
+
+[Theme]
+public partial class AppTheme : DefaultTheme
+{
+    [Observable]
+    public partial Color SurfaceDarkSeed { get; set; }
+        = Color.Parse("#222222");
+
+    [AccentHue, ColorRamp(DarkSeed = nameof(SurfaceDarkSeed))]
+    [Observable]
+    public override partial Color AccentSurface { get; set; }
+        = Color.Parse("#FDFDFD");
+}</code></pre>
+      <p>Expose the active <code>AppTheme</code> instance as <code>Theme</code> on your view model. Set the existing colour picker's <code>Color</code> binding to the writable <code>SurfaceDarkSeed</code>.</p>
+      <pre><code>&lt;ColorPicker Color="{Binding Theme.SurfaceDarkSeed, Mode=TwoWay}" /&gt;</code></pre>
+      <p>Dark regions and hues that follow the surface canvas pick up the new colour, and the dark surface stages update as you edit. Light mode still uses <code>AccentSurface</code>. If you edit the dark seed while in light mode, you’ll see it when you switch to dark.</p>
+      <p><code>SurfaceSeed</code> is the read-only effective colour for the current palette. <code>ResetToDefaults()</code> restores the initial value of the observable <code>SurfaceDarkSeed</code>.</p>
+    </section>
   </section>
 
   <!-- ---------- accents and roles ---------- -->
@@ -729,7 +757,7 @@ public virtual Color AccentSurface
       <div class="body"><code>FallbackHue</code> is the hue a control wears when it sets no <code>Accent.Kind</code>. <code>CanvasHue</code> names the canvas hue. <code>AccentPrefix</code> names the hue property of a theme that extends another project's palette (by default the class name, so <code>BrandTheme</code> gives <code>BrandAccent.Kind</code>).</div></details>
 
     <details class="term" data-kind="attribute"><summary><code>[ColorRamp]</code><span class="kind">Attribute</span><span class="short">Turns a seed color into twenty stages.</span></summary>
-      <div class="body"><code>HueAware</code> equal lightness across hues · <code>DarkSeed</code> the dark palette's centre · <code>OverlayLevels</code> translucent overlay brushes · <code>Stages</code> stages per side (10) · <code>InvertRamp</code> invert through black in the dark. <a href="#how-dark-seed">See the DarkSeed example and colour comparison.</a></div></details>
+      <div class="body"><code>HueAware</code> equal lightness across hues · <code>DarkSeed</code> the dark palette's centre · <code>OverlayLevels</code> translucent overlay brushes · <code>Stages</code> stages per side (10) · <code>InvertRamp</code> invert through black in the dark. <a href="#how-dark-seed">See the fixed DarkSeed example and colour comparison.</a> <a href="#how-runtime-dark-seed">Edit a dark seed at runtime.</a></div></details>
 
     <details class="term" data-kind="attribute"><summary><code>[AccentHue]</code><span class="kind">Attribute</span><span class="short">Makes a ramp a hue that controls can wear.</span></summary>
       <div class="body">The property <code>AccentPrimary</code> becomes the hue <code>Primary</code>.<pre><code><span class="c">// Quick: type aaaccent, then Tab</span>
