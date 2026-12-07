@@ -19,7 +19,7 @@ Avoid: tutorial, episode.
 A set of Videos on one topic, backed by a single Sample that grows across them.
 
 **Lab**
-A Sample that is an ongoing experiment or playground rather than a finished walkthrough (for example AvaloniaThemeLab, PrototypeTheme). A Lab can pull in external packages and evolve over time.
+A Sample that is an ongoing experiment or playground rather than a finished walkthrough (for example `AvaloniaThemeLab`, which hosts `AngelSix.Themes.Default` under `AvaloniaThemeLab/Themes/AngelSix.Themes.Default/`). A Lab can pull in external packages and evolve over time.
 Avoid: experiment, sandbox.
 
 ## Flagged ambiguities
