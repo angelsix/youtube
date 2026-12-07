@@ -110,3 +110,7 @@ are particular to a title bar.
 
 The eye is an almond with the iris punched out and the pupil filled back in, so it reads
 as an outline at icon size. EyeOff is the same shape with a stroke through it.
+
+### Calendar
+
+Calendar page outline with two top rings and a date grid, used in CalendarDatePicker.
