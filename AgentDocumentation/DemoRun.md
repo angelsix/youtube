@@ -1,7 +1,7 @@
-Not verified live 2026-10-16: from `StreamElectronics/Software/StreamElectronics.csproj`; not yet followed by --live.
+Verified live 2026-12-07.
 
 ## Start
-- Build: `dotnet build StreamElectronics/Software/StreamElectronics.csproj -c Debug` (.NET 10 SDK)
+- Build: `AVALONIA_TELEMETRY_OPTOUT=1 dotnet build StreamElectronics/Software/StreamElectronics.csproj -c Debug` (.NET 10 SDK)
 - Run: `./StreamElectronics/Software/bin/Debug/net10.0/StreamElectronics </dev/null >/dev/null 2>&1 & echo $! > "$TMPDIR/stream-electronics.pid"`
 
 ## URL
