@@ -59,7 +59,7 @@
         <TransformOperationsTransition Property="RenderTransform" Duration="{theme:AnimationFastMs}" />
       </Transitions>
     </Setter>
-    <Setter Property="HorizontalContentAlignment" Value="{theme:StandardAlignmentHorizontal}" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="VerticalContentAlignment" Value="{theme:StandardAlignmentVertical}" />
     <Setter Property="ClipToBounds" Value="{theme:ControlClipToBounds}" />
     <Setter Property="Template">
@@ -103,7 +103,7 @@
     <Setter Property="CornerRadius" Value="{size:RadiusSm}" />
     <Setter Property="Padding" Value="{size:Edges {size:SpacingLg}}" />
     <Setter Property="MinHeight" Value="{size:ControlHeightSm}" />
-    <Setter Property="MinWidth" Value="{size:Scaled {size:FontSizeMd}, 14}" />
+    <Setter Property="MinWidth" Value="{size:ControlMinWidth}" />
     <Setter Property="HorizontalAlignment" Value="{theme:StandardAlignmentHorizontal}" />
     <Setter Property="VerticalAlignment" Value="{theme:StandardAlignmentVertical}" />
     <Setter Property="ClipToBounds" Value="{theme:ControlClipToBounds}" />
@@ -251,8 +251,9 @@
     <Setter Property="BorderBrush" Value="{color:BorderDefault}" />
     <Setter Property="BorderThickness" Value="{size:ThicknessSm}" />
     <Setter Property="CornerRadius" Value="{size:RadiusMd}" />
-    <!-- Five spin rows plus the accept row; the star columns need a definite box to divide -->
-    <Setter Property="Width" Value="{size:Scaled {size:ControlHeightMd}, 9}" />
+    <!-- Adapts to the column count and host window; capped at the full four-column width and five spin rows plus actions -->
+    <Setter Property="MinWidth" Value="{size:Scaled {size:ControlHeightMd}, 4.5}" />
+    <Setter Property="MaxWidth" Value="{size:Scaled {size:ControlHeightMd}, 9}" />
     <Setter Property="MaxHeight" Value="{size:Scaled {size:ControlHeightMd}, 8}" />
     <Setter Property="ClipToBounds" Value="{theme:ControlClipToBounds}" />
 
@@ -272,6 +273,17 @@
                 </Style>
               </Grid.Styles>
               <!-- Column definitions set in code, ignore here -->
+              <!-- Column dividers sit behind the selection band so the band reads as one unbroken stripe -->
+              <Rectangle Name="PART_FirstSpacer"
+                         HorizontalAlignment="Center"
+                         Grid.Column="1" />
+              <!-- Divider between the second and third columns -->
+              <Rectangle Name="PART_SecondSpacer"
+                         HorizontalAlignment="Center"
+                         Grid.Column="3" />
+              <Rectangle Name="PART_ThirdSpacer"
+                         HorizontalAlignment="Center"
+                         Grid.Column="5" />
               <!-- The centre highlight: a very light rounded face with a hairline border, like a resting Button. -->
               <Border Name="HighlightRect" IsHitTestVisible="False"
                       Grid.Column="0" Grid.ColumnSpan="7" VerticalAlignment="Center" />
@@ -331,16 +343,6 @@
                 <RepeatButton Name="PART_PeriodDownButton" Theme="{StaticResource DefaultDateTimePickerDownButton}"
                               VerticalAlignment="Bottom" />
               </Panel>
-              <Rectangle Name="PART_FirstSpacer"
-                         HorizontalAlignment="Center"
-                         Grid.Column="1" />
-              <!-- Divider between the second and third columns -->
-              <Rectangle Name="PART_SecondSpacer"
-                         HorizontalAlignment="Center"
-                         Grid.Column="3" />
-              <Rectangle Name="PART_ThirdSpacer"
-                         HorizontalAlignment="Center"
-                         Grid.Column="5" />
             </Grid>
 
             <!-- Line above the dismiss and accept buttons -->
@@ -394,9 +396,17 @@
       <Setter Property="ItemHeight" Value="{size:ControlHeightMd}" />
     </Style>
 
-    <!-- Column scrollers: five rows tall, so the looping lists meet a declared bound and the centred row sits mid-card. -->
+    <!-- Each visible spin column claims a comfortable tap width while adapting to the column count -->
+    <Style Selector="^ /template/ Panel#PART_HourHost,
+                     ^ /template/ Panel#PART_MinuteHost,
+                     ^ /template/ Panel#PART_SecondHost,
+                     ^ /template/ Panel#PART_PeriodHost">
+      <Setter Property="MinWidth" Value="{size:ControlMinWidth}" />
+    </Style>
+
+    <!-- Column scrollers: up to five rows tall, shrinking cleanly inside compact windows so the accept row stays visible. -->
     <Style Selector="^ /template/ Panel > ScrollViewer">
-      <Setter Property="Height" Value="{size:Scaled {size:ControlHeightMd}, 5}" />
+      <Setter Property="MaxHeight" Value="{size:Scaled {size:ControlHeightMd}, 5}" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="Padding" Value="{size:Edges}" />
     </Style>
