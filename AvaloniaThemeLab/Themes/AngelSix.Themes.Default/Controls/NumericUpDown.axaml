@@ -12,6 +12,10 @@
     <StackPanel Orientation="Vertical" Spacing="{size:SpacingLg}">
       <TextBlock Text="Default" FontSize="{size:FontSizeSm}" Foreground="{color:DimTextDefault}" />
       <NumericUpDown Width="{size:Scaled 240}" Minimum="0" Maximum="10" Increment="0.5" Value="5" />
+      <!-- Large radius with a custom ink: the outer arrow's hover follows the field's curve and the value takes the ink -->
+      <TextBlock Text="Rounded · custom foreground" FontSize="{size:FontSizeSm}" Foreground="{color:DimTextDefault}" />
+      <NumericUpDown Width="{size:Scaled 240}" CornerRadius="{size:RadiusLg}" Foreground="{color:AccentErrorBrush}"
+                     Minimum="0" Maximum="10" Increment="0.5" Value="5" />
       <!-- Clear button class: the cross beside the spinner empties the field -->
       <TextBlock Text="Clear button" FontSize="{size:FontSizeSm}" Foreground="{color:DimTextDefault}" />
       <NumericUpDown Width="{size:Scaled 240}" Classes="clearButton" Minimum="0" Maximum="10" Increment="0.5" Value="5" />
@@ -202,13 +206,14 @@
                   MinWidth="{TemplateBinding MinWidth}">
             <!-- Layout root docking the buttons beside the value -->
             <DockPanel>
-              <!-- The stacked up and down buttons, hugging the frame's edge -->
+              <!-- The stacked up and down buttons, hugging the frame's edge; the flat spinner draws no frame, so its
+                   radius is the field's inner curve, which the outer arrow follows on hover -->
               <ButtonSpinner Name="PART_Spinner"
                              DockPanel.Dock="Right"
                              Theme="{StaticResource DefaultFlatButtonSpinner}"
                              Background="Transparent"
                              BorderThickness="0"
-                             CornerRadius="0"
+                             CornerRadius="{size:ConcentricCorners All=True}"
                              IsTabStop="False"
                              AllowSpin="{TemplateBinding AllowSpin}"
                              ShowButtonSpinner="{TemplateBinding ShowButtonSpinner}"

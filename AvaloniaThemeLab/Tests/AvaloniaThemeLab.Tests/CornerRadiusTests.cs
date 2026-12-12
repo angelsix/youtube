@@ -104,6 +104,55 @@ public sealed class CornerRadiusTests
         });
     }
 
+    /// <summary>A hovered spinner arrow on the frame's edge follows the field's own large radius, never a square corner.</summary>
+    [AvaloniaTheory]
+    [InlineData(Location.Right)]
+    [InlineData(Location.Left)]
+    public void A_hovered_spinner_arrow_stays_inside_a_large_field_radius(Location location)
+    {
+        var field = new NumericUpDown
+        {
+            Width = 180,
+            CornerRadius = new CornerRadius(20),
+            Value = 50,
+            ButtonSpinnerLocation = location,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
+        };
+        var window = new Window { Width = 260, Height = 120, Content = new Panel { Margin = new Thickness(20), Children = { field } } };
+        TestTheme.With(null);
+        try
+        {
+            window.Show();
+            Settle(window);
+
+            var arrow = field.GetVisualDescendants().OfType<RepeatButton>().Single(b => b.Name == "PART_IncreaseButton");
+            var face = arrow.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "PART_Face");
+            // The field's 20 radius less half its 1px stroke, on the two corners touching the frame
+            var outer = location == Location.Right
+                ? (face.CornerRadius.TopRight, face.CornerRadius.BottomRight)
+                : (face.CornerRadius.TopLeft, face.CornerRadius.BottomLeft);
+            Assert.Equal((19.5, 19.5), outer);
+
+            // A pixel just inside the field's outer corner, outside its curve, on the arrow's side
+            var corner = location == Location.Right ? new Point(field.Bounds.Width - 3, 2) : new Point(2, 2);
+            var probe = field.TranslatePoint(corner, window)!.Value;
+            var before = Rgb(window.CaptureRenderedFrame()!, (int)probe.X, (int)probe.Y);
+
+            window.MouseMove(arrow.TranslatePoint(new Point(arrow.Bounds.Width / 2, arrow.Bounds.Height / 2), window)!.Value);
+            Settle(window);
+            Assert.True(arrow.IsPointerOver, "The arrow under the pointer is not hovered, so the probe proves nothing.");
+            var after = Rgb(window.CaptureRenderedFrame()!, (int)probe.X, (int)probe.Y);
+
+            Assert.True(before == after,
+                $"{location}: hovering the arrow paints {after} outside the field's curve at {corner}, where the window shows {before}.");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     /// <summary>A live change in either direction always reaches the drawn frames.</summary>
     [AvaloniaFact]
     public void A_live_radius_change_always_reaches_the_drawn_frame()

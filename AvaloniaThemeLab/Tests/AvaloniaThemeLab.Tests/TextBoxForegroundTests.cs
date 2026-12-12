@@ -183,6 +183,37 @@ public sealed class TextBoxForegroundTests
         }
     }
 
+    [AvaloniaFact]
+    public void Numeric_up_down_foreground_reaches_its_value_text()
+    {
+        var field = new NumericUpDown { Width = 180, Value = 50, PlaceholderText = "Text", Foreground = Brushes.Red };
+
+        Render(field, isDark: true, (_, _) =>
+        {
+            var value = field.GetVisualDescendants().OfType<TextBox>().Single(t => t.Name == "PART_TextBox");
+            Assert.Equal(Colors.Red, ColorOf(TextElement.GetForeground(FindTextPresenter(value))));
+        });
+    }
+
+    [AvaloniaFact]
+    public void Editable_combo_box_foreground_and_placeholder_foreground_reach_its_field()
+    {
+        var typed = new ComboBox { Width = 180, IsEditable = true, Text = "Typed", Foreground = Brushes.Red };
+        var empty = new ComboBox { Width = 180, IsEditable = true, PlaceholderText = "Text", PlaceholderForeground = Brushes.Red };
+        var panel = new StackPanel { Spacing = 8, Children = { typed, empty } };
+
+        Render(panel, isDark: true, (_, _) =>
+        {
+            var typedField = typed.GetVisualDescendants().OfType<TextBox>().Single(t => t.Name == "PART_EditableTextBox");
+            var emptyField = empty.GetVisualDescendants().OfType<TextBox>().Single(t => t.Name == "PART_EditableTextBox");
+
+            Assert.Equal(Colors.Red, ColorOf(TextElement.GetForeground(FindTextPresenter(typedField))));
+            Assert.Equal(Colors.Red, ColorOf(FindPlaceholder(emptyField).Foreground));
+            // Negative: the text override never leaks into a placeholder the caller left alone
+            Assert.NotEqual(Colors.Red, ColorOf(FindPlaceholder(typedField).Foreground));
+        });
+    }
+
     private static TextPresenter FindTextPresenter(TextBox box) =>
         box.GetVisualDescendants().OfType<TextPresenter>().Single(p => p.Name == "PART_TextPresenter");
 
