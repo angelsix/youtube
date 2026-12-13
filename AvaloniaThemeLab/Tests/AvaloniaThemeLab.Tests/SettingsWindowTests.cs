@@ -5,6 +5,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AvaloniaThemeLab.ThemePlayground.ViewModels;
@@ -67,16 +68,101 @@ public sealed class SettingsWindowTests
     [AvaloniaFact]
     public void A_closed_window_no_longer_clamps_the_theme_to_its_ranges()
     {
-        var theme = TestTheme.Current;
+        var brandTheme = Assert.IsType<BrandTheme>(TestTheme.Current);
         var window = Open();
+        var colorPicker = Named<ColorPicker>(window, "CardShadowColorPicker");
         window.Close();
 
-        // Below the BaseSize box's minimum of 0.5, which a still-bound box would write back
-        theme.BaseSize = 0.25;
+        // Below the BaseSize box's minimum of 0.5 and above CardShadowBlurSlider's maximum of 100, which still-bound controls would write back
+        brandTheme.BaseSize = 0.25;
+        brandTheme.CardShadowBlur = 150;
+        colorPicker.Color = Colors.Magenta;
         Render();
 
-        Assert.Equal(0.25, theme.BaseSize);
+        Assert.Equal(0.25, brandTheme.BaseSize);
+        Assert.Equal(150d, brandTheme.CardShadowBlur);
+        Assert.Equal(Colors.White, brandTheme.CardShadowColor);
         GC.KeepAlive(window);
+    }
+
+    [AvaloniaFact]
+    public void Card_shadow_blur_slider_edits_brand_theme_and_follows_updates()
+    {
+        var theme = Assert.IsType<BrandTheme>(TestTheme.Current);
+        var window = Open();
+        try
+        {
+            var slider = Named<Slider>(window, "CardShadowBlurSlider");
+            Assert.Equal(25d, slider.Value);
+
+            slider.Value = 42.5;
+            Render();
+            Assert.Equal(42.5d, theme.CardShadowBlur);
+            Assert.Equal(42.5d, theme.CardShadow[0].Blur);
+
+            slider.Value = 0;
+            Render();
+            Assert.Equal(0d, theme.CardShadowBlur);
+            Assert.Equal(0d, theme.CardShadow[0].Blur);
+
+            slider.Value = 100;
+            Render();
+            Assert.Equal(100d, theme.CardShadowBlur);
+            Assert.Equal(100d, theme.CardShadow[0].Blur);
+
+            theme.CardShadowBlur = 12;
+            Render();
+            Assert.Equal(12d, slider.Value);
+            Assert.Equal(12d, theme.CardShadow[0].Blur);
+
+            Click(window, window.GetVisualDescendants().OfType<Button>().Single(b => (b.Content as string) == "Reset to theme defaults"));
+            Assert.Equal(25d, theme.CardShadowBlur);
+            Assert.Equal(25d, theme.CardShadow[0].Blur);
+            Assert.Equal(25d, slider.Value);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void Card_shadow_color_picker_edits_brand_theme_and_follows_updates()
+    {
+        var theme = Assert.IsType<BrandTheme>(TestTheme.Current);
+        var window = Open();
+        try
+        {
+            var picker = Named<ColorPicker>(window, "CardShadowColorPicker");
+            Assert.True(picker.IsAlphaEnabled);
+            Assert.Equal(Colors.White, picker.Color);
+
+            picker.Color = Colors.CornflowerBlue;
+            Render();
+            Assert.Equal(Colors.CornflowerBlue, theme.CardShadowColor);
+            Assert.Equal(Colors.CornflowerBlue, theme.CardShadow[0].Color);
+
+            var translucent = Color.FromArgb(0x80, 0x64, 0x95, 0xED);
+            picker.Color = translucent;
+            Render();
+            Assert.Equal(translucent, theme.CardShadowColor);
+            Assert.Equal(translucent, theme.CardShadow[0].Color);
+            Assert.Equal(translucent, picker.Color);
+
+            theme.CardShadowColor = Colors.Crimson;
+            Render();
+            Assert.Equal(Colors.Crimson, picker.Color);
+            Assert.Equal(Colors.Crimson, theme.CardShadow[0].Color);
+
+            Click(window, window.GetVisualDescendants().OfType<Button>().Single(b => (b.Content as string) == "Reset to theme defaults"));
+            Assert.Equal(Colors.White, theme.CardShadowColor);
+            Assert.Equal(Colors.White, theme.CardShadow[0].Color);
+            Assert.Equal(Colors.White, picker.Color);
+        }
+        finally
+        {
+            window.Close();
+        }
     }
 
     private static ThemeSettingsWindow Open()

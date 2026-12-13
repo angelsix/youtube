@@ -13,7 +13,7 @@ public partial class BrandTheme : DefaultTheme
 
     [Observable]
     [NotifyPropertyChangedFor(nameof(CardShadow))]
-    public partial int CardShadowBlur { get; set; } = 25;
+    public partial double CardShadowBlur { get; set; } = 25;
 
     [Observable]
     [NotifyPropertyChangedFor(nameof(CardShadow))]
