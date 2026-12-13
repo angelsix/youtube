@@ -1,7 +1,9 @@
 using AngelSix.ThemeEngine.Generated;
 using AngelSix.Themes.Default;
 using Avalonia.Controls;
+using Avalonia.Data;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Xunit;
 
@@ -51,6 +53,35 @@ public sealed class DefaultThemeStylesTests
         {
             window.Close();
         }
+    }
+
+    [AvaloniaFact]
+    public void A_bound_card_shadow_follows_the_brand_settings()
+    {
+        var theme = Assert.IsType<BrandTheme>(TestTheme.With(null));
+        var border = new Border();
+        using var binding = border.Bind(Border.BoxShadowProperty, new Binding(nameof(BrandTheme.CardShadow)) { Source = theme });
+
+        Assert.Equal(1, border.BoxShadow.Count);
+        Assert.Equal(25, border.BoxShadow[0].Blur);
+        Assert.Equal(4, border.BoxShadow[0].Spread);
+        Assert.Equal(Colors.White, border.BoxShadow[0].Color);
+
+        theme.CardShadowBlur = 12;
+        Assert.Equal(12, border.BoxShadow[0].Blur);
+        Assert.Equal(4, border.BoxShadow[0].Spread);
+
+        theme.CardShadowSpread = 7;
+        Assert.Equal(7, border.BoxShadow[0].Spread);
+
+        theme.CardShadowColor = Colors.Black;
+        Assert.Equal(Colors.Black, border.BoxShadow[0].Color);
+
+        theme.ResetToDefaults();
+        Assert.Equal(1, border.BoxShadow.Count);
+        Assert.Equal(25, border.BoxShadow[0].Blur);
+        Assert.Equal(4, border.BoxShadow[0].Spread);
+        Assert.Equal(Colors.White, border.BoxShadow[0].Color);
     }
 
     /// <summary>An app's own page: a UserControl subclass, as every page in an app is.</summary>
