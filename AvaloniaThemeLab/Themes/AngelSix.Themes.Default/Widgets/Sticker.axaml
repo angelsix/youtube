@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:def="using:AngelSix.Themes.Default"
+             xmlns:size="using:AngelSix.ThemeEngine.Sizes"
+             xmlns:theme="using:AngelSix.ThemeEngine.Generated"
+             xmlns:color="using:AngelSix.ThemeEngine.Colors"
+             x:Name="Root"
+             x:Class="AngelSix.Themes.Default.Sticker">
+    <UserControl.Content>
+        <!-- A strip of tape sits over the edge of the paper print. -->
+        <Grid RenderTransformOrigin="50%,0%">
+            <!-- A standalone print and its enclosing card both respond to hover and focus. -->
+            <Grid.RenderTransform>
+                <MultiBinding Converter="{x:Static def:Sticker.Lift}">
+                    <theme:StickerLiftExtension />
+                    <Binding Path="#Root.IsPointerOver" />
+                    <Binding Path="#Root.IsKeyboardFocusWithin" />
+                    <Binding Path="$parent[def:Card].IsPointerOver" FallbackValue="False" />
+                    <Binding Path="$parent[def:Card].IsKeyboardFocusWithin" FallbackValue="False" />
+                </MultiBinding>
+            </Grid.RenderTransform>
+            <Grid.Transitions>
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="{theme:AnimationSlowMs}" />
+                </Transitions>
+            </Grid.Transitions>
+            <Border Margin="{size:Edges Top={size:SpacingLg}}" Background="{color:CardFillBrush}" BoxShadow="{theme:PanelShadow}" Padding="{size:Edges {size:SpacingLg}}" BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:ThicknessSm}">
+                <Grid RowDefinitions="*,Auto" RowSpacing="{size:SpacingXl}">
+                    <Border Background="{color:SectionFillBrush}" BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:ThicknessSm}">
+                        <ContentControl Content="{Binding #Root.Body}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" />
+                    </Border>
+                    <TextBlock Grid.Row="1" Text="{Binding #Root.Caption}" FontFamily="{theme:CaptionFontFamily}" FontStyle="{theme:EmphasisStyle}"
+                               Foreground="{color:BodyInkBrush}" TextAlignment="Center" TextWrapping="Wrap" />
+                </Grid>
+            </Border>
+            <Border Width="{size:Scaled {size:SpacingXxl}, 5}" Height="{size:Scaled {size:SpacingXxl}, 1.75}" HorizontalAlignment="Center" VerticalAlignment="Top"
+                    Background="{theme:StickerTexture}" BorderBrush="{theme:StickerEnds}" BorderThickness="{size:Edges Left={size:ThicknessSmDouble}, Right={size:ThicknessSmDouble}}" BoxShadow="{theme:TapeShadow}" IsHitTestVisible="False">
+                <Border.RenderTransform><RotateTransform Angle="{size:StickerAngle}" /></Border.RenderTransform>
+            </Border>
+        </Grid>
+    </UserControl.Content>
+</UserControl>

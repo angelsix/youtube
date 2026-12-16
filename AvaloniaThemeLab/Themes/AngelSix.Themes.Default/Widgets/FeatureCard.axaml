@@ -1,0 +1,104 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:def="using:AngelSix.Themes.Default"
+        xmlns:size="using:AngelSix.ThemeEngine.Sizes"
+        xmlns:color="using:AngelSix.ThemeEngine.Colors"
+        xmlns:icons="using:AngelSix.ThemeEngine.Icons"
+        xmlns:theme="using:AngelSix.ThemeEngine.Generated">
+    <Styles.Resources>
+        <!-- Value and qualifier stay together at the right edge of each chapter. -->
+        <DataTemplate x:DataType="def:FeatureCard" x:Key="{x:Type def:FeatureCard}">
+            <Border def:CardSurface.Kind="Raised">
+                <Border BorderBrush="{color:AccentLineDefault}" theme:Accent.Kind="{Binding Accent}"
+                        BorderThickness="{size:Edges Top={size:ThicknessLgDouble}}" Padding="{size:FeaturePadding}">
+                    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="{size:SpacingXxl}">
+                        <StackPanel Orientation="Horizontal" Spacing="{size:SpacingLg}">
+                            <PathIcon Data="{icons:Lookup {Binding Icon}}" Foreground="{color:AccentInkDefault}" />
+                            <TextBlock Text="{Binding Label}" FontWeight="{theme:FontWeightBold}" FontSize="{size:FontSizeSm}" Foreground="{color:AccentInkDefault}" />
+                        </StackPanel>
+                        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="{size:SpacingLg}">
+                            <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left">
+                                <TextBlock Text="{Binding Title}" FontFamily="{theme:HeadingFontFamily}" Foreground="{color:TitleInkBrush}" FontSize="{size:Scaled {size:FontSizeXxl}, 2.4}" />
+                            </Viewbox>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{size:SpacingMd}">
+                                <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Right">
+                                    <TextBlock Text="{Binding Value}" FontFamily="{theme:HeadingFontFamily}" FontSize="{size:Scaled {size:FontSizeXxl}, 1.25}" Foreground="{color:AccentInkDefault}" />
+                                </Viewbox>
+                                <TextBlock Text="{Binding Caption}" TextAlignment="Right" TextWrapping="Wrap" FontSize="{size:FontSizeSm}" Foreground="{color:BodyInkBrush}" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Grid.Row="2" Text="{Binding Body}" Foreground="{color:BodyInkBrush}" FontSize="{size:FontSizeLg}" TextWrapping="Wrap" LineHeight="{size:FontSizeXxl}" />
+                        <!-- A single bullet layout serves all of the chapter notes. -->
+                        <Border Grid.Row="3" BorderThickness="{size:Edges Top={size:ThicknessSmDouble}}" BorderBrush="{color:PageRuleBrush}" Padding="{size:Edges Top={size:SpacingXl}}">
+                            <ItemsControl ItemsSource="{Binding Points}" Background="Transparent" BorderThickness="0" Padding="0">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><StackPanel Spacing="{size:SpacingLg}" /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{size:SpacingLg}">
+                                            <TextBlock Text="•" Foreground="{color:HeadingInkBrush}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding}" Foreground="{color:BodyInkBrush}" TextWrapping="Wrap" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                        <!-- Keep the two actions aligned across the row. -->
+                        <WrapPanel Grid.Row="4" ItemSpacing="{size:SpacingLg}" LineSpacing="{size:SpacingLg}">
+                            <Button def:ButtonFace.Kind="Secondary" Content="{Binding Action}" Command="{Binding Open}" CommandParameter="{Binding $self}"
+                                    theme:Icon.Data="{icons:ArrowRight}" theme:Icon.Placement="Right" />
+                            <Button def:ButtonFace.Kind="Bare" Content="Read the guide" Foreground="{color:HeadingInkBrush}" Command="{Binding Guide}" CommandParameter="{Binding $self}" />
+                        </WrapPanel>
+                    </Grid>
+                </Border>
+            </Border>
+        </DataTemplate>
+    </Styles.Resources>
+
+    <!-- Both chapter and gallery cards use the same edges, shadows and hover feedback. -->
+    <Style Selector="Border[(def|CardSurface.Kind)=Raised], Border[(def|CardSurface.Kind)=Inset]">
+        <Setter Property="BorderThickness" Value="{size:ThicknessSm}" />
+        <Setter Property="BorderBrush" Value="{color:PageRuleBrush}" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BoxShadowsTransition Property="BoxShadow" Duration="{theme:AnimationNormalMs}" />
+                <BrushTransition Property="BorderBrush" Duration="{theme:AnimationNormalMs}" />
+                <BrushTransition Property="Background" Duration="{theme:AnimationNormalMs}" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border[(def|CardSurface.Kind)=Raised]">
+        <Setter Property="Background" Value="{color:CardFillBrush}" />
+        <Setter Property="BoxShadow" Value="{theme:PanelShadow}" />
+    </Style>
+    <Style Selector="Border[(def|CardSurface.Kind)=Raised]:pointerover">
+        <Setter Property="BoxShadow" Value="{theme:HoverPanelShadow}" />
+        <Setter Property="BorderBrush" Value="{color:ButtonLineBrush}" />
+    </Style>
+    <Style Selector="Border[(def|CardSurface.Kind)=Inset]">
+        <Setter Property="Background" Value="{color:BannerPanelBrush}" />
+        <Setter Property="Padding" Value="{size:CardPadding}" />
+    </Style>
+    <Style Selector="Border[(def|CardSurface.Kind)=Inset]:pointerover">
+        <Setter Property="Background" Value="{color:BannerHoverBrush}" />
+    </Style>
+    <!-- The inset and header respond together across the entire preview. -->
+    <Style Selector="Border[(def|CardSurface.Kind)=Window]">
+        <Setter Property="BorderThickness" Value="{size:ThicknessSm}" />
+        <Setter Property="BorderBrush" Value="{color:PageRuleBrush}" />
+        <Setter Property="Background" Value="{color:PreviewHeaderBrush}" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="{theme:AnimationNormalMs}" />
+                <BrushTransition Property="BorderBrush" Duration="{theme:AnimationNormalMs}" />
+                <BoxShadowsTransition Property="BoxShadow" Duration="{theme:AnimationNormalMs}" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border[(def|CardSurface.Kind)=Window]:pointerover">
+        <Setter Property="BorderBrush" Value="{color:ButtonLineBrush}" />
+        <Setter Property="Background" Value="{color:PreviewHeaderHoverBrush}" />
+        <Setter Property="BoxShadow" Value="{theme:PreviewEdge}" />
+    </Style>
+</Styles>

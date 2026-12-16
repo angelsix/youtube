@@ -1,0 +1,57 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:def="using:AngelSix.Themes.Default"
+        xmlns:theme="using:AngelSix.ThemeEngine.Generated"
+        xmlns:size="using:AngelSix.ThemeEngine.Sizes"
+        xmlns:color="using:AngelSix.ThemeEngine.Colors">
+    <!-- Every button in an action row has the same height. -->
+    <Style Selector="Button[(def|ButtonFace.Kind)=Round], Button[(def|ButtonFace.Kind)=Navigation], Button[(def|ButtonFace.Kind)=Current], Button[(def|ButtonFace.Kind)=Primary], Button[(def|ButtonFace.Kind)=Secondary]">
+        <Setter Property="Height" Value="{size:ActionHeight}" />
+        <Setter Property="FontWeight" Value="{theme:FontWeightBold}" />
+        <Setter Property="Foreground" Value="{color:TitleInkBrush}" />
+        <Setter Property="BorderBrush" Value="{color:ButtonLineBrush}" />
+        <Setter Property="Background" Value="{color:CardFillBrush}" />
+    </Style>
+    <!-- The diameter and radius share a source even when the theme has square corners. -->
+    <Style Selector="Button[(def|ButtonFace.Kind)=Round]">
+        <Setter Property="Width" Value="{size:ActionHeight}" />
+        <Setter Property="CornerRadius" Value="{size:RoundActionRadius}" />
+        <Setter Property="Padding" Value="{size:Edges}" />
+        <Setter Property="Background" Value="{color:HeaderFillBrush}" />
+        <Setter Property="Foreground" Value="{color:BodyInkBrush}" />
+    </Style>
+    <Style Selector="Button[(def|ButtonFace.Kind)=Primary]">
+        <Setter Property="Background" Value="{color:BannerFillBrush}" />
+        <Setter Property="BorderBrush" Value="{color:BannerFillBrush}" />
+        <Setter Property="Foreground" Value="{color:BannerInkBrush}" />
+    </Style>
+    <!-- A pressed paper button loses its shadow. -->
+    <Style Selector="Button[(def|ButtonFace.Kind)=Secondary]:not(:pressed) /template/ Border#PART_Border,
+                     Button[(def|ButtonFace.Kind)=Primary]:not(:pressed) /template/ Border#PART_Border">
+        <Setter Property="BoxShadow" Value="{theme:ActionShadow}" />
+    </Style>
+    <Style Selector="Button[(def|ButtonFace.Kind)=Navigation], Button[(def|ButtonFace.Kind)=Current]">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="{size:Edges}" />
+        <Setter Property="Padding" Value="{size:Edges {size:SpacingLg}}" />
+    </Style>
+    <Style Selector="Button[(def|ButtonFace.Kind)=Current]">
+        <Setter Property="Foreground" Value="{color:HeadingInkBrush}" />
+    </Style>
+    <!-- A floating icon or wordmark keeps the inherited pointer scale. -->
+    <Style Selector="Button[(def|ButtonFace.Kind)=Bare]">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="{size:Edges}" />
+        <Setter Property="Padding" Value="{size:Edges {size:SpacingLg}}" />
+        <Setter Property="Foreground" Value="{color:BodyInkBrush}" />
+    </Style>
+    <Style Selector="Button[(def|ButtonFace.Kind)=Navigation], Button[(def|ButtonFace.Kind)=Current]">
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Foreground" Duration="{theme:AnimationNormalMs}" />
+                <TransformOperationsTransition Property="RenderTransform" Duration="{theme:AnimationFastMs}" />
+            </Transitions>
+        </Setter>
+    </Style>
+</Styles>
