@@ -1,0 +1,140 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:icons="using:AngelSix.ThemeEngine.Icons"
+        xmlns:ui="using:AngelSix.Themes.Default"
+        xmlns:views="using:AvaloniaThemeLab.WidgetLibrary.Views"
+        xmlns:sections="using:AvaloniaThemeLab.WidgetLibrary.Views.Sections"
+        xmlns:controls="using:AvaloniaThemeLab.WidgetLibrary.Controls"
+        xmlns:nav="using:AvaloniaThemeLab.WidgetLibrary.Navigation"
+        xmlns:layout="using:AvaloniaThemeLab.WidgetLibrary.ValueConverters"
+        xmlns:vm="using:AvaloniaThemeLab.WidgetLibrary.ViewModels"
+        xmlns:size="using:AngelSix.ThemeEngine.Sizes"
+        xmlns:color="using:AngelSix.ThemeEngine.Colors"
+        xmlns:theme="using:AngelSix.ThemeEngine.Generated"
+        x:Class="AvaloniaThemeLab.WidgetLibrary.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="AngelSix Widget Library"
+        Width="{x:Static layout:PageLayout.InitialWidth}" Height="{x:Static layout:PageLayout.InitialHeight}" MinWidth="{x:Static layout:PageLayout.MinimumWidth}">
+    <!-- Breakpoints use the space available at the current theme scale. -->
+    <layout:PageLayout.AvailableWidth>
+        <MultiBinding Converter="{x:Static layout:PageLayout.Normalize}">
+            <Binding Path="$self.Bounds.Width" />
+            <size:BaseSizeExtension />
+        </MultiBinding>
+    </layout:PageLayout.AvailableWidth>
+    <!-- Reusable miniature views keep the gallery responsive without screenshots. -->
+    <Window.DataTemplates>
+        <DataTemplate x:DataType="ui:ProjectScene" DataType="ui:ProjectScene">
+            <ui:ProjectPreview />
+        </DataTemplate>
+        <DataTemplate x:DataType="ui:NoticeScene" DataType="ui:NoticeScene">
+            <ui:NoticePreview />
+        </DataTemplate>
+        <DataTemplate x:DataType="ui:DocumentScene" DataType="ui:DocumentScene">
+            <ui:DocumentPreview />
+        </DataTemplate>
+    </Window.DataTemplates>
+    <!-- Block input to the page until the introduction has faded out. -->
+    <Grid>
+        <!-- Keep navigation above the scrolling page. -->
+        <Grid RowDefinitions="Auto,*" Opacity="{Binding Intro.PageOpacity, FallbackValue=1}" IsEnabled="{Binding Intro.PageEnabled, FallbackValue=True}">
+            <Grid.RenderTransform>
+                <TranslateTransform Y="{Binding Intro.PageOffset, FallbackValue=0}" />
+            </Grid.RenderTransform>
+            <!-- The paper stays fixed behind the scrolling bands and never intercepts input. -->
+            <ui:Layers.Underlay>
+                <ui:PaperGrid Grid.RowSpan="2" IsVisible="{Binding !ShowingDefault}" Palette="{theme:Illustration}" />
+            </ui:Layers.Underlay>
+            <Border theme:ThemeRegion.BaseSize="{Binding $parent[Window].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.ChromeScale}}"
+                    Background="{color:HeaderFillBrush}" BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:Edges Bottom={size:ThicknessSmDouble}}"
+                    Padding="{size:Edges {size:SpacingXxl}, {size:SpacingXl}}">
+                <!-- Desktop navigation and the phone action row share a single set of controls. -->
+                <Grid MaxWidth="{size:PageWidth}" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{size:SpacingLg}">
+                    <Button ui:ButtonFace.Kind="Bare" Padding="{size:Edges}" Command="{x:Static nav:SectionLink.Go}" CommandParameter="{Binding #Home}" AutomationProperties.Name="AngelSix home">
+                        <StackPanel Orientation="Horizontal" Spacing="{size:SpacingLg}" VerticalAlignment="Center">
+                            <controls:ThemedLogo Asset="avares://AvaloniaThemeLab.WidgetLibrary/Assets/graphite.svg" Palette="{theme:Illustration}" Width="{size:ControlHeightMd}" Height="{size:ControlHeightMd}" />
+                            <TextBlock Text="AngelSix" Foreground="{color:TitleInkBrush}" VerticalAlignment="Center" FontFamily="{theme:HeadingFontFamily}" FontSize="{size:FontSizeXxl}" />
+                        </StackPanel>
+                    </Button>
+                    <!-- Desktop links use the same destinations as the compact menu. -->
+                    <Grid Grid.Row="0" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                          IsVisible="{Binding $parent[Window].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.Wide}}">
+                        <StackPanel x:Name="Links" Orientation="Horizontal" Spacing="{size:SpacingXl}">
+                            <Button ui:ButtonFace.Kind="Current" Content="Home" Command="{x:Static nav:SectionLink.Go}" CommandParameter="{Binding #Home}" />
+                            <Button ui:ButtonFace.Kind="Navigation" Content="Features" Command="{x:Static nav:SectionLink.Go}" CommandParameter="{Binding #Features}" />
+                            <Button ui:ButtonFace.Kind="Navigation" Content="Examples" Command="{x:Static nav:SectionLink.Go}" CommandParameter="{Binding #Gallery}" />
+                            <Button ui:ButtonFace.Kind="Navigation" Content="How it works" Command="{x:Static nav:SectionLink.Go}" CommandParameter="{Binding #Guide}" />
+                            <Button ui:ButtonFace.Kind="Navigation" Content="Workshop" Command="{x:Static nav:SectionLink.Go}" CommandParameter="{Binding #Workshop}" />
+                        </StackPanel>
+                        <controls:SectionNavigation Page="{Binding #Page}" Links="{Binding #Links}" LineThickness="{size:ThicknessSmDouble}" Ink="{color:HeadingInkBrush}"
+                                                 Duration="{theme:AnimationNormalMs}" IsHitTestVisible="False" />
+                    </Grid>
+                    <Expander Grid.Row="0" Grid.Column="2" Header="Menu" IsExpanded="{Binding MenuOpen, Mode=TwoWay}" VerticalAlignment="Top"
+                              IsVisible="{Binding $parent[Window].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.Compact}}">
+                        <StackPanel Spacing="{size:SpacingMd}">
+                            <Button Content="Home" Command="{x:Static nav:SectionLink.Go}" CommandParameter="{Binding #Home}" />
+                            <Button Content="Features" Command="{x:Static nav:SectionLink.Go}" CommandParameter="{Binding #Features}" />
+                            <Button Content="Examples" Command="{x:Static nav:SectionLink.Go}" CommandParameter="{Binding #Gallery}" />
+                            <Button Content="Guide" Command="{x:Static nav:SectionLink.Go}" CommandParameter="{Binding #Guide}" />
+                            <Button Content="Try it" Command="{x:Static nav:SectionLink.Go}" CommandParameter="{Binding #Workshop}" />
+                        </StackPanel>
+                    </Expander>
+                    <!-- The round palette action sits beside the two paper buttons. -->
+                    <WrapPanel Grid.Row="{Binding $parent[Window].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.ActionRow}}"
+                               Grid.Column="{Binding $parent[Window].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.ActionColumn}}"
+                               Grid.ColumnSpan="{Binding $parent[Window].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.ActionSpan}}"
+                               ItemSpacing="{size:SpacingLg}" LineSpacing="{size:SpacingLg}" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <Button ui:ButtonFace.Kind="Round" Command="{Binding PaletteCommand}" AutomationProperties.Name="Switch light and dark" theme:Icon.Data="{icons:Contrast}" />
+                        <Button ui:ButtonFace.Kind="Primary" Content="Try it out" Command="{x:Static nav:SectionLink.Go}" CommandParameter="{Binding #Workshop}" />
+                        <Button ui:ButtonFace.Kind="Secondary" Content="{Binding CompareLabel}" Command="{Binding CompareCommand}" />
+                    </WrapPanel>
+                </Grid>
+            </Border>
+            <!-- Each band owns its own reading width and vertical rhythm. -->
+            <ScrollViewer x:Name="Page" nav:SectionScroll.Duration="{theme:AnimationSlowMs}" BringIntoViewOnFocusChange="False" Grid.Row="1" Background="Transparent" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <!-- Opening spread and the four headline figures. -->
+                    <Border x:Name="Home" Padding="{size:Edges {size:SpacingXxl}, {size:Scaled {size:SpacingXxl}, 6}}">
+                        <sections:Hero />
+                    </Border>
+                    <!-- Four reusable feature cards, one per design decision. -->
+                    <Border x:Name="Features" Background="{color:SectionFillBrush}" Padding="{size:SectionPadding}">
+                        <sections:Chapters />
+                    </Border>
+                    <!-- The fixed dark palette inherits the page scale. -->
+                    <Border x:Name="Regions" theme:ThemeRegion.IsDark="True" Background="{color:BannerFillBrush}" Padding="{size:SectionPadding}">
+                        <sections:Regions />
+                    </Border>
+                    <!-- The gallery pairs each live control with a miniature app and a link to its source. -->
+                    <Border x:Name="Gallery" Padding="{size:SectionPadding}">
+                        <sections:Gallery />
+                    </Border>
+                    <!-- A four-step implementation guide. -->
+                    <Border x:Name="Guide" Background="{color:SectionFillBrush}" Padding="{size:SectionPadding}">
+                        <sections:Guide />
+                    </Border>
+                    <!-- Adjust the active theme and inspect the live control. -->
+                    <Border x:Name="Workshop" Padding="{size:SectionPadding}">
+                        <StackPanel MaxWidth="{size:PageWidth}" Spacing="{size:SpacingXxl}">
+                            <TextBlock Text="THEME WORKSHOP" Foreground="{color:HeadingInkBrush}" FontSize="{size:FontSizeSm}" FontWeight="{theme:FontWeightBold}" />
+                            <TextBlock Text="Try it on a real control." FontFamily="{theme:HeadingFontFamily}" FontSize="{size:Scaled {size:FontSizeXxl}, 2}" TextWrapping="Wrap" />
+                            <sections:Workshop />
+                            <Button ui:ButtonFace.Kind="Secondary" Margin="{size:Edges Top={size:SpacingXxl}}" theme:ThemeRegion.BaseSize="{Binding $parent[Window].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.ChromeScale}}" FontSize="{size:FontSizeMd}" Content="Choose another example  ↑" Command="{x:Static nav:SectionLink.Go}" CommandParameter="{Binding #Gallery}" />
+                        </StackPanel>
+                    </Border>
+                    <!-- Return to the opening spread from the end of the page. -->
+                    <Border Background="{color:SectionFillBrush}" Padding="{size:Edges {size:SpacingXxl}, {size:Scaled {size:SpacingXxl}, 2}}">
+                        <WrapPanel MaxWidth="{size:PageWidth}" ItemSpacing="{size:SpacingXxl}" LineSpacing="{size:SpacingXl}">
+                            <controls:ThemedLogo Width="{size:IconSizeXl}" Height="{size:IconSizeXl}" Asset="avares://AvaloniaThemeLab.WidgetLibrary/Assets/graphite.svg" Palette="{theme:Illustration}" />
+                            <TextBlock Text="AngelSix Theme Engine" TextWrapping="Wrap" VerticalAlignment="Center" FontFamily="{theme:HeadingFontFamily}" FontSize="{size:FontSizeXl}" />
+                            <Button ui:ButtonFace.Kind="Secondary" Content="Back to top  ↑" Command="{x:Static nav:SectionLink.Go}" CommandParameter="{Binding #Home}" />
+                        </WrapPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+        <Panel IsVisible="{Binding Intro.IsOpen, FallbackValue=False}">
+            <views:IntroView />
+        </Panel>
+    </Grid>
+</Window>

@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:layout="using:AvaloniaThemeLab.WidgetLibrary.ValueConverters"
+             xmlns:vm="using:AvaloniaThemeLab.WidgetLibrary.ViewModels"
+             xmlns:models="using:AvaloniaThemeLab.WidgetLibrary.Models"
+             xmlns:size="using:AngelSix.ThemeEngine.Sizes"
+             xmlns:theme="using:AngelSix.ThemeEngine.Generated"
+             xmlns:color="using:AngelSix.ThemeEngine.Colors"
+             x:Class="AvaloniaThemeLab.WidgetLibrary.Views.Sections.Guide"
+             x:DataType="vm:MainWindowViewModel">
+    <!-- The four steps share one layout. -->
+    <StackPanel MaxWidth="{size:PageWidth}" Spacing="{size:SpacingXxl}">
+        <TextBlock Text="HOW IT WORKS" Foreground="{color:HeadingInkBrush}" FontSize="{size:FontSizeSm}" FontWeight="{theme:FontWeightBold}" />
+        <TextBlock Text="Make your own theme." FontFamily="{theme:HeadingFontFamily}" FontSize="{size:Scaled {size:FontSizeXxl}, 2}" TextWrapping="Wrap" />
+        <ItemsControl ItemsSource="{Binding Steps}" Background="Transparent" BorderThickness="0" Padding="0">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="{Binding $parent[Window].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.Quarters}}" ColumnSpacing="{size:SpacingXxl}" RowSpacing="{size:SpacingXxl}" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:Chapter">
+                    <StackPanel Spacing="{size:SpacingLg}">
+                        <TextBlock Text="{Binding Number}" Foreground="{color:HeadingInkBrush}" />
+                        <TextBlock Text="{Binding Title}" FontFamily="{theme:HeadingFontFamily}" FontSize="{size:FontSizeXxl}" TextWrapping="Wrap" />
+                        <TextBlock Foreground="{color:BodyInkBrush}" Text="{Binding Body}" TextWrapping="Wrap" LineHeight="{size:FontSizeXl}" />
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

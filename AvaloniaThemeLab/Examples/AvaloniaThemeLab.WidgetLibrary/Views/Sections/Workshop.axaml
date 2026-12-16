@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sections="using:AvaloniaThemeLab.WidgetLibrary.Views.Sections"
+             xmlns:layout="using:AvaloniaThemeLab.WidgetLibrary.ValueConverters"
+             xmlns:vm="using:AvaloniaThemeLab.WidgetLibrary.ViewModels"
+             xmlns:ui="using:AngelSix.Themes.Default"
+             xmlns:size="using:AngelSix.ThemeEngine.Sizes"
+             xmlns:theme="using:AngelSix.ThemeEngine.Generated"
+             xmlns:color="using:AngelSix.ThemeEngine.Colors"
+             x:Class="AvaloniaThemeLab.WidgetLibrary.Views.Sections.Workshop"
+             x:DataType="vm:MainWindowViewModel">
+    <!-- One sample drives both the live control and its highlighted markup. -->
+    <UniformGrid Columns="{Binding $parent[Window].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.Pairs}}"
+                 ColumnSpacing="{size:SpacingXxl}" RowSpacing="{size:SpacingXxl}">
+        <!-- Keep the sample and its live XAML together. -->
+        <ui:Card>
+            <ui:Card.Header>
+                <ui:HeadingBlock Eyebrow="{Binding ActiveName, StringFormat='LIVE PREVIEW   /   {0}'}"
+                                  Title="{Binding Selection.Title}" Description="Press the button to try the next example." />
+            </ui:Card.Header>
+            <Border Background="{color:SectionFillBrush}"
+                    CornerRadius="{size:RadiusSm}" Padding="{size:CardPadding}" MinHeight="{size:ControlHeightLg}">
+                <Button Content="{Binding Selection.Action}" theme:Accent.Kind="{Binding Selection.Accent}"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" Command="{Binding NextCommand}" />
+            </Border>
+            <ui:Card.Footer>
+                <ui:CodePreview Language="XAML" Code="{Binding Selection.Markup}" />
+            </ui:Card.Footer>
+        </ui:Card>
+        <!-- Keep the settings accessible when the scaled viewport is narrower than the minimum window. -->
+        <ui:Card>
+            <ui:Card.Header>
+                <ui:HeadingBlock Eyebrow="THEME SETTINGS" Title="Page scale"
+                                  Description="Resize type, spacing and controls across the page." />
+            </ui:Card.Header>
+            <sections:ScaleSettings />
+            <ui:Card.Footer>
+                <StackPanel Spacing="{size:SpacingXl}">
+                    <TextBlock Text="PAGE THEME" Foreground="{color:HeadingInkBrush}" FontWeight="{theme:FontWeightBold}" FontSize="{size:FontSizeSm}" />
+                    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto" RowSpacing="{size:SpacingLg}" ColumnSpacing="{size:SpacingLg}">
+                        <Button ui:ButtonFace.Kind="Secondary" Content="{Binding CompareLabel}" Command="{Binding CompareCommand}" />
+                        <StackPanel Grid.Column="0" Grid.ColumnSpan="3" HorizontalAlignment="Right" Orientation="Horizontal" VerticalAlignment="Center"
+                                    Grid.Row="{Binding $parent[Window].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.SettingsRow}}"
+                                    Spacing="{size:SpacingLg}">
+                            <TextBlock Text="Dark mode" Foreground="{color:TitleInkBrush}" VerticalAlignment="Center" />
+                            <ToggleSwitch AutomationProperties.Name="Dark mode" IsChecked="{theme:IsDark}" VerticalAlignment="Center"
+                                          OnContent="{x:Null}" OffContent="{x:Null}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </ui:Card.Footer>
+        </ui:Card>
+    </UniformGrid>
+</UserControl>

@@ -1,0 +1,75 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:icons="using:AngelSix.ThemeEngine.Icons"
+             xmlns:controls="using:AvaloniaThemeLab.WidgetLibrary.Controls"
+             xmlns:vm="using:AvaloniaThemeLab.WidgetLibrary.ViewModels"
+             xmlns:ui="using:AngelSix.Themes.Default"
+             xmlns:size="using:AngelSix.ThemeEngine.Sizes"
+             xmlns:color="using:AngelSix.ThemeEngine.Colors"
+             xmlns:theme="using:AngelSix.ThemeEngine.Generated"
+             x:Class="AvaloniaThemeLab.WidgetLibrary.Views.IntroView"
+             x:DataType="vm:MainWindowViewModel">
+    <!-- The trail covers the paper while the invitation stays clickable. -->
+    <Panel Background="{theme:IntroPaper}" Opacity="{Binding Intro.Fade}">
+        <Viewbox Opacity="{Binding Intro.DrawingOpacity}" StretchDirection="DownOnly" Margin="{size:Edges {size:SpacingXxl}}">
+            <StackPanel Spacing="{size:SpacingXxl}" HorizontalAlignment="Center">
+                <!-- Strokes and hatch fills share one SVG coordinate system. -->
+                <Panel Opacity="{Binding Intro.Frame.Card}" IsHitTestVisible="False" HorizontalAlignment="Center">
+                    <Panel.RenderTransform>
+                        <TranslateTransform Y="{Binding Intro.Frame.CardOffset}" />
+                    </Panel.RenderTransform>
+                    <ui:PaperSheets Palette="{theme:Illustration}" />
+                    <Border Padding="{size:Edges {size:Scaled {size:SpacingXxl}, 1.2}}" Margin="{size:Edges Right={size:SpacingMd}, Bottom={size:SpacingMd}}">
+                        <Border Width="{size:Scaled {size:IconSizeXl}, 6.5}" Height="{size:Scaled {size:IconSizeXl}, 6.5}"
+                                Background="{theme:IllustrationPaper}" BorderBrush="{color:FrameLineBrush}" BorderThickness="{size:ThicknessSm}" Padding="{size:Edges {size:SpacingMd}}">
+                            <Border BorderBrush="{color:FrameLineBrush}" BorderThickness="{size:ThicknessSm}" Padding="{size:Edges {size:SpacingXl}}">
+                                <Panel>
+                                    <controls:ThemedLogo Asset="avares://AvaloniaThemeLab.WidgetLibrary/Assets/hero-fills.svg" Palette="{theme:Illustration}" OpacityMask="{Binding Intro.Frame.Fill, Converter={x:Static controls:LogoDrawing.ColourMask}}" />
+                                    <controls:LogoDrawing Ink="{color:TitleInk}" Asset="avares://AvaloniaThemeLab.WidgetLibrary/Assets/hero.svg" Frame="{Binding Intro.Frame}" />
+                                </Panel>
+                            </Border>
+                        </Border>
+                    </Border>
+                    <ui:PaperFold Palette="{theme:Illustration}" />
+                </Panel>
+                <!-- The name rises as the two underline strokes trace underneath. -->
+                <StackPanel Opacity="{Binding Intro.Frame.Title}" HorizontalAlignment="Center" IsHitTestVisible="False">
+                    <StackPanel.RenderTransform>
+                        <TranslateTransform Y="{Binding Intro.Frame.TitleOffset}" />
+                    </StackPanel.RenderTransform>
+                    <TextBlock Text="AngelSix" FontFamily="{theme:HeadingFontFamily}" Foreground="{color:TitleInkBrush}"
+                               FontSize="{size:Scaled {size:FontSizeXxl}, 3}" HorizontalAlignment="Center" />
+                    <controls:LogoDrawing Ink="{color:HeadingInk}" Frame="{Binding Intro.Frame}" Height="{size:FontSizeXl}" Width="{size:SurfaceWidthSm}" />
+                </StackPanel>
+                <TextBlock Text="PENCIL  ·  AVALONIA THEME ENGINE" Opacity="{Binding Intro.Frame.Subtitle}" Foreground="{color:BodyInkBrush}"
+                           FontSize="{size:FontSizeSm}" FontWeight="{theme:FontWeightBold}" LetterSpacing="{size:Scaled {size:FontSizeSm}, 0.22}"
+                           HorizontalAlignment="Center" IsHitTestVisible="False">
+                    <TextBlock.RenderTransform>
+                        <TranslateTransform Y="{Binding Intro.Frame.SubtitleOffset}" />
+                    </TextBlock.RenderTransform>
+                </TextBlock>
+                <!-- Wait here until the visitor explicitly enters. -->
+                <Border Opacity="{Binding Intro.Frame.Action}" HorizontalAlignment="Center" Padding="{size:Edges Bottom={size:SpacingXxl}}">
+                    <Border.RenderTransform>
+                        <TranslateTransform Y="{Binding Intro.Frame.ActionOffset}" />
+                    </Border.RenderTransform>
+                    <StackPanel Spacing="{size:SpacingLg}" HorizontalAlignment="Center">
+                        <Button ui:ButtonFace.Kind="Secondary" Content="{Binding Intro.Frame.Prompt}" IsHitTestVisible="{Binding Intro.Ready}" Focusable="{Binding Intro.Ready}"
+                                Command="{Binding Intro.BeginCommand}" IsDefault="{Binding Intro.Ready}" MinWidth="{size:Scaled {size:ControlHeightLg}, 4}"
+                                AutomationProperties.Name="Start the journey" />
+                        <!-- Fade the slot so the button keeps its own disabled and pointer states. -->
+                        <Border HorizontalAlignment="Center" Opacity="{Binding Intro.ReplayOpacity}">
+                            <Button ui:ButtonFace.Kind="Bare" theme:Icon.Data="{icons:Refresh}" AutomationProperties.Name="Replay introduction"
+                                    Command="{Binding Intro.ReplayCommand}" IsHitTestVisible="{Binding Intro.ReplayReady}"
+                                    Focusable="{Binding Intro.ReplayReady}" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Viewbox>
+        <!-- Observe the parent so the stroke can cross the artwork and both buttons without blocking input. -->
+        <ui:Layers.Overlay>
+            <ui:PencilTrail Overlay="True" Opacity="{Binding Intro.DrawingOpacity}" Palette="{theme:Illustration}" />
+        </ui:Layers.Overlay>
+    </Panel>
+</UserControl>

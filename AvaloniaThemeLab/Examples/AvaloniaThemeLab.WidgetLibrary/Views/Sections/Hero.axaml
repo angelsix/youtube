@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sections="using:AvaloniaThemeLab.WidgetLibrary.Views.Sections"
+             xmlns:controls="using:AvaloniaThemeLab.WidgetLibrary.Controls"
+             xmlns:nav="using:AvaloniaThemeLab.WidgetLibrary.Navigation"
+             xmlns:layout="using:AvaloniaThemeLab.WidgetLibrary.ValueConverters"
+             xmlns:vm="using:AvaloniaThemeLab.WidgetLibrary.ViewModels"
+             xmlns:ui="using:AngelSix.Themes.Default"
+             xmlns:size="using:AngelSix.ThemeEngine.Sizes"
+             xmlns:theme="using:AngelSix.ThemeEngine.Generated"
+             xmlns:color="using:AngelSix.ThemeEngine.Colors"
+             x:Class="AvaloniaThemeLab.WidgetLibrary.Views.Sections.Hero"
+             x:DataType="vm:MainWindowViewModel">
+    <!-- The opening spread adapts from two columns to one. -->
+    <StackPanel MaxWidth="{size:PageWidth}" Spacing="{size:Scaled {size:SpacingXxl}, 4}">
+        <Grid ColumnDefinitions="2*,*"
+              RowDefinitions="Auto,Auto" ColumnSpacing="{size:Scaled {size:SpacingXxl}, 3}" RowSpacing="{size:SpacingXxl}">
+            <!-- The headline scales as a block to preserve the line breaks. -->
+            <StackPanel Grid.ColumnSpan="{Binding $parent[Window].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.HeroSpan}}" Spacing="{size:Scaled {size:SpacingXxl}, 1.5}" VerticalAlignment="Center">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{size:SpacingLg}">
+                    <Border Width="{size:Scaled {size:SpacingMd}, 7}" Height="{size:ThicknessSmDouble}" VerticalAlignment="Center" Background="{color:HeadingInkBrush}" />
+                    <TextBlock Grid.Column="1" Text="ANGELSIX   /   AVALONIA THEME ENGINE" Foreground="{color:HeadingInkBrush}"
+                               LetterSpacing="{size:Scaled {size:FontSizeSm}, 0.145}" FontWeight="{theme:FontWeightBold}"
+                               FontSize="{size:Scaled {size:FontSizeSm}, 0.92}" TextWrapping="Wrap" />
+                </Grid>
+                <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left">
+                    <TextBlock FontFamily="{theme:HeadingFontFamily}" Foreground="{color:TitleInkBrush}" FontSize="{size:Scaled {size:FontSizeXxl}, 3.72}"
+                               LineHeight="{size:Scaled {size:FontSizeXxl}, 3.7}">
+                        <Run Text="One theme engine." /><LineBreak />
+                        <Run FontStyle="{theme:EmphasisStyle}" Foreground="{color:HeadingInkBrush}" Text="Colour, type," /><LineBreak />
+                        <Run FontStyle="{theme:EmphasisStyle}" Foreground="{color:HeadingInkBrush}" Text="scale and motion." />
+                    </TextBlock>
+                </Viewbox>
+                <TextBlock FontSize="{size:Scaled {size:FontSizeLg}, 1.14}" Foreground="{color:BodyInkBrush}" LineHeight="{size:Scaled {size:FontSizeXl}, 1.535}" TextWrapping="Wrap"
+                           Text="Give an Avalonia app its own look without rewriting a single control. Pencil inherits Default, changes the type and palette, and lets you compare both themes on this page." />
+                <WrapPanel ItemSpacing="{size:SpacingXl}" LineSpacing="{size:SpacingLg}">
+                    <Button ui:ButtonFace.Kind="Primary" Content="Explore the engine  ↓" Command="{x:Static nav:SectionLink.Features}" CommandParameter="{Binding $self}" />
+                    <Button ui:ButtonFace.Kind="Secondary" Content="{Binding CompareLabel}" Command="{Binding CompareCommand}" />
+                </WrapPanel>
+            </StackPanel>
+            <!-- A second sheet and folded corner frame the original graphite artwork. -->
+            <Grid Grid.ColumnSpan="{Binding $parent[Window].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.HeroSpan}}"
+                  Grid.Row="{Binding $parent[Window].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.ArtRow}}"
+                  Grid.Column="{Binding $parent[Window].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.ArtColumn}}"
+                  MaxWidth="{size:SurfaceWidthLg}" VerticalAlignment="Center">
+                <ui:PaperSheets Palette="{theme:Illustration}" IsVisible="{Binding !ShowingDefault}" IsHitTestVisible="False" />
+                <Border Background="Transparent" Margin="{size:Edges Right={size:SpacingMd}, Bottom={size:SpacingMd}}" Padding="{size:Edges {size:Scaled {size:SpacingXxl}, 1.2}}">
+                    <StackPanel Spacing="{size:SpacingXxl}">
+                        <!-- The drawing surface itself has no padding or borders. -->
+                        <Border BorderThickness="{size:ThicknessSm}" BorderBrush="{color:FrameLineBrush}" Background="{theme:IllustrationPaper}" Padding="{size:Edges {size:SpacingMd}}">
+                            <Border BorderThickness="{size:ThicknessSm}" BorderBrush="{color:FrameLineBrush}">
+                                <Panel Height="{size:Scaled {size:IconSizeXl}, 8.625}">
+                                    <controls:ThemedLogo MaxWidth="{size:Scaled {size:IconSizeXl}, 7.65}" Stretch="Uniform" Asset="avares://AvaloniaThemeLab.WidgetLibrary/Assets/hero.svg" Palette="{theme:Illustration}" />
+                                    <Border Background="{color:CardFillBrush}" BorderBrush="{color:FrameLineBrush}" BorderThickness="{size:ThicknessSm}"
+                                            HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="{size:Edges {size:SpacingLg}}" Padding="{size:Edges {size:SpacingLg}, {size:SpacingMd}}">
+                                        <TextBlock Text="DRAW OVER THE MARK" FontSize="{size:Scaled {size:FontSizeSm}, 0.88}" LetterSpacing="{size:Scaled {size:FontSizeSm}, 0.07}"
+                                                   Foreground="{color:BodyInkBrush}" FontWeight="{theme:FontWeightBold}" />
+                                    </Border>
+                                    <ui:Layers.Overlay>
+                                        <ui:PencilTrail Palette="{theme:Illustration}" />
+                                    </ui:Layers.Overlay>
+                                </Panel>
+                            </Border>
+                        </Border>
+                        <Border BorderThickness="{size:Edges Top={size:ThicknessSmDouble}}" BorderBrush="{color:FrameLineBrush}" Padding="{size:Edges Top={size:SpacingLg}}">
+                            <TextBlock FontFamily="{theme:CaptionFontFamily}" FontStyle="{theme:EmphasisStyle}" FontSize="{size:Scaled {size:FontSizeLg}, 1.12}"
+                                       LineHeight="{size:Scaled {size:FontSizeLg}, 1.625}" Foreground="{color:BodyInkBrush}" TextWrapping="Wrap"
+                                       Text="The same controls, drawn in a different hand. Switch themes to see what changes." />
+                        </Border>
+                    </StackPanel>
+                </Border>
+                <ui:PaperFold Palette="{theme:Illustration}" IsVisible="{Binding !ShowingDefault}" IsHitTestVisible="False" />
+            </Grid>
+        </Grid>
+        <sections:FactStrip />
+    </StackPanel>
+</UserControl>

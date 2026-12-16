@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:layout="using:AvaloniaThemeLab.WidgetLibrary.ValueConverters"
+             xmlns:vm="using:AvaloniaThemeLab.WidgetLibrary.ViewModels"
+             xmlns:ui="using:AngelSix.Themes.Default"
+             xmlns:size="using:AngelSix.ThemeEngine.Sizes"
+             xmlns:theme="using:AngelSix.ThemeEngine.Generated"
+             xmlns:color="using:AngelSix.ThemeEngine.Colors"
+             x:Class="AvaloniaThemeLab.WidgetLibrary.Views.Sections.Chapters"
+             x:DataType="vm:MainWindowViewModel">
+    <!-- Chapters use the same feature card at each width. -->
+    <StackPanel MaxWidth="{size:PageWidth}" Spacing="{size:SpacingXxl}">
+        <TextBlock Text="FOUR DESIGN DECISIONS" Foreground="{color:HeadingInkBrush}" FontWeight="{theme:FontWeightBold}" FontSize="{size:FontSizeSm}" />
+        <TextBlock FontFamily="{theme:HeadingFontFamily}" FontSize="{size:SectionTitleSize}" Foreground="{color:TitleInkBrush}" TextWrapping="Wrap">
+            <Run Text="What makes a theme " /><Run Text="yours?" Foreground="{color:HeadingInkBrush}" FontStyle="{theme:EmphasisStyle}" />
+        </TextBlock>
+        <ItemsControl ItemsSource="{Binding Features}" ItemTemplate="{StaticResource {x:Type ui:FeatureCard}}" Background="Transparent" BorderThickness="0" Padding="0">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="{Binding $parent[Window].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.Pairs}}" ColumnSpacing="{size:SpacingXxl}" RowSpacing="{size:SpacingXxl}" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

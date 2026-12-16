@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:layout="using:AvaloniaThemeLab.WidgetLibrary.ValueConverters"
+             xmlns:vm="using:AvaloniaThemeLab.WidgetLibrary.ViewModels"
+             xmlns:models="using:AvaloniaThemeLab.WidgetLibrary.Models"
+             xmlns:size="using:AngelSix.ThemeEngine.Sizes"
+             xmlns:theme="using:AngelSix.ThemeEngine.Generated"
+             xmlns:color="using:AngelSix.ThemeEngine.Colors"
+             xmlns:icons="using:AngelSix.ThemeEngine.Icons"
+             x:Class="AvaloniaThemeLab.WidgetLibrary.Views.Sections.FactStrip"
+             x:DataType="vm:MainWindowViewModel">
+    <!-- The proof strip becomes two rows at phone width. -->
+    <!-- At phone width the facts occupy two rows. -->
+    <Border BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:Edges Top={size:ThicknessSmDouble}, Bottom={size:ThicknessSmDouble}}">
+        <ItemsControl ItemsSource="{Binding Facts}" Background="Transparent" BorderThickness="0" Padding="0">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="{Binding $parent[Window].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.Facts}}" Background="{color:PageRuleBrush}" ColumnSpacing="{size:ThicknessSmDouble}" RowSpacing="{size:ThicknessSmDouble}" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:Fact">
+                    <Border Background="{color:SurfaceDefaultBrush}" Padding="{size:CardPadding}">
+                        <StackPanel Spacing="{size:SpacingMd}">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{size:SpacingMd}">
+                                <TextBlock Foreground="{color:TitleInkBrush}" Text="{Binding Value}" FontFamily="{theme:HeadingFontFamily}" FontSize="{size:Scaled {size:FontSizeXxl}, 2}" TextWrapping="Wrap" />
+                                <PathIcon Grid.Column="1" Data="{icons:Lookup {Binding Icon}}" Foreground="{color:HeadingInkBrush}" Width="{size:IconSizeMd}" Height="{size:IconSizeMd}" VerticalAlignment="Top" />
+                            </Grid>
+                            <TextBlock Text="{Binding Label}" Foreground="{color:BodyInkBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Border>
+</UserControl>
