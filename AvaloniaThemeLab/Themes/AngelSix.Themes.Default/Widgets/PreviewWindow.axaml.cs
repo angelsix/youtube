@@ -1,4 +1,4 @@
-using Avalonia;
+using AngelSix.ThemeEngine;
 using Avalonia.Controls;
 using Avalonia.Metadata;
 
@@ -6,15 +6,19 @@ namespace AngelSix.Themes.Default;
 
 public partial class PreviewWindow : UserControl
 {
-    public static readonly StyledProperty<string> TitleProperty =
-        AvaloniaProperty.Register<PreviewWindow, string>(nameof(Title), "");
+    #region Properties
 
-    public static readonly StyledProperty<object?> BodyProperty =
-        AvaloniaProperty.Register<PreviewWindow, object?>(nameof(Body), null);
+    [Styled(Default = "")]
+    public partial string Title { get; set; }
 
-    public string Title { get => GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
-    [Content]
-    public object? Body { get => GetValue(BodyProperty); set => SetValue(BodyProperty, value); }
+    [Styled, Content]
+    public partial object? Body { get; set; }
+
+    #endregion Properties
+
+    #region Constructors
 
     public PreviewWindow() => InitializeComponent();
+
+    #endregion Constructors
 }

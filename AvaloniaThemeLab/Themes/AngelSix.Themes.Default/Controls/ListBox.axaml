@@ -1,58 +1,52 @@
-<ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:theme="using:AngelSix.ThemeEngine.Generated"
-                    xmlns:color="using:AngelSix.ThemeEngine.Colors"
-                    xmlns:size="using:AngelSix.ThemeEngine.Sizes"
-                    xmlns:controls="using:AngelSix.ThemeEngine.Controls"
-                    xmlns:default="using:AngelSix.Themes.Default">
+<Skin Target="ListBox" BindingFirst="true">
   <!-- Design preview: the item states live inside the list, the way a user meets them. -->
   <DataTemplate x:Key="ListBoxPreview">
-    <UniformGrid Columns="2" ColumnSpacing="{size:SpacingXl}">
-      <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="{size:SpacingXl}" HorizontalAlignment="Left">
-        <TextBlock Grid.Row="0" Text="Row states" FontSize="{size:FontSizeSm}" Foreground="{color:DimTextDefault}" />
+    <UniformGrid Columns="2" ColumnSpacing="Size.SpacingXl">
+      <Grid RowDefinitions="string(Auto,Auto,Auto,Auto)" RowSpacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
+        <TextBlock Grid.Row="0" Text="string(Row states)" FontSize="Size.FontSizeSm" Foreground="Color.DimTextDefault" />
         <!-- Every state a row can be in, pinned inside one real list. -->
-        <ListBox Grid.Row="1" Width="{size:Scaled 190}" SelectionMode="Multiple">
+        <ListBox Grid.Row="1" Width="Scaled(190)" SelectionMode="string(Multiple)">
           <!-- Rest: the row's plain state -->
           <ListBoxItem>Default</ListBoxItem>
           <!-- Hover: the row's hover fill, pinned -->
-          <ListBoxItem theme:Preview.State="Hover">Hover</ListBoxItem>
+          <ListBoxItem Preview.State="Hover">Hover</ListBoxItem>
           <!-- Pressed: the row's pressed fill, pinned -->
-          <ListBoxItem theme:Preview.State="Pressed">Pressed</ListBoxItem>
+          <ListBoxItem Preview.State="Pressed">Pressed</ListBoxItem>
           <!-- Selected: the outlined column, a light fill stage of the row's own hue -->
           <ListBoxItem IsSelected="True">Selected</ListBoxItem>
           <!-- The same rule under another accent kind: the fill takes that hue -->
-          <ListBoxItem IsSelected="True" theme:Accent.Kind="Success">Selected · Success</ListBoxItem>
+          <ListBoxItem IsSelected="True" Accent.Kind="string(Success)">Selected · Success</ListBoxItem>
           <!-- Disabled: the whole row dims -->
           <ListBoxItem IsEnabled="False">Disabled</ListBoxItem>
           <!-- Disabled beats selection, keeping the chosen fill under the dim -->
           <ListBoxItem IsEnabled="False" IsSelected="True">Disabled + Selected</ListBoxItem>
         </ListBox>
-        <TextBlock Grid.Row="2" Text="Selection follows the hue" FontSize="{size:FontSizeSm}" theme:Accent.Kind="Warning" Foreground="{color:AccentInkDefault}" />
+        <TextBlock Grid.Row="2" Text="string(Selection follows the hue)" FontSize="Size.FontSizeSm" Accent.Kind="string(Warning)" Foreground="Color.AccentInkDefault" />
         <!-- A chosen row takes the box's own hue -->
-        <ListBox Grid.Row="3" Width="{size:Scaled 190}" SelectionMode="Multiple" theme:Accent.Kind="Warning">
+        <ListBox Grid.Row="3" Width="Scaled(190)" SelectionMode="string(Multiple)" Accent.Kind="string(Warning)">
           <ListBoxItem IsSelected="True">First</ListBoxItem>
           <ListBoxItem>Second</ListBoxItem>
           <ListBoxItem IsSelected="True">Third</ListBoxItem>
         </ListBox>
       </Grid>
-      <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="{size:SpacingXl}" HorizontalAlignment="Left">
-        <TextBlock Grid.Row="0" Text="Single selection" FontSize="{size:FontSizeSm}" Foreground="{color:DimTextDefault}" />
+      <Grid RowDefinitions="string(Auto,Auto,Auto,Auto,Auto,Auto)" RowSpacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
+        <TextBlock Grid.Row="0" Text="string(Single selection)" FontSize="Size.FontSizeSm" Foreground="Color.DimTextDefault" />
         <!-- One chosen row: a click elsewhere swaps the choice -->
-        <ListBox Grid.Row="1" Width="{size:Scaled 190}" SelectedIndex="1">
+        <ListBox Grid.Row="1" Width="Scaled(190)" SelectedIndex="1">
           <ListBoxItem>First</ListBoxItem>
           <ListBoxItem>Selected</ListBoxItem>
           <ListBoxItem>Third</ListBoxItem>
         </ListBox>
-        <TextBlock Grid.Row="2" Text="Toggle multi-select" FontSize="{size:FontSizeSm}" Foreground="{color:DimTextDefault}" />
+        <TextBlock Grid.Row="2" Text="string(Toggle multi-select)" FontSize="Size.FontSizeSm" Foreground="Color.DimTextDefault" />
         <!-- Toggle mode: click adds or removes a row instead of swapping the choice -->
-        <ListBox Grid.Row="3" Width="{size:Scaled 190}" SelectionMode="Toggle" SelectedIndex="1" theme:Accent.Kind="Success">
+        <ListBox Grid.Row="3" Width="Scaled(190)" SelectionMode="string(Toggle)" SelectedIndex="1" Accent.Kind="string(Success)">
           <ListBoxItem>Alpha</ListBoxItem>
           <ListBoxItem>Beta</ListBoxItem>
           <ListBoxItem>Gamma</ListBoxItem>
         </ListBox>
-        <TextBlock Grid.Row="4" Text="Clickable rows" FontSize="{size:FontSizeSm}" Foreground="{color:DimTextDefault}" />
+        <TextBlock Grid.Row="4" Text="string(Clickable rows)" FontSize="Size.FontSizeSm" Foreground="Color.DimTextDefault" />
         <!-- The rest and disabled rows the user or the crawler actually clicks -->
-        <ListBox Grid.Row="5" Width="{size:Scaled 190}">
+        <ListBox Grid.Row="5" Width="Scaled(190)">
           <ListBoxItem>Default</ListBoxItem>
           <ListBoxItem IsEnabled="False">Disabled</ListBoxItem>
         </ListBox>
@@ -63,56 +57,50 @@
   <Design.PreviewWith>
     <Border>
       <Border.Styles>
-        <default:DefaultTheme />
+        <DefaultTheme />
       </Border.Styles>
 
-      <controls:LightDarkPreview Title="ListBox" Orientation="Vertical" ContentTemplate="{StaticResource ListBoxPreview}" />
+      <controls:LightDarkPreview Title="string(ListBox)" Orientation="string(Vertical)" ContentTemplate="Resource(ListBoxPreview)" />
 
     </Border>
   </Design.PreviewWith>
 
-  <ControlTheme x:Key="{x:Type ListBox}" TargetType="ListBox">
+  <Properties Background="Color.BackgroundDefault"
+              Foreground="Color.TextDefault"
+              BorderBrush="Color.BorderDefault"
+              BorderThickness="Size.ThicknessSm"
+              CornerRadius="Size.RadiusSm"
+              Padding="Edges(Size.SpacingMd, Size.SpacingMd)"
+              ClipToBounds="@ControlClipToBounds" />
 
-    <Setter Property="Background" Value="{color:BackgroundDefault}" />
-    <Setter Property="Foreground" Value="{color:TextDefault}" />
-    <Setter Property="BorderBrush" Value="{color:BorderDefault}" />
-    <Setter Property="BorderThickness" Value="{size:ThicknessSm}" />
-    <Setter Property="CornerRadius" Value="{size:RadiusSm}" />
-    <Setter Property="Padding" Value="{size:Edges {size:SpacingMd}, {size:SpacingMd}}" />
-    <Setter Property="ClipToBounds" Value="{theme:ControlClipToBounds}" />
+  <Properties ScrollViewer.HorizontalScrollBarVisibility="string(Disabled)"
+              ScrollViewer.VerticalScrollBarVisibility="string(Auto)"
+              ScrollViewer.IsScrollChainingEnabled="True"
+              ScrollViewer.IsScrollInertiaEnabled="True" />
 
-    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
-    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
-    <Setter Property="ScrollViewer.IsScrollChainingEnabled" Value="True" />
-    <Setter Property="ScrollViewer.IsScrollInertiaEnabled" Value="True" />
-
-    <Setter Property="Template">
-      <ControlTemplate>
-        <Border Name="border"
-                ClipToBounds="{TemplateBinding ClipToBounds}"
-                Background="{TemplateBinding Background}"
-                BorderBrush="{TemplateBinding BorderBrush}"
-                BorderThickness="{TemplateBinding BorderThickness}"
-                CornerRadius="{TemplateBinding CornerRadius}"
-                Padding="{TemplateBinding Padding}">
-          <ScrollViewer Name="PART_ScrollViewer"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        CornerRadius="{size:ConcentricCorners Padding={TemplateBinding Padding}, All=True}"
-                        VerticalSnapPointsType="{TemplateBinding (ScrollViewer.VerticalSnapPointsType)}"
-                        HorizontalSnapPointsType="{TemplateBinding (ScrollViewer.HorizontalSnapPointsType)}"
-                        HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
-                        VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}"
-                        IsScrollChainingEnabled="{TemplateBinding (ScrollViewer.IsScrollChainingEnabled)}"
-                        IsScrollInertiaEnabled="{TemplateBinding (ScrollViewer.IsScrollInertiaEnabled)}"
-                        IsDeferredScrollingEnabled="{TemplateBinding (ScrollViewer.IsDeferredScrollingEnabled)}"
-                        BringIntoViewOnFocusChange="{TemplateBinding (ScrollViewer.BringIntoViewOnFocusChange)}">
-            <ItemsPresenter Name="PART_ItemsPresenter"
-                            ItemsPanel="{TemplateBinding ItemsPanel}"/>
-          </ScrollViewer>
-        </Border>
-      </ControlTemplate>
-    </Setter>
-
-  </ControlTheme>
-</ResourceDictionary>
+  <Template>
+    <Border Name="border"
+            ClipToBounds="Template.ClipToBounds"
+            Background="Template.Background"
+            BorderBrush="Template.BorderBrush"
+            BorderThickness="Template.BorderThickness"
+            CornerRadius="Template.CornerRadius"
+            Padding="Template.Padding">
+      <ScrollViewer Name="PART_ScrollViewer"
+                    Background="string(Transparent)"
+                    BorderThickness="0"
+                    CornerRadius="Corners(Padding=Template.Padding, All=True)"
+                    VerticalSnapPointsType="Template.ScrollViewer.VerticalSnapPointsType"
+                    HorizontalSnapPointsType="Template.ScrollViewer.HorizontalSnapPointsType"
+                    HorizontalScrollBarVisibility="Template.ScrollViewer.HorizontalScrollBarVisibility"
+                    VerticalScrollBarVisibility="Template.ScrollViewer.VerticalScrollBarVisibility"
+                    IsScrollChainingEnabled="Template.ScrollViewer.IsScrollChainingEnabled"
+                    IsScrollInertiaEnabled="Template.ScrollViewer.IsScrollInertiaEnabled"
+                    IsDeferredScrollingEnabled="Template.ScrollViewer.IsDeferredScrollingEnabled"
+                    BringIntoViewOnFocusChange="Template.ScrollViewer.BringIntoViewOnFocusChange">
+        <ItemsPresenter Name="PART_ItemsPresenter"
+                        ItemsPanel="Template.ItemsPanel"/>
+      </ScrollViewer>
+    </Border>
+  </Template>
+</Skin>

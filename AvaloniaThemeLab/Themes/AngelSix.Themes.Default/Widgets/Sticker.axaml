@@ -1,42 +1,45 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:def="using:AngelSix.Themes.Default"
-             xmlns:size="using:AngelSix.ThemeEngine.Sizes"
-             xmlns:theme="using:AngelSix.ThemeEngine.Generated"
-             xmlns:color="using:AngelSix.ThemeEngine.Colors"
-             x:Name="Root"
-             x:Class="AngelSix.Themes.Default.Sticker">
+<Widget xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" BindingFirst="true">
+    <!-- Designer values leave the caller's data context and runtime properties untouched. -->
+    <Design.DesignStyle>
+        <Style Selector="Sticker">
+            <Properties Margin="Edges(Size.SpacingXxl)"
+                        MinWidth="Size.SurfaceWidthSm"
+                        MinHeight="Size.PreviewHeight"
+                        Caption="string(From the sketchbook)"
+                        Body="string(AngelSix)" />
+        </Style>
+    </Design.DesignStyle>
     <UserControl.Content>
         <!-- A strip of tape sits over the edge of the paper print. -->
-        <Grid RenderTransformOrigin="50%,0%">
+        <Grid RenderTransformOrigin="string(50%,0%)">
             <!-- A standalone print and its enclosing card both respond to hover and focus. -->
             <Grid.RenderTransform>
-                <MultiBinding Converter="{x:Static def:Sticker.Lift}">
+                <MultiBinding Converter="{x:Static Sticker.Lift}">
                     <theme:StickerLiftExtension />
-                    <Binding Path="#Root.IsPointerOver" />
-                    <Binding Path="#Root.IsKeyboardFocusWithin" />
-                    <Binding Path="$parent[def:Card].IsPointerOver" FallbackValue="False" />
-                    <Binding Path="$parent[def:Card].IsKeyboardFocusWithin" FallbackValue="False" />
+                    <Binding Path="$parent[Sticker].IsPointerOver" />
+                    <Binding Path="$parent[Sticker].IsKeyboardFocusWithin" />
+                    <Binding Path="$parent[Card].IsPointerOver" FallbackValue="False" />
+                    <Binding Path="$parent[Card].IsKeyboardFocusWithin" FallbackValue="False" />
                 </MultiBinding>
             </Grid.RenderTransform>
             <Grid.Transitions>
                 <Transitions>
-                    <TransformOperationsTransition Property="RenderTransform" Duration="{theme:AnimationSlowMs}" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="@AnimationSlowMs" />
                 </Transitions>
             </Grid.Transitions>
-            <Border Margin="{size:Edges Top={size:SpacingLg}}" Background="{color:CardFillBrush}" BoxShadow="{theme:PanelShadow}" Padding="{size:Edges {size:SpacingLg}}" BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:ThicknessSm}">
-                <Grid RowDefinitions="*,Auto" RowSpacing="{size:SpacingXl}">
-                    <Border Background="{color:SectionFillBrush}" BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:ThicknessSm}">
-                        <ContentControl Content="{Binding #Root.Body}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" />
+            <Border Margin="Edges(Top=Size.SpacingLg)" Background="Color.CardFillBrush" BoxShadow="@PanelShadow" Padding="Edges(Size.SpacingLg)" BorderBrush="Color.PageRuleBrush" BorderThickness="Size.ThicknessSm">
+                <Grid RowDefinitions="string(*,Auto)" RowSpacing="Size.SpacingXl">
+                    <Border Background="Color.SectionFillBrush" BorderBrush="Color.PageRuleBrush" BorderThickness="Size.ThicknessSm">
+                        <ContentControl Content="{Binding $parent[Sticker].Body}" HorizontalContentAlignment="string(Stretch)" VerticalContentAlignment="string(Center)" />
                     </Border>
-                    <TextBlock Grid.Row="1" Text="{Binding #Root.Caption}" FontFamily="{theme:CaptionFontFamily}" FontStyle="{theme:EmphasisStyle}"
-                               Foreground="{color:BodyInkBrush}" TextAlignment="Center" TextWrapping="Wrap" />
+                    <TextBlock Grid.Row="1" Text="{Binding $parent[Sticker].Caption}" FontFamily="@CaptionFontFamily" FontStyle="@EmphasisStyle"
+                               Foreground="Color.BodyInkBrush" TextAlignment="string(Center)" TextWrapping="string(Wrap)" />
                 </Grid>
             </Border>
-            <Border Width="{size:Scaled {size:SpacingXxl}, 5}" Height="{size:Scaled {size:SpacingXxl}, 1.75}" HorizontalAlignment="Center" VerticalAlignment="Top"
-                    Background="{theme:StickerTexture}" BorderBrush="{theme:StickerEnds}" BorderThickness="{size:Edges Left={size:ThicknessSmDouble}, Right={size:ThicknessSmDouble}}" BoxShadow="{theme:TapeShadow}" IsHitTestVisible="False">
-                <Border.RenderTransform><RotateTransform Angle="{size:StickerAngle}" /></Border.RenderTransform>
+            <Border Width="Scaled(Size.SpacingXxl, 5)" Height="Scaled(Size.SpacingXxl, 1.75)" HorizontalAlignment="string(Center)" VerticalAlignment="string(Top)"
+                    Background="@StickerTexture" BorderBrush="@StickerEnds" BorderThickness="Edges(Left=Size.ThicknessSmDouble, Right=Size.ThicknessSmDouble)" BoxShadow="@TapeShadow" IsHitTestVisible="False">
+                <Border.RenderTransform><RotateTransform Angle="Size.StickerAngle" /></Border.RenderTransform>
             </Border>
         </Grid>
     </UserControl.Content>
-</UserControl>
+</Widget>

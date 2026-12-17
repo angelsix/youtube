@@ -7,11 +7,17 @@ namespace AngelSix.Themes.Default;
 /// <summary>Places a non-interactive visual behind or above the contents of an overlay panel or grid.</summary>
 public sealed partial class Layers
 {
+    #region Properties
+
     [Attached<Panel>]
     public static readonly AttachedProperty<Control?> UnderlayProperty;
 
     [Attached<Panel>]
     public static readonly AttachedProperty<Control?> OverlayProperty;
+
+    #endregion Properties
+
+    #region Methods
 
     private static void OnUnderlayChanged(Panel host, AvaloniaPropertyChangedEventArgs args) => Replace(host, args);
     private static void OnOverlayChanged(Panel host, AvaloniaPropertyChangedEventArgs args) => Replace(host, args);
@@ -43,4 +49,6 @@ public sealed partial class Layers
         if (GetOverlay(host) is { } layer)
             host.Children.Add(layer);
     }
+
+    #endregion Methods
 }

@@ -5,6 +5,8 @@ namespace AngelSix.Themes.Default;
 
 public partial class DefaultTheme
 {
+    #region Properties
+
     public virtual Thickness ButtonPadding => new(SpacingXl, SpacingLg);
     public virtual double ActionHeight => ControlHeightMd;
     public CornerRadius RoundActionRadius => new(ActionHeight / 2);
@@ -41,4 +43,6 @@ public partial class DefaultTheme
     public virtual BoxShadows PreviewEdge => new(new BoxShadow { IsInset = true, Spread = ThicknessMdDouble, Color = ButtonLine });
     public virtual Color PreviewHeader => SectionFill;
     public virtual Color PreviewHeaderHover => SaturationRamp.Mix(SectionFill, AccentPrimary, 0.25);
+
+    #endregion Properties
 }

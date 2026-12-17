@@ -1,3 +1,4 @@
+using AngelSix.ThemeEngine;
 using Avalonia;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -5,22 +6,36 @@ using Avalonia.Media;
 namespace AngelSix.Themes.Default;
 
 /// <summary>Draws fading strokes over the host while leaving input available to its children.</summary>
-public sealed class PencilTrail : InteractiveLayer
+public sealed partial class PencilTrail : InteractiveLayer
 {
-    private readonly record struct Stroke(Point Start, Point End, long Time, Pen Ink, Pen Grain);
+    #region Fields
+
     private readonly Queue<Stroke> _strokes = new();
     private IBrush[] _colours = [Brushes.Transparent, Brushes.Transparent, Brushes.Transparent];
     private Point? _last;
     private long _lastTime;
     private int _colour;
 
-    public bool Overlay { get; set; }
+    #endregion Fields
+
+    #region Properties
+
+    [Styled(AffectsRender = true)]
+    public partial bool Overlay { get; set; }
 
     private static TimeSpan StrokeLifetime { get; } = TimeSpan.FromMilliseconds(2200);
+
+    #endregion Properties
+
+    #region Constructors
 
     public PencilTrail() : this(TimeProvider.System) { }
 
     public PencilTrail(TimeProvider clock) : base(clock) { }
+
+    #endregion Constructors
+
+    #region Methods
 
     protected override void OnPaletteChanged()
     {
@@ -109,4 +124,12 @@ public sealed class PencilTrail : InteractiveLayer
         _last = null;
         return false;
     }
+
+    #endregion Methods
+
+    #region Types
+
+    private readonly record struct Stroke(Point Start, Point End, long Time, Pen Ink, Pen Grain);
+
+    #endregion Types
 }

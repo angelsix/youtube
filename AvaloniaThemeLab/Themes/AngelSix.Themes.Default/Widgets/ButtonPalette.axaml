@@ -1,22 +1,24 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:def="using:AngelSix.Themes.Default"
-             xmlns:size="using:AngelSix.ThemeEngine.Sizes"
-             xmlns:theme="using:AngelSix.ThemeEngine.Generated"
-             x:Name="Root"
-             x:Class="AngelSix.Themes.Default.ButtonPalette">
+<Widget xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" BindingFirst="true">
+    <!-- Designer values leave the caller's data context and runtime properties untouched. -->
+    <Design.DesignStyle>
+        <Style Selector="ButtonPalette">
+            <Properties Margin="Edges(Size.SpacingXxl)"
+                        Choices="Static(design:WidgetDesignData.Choices)"
+                        Command="Static(design:WidgetDesignData.PreviewCommand)" />
+        </Style>
+    </Design.DesignStyle>
     <!-- Fill the available width with real, independently themed choices. -->
-    <ItemsControl ItemsSource="{Binding #Root.Choices}" Background="Transparent" Padding="0" BorderThickness="0" VerticalAlignment="Center">
+    <ItemsControl ItemsSource="{Binding $parent[ButtonPalette].Choices}" Background="string(Transparent)" Padding="0" BorderThickness="0" VerticalAlignment="string(Center)">
         <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
-                <UniformGrid Columns="3" ColumnSpacing="{size:SpacingLg}" RowSpacing="{size:SpacingXl}" />
+                <UniformGrid Columns="3" ColumnSpacing="Size.SpacingLg" RowSpacing="Size.SpacingXl" />
             </ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="def:IButtonChoice">
-                <Button HorizontalAlignment="Stretch" Padding="{size:Edges {size:SpacingMd}, {size:SpacingXl}}" Content="{Binding Action}" theme:Accent.Kind="{Binding Accent}"
-                        Command="{Binding $parent[def:ButtonPalette].Command}" CommandParameter="{Binding $self}" />
+            <DataTemplate x:DataType="IButtonChoice">
+                <Button HorizontalAlignment="string(Stretch)" Padding="Edges(Size.SpacingMd, Size.SpacingXl)" Content="Action" Accent.Kind="Accent"
+                        Command="{Binding $parent[ButtonPalette].Command}" CommandParameter="$self" />
             </DataTemplate>
         </ItemsControl.ItemTemplate>
     </ItemsControl>
-</UserControl>
+</Widget>

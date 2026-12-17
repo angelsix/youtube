@@ -6,6 +6,8 @@ namespace AngelSix.Themes.Default;
 
 public partial class DefaultTheme
 {
+    #region Properties
+
     public virtual Color StickerTape => WithAlpha(SaturationRamp.Mix(AccentPrimary, CardFill, 0.55), 180);
     public virtual double StickerAngle => -2.4;
     public virtual ITransform StickerLift => TransformOperations.Parse(
@@ -19,6 +21,10 @@ public partial class DefaultTheme
         OffsetY = ThicknessSmDouble, Blur = ThicknessMdDouble, Color = WithAlpha(TitleInk, 36)
     });
 
+    #endregion Properties
+
+    #region Methods
+
     protected static Color WithAlpha(Color colour, byte alpha) => Color.FromArgb(alpha, colour.R, colour.G, colour.B);
 
     private static LinearGradientBrush Stripe(Color first, Color second, Point repeat, double split) => new()
@@ -29,4 +35,6 @@ public partial class DefaultTheme
         GradientStops = [new GradientStop(first, 0), new GradientStop(first, split),
                          new GradientStop(second, split), new GradientStop(second, 1)]
     };
+
+    #endregion Methods
 }

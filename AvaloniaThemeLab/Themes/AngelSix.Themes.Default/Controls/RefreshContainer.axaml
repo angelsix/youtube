@@ -1,52 +1,46 @@
-<ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:theme="using:AngelSix.ThemeEngine.Generated"
-                    xmlns:color="using:AngelSix.ThemeEngine.Colors"
-                    xmlns:size="using:AngelSix.ThemeEngine.Sizes"
-                    xmlns:controls="using:AngelSix.ThemeEngine.Controls"
-                    xmlns:default="using:AngelSix.Themes.Default">
+<Skin Target="RefreshContainer" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" BindingFirst="true">
   <!-- Design preview: the pull indicator lives inside the container that hosts it. -->
   <DataTemplate x:Key="RefreshContainerPreview">
-    <UniformGrid Columns="2" ColumnSpacing="{size:SpacingXl}">
-      <StackPanel Spacing="{size:SpacingXl}" HorizontalAlignment="Left">
-        <TextBlock Text="Real use · pull to refresh" FontSize="{size:FontSizeSm}" Foreground="{color:DimTextDefault}" />
+    <UniformGrid Columns="2" ColumnSpacing="Size.SpacingXl">
+      <StackPanel Spacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
+        <TextBlock Text="string(Real use · pull to refresh)" FontSize="Size.FontSizeSm" Foreground="Color.DimTextDefault" />
         <!-- The pull is touch or pen only, so the gallery can never start one. -->
-        <TextBlock Width="{size:Scaled 190}"
-                   Text="Pull is touch or pen only — the arrow loops its real cycle."
-                   FontSize="{size:FontSizeSm}"
+        <TextBlock Width="Scaled(190)"
+                   Text="string(Pull is touch or pen only — the arrow loops its real cycle.)"
+                   FontSize="Size.FontSizeSm"
                    Opacity="0.7"
-                   TextWrapping="Wrap" />
+                   TextWrapping="string(Wrap)" />
         <!-- Real use: a fixed-size container wrapping a short scrollable list that fills the frame. -->
-        <RefreshContainer Width="{size:Scaled 190}" Height="{size:Scaled 160}" HorizontalContentAlignment="Stretch" ClipToBounds="True">
+        <RefreshContainer Width="Scaled(190)" Height="Scaled(160)" HorizontalContentAlignment="string(Stretch)" ClipToBounds="True">
           <!-- Uses the container's own themed default visualizer. -->
           <RefreshContainer.Styles>
             <!-- Clamp the default visualizer's box to the everyday glyph. -->
             <Style Selector="RefreshVisualizer">
-              <Setter Property="MaxWidth" Value="{size:IconSizeMd}" />
-              <Setter Property="MaxHeight" Value="{size:IconSizeMd}" />
+              <Properties MaxWidth="Size.IconSizeMd"
+                          MaxHeight="Size.IconSizeMd" />
             </Style>
             <Style Selector="PathIcon">
-              <Setter Property="MaxWidth" Value="{size:IconSizeMd}" />
-              <Setter Property="MaxHeight" Value="{size:IconSizeMd}" />
+              <Properties MaxWidth="Size.IconSizeMd"
+                          MaxHeight="Size.IconSizeMd" />
             </Style>
             <!-- This style runs the arrow through its real cycle on its own. -->
             <Style Selector="PathIcon#PART_Icon">
               <Style.Animations>
-                <Animation IterationCount="1000" Duration="0:0:3.2" FillMode="Both">
+                <Animation IterationCount="1000" Duration="string(0:0:3.2)" FillMode="string(Both)">
                   <!-- Pull: the arrow turns with the pull, one full turn as the content comes down -->
                   <KeyFrame Cue="0%">
-                    <Setter Property="RotateTransform.Angle" Value="0" />
+                    <Properties RotateTransform.Angle="0" />
                   </KeyFrame>
                   <KeyFrame Cue="30%">
-                    <Setter Property="RotateTransform.Angle" Value="360" />
+                    <Properties RotateTransform.Angle="360" />
                   </KeyFrame>
                   <!-- Refreshing: the arrow spins, as it does while the refresh runs -->
                   <KeyFrame Cue="85%">
-                    <Setter Property="RotateTransform.Angle" Value="1080" />
+                    <Properties RotateTransform.Angle="1080" />
                   </KeyFrame>
                   <!-- Return: the arrow settles back at rest (1080 degrees is three full turns, so the pose at the end is the resting pose again) -->
                   <KeyFrame Cue="100%">
-                    <Setter Property="RotateTransform.Angle" Value="1080" />
+                    <Properties RotateTransform.Angle="1080" />
                   </KeyFrame>
                 </Animation>
               </Style.Animations>
@@ -54,116 +48,116 @@
           </RefreshContainer.Styles>
           <ScrollViewer>
             <!-- Inset lives on the content's Margin, never the viewer's Padding, so the last row scrolls fully into view -->
-            <StackPanel Spacing="{size:SpacingMd}" Margin="{size:Edges {size:SpacingMd}}">
-              <TextBlock Text="First" />
-              <TextBlock Text="Second" />
-              <TextBlock Text="Third" />
-              <TextBlock Text="Fourth" />
-              <TextBlock Text="Fifth" />
-              <TextBlock Text="Sixth" />
-              <TextBlock Text="Seventh" />
-              <TextBlock Text="Eighth" />
+            <StackPanel Spacing="Size.SpacingMd" Margin="Edges(Size.SpacingMd)">
+              <TextBlock Text="string(First)" />
+              <TextBlock Text="string(Second)" />
+              <TextBlock Text="string(Third)" />
+              <TextBlock Text="string(Fourth)" />
+              <TextBlock Text="string(Fifth)" />
+              <TextBlock Text="string(Sixth)" />
+              <TextBlock Text="string(Seventh)" />
+              <TextBlock Text="string(Eighth)" />
             </StackPanel>
           </ScrollViewer>
         </RefreshContainer>
-        <TextBlock Text="Indicator in the spinner slot" FontSize="{size:FontSizeSm}" Foreground="{color:DimTextDefault}" />
+        <TextBlock Text="string(Indicator in the spinner slot)" FontSize="Size.FontSizeSm" Foreground="Color.DimTextDefault" />
         <!-- The indicator in a real container, at the everyday glyph size. -->
-        <RefreshContainer Width="{size:Scaled 190}" Height="{size:Scaled 120}" PullDirection="BottomToTop" ClipToBounds="True">
+        <RefreshContainer Width="Scaled(190)" Height="Scaled(120)" PullDirection="string(BottomToTop)" ClipToBounds="True">
           <!-- Same themed default visualizer as above, clamped to the everyday glyph on the instance for the same reason. -->
           <RefreshContainer.Styles>
             <Style Selector="RefreshVisualizer">
-              <Setter Property="MaxWidth" Value="{size:IconSizeMd}" />
-              <Setter Property="MaxHeight" Value="{size:IconSizeMd}" />
+              <Properties MaxWidth="Size.IconSizeMd"
+                          MaxHeight="Size.IconSizeMd" />
             </Style>
             <Style Selector="PathIcon">
-              <Setter Property="MaxWidth" Value="{size:IconSizeMd}" />
-              <Setter Property="MaxHeight" Value="{size:IconSizeMd}" />
+              <Properties MaxWidth="Size.IconSizeMd"
+                          MaxHeight="Size.IconSizeMd" />
             </Style>
           </RefreshContainer.Styles>
           <ScrollViewer>
             <!-- Inset lives on the content's Margin, never the viewer's Padding, so the last row scrolls fully into view -->
-            <StackPanel Spacing="{size:SpacingMd}" Margin="{size:Edges {size:SpacingMd}}">
-              <TextBlock Text="Pull up to refresh" />
+            <StackPanel Spacing="Size.SpacingMd" Margin="Edges(Size.SpacingMd)">
+              <TextBlock Text="string(Pull up to refresh)" />
             </StackPanel>
           </ScrollViewer>
         </RefreshContainer>
       </StackPanel>
-      <StackPanel Spacing="{size:SpacingXl}" HorizontalAlignment="Left">
-        <TextBlock Text="Live control · idle (16px)" FontSize="{size:FontSizeSm}" Foreground="{color:DimTextDefault}" />
+      <StackPanel Spacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
+        <TextBlock Text="string(Live control · idle (16px))" FontSize="Size.FontSizeSm" Foreground="Color.DimTextDefault" />
         <!-- The live control at its native resting size. -->
-        <Border Width="{size:Scaled 190}"
-                Height="{size:Scaled {size:IconSizeMd}, 3}"
-                Padding="{size:Edges {size:SpacingLg}}"
+        <Border Width="Scaled(190)"
+                Height="Scaled(Size.IconSizeMd, 3)"
+                Padding="Edges(Size.SpacingLg)"
                 ClipToBounds="True"
-                Background="{color:BackgroundDefault}"
-                BorderBrush="{color:BorderDefault}"
-                BorderThickness="{size:ThicknessSm}"
-                CornerRadius="{size:RadiusSm}">
-          <Grid Width="{size:IconSizeMd}" Height="{size:IconSizeMd}" HorizontalAlignment="Center"
-                VerticalAlignment="Center">
+                Background="Color.BackgroundDefault"
+                BorderBrush="Color.BorderDefault"
+                BorderThickness="Size.ThicknessSm"
+                CornerRadius="Size.RadiusSm">
+          <Grid Width="Size.IconSizeMd" Height="Size.IconSizeMd" HorizontalAlignment="string(Center)"
+                VerticalAlignment="string(Center)">
             <Grid.RenderTransform>
-              <TranslateTransform X="0" Y="{size:IconSizeMd}" />
+              <TranslateTransform X="0" Y="Size.IconSizeMd" />
             </Grid.RenderTransform>
-            <RefreshVisualizer Width="{size:IconSizeMd}"
-                               Height="{size:IconSizeMd}"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center" />
+            <RefreshVisualizer Width="Size.IconSizeMd"
+                               Height="Size.IconSizeMd"
+                               HorizontalAlignment="string(Center)"
+                               VerticalAlignment="string(Center)" />
           </Grid>
         </Border>
-        <TextBlock Text="Live control · 48px" FontSize="{size:FontSizeSm}" Foreground="{color:DimTextDefault}" />
+        <TextBlock Text="string(Live control · 48px)" FontSize="Size.FontSizeSm" Foreground="Color.DimTextDefault" />
         <!-- The same live control enlarged: the arrow grows with the control. -->
-        <Border Width="{size:Scaled 190}"
-                Height="{size:Scaled {size:ControlHeightLg}, 3}"
-                Padding="{size:Edges {size:SpacingLg}}"
+        <Border Width="Scaled(190)"
+                Height="Scaled(Size.ControlHeightLg, 3)"
+                Padding="Edges(Size.SpacingLg)"
                 ClipToBounds="True"
-                Background="{color:BackgroundDefault}"
-                BorderBrush="{color:BorderDefault}"
-                BorderThickness="{size:ThicknessSm}"
-                CornerRadius="{size:RadiusSm}">
-          <Grid Width="{size:ControlHeightLg}" Height="{size:ControlHeightLg}" HorizontalAlignment="Center"
-                VerticalAlignment="Center">
+                Background="Color.BackgroundDefault"
+                BorderBrush="Color.BorderDefault"
+                BorderThickness="Size.ThicknessSm"
+                CornerRadius="Size.RadiusSm">
+          <Grid Width="Size.ControlHeightLg" Height="Size.ControlHeightLg" HorizontalAlignment="string(Center)"
+                VerticalAlignment="string(Center)">
             <Grid.RenderTransform>
-              <TranslateTransform X="0" Y="{size:ControlHeightLg}" />
+              <TranslateTransform X="0" Y="Size.ControlHeightLg" />
             </Grid.RenderTransform>
-            <RefreshVisualizer Width="{size:ControlHeightLg}"
-                               Height="{size:ControlHeightLg}"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center" />
+            <RefreshVisualizer Width="Size.ControlHeightLg"
+                               Height="Size.ControlHeightLg"
+                               HorizontalAlignment="string(Center)"
+                               VerticalAlignment="string(Center)" />
           </Grid>
         </Border>
-        <TextBlock Text="Follows the accent" FontSize="{size:FontSizeSm}" Foreground="{color:DimTextDefault}" />
+        <TextBlock Text="string(Follows the accent)" FontSize="Size.FontSizeSm" Foreground="Color.DimTextDefault" />
         <!-- The arrow takes the control's own hue: two accents side by side. -->
-        <Border Width="{size:Scaled 190}"
-                Height="{size:Scaled {size:ControlHeightLg}, 3}"
-                Padding="{size:Edges {size:SpacingLg}}"
+        <Border Width="Scaled(190)"
+                Height="Scaled(Size.ControlHeightLg, 3)"
+                Padding="Edges(Size.SpacingLg)"
                 ClipToBounds="True"
-                Background="{color:BackgroundDefault}"
-                BorderBrush="{color:BorderDefault}"
-                BorderThickness="{size:ThicknessSm}"
-                CornerRadius="{size:RadiusSm}">
-          <StackPanel Orientation="Horizontal" Spacing="{size:SpacingLg}" HorizontalAlignment="Center"
-                      VerticalAlignment="Center">
+                Background="Color.BackgroundDefault"
+                BorderBrush="Color.BorderDefault"
+                BorderThickness="Size.ThicknessSm"
+                CornerRadius="Size.RadiusSm">
+          <StackPanel Orientation="string(Horizontal)" Spacing="Size.SpacingLg" HorizontalAlignment="string(Center)"
+                      VerticalAlignment="string(Center)">
             <!-- Visual area: the icon's nominal square -->
-            <Grid Width="{size:ControlHeightLg}" Height="{size:ControlHeightLg}">
+            <Grid Width="Size.ControlHeightLg" Height="Size.ControlHeightLg">
               <Grid.RenderTransform>
-                <TranslateTransform X="0" Y="{size:ControlHeightLg}" />
+                <TranslateTransform X="0" Y="Size.ControlHeightLg" />
               </Grid.RenderTransform>
-              <RefreshVisualizer Width="{size:ControlHeightLg}"
-                                 Height="{size:ControlHeightLg}"
-                                 HorizontalAlignment="Center"
-                                 VerticalAlignment="Center"
-                                 theme:Accent.Kind="Warning" />
+              <RefreshVisualizer Width="Size.ControlHeightLg"
+                                 Height="Size.ControlHeightLg"
+                                 HorizontalAlignment="string(Center)"
+                                 VerticalAlignment="string(Center)"
+                                 Accent.Kind="string(Warning)" />
             </Grid>
             <!-- Visual area: the icon's nominal square -->
-            <Grid Width="{size:ControlHeightLg}" Height="{size:ControlHeightLg}">
+            <Grid Width="Size.ControlHeightLg" Height="Size.ControlHeightLg">
               <Grid.RenderTransform>
-                <TranslateTransform X="0" Y="{size:ControlHeightLg}" />
+                <TranslateTransform X="0" Y="Size.ControlHeightLg" />
               </Grid.RenderTransform>
-              <RefreshVisualizer Width="{size:ControlHeightLg}"
-                                 Height="{size:ControlHeightLg}"
-                                 HorizontalAlignment="Center"
-                                 VerticalAlignment="Center"
-                                 theme:Accent.Kind="Success" />
+              <RefreshVisualizer Width="Size.ControlHeightLg"
+                                 Height="Size.ControlHeightLg"
+                                 HorizontalAlignment="string(Center)"
+                                 VerticalAlignment="string(Center)"
+                                 Accent.Kind="string(Success)" />
             </Grid>
           </StackPanel>
         </Border>
@@ -174,62 +168,57 @@
   <Design.PreviewWith>
     <Border>
       <Border.Styles>
-        <default:DefaultTheme />
+        <DefaultTheme />
       </Border.Styles>
 
-      <controls:LightDarkPreview Title="RefreshContainer" ContentTemplate="{StaticResource RefreshContainerPreview}" />
+      <controls:LightDarkPreview Title="string(RefreshContainer)" ContentTemplate="Resource(RefreshContainerPreview)" />
 
     </Border>
   </Design.PreviewWith>
 
-  <ControlTheme x:Key="{x:Type RefreshContainer}"
-                TargetType="RefreshContainer">
+  <Properties Background="Color.BackgroundDefault"
+              Foreground="Color.TextDefault"
+              BorderBrush="Color.BorderDefault"
+              BorderThickness="Size.ThicknessSm"
+              CornerRadius="Size.RadiusSm"
+              Padding="Edges(Size.SpacingLg)"
+              HorizontalContentAlignment="@StandardAlignmentHorizontal"
+              VerticalContentAlignment="@StandardAlignmentVertical"
+              ClipToBounds="@ControlClipToBounds" />
 
-    <Setter Property="Background" Value="{color:BackgroundDefault}" />
-    <Setter Property="Foreground" Value="{color:TextDefault}" />
-    <Setter Property="BorderBrush" Value="{color:BorderDefault}" />
-    <Setter Property="BorderThickness" Value="{size:ThicknessSm}" />
-    <Setter Property="CornerRadius" Value="{size:RadiusSm}" />
-    <Setter Property="Padding" Value="{size:Edges {size:SpacingLg}}" />
-    <Setter Property="HorizontalContentAlignment" Value="{theme:StandardAlignmentHorizontal}" />
-    <Setter Property="VerticalContentAlignment" Value="{theme:StandardAlignmentVertical}" />
-    <Setter Property="ClipToBounds" Value="{theme:ControlClipToBounds}" />
+  <Template>
+    <!-- Layout root stacking the spinner over the content; clips the idle-raised visualizer to the frame -->
+    <Grid ClipToBounds="True">
+      <ContentPresenter Name="PART_ContentPresenter"
+                        Background="Template.Background"
+                        BorderBrush="Template.BorderBrush"
+                        BorderThickness="Template.BorderThickness"
+                        CornerRadius="Template.CornerRadius"
+                        ContentTemplate="Template.ContentTemplate"
+                        Content="Template.Content"
+                        Padding="Template.Padding"
+                        VerticalContentAlignment="Template.VerticalContentAlignment"
+                        HorizontalContentAlignment="Template.HorizontalContentAlignment" />
+      <!-- The pull-to-refresh spinner, sized by the part style below -->
+      <Grid Name="PART_RefreshVisualizerPresenter">
+        <Styles>
+          <!-- Spinner slot: centred over the content, raised only while refreshing. -->
+          <Properties Width="Size.ControlHeightLg"
+                      Height="Size.ControlHeightLg"
+                      HorizontalAlignment="string(Center)"
+                      Margin="Edges(Size.SpacingLg)" />
+        </Styles>
+      </Grid>
+    </Grid>
 
-    <Setter Property="Template">
-      <ControlTemplate>
-        <!-- Layout root stacking the spinner over the content; clips the idle-raised visualizer to the frame -->
-        <Grid ClipToBounds="True">
-          <ContentPresenter Name="PART_ContentPresenter"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{TemplateBinding CornerRadius}"
-                            ContentTemplate="{TemplateBinding ContentTemplate}"
-                            Content="{TemplateBinding Content}"
-                            Padding="{TemplateBinding Padding}"
-                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
-          <!-- The pull-to-refresh spinner, sized by the part style below -->
-          <Grid Name="PART_RefreshVisualizerPresenter" />
-        </Grid>
-      </ControlTemplate>
-    </Setter>
-
-    <!-- Spinner slot: centred over the content, raised only while refreshing. -->
-    <Style Selector="^ /template/ Grid#PART_RefreshVisualizerPresenter">
-      <Setter Property="Width" Value="{size:ControlHeightLg}" />
-      <Setter Property="Height" Value="{size:ControlHeightLg}" />
-      <Setter Property="HorizontalAlignment" Value="Center" />
-      <Setter Property="Margin" Value="{size:Edges {size:SpacingLg}}" />
-    </Style>
-
-    <!-- The container's own themed default visualizer self-sizes to the pull dimension (100px). -->
-    <Style Selector="^ /template/ Grid#PART_RefreshVisualizerPresenter RefreshVisualizer">
-      <Setter Property="MaxWidth" Value="{size:IconSizeMd}" />
-      <Setter Property="MaxHeight" Value="{size:IconSizeMd}" />
-      <!-- Theme Exception: the indicator is a lone glyph in the middle of its slot, so it is centred there. -->
-      <Setter Property="HorizontalAlignment" Value="Center" />
-    </Style>
-
-  </ControlTheme>
-</ResourceDictionary>
+    <Skin.Styles>
+      <!-- The container's own themed default visualizer self-sizes to the pull dimension (100px). -->
+      <Style Selector="^ /template/ Grid#PART_RefreshVisualizerPresenter RefreshVisualizer">
+        <Properties MaxWidth="Size.IconSizeMd"
+                    MaxHeight="Size.IconSizeMd" />
+        <!-- Theme Exception: the indicator is a lone glyph in the middle of its slot, so it is centred there. -->
+        <Properties HorizontalAlignment="string(Center)" />
+      </Style>
+    </Skin.Styles>
+  </Template>
+</Skin>

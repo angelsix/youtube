@@ -10,6 +10,10 @@ public enum ButtonRole { Standard, Primary, Secondary, Round, Navigation, Curren
 /// <summary>Opt a button into the shared page action sizes and faces.</summary>
 public sealed partial class ButtonFace
 {
+    #region Properties
+
     [Attached<Button>]
     public static readonly AttachedProperty<ButtonRole> KindProperty;
+
+    #endregion Properties
 }

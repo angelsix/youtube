@@ -6,8 +6,14 @@ namespace AngelSix.Themes.Default;
 /// <summary>Two outlined sheets with a transparent cut corner.</summary>
 public sealed class PaperSheets : IllustratedLayer
 {
+    #region Fields
+
     internal const double RightInset = 5;
     internal const double FoldSize = 34;
+
+    #endregion Fields
+
+    #region Methods
 
     public override void Render(DrawingContext context)
     {
@@ -37,4 +43,6 @@ public sealed class PaperSheets : IllustratedLayer
         path.EndFigure(true);
         return geometry;
     }
+
+    #endregion Methods
 }

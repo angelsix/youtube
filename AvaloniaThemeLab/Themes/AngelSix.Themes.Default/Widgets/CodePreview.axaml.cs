@@ -1,18 +1,23 @@
-using Avalonia;
+using AngelSix.ThemeEngine;
 using Avalonia.Controls;
 
 namespace AngelSix.Themes.Default;
 
 public partial class CodePreview : UserControl
 {
-    public static readonly StyledProperty<string> CodeProperty =
-        AvaloniaProperty.Register<CodePreview, string>(nameof(Code), "");
+    #region Properties
 
-    public static readonly StyledProperty<string> LanguageProperty =
-        AvaloniaProperty.Register<CodePreview, string>(nameof(Language), "");
+    [Styled(Default = "")]
+    public partial string Code { get; set; }
 
-    public string Code { get => GetValue(CodeProperty); set => SetValue(CodeProperty, value); }
-    public string Language { get => GetValue(LanguageProperty); set => SetValue(LanguageProperty, value); }
+    [Styled(Default = "")]
+    public partial string Language { get; set; }
+
+    #endregion Properties
+
+    #region Constructors
 
     public CodePreview() => InitializeComponent();
+
+    #endregion Constructors
 }

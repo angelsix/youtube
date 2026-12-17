@@ -15,7 +15,7 @@ namespace AngelSix.Themes.Default;
 /// Displays a vector icon (from a theme icon name or <see cref="Geometry"/>) or an <see cref="IImage"/>.
 /// Defaults to a square using <see cref="Size"/> while still allowing independent <see cref="Layoutable.Width"/> and <see cref="Layoutable.Height"/> overrides.
 /// </summary>
-public class Icon : Control
+public partial class Icon : Control
 {
     #region Fields
 

@@ -1,158 +1,123 @@
-<ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:theme="using:AngelSix.ThemeEngine.Generated"
-                    xmlns:color="using:AngelSix.ThemeEngine.Colors"
-                    xmlns:size="using:AngelSix.ThemeEngine.Sizes"
-                    xmlns:controls="using:AngelSix.ThemeEngine.Controls"
-                    xmlns:sys="using:System"
-                    xmlns:default="using:AngelSix.Themes.Default"
-                    xmlns:icons="using:AngelSix.ThemeEngine.Icons">
+<Skin Target="Button" BindingFirst="true">
   <!-- Design preview: content kinds, then states. -->
-  <DataTemplate x:Key="ButtonPreview">
-    <StackPanel Spacing="{size:SpacingXl}" HorizontalAlignment="Left">
-      <StackPanel.Styles>
-        <Style Selector="Button">
-          <Setter Property="HorizontalAlignment" Value="Stretch" />
-        </Style>
-      </StackPanel.Styles>
-      <Button Content="Text" />
-      <Button theme:Icon.Data="{icons:Save}" />
-      <Button theme:Icon.Data="{icons:Save}" Content="Icon and text" />
-      <Button theme:Icon.Data="{icons:Save}" theme:Icon.Placement="Top" Content="Top" />
-      <Button theme:Icon.Data="{icons:Save}" theme:Icon.Placement="Right" Content="Right" />
-      <Button theme:Icon.Data="{icons:Save}" theme:Icon.Placement="Bottom" Content="Bottom" />
-      <Button Content="Default" />
-      <Button theme:Preview.State="Hover" Content="Hover" />
-      <Button theme:Preview.State="Pressed" Content="Pressed" />
-      <Button theme:Preview.State="Focused" Content="Focused" />
-      <Button Content="Disabled" IsEnabled="False" />
-      <Button Content="Error">
-        <DataValidationErrors.Error>
-          <sys:Exception>
-            <x:Arguments>
-              <x:String>Error</x:String>
-            </x:Arguments>
-          </sys:Exception>
-        </DataValidationErrors.Error>
-      </Button>
-    </StackPanel>
-  </DataTemplate>
+  <Preview Spacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
+    <Preview.Styles>
+      <Style Selector="Button">
+        <Properties HorizontalAlignment="string(Stretch)" />
+      </Style>
+    </Preview.Styles>
+    <Button Content="string(Text)" />
+    <Button Icon.Data="Icon(string(Save))" />
+    <Button Icon.Data="Icon(string(Save))" Content="string(Icon and text)" />
+    <Button Icon.Data="Icon(string(Save))" Icon.Placement="string(Top)" Content="string(Top)" />
+    <Button Icon.Data="Icon(string(Save))" Icon.Placement="string(Right)" Content="string(Right)" />
+    <Button Icon.Data="Icon(string(Save))" Icon.Placement="string(Bottom)" Content="string(Bottom)" />
+    <Button Content="string(Default)" />
+    <Button Preview.State="Hover" Content="string(Hover)" />
+    <Button Preview.State="Pressed" Content="string(Pressed)" />
+    <Button Preview.State="Focused" Content="string(Focused)" />
+    <Button Content="string(Disabled)" IsEnabled="False" />
+    <Button Content="string(Error)">
+      <DataValidationErrors.Error>
+        <sys:Exception>
+          <x:Arguments>
+            <x:String>Error</x:String>
+          </x:Arguments>
+        </sys:Exception>
+      </DataValidationErrors.Error>
+    </Button>
+  </Preview>
 
-  <Design.PreviewWith>
-    <Border>
-      <Border.Styles>
-        <default:DefaultTheme />
-      </Border.Styles>
+  <Properties Background="Color.BackgroundDefault"
+              Foreground="Color.TextDefault"
+              BorderBrush="Color.BorderDefault"
+              BorderThickness="Size.ThicknessSm"
+              CornerRadius="Size.RadiusSm"
+              Padding="Size.ButtonPadding"
+              HorizontalAlignment="@StandardAlignmentHorizontal"
+              VerticalAlignment="@StandardAlignmentVertical"
+              HorizontalContentAlignment="@ButtonAlignmentHorizontal"
+              VerticalContentAlignment="@ButtonAlignmentVertical"
+              ClipToBounds="@ControlClipToBounds" />
 
-      <controls:LightDarkPreview Title="Button" ContentTemplate="{StaticResource ButtonPreview}" />
+  <Properties RenderTransform="string(none)" />
+  <Property Name="Transitions">
+    <Transitions>
+      <TransformOperationsTransition Property="RenderTransform" Duration="@AnimationFastMs" />
+    </Transitions>
+  </Property>
 
-    </Border>
-  </Design.PreviewWith>
+  <Template>
+    <States>
+      <!-- Hover state: opaque ramp stage, not an overlay — translucency would erase the fill -->
+      <Hover Background="Color.HoverBackgroundDefault"
+             Foreground="Color.HoverTextDefault"
+             RenderTransform="Scale(Size.HoverScale)"
+             ZIndex="Size.HoverZIndex" />
 
-  <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+      <Pressed RenderTransform="Scale(Size.PressedScale)"
+               Background="Color.PressedBackgroundDefault" />
 
-    <Setter Property="Background" Value="{color:BackgroundDefault}" />
-    <Setter Property="Foreground" Value="{color:TextDefault}" />
-    <Setter Property="BorderBrush" Value="{color:BorderDefault}" />
-    <Setter Property="BorderThickness" Value="{size:ThicknessSm}" />
-    <Setter Property="CornerRadius" Value="{size:RadiusSm}" />
-    <Setter Property="Padding" Value="{size:ButtonPadding}" />
-    <Setter Property="HorizontalAlignment" Value="{theme:StandardAlignmentHorizontal}" />
-    <Setter Property="VerticalAlignment" Value="{theme:StandardAlignmentVertical}" />
-    <Setter Property="HorizontalContentAlignment" Value="{theme:ButtonAlignmentHorizontal}" />
-    <Setter Property="VerticalContentAlignment" Value="{theme:ButtonAlignmentVertical}" />
-    <Setter Property="ClipToBounds" Value="{theme:ControlClipToBounds}" />
+      <Disabled Opacity="Size.DisabledOpacity" />
 
-    <Setter Property="RenderTransform" Value="none" />
-    <Setter Property="Transitions">
-      <Transitions>
-        <TransformOperationsTransition Property="RenderTransform" Duration="{theme:AnimationFastMs}" />
-      </Transitions>
-    </Setter>
+      <!-- Focus state. -->
+      <Focused Element="PART_Border" BorderBrush="Color.AccentFocusBorder"
+               BorderThickness="Size.ThicknessSm" />
 
-    <Setter Property="Template">
-      <ControlTemplate>
-        <!-- Validation error message under the face while the value is invalid -->
-        <DataValidationErrors>
-          <Border x:Name="PART_Border"
-                  Background="{TemplateBinding Background}"
-                  BorderBrush="{TemplateBinding BorderBrush}"
-                  BorderThickness="{TemplateBinding BorderThickness}"
-                  CornerRadius="{TemplateBinding CornerRadius}"
-                  Padding="{TemplateBinding Padding}">
-            <!-- Content area, overlaying the strut and the icon layout -->
-            <Panel>
-              <!-- Strut: one empty text line, at least a text button's height -->
-              <TextBlock x:Name="PART_Strut" />
+      <!-- Error state: an error is always the Error hue, so a pinned seed is right here -->
+      <Error BorderBrush="Color.AccentErrorBrush" />
+    </States>
 
-              <!-- Fills only with a label: without one, DockPanel drops the icon's trailing gap -->
-              <DockPanel x:Name="PART_IconLayout"
-                         LastChildFill="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}"
-                         HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                         VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
-                <PathIcon x:Name="PART_Icon"
-                          DockPanel.Dock="{TemplateBinding (theme:Icon.Placement)}"
-                          Data="{TemplateBinding (theme:Icon.Data)}"
-                          IsVisible="{TemplateBinding (theme:Icon.Data), Converter={x:Static ObjectConverters.IsNotNull}}"
-                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+    <!-- Validation error message under the face while the value is invalid -->
+    <DataValidationErrors>
+      <Border Name="PART_Border"
+              Background="Template.Background"
+              BorderBrush="Template.BorderBrush"
+              BorderThickness="Template.BorderThickness"
+              CornerRadius="Template.CornerRadius"
+              Padding="Template.Padding">
+        <!-- Content area, overlaying the strut and the icon layout -->
+        <Panel>
+          <!-- Strut: one empty text line, at least a text button's height -->
+          <TextBlock Name="PART_Strut" />
 
-                <ContentPresenter x:Name="PART_ContentPresenter"
-                                  IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                  Content="{TemplateBinding Content}"
-                                  ContentTemplate="{TemplateBinding ContentTemplate}"
-                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
-              </DockPanel>
-            </Panel>
-          </Border>
-        </DataValidationErrors>
-      </ControlTemplate>
-    </Setter>
+          <!-- Fills only with a label: without one, DockPanel drops the icon's trailing gap -->
+          <DockPanel Name="PART_IconLayout"
+                     LastChildFill="Has(Content)"
+                     HorizontalAlignment="Template.HorizontalContentAlignment"
+                     VerticalAlignment="Template.VerticalContentAlignment">
+            <Styles>
+              <!-- Icon gap: the padding on the icon's side -->
+              <Properties HorizontalSpacing="Parent.Padding.Left"
+                          VerticalSpacing="Parent.Padding.Top" />
+              <When Icon.Placement="Right">
+                <Properties HorizontalSpacing="Parent.Padding.Right" />
+              </When>
+              <When Icon.Placement="Bottom">
+                <Properties VerticalSpacing="Parent.Padding.Bottom" />
+              </When>
+            </Styles>
 
-    <Style Selector="^ /template/ ContentPresenter">
-      <Setter Property="RecognizesAccessKey" Value="True" />
-    </Style>
+            <PathIcon Name="PART_Icon"
+                      DockPanel.Dock="Template.Icon.Placement"
+                      Data="Template.Icon.Data"
+                      IsVisible="Has(Icon.Data)"
+                      HorizontalAlignment="Template.HorizontalContentAlignment"
+                      VerticalAlignment="Template.VerticalContentAlignment" />
 
-    <!-- Icon gap: the padding on the icon's side -->
-    <Style Selector="^ /template/ DockPanel#PART_IconLayout">
-      <Setter Property="HorizontalSpacing" Value="{Binding Padding.Left, RelativeSource={RelativeSource TemplatedParent}}" />
-      <Setter Property="VerticalSpacing" Value="{Binding Padding.Top, RelativeSource={RelativeSource TemplatedParent}}" />
-    </Style>
-    <Style Selector="^[(theme|Icon.Placement)=Right] /template/ DockPanel#PART_IconLayout">
-      <Setter Property="HorizontalSpacing" Value="{Binding Padding.Right, RelativeSource={RelativeSource TemplatedParent}}" />
-    </Style>
-    <Style Selector="^[(theme|Icon.Placement)=Bottom] /template/ DockPanel#PART_IconLayout">
-      <Setter Property="VerticalSpacing" Value="{Binding Padding.Bottom, RelativeSource={RelativeSource TemplatedParent}}" />
-    </Style>
-
-    <!-- Hover state: opaque ramp stage, not an overlay — translucency would erase the fill -->
-    <Style Selector="^:pointerover, ^[(theme|Preview.State)=Hover]">
-      <Setter Property="Background" Value="{color:HoverBackgroundDefault}" />
-      <Setter Property="Foreground" Value="{color:HoverTextDefault}" />
-      <Setter Property="RenderTransform" Value="{theme:TransformScale {size:HoverScale}}" />
-      <Setter Property="ZIndex" Value="{size:HoverZIndex}" />
-    </Style>
-
-    <Style Selector="^:pressed, ^[(theme|Preview.State)=Pressed]">
-      <Setter Property="RenderTransform" Value="{theme:TransformScale {size:PressedScale}}" />
-      <Setter Property="Background" Value="{color:PressedBackgroundDefault}" />
-    </Style>
-    
-    <Style Selector="^:disabled">
-      <Setter Property="Opacity" Value="{size:DisabledOpacity}" />
-    </Style>
-
-    <!-- Focus state. -->
-    <Style Selector="^:focus-visible /template/ Border#PART_Border, ^[(theme|Preview.State)=Focused] /template/ Border#PART_Border">
-      <Setter Property="BorderBrush" Value="{color:AccentFocusBorder}" />
-      <Setter Property="BorderThickness" Value="{size:ThicknessSm}" />
-    </Style>
-
-    <!-- Error state: an error is always the Error hue, so a pinned seed is right here -->
-    <Style Selector="^:error">
-      <Setter Property="BorderBrush" Value="{color:AccentErrorBrush}" />
-    </Style>
-
-  </ControlTheme>
-</ResourceDictionary>
+            <ContentPresenter Name="PART_ContentPresenter"
+                              IsVisible="Has(Content)"
+                              Content="Template.Content"
+                              ContentTemplate="Template.ContentTemplate"
+                              HorizontalContentAlignment="Template.HorizontalContentAlignment"
+                              VerticalContentAlignment="Template.VerticalContentAlignment">
+              <Skin.Styles>
+                <Properties RecognizesAccessKey="True" />
+              </Skin.Styles>
+            </ContentPresenter>
+          </DockPanel>
+        </Panel>
+      </Border>
+    </DataValidationErrors>
+  </Template>
+</Skin>

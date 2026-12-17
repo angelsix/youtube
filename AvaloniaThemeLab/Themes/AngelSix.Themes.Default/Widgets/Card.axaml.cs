@@ -1,24 +1,38 @@
-using Avalonia;
+using AngelSix.ThemeEngine;
 using Avalonia.Controls;
 using Avalonia.Metadata;
 
 namespace AngelSix.Themes.Default;
 
+[UiSnippet(Template = """
+    <ui:Card>
+        <ui:Card.Header>
+            <ui:HeadingBlock Eyebrow="$Eyebrow$" Title="$Title$" Description="$Description$" />
+        </ui:Card.Header>
+        $end$
+        <ui:Card.Footer>
+            <Button Content="$Action$" />
+        </ui:Card.Footer>
+    </ui:Card>
+    """)]
 public partial class Card : UserControl
 {
-    public static readonly StyledProperty<object?> HeaderProperty =
-        AvaloniaProperty.Register<Card, object?>(nameof(Header), null);
+    #region Properties
 
-    public static readonly StyledProperty<object?> FooterProperty =
-        AvaloniaProperty.Register<Card, object?>(nameof(Footer), null);
+    [Styled]
+    public partial object? Header { get; set; }
 
-    public static readonly StyledProperty<object?> BodyProperty =
-        AvaloniaProperty.Register<Card, object?>(nameof(Body), null);
+    [Styled]
+    public partial object? Footer { get; set; }
 
-    public object? Header { get => GetValue(HeaderProperty); set => SetValue(HeaderProperty, value); }
-    public object? Footer { get => GetValue(FooterProperty); set => SetValue(FooterProperty, value); }
-    [Content]
-    public object? Body { get => GetValue(BodyProperty); set => SetValue(BodyProperty, value); }
+    [Styled, Content]
+    public partial object? Body { get; set; }
+
+    #endregion Properties
+
+    #region Constructors
 
     public Card() => InitializeComponent();
+
+    #endregion Constructors
 }

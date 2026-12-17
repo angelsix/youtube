@@ -9,6 +9,10 @@ public enum CardKind { Standard, Raised, Inset, Window }
 /// <summary>Shared surfaces for chapters and examples.</summary>
 public sealed partial class CardSurface
 {
+    #region Properties
+
     [Attached<Border>]
     public static readonly AttachedProperty<CardKind> KindProperty;
+
+    #endregion Properties
 }

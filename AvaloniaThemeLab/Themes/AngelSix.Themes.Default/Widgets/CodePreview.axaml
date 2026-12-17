@@ -1,22 +1,23 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:def="using:AngelSix.Themes.Default"
-             xmlns:size="using:AngelSix.ThemeEngine.Sizes"
-             xmlns:theme="using:AngelSix.ThemeEngine.Generated"
-             xmlns:color="using:AngelSix.ThemeEngine.Colors"
-             x:Name="Root"
-             x:Class="AngelSix.Themes.Default.CodePreview">
+<Widget BindingFirst="true">
+    <!-- Designer values leave the caller's data context and runtime properties untouched. -->
+    <Design.DesignStyle>
+        <Style Selector="CodePreview">
+            <Properties Margin="Edges(Size.SpacingXxl)"
+                        Language="string(C#)"
+                        Code="string(var count = 42;)" />
+        </Style>
+    </Design.DesignStyle>
     <!-- A selectable code block keeps the original string for copying. -->
-    <Border BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:ThicknessSm}" CornerRadius="{size:RadiusSm}">
+    <Border BorderBrush="Color.PageRuleBrush" BorderThickness="Size.ThicknessSm" CornerRadius="Size.RadiusSm">
         <StackPanel>
-            <Border Background="{color:PreviewHeaderBrush}" Padding="{size:ButtonPadding}">
-                <TextBlock Text="{Binding #Root.Language}" FontWeight="{theme:FontWeightBold}" FontSize="{size:FontSizeSm}" Foreground="{color:BodyInkBrush}" />
+            <Border Background="Color.PreviewHeaderBrush" Padding="Size.ButtonPadding">
+                <TextBlock Text="{Binding $parent[CodePreview].Language}" FontWeight="@FontWeightBold" FontSize="Size.FontSizeSm" Foreground="Color.BodyInkBrush" />
             </Border>
-            <Border Background="{color:SurfaceDefaultBrush}" Padding="{size:CardPadding}">
-                <def:SyntaxHighlighter Text="{Binding #Root.Code}" Language="{Binding #Root.Language}" Palette="{theme:Syntax}"
-                                       FontFamily="{theme:CodeFont}" FontSize="{size:FontSizeMd}" TextWrapping="Wrap"
-                                       Foreground="{color:TitleInkBrush}" LineHeight="{size:FontSizeXl}" HorizontalAlignment="Stretch" />
+            <Border Background="Color.SurfaceDefaultBrush" Padding="Size.CardPadding">
+                <SyntaxHighlighter Text="{Binding $parent[CodePreview].Code}" Language="{Binding $parent[CodePreview].Language}" Palette="@Syntax"
+                                       FontFamily="@CodeFont" FontSize="Size.FontSizeMd" TextWrapping="string(Wrap)"
+                                       Foreground="Color.TitleInkBrush" LineHeight="Size.FontSizeXl" HorizontalAlignment="string(Stretch)" />
             </Border>
         </StackPanel>
     </Border>
-</UserControl>
+</Widget>

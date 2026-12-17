@@ -1,0 +1,75 @@
+<Styles BindingFirst="true">
+    <!-- Design preview: the same examples in each palette. -->
+    <Styles.Resources>
+        <DataTemplate x:Key="ButtonFacePreview">
+            <StackPanel Spacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
+                <Button ButtonFace.Kind="string(Primary)" Content="string(Primary)" />
+                <Button ButtonFace.Kind="string(Secondary)" Content="string(Secondary)" />
+                <Button ButtonFace.Kind="string(Round)" Icon.Data="Icons.Contrast" />
+                <Button ButtonFace.Kind="string(Bare)" Content="string(Bare)" />
+                <Button ButtonFace.Kind="string(Navigation)" Content="string(Navigation)" />
+                <Button ButtonFace.Kind="string(Current)" Content="string(Current)" />
+            </StackPanel>
+        </DataTemplate>
+    </Styles.Resources>
+
+    <Design.PreviewWith>
+        <Border>
+            <Border.Styles>
+                <DefaultTheme />
+            </Border.Styles>
+            <controls:LightDarkPreview Title="string(ButtonFace)" ContentTemplate="Resource(ButtonFacePreview)" />
+        </Border>
+    </Design.PreviewWith>
+
+    <!-- Every button in an action row has the same height. -->
+    <Style Selector="Button[(ButtonFace.Kind)=Round], Button[(ButtonFace.Kind)=Navigation], Button[(ButtonFace.Kind)=Current], Button[(ButtonFace.Kind)=Primary], Button[(ButtonFace.Kind)=Secondary]">
+        <Properties Height="Size.ActionHeight"
+                    FontWeight="@FontWeightBold"
+                    Foreground="Color.TitleInkBrush"
+                    BorderBrush="Color.ButtonLineBrush"
+                    Background="Color.CardFillBrush" />
+    </Style>
+    <!-- The diameter and radius share a source even when the theme has square corners. -->
+    <Style Selector="Button[(ButtonFace.Kind)=Round]">
+        <Properties Width="Size.ActionHeight"
+                    CornerRadius="Size.RoundActionRadius"
+                    Padding="Size.Edges"
+                    Background="Color.HeaderFillBrush"
+                    Foreground="Color.BodyInkBrush" />
+    </Style>
+    <Style Selector="Button[(ButtonFace.Kind)=Primary]">
+        <Properties Background="Color.BannerFillBrush"
+                    BorderBrush="Color.BannerFillBrush"
+                    Foreground="Color.BannerInkBrush" />
+    </Style>
+    <!-- A pressed paper button loses its shadow. -->
+    <Style Selector="Button[(ButtonFace.Kind)=Secondary]:not(:pressed) /template/ Border#PART_Border,
+                     Button[(ButtonFace.Kind)=Primary]:not(:pressed) /template/ Border#PART_Border">
+        <Properties BoxShadow="@ActionShadow" />
+    </Style>
+    <Style Selector="Button[(ButtonFace.Kind)=Navigation], Button[(ButtonFace.Kind)=Current]">
+        <Properties Background="string(Transparent)"
+                    BorderThickness="Size.Edges"
+                    Padding="Edges(Size.SpacingLg)" />
+    </Style>
+    <Style Selector="Button[(ButtonFace.Kind)=Current]">
+        <Properties Foreground="Color.HeadingInkBrush" />
+    </Style>
+    <!-- A floating icon or wordmark keeps the inherited pointer scale. -->
+    <Style Selector="Button[(ButtonFace.Kind)=Bare]">
+        <Properties Background="string(Transparent)"
+                    BorderBrush="string(Transparent)"
+                    BorderThickness="Size.Edges"
+                    Padding="Edges(Size.SpacingLg)"
+                    Foreground="Color.BodyInkBrush" />
+    </Style>
+    <Style Selector="Button[(ButtonFace.Kind)=Navigation], Button[(ButtonFace.Kind)=Current]">
+        <Property Name="Transitions">
+            <Transitions>
+                <BrushTransition Property="Foreground" Duration="@AnimationNormalMs" />
+                <TransformOperationsTransition Property="RenderTransform" Duration="@AnimationFastMs" />
+            </Transitions>
+        </Property>
+    </Style>
+</Styles>

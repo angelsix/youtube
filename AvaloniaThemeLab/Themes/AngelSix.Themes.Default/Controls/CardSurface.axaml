@@ -1,0 +1,73 @@
+<Styles BindingFirst="true">
+    <!-- Design preview: the same examples in each palette. -->
+    <Styles.Resources>
+        <DataTemplate x:Key="CardSurfacePreview">
+            <StackPanel Spacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
+                <Border CardSurface.Kind="string(Raised)" Padding="Size.CardPadding">
+                    <TextBlock Text="string(Raised card)" Foreground="Color.TitleInkBrush" />
+                </Border>
+                <Border CardSurface.Kind="string(Inset)">
+                    <TextBlock Text="string(Inset panel)" Foreground="Color.BannerInkBrush" />
+                </Border>
+                <Border CardSurface.Kind="string(Window)" Padding="Size.CardPadding">
+                    <TextBlock Text="string(Preview window)" Foreground="Color.TitleInkBrush" />
+                </Border>
+            </StackPanel>
+        </DataTemplate>
+    </Styles.Resources>
+
+    <Design.PreviewWith>
+        <Border>
+            <Border.Styles>
+                <DefaultTheme />
+            </Border.Styles>
+            <controls:LightDarkPreview Title="string(CardSurface)" ContentTemplate="Resource(CardSurfacePreview)" />
+        </Border>
+    </Design.PreviewWith>
+
+    <!-- Both chapter and gallery cards use the same edges, shadows and hover feedback. -->
+    <Style Selector="Border[(CardSurface.Kind)=Raised], Border[(CardSurface.Kind)=Inset]">
+        <Properties BorderThickness="Size.ThicknessSm"
+                    BorderBrush="Color.PageRuleBrush" />
+        <Property Name="Transitions">
+            <Transitions>
+                <BoxShadowsTransition Property="BoxShadow" Duration="@AnimationNormalMs" />
+                <BrushTransition Property="BorderBrush" Duration="@AnimationNormalMs" />
+                <BrushTransition Property="Background" Duration="@AnimationNormalMs" />
+            </Transitions>
+        </Property>
+    </Style>
+    <Style Selector="Border[(CardSurface.Kind)=Raised]">
+        <Properties Background="Color.CardFillBrush"
+                    BoxShadow="@PanelShadow" />
+    </Style>
+    <Style Selector="Border[(CardSurface.Kind)=Raised]:pointerover">
+        <Properties BoxShadow="@HoverPanelShadow"
+                    BorderBrush="Color.ButtonLineBrush" />
+    </Style>
+    <Style Selector="Border[(CardSurface.Kind)=Inset]">
+        <Properties Background="Color.BannerPanelBrush"
+                    Padding="Size.CardPadding" />
+    </Style>
+    <Style Selector="Border[(CardSurface.Kind)=Inset]:pointerover">
+        <Properties Background="Color.BannerHoverBrush" />
+    </Style>
+    <!-- The inset and header respond together across the entire preview. -->
+    <Style Selector="Border[(CardSurface.Kind)=Window]">
+        <Properties BorderThickness="Size.ThicknessSm"
+                    BorderBrush="Color.PageRuleBrush"
+                    Background="Color.PreviewHeaderBrush" />
+        <Property Name="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="@AnimationNormalMs" />
+                <BrushTransition Property="BorderBrush" Duration="@AnimationNormalMs" />
+                <BoxShadowsTransition Property="BoxShadow" Duration="@AnimationNormalMs" />
+            </Transitions>
+        </Property>
+    </Style>
+    <Style Selector="Border[(CardSurface.Kind)=Window]:pointerover">
+        <Properties BorderBrush="Color.ButtonLineBrush"
+                    Background="Color.PreviewHeaderHoverBrush"
+                    BoxShadow="@PreviewEdge" />
+    </Style>
+</Styles>

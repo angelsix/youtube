@@ -8,16 +8,26 @@ namespace AngelSix.Themes.Default;
 /// <summary>Observes the host without taking input from its children. Requests frames only while motion remains.</summary>
 public abstract class InteractiveLayer(TimeProvider clock) : IllustratedLayer
 {
+    #region Fields
+
     private Control? _host;
     private Action<TimeSpan>? _frame;
     private bool _pending;
     private long _lastFrame;
+
+    #endregion Fields
+
+    #region Properties
 
     public TimeProvider TimeSource { get; set; } = clock;
 
     protected bool Animating { get; private set; }
 
     private bool Active => IsEffectivelyVisible && IsEffectivelyEnabled && Opacity > 0;
+
+    #endregion Properties
+
+    #region Methods
 
     protected sealed override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -119,4 +129,6 @@ public abstract class InteractiveLayer(TimeProvider clock) : IllustratedLayer
         if (Animating)
             Animate();
     }
+
+    #endregion Methods
 }

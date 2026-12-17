@@ -1,22 +1,26 @@
-using Avalonia;
+using AngelSix.ThemeEngine;
 using Avalonia.Controls;
 
 namespace AngelSix.Themes.Default;
 
 public partial class HeadingBlock : UserControl
 {
-    public static readonly StyledProperty<string> EyebrowProperty =
-        AvaloniaProperty.Register<HeadingBlock, string>(nameof(Eyebrow), "");
+    #region Properties
 
-    public static readonly StyledProperty<string> TitleProperty =
-        AvaloniaProperty.Register<HeadingBlock, string>(nameof(Title), "");
+    [Styled(Default = "")]
+    public partial string Eyebrow { get; set; }
 
-    public static readonly StyledProperty<string> DescriptionProperty =
-        AvaloniaProperty.Register<HeadingBlock, string>(nameof(Description), "");
+    [Styled(Default = "")]
+    public partial string Title { get; set; }
 
-    public string Eyebrow { get => GetValue(EyebrowProperty); set => SetValue(EyebrowProperty, value); }
-    public string Title { get => GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
-    public string Description { get => GetValue(DescriptionProperty); set => SetValue(DescriptionProperty, value); }
+    [Styled(Default = "")]
+    public partial string Description { get; set; }
+
+    #endregion Properties
+
+    #region Constructors
 
     public HeadingBlock() => InitializeComponent();
+
+    #endregion Constructors
 }

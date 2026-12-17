@@ -1,29 +1,22 @@
-<ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:controls="using:AngelSix.ThemeEngine.Controls"
-                    xmlns:theme="using:AngelSix.ThemeEngine.Generated"
-                    xmlns:color="using:AngelSix.ThemeEngine.Colors"
-                    xmlns:size="using:AngelSix.ThemeEngine.Sizes"
-                    xmlns:icons="using:AngelSix.ThemeEngine.Icons"
-                    xmlns:default="using:AngelSix.Themes.Default">
+<ResourceDictionary BindingFirst="true">
   <!-- Design preview: pip states from live selection/disabled properties. -->
   <DataTemplate x:Key="PipsPagerPreview">
-    <StackPanel Orientation="Vertical" Spacing="{size:SpacingXl}">
+    <StackPanel Orientation="string(Vertical)" Spacing="Size.SpacingXl">
       <PipsPager NumberOfPages="5" SelectedPageIndex="2" />
       <PipsPager NumberOfPages="5" SelectedPageIndex="0" />
       <PipsPager NumberOfPages="5" SelectedPageIndex="4" />
       <PipsPager NumberOfPages="5" SelectedPageIndex="2" IsEnabled="False" />
-      <PipsPager NumberOfPages="5" SelectedPageIndex="2" Orientation="Vertical" />
+      <PipsPager NumberOfPages="5" SelectedPageIndex="2" Orientation="string(Vertical)" />
       <!-- Chevrons are hidden by default; shown here mid-range, faded out at the first/last page -->
-      <StackPanel Orientation="Vertical" Spacing="{size:SpacingXl}">
+      <StackPanel Orientation="string(Vertical)" Spacing="Size.SpacingXl">
         <PipsPager NumberOfPages="5" SelectedPageIndex="2" IsPreviousButtonVisible="True" IsNextButtonVisible="True" />
         <PipsPager NumberOfPages="5" SelectedPageIndex="0" IsPreviousButtonVisible="True" IsNextButtonVisible="True" />
         <PipsPager NumberOfPages="5" SelectedPageIndex="4" IsPreviousButtonVisible="True" IsNextButtonVisible="True" />
       </StackPanel>
       <!-- The arrows' half-strength grow and press, pinned so both states show without a pointer -->
-      <StackPanel Orientation="Horizontal" Spacing="{size:SpacingXl}">
-        <PipsPager NumberOfPages="5" SelectedPageIndex="2" theme:Preview.State="Hover" />
-        <PipsPager NumberOfPages="5" SelectedPageIndex="2" theme:Preview.State="Pressed" />
+      <StackPanel Orientation="string(Horizontal)" Spacing="Size.SpacingXl">
+        <PipsPager NumberOfPages="5" SelectedPageIndex="2" Preview.State="Hover" />
+        <PipsPager NumberOfPages="5" SelectedPageIndex="2" Preview.State="Pressed" />
       </StackPanel>
     </StackPanel>
   </DataTemplate>
@@ -31,305 +24,300 @@
   <Design.PreviewWith>
     <Border>
       <Border.Styles>
-        <default:DefaultTheme />
+        <DefaultTheme />
       </Border.Styles>
 
-      <controls:LightDarkPreview Title="PipsPager" Orientation="Vertical" ContentTemplate="{StaticResource PipsPagerPreview}" />
+      <controls:LightDarkPreview Title="string(PipsPager)" Orientation="string(Vertical)" ContentTemplate="Resource(PipsPagerPreview)" />
 
     </Border>
   </Design.PreviewWith>
 
-  <ControlTheme x:Key="PipsPagerNavigationButtonTheme" TargetType="Button">
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="Foreground" Value="{color:DimTextDefault}" />
-    <Setter Property="BorderBrush" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="{size:ThicknessSm}" />
-    <Setter Property="ClipToBounds" Value="{theme:ControlClipToBounds}" />
+  <Skin Target="Button" Key="PipsPagerNavigationButtonTheme">
+    <Properties Background="string(Transparent)"
+                Foreground="Color.DimTextDefault"
+                BorderBrush="string(Transparent)"
+                BorderThickness="Size.ThicknessSm"
+                ClipToBounds="@ControlClipToBounds" />
     <!-- Square hit target: a control face, so it follows control height (24 at the default scale) -->
-    <Setter Property="MinWidth" Value="{size:Scaled {size:ControlHeightSm}, 0.75}" />
-    <Setter Property="MinHeight" Value="{size:Scaled {size:ControlHeightSm}, 0.75}" />
-    <Setter Property="Padding" Value="0" />
+    <Properties MinWidth="Scaled(Size.ControlHeightSm, 0.75)"
+                MinHeight="Scaled(Size.ControlHeightSm, 0.75)"
+                Padding="0" />
     <!-- The glyph sits dead centre in the button, so the arrows read symmetrically around the pip strip -->
-    <Setter Property="HorizontalContentAlignment" Value="{theme:ButtonAlignmentHorizontal}" />
-    <Setter Property="VerticalContentAlignment" Value="{theme:ButtonAlignmentVertical}" />
-    <Setter Property="CornerRadius" Value="{size:RadiusSm}" />
+    <Properties HorizontalContentAlignment="@ButtonAlignmentHorizontal"
+                VerticalContentAlignment="@ButtonAlignmentVertical"
+                CornerRadius="Size.RadiusSm" />
 
-    <Setter Property="RenderTransform" Value="none" />
-    <Setter Property="Transitions">
+    <Properties RenderTransform="string(none)" />
+    <Property Name="Transitions">
       <Transitions>
-        <TransformOperationsTransition Property="RenderTransform" Duration="{theme:AnimationFastMs}" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="@AnimationFastMs" />
       </Transitions>
-    </Setter>
+    </Property>
 
-    <Setter Property="Template">
-      <ControlTemplate>
-        <ContentPresenter Name="PART_ContentPresenter"
-                          Background="{TemplateBinding Background}"
-                          BorderBrush="{TemplateBinding BorderBrush}"
-                          BorderThickness="{TemplateBinding BorderThickness}"
-                          CornerRadius="{TemplateBinding CornerRadius}"
-                          Content="{TemplateBinding Content}"
-                          ContentTemplate="{TemplateBinding ContentTemplate}"
-                          Padding="{TemplateBinding Padding}"
-                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
-      </ControlTemplate>
-    </Setter>
+    <Template>
+      <ContentPresenter Name="PART_ContentPresenter"
+                        Background="Template.Background"
+                        BorderBrush="Template.BorderBrush"
+                        BorderThickness="Template.BorderThickness"
+                        CornerRadius="Template.CornerRadius"
+                        Content="Template.Content"
+                        ContentTemplate="Template.ContentTemplate"
+                        Padding="Template.Padding"
+                        HorizontalContentAlignment="Template.HorizontalContentAlignment"
+                        VerticalContentAlignment="Template.VerticalContentAlignment" />
 
-    <!-- Hover state: a half-strength grow, like HyperlinkButton's -->
-    <Style Selector="^:pointerover, ^[(theme|Preview.State)=Hover]">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="RenderTransform" Value="{theme:TransformScale {size:HoverScale}, 0.97664}" />
-      <Setter Property="ZIndex" Value="{size:HoverZIndex}" />
-    </Style>
+      <States>
+        <!-- Hover state: a half-strength grow, like HyperlinkButton's -->
+        <Hover Background="string(Transparent)"
+               BorderBrush="string(Transparent)"
+               RenderTransform="Scale(Size.HoverScale, 0.97664)"
+               ZIndex="Size.HoverZIndex" />
 
-    <!-- Pressed state: a half-strength shrink, like HyperlinkButton's -->
-    <Style Selector="^:pressed, ^[(theme|Preview.State)=Pressed]">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="RenderTransform" Value="{theme:TransformScale {size:PressedScale}, 1.01}" />
-    </Style>
+        <!-- Pressed state: a half-strength shrink, like HyperlinkButton's -->
+        <Pressed Background="string(Transparent)"
+                 BorderBrush="string(Transparent)"
+                 RenderTransform="Scale(Size.PressedScale, 1.01)" />
 
-    <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="Foreground" Value="{color:DimTextDefault}" />
-    </Style>
-  </ControlTheme>
+        <Disabled Element="PART_ContentPresenter" Background="string(Transparent)"
+                                                  BorderBrush="string(Transparent)"
+                                                  Foreground="Color.DimTextDefault" />
+      </States>
+    </Template>
+  </Skin>
 
-  <ControlTheme x:Key="PipsPagerPreviousButtonTheme" TargetType="Button" BasedOn="{StaticResource PipsPagerNavigationButtonTheme}" />
+  <Skin Target="Button" Key="PipsPagerPreviousButtonTheme" BasedOn="Resource(PipsPagerNavigationButtonTheme)" />
 
-  <ControlTheme x:Key="PipsPagerNextButtonTheme" TargetType="Button" BasedOn="{StaticResource PipsPagerNavigationButtonTheme}" />
+  <Skin Target="Button" Key="PipsPagerNextButtonTheme" BasedOn="Resource(PipsPagerNavigationButtonTheme)" />
 
-  <ControlTheme x:Key="PipsPagerItemTheme" TargetType="ListBoxItem">
+  <Skin Target="ListBoxItem" Key="PipsPagerItemTheme">
     <!-- One square pip-cell footprint on both axes, so the centre-to-centre pitch is the same in a row and a column. -->
-    <Setter Property="Width" Value="{size:Scaled {size:IconSizeMd}, 0.5}" />
-    <Setter Property="Height" Value="{size:Scaled {size:IconSizeMd}, 0.5}" />
-    <Setter Property="Padding" Value="0" />
-    <Setter Property="Margin" Value="0" />
-    <Setter Property="MinWidth" Value="{size:Scaled {size:ControlHeightSm}, 0.75}" />
-    <Setter Property="MinHeight" Value="{size:Scaled {size:ControlHeightSm}, 0.75}" />
-    <Setter Property="ClipToBounds" Value="False" />
-    <Setter Property="VerticalAlignment" Value="{theme:StandardAlignmentVertical}" />
+    <Properties Width="Scaled(Size.IconSizeMd, 0.5)"
+                Height="Scaled(Size.IconSizeMd, 0.5)"
+                Padding="0"
+                Margin="0"
+                MinWidth="Scaled(Size.ControlHeightSm, 0.75)"
+                MinHeight="Scaled(Size.ControlHeightSm, 0.75)"
+                ClipToBounds="False"
+                VerticalAlignment="@StandardAlignmentVertical" />
 
-    <Setter Property="Template">
-      <ControlTemplate>
-        <!-- Layout root stacking the pip over its backing -->
-        <Grid Background="Transparent">
-          <Ellipse Name="PipBackground"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center"
-                   Fill="Transparent"
-                   Stroke="Transparent"
-                   StrokeThickness="{size:ThicknessSmDouble}" />
-          <Ellipse Name="Pip"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center" />
-        </Grid>
-      </ControlTemplate>
-    </Setter>
+    <Template>
+      <!-- Layout root stacking the pip over its backing -->
+      <Grid Background="string(Transparent)">
+        <Ellipse Name="PipBackground"
+                 HorizontalAlignment="string(Center)"
+                 VerticalAlignment="string(Center)"
+                 Fill="string(Transparent)"
+                 Stroke="string(Transparent)"
+                 StrokeThickness="Size.ThicknessSmDouble" />
+        <Ellipse Name="Pip"
+                 HorizontalAlignment="string(Center)"
+                 VerticalAlignment="string(Center)" />
+      </Grid>
 
-    <Style Selector="^ /template/ Ellipse#PipBackground">
-      <Setter Property="Width" Value="{size:IconSizeMd}" />
-      <Setter Property="Height" Value="{size:IconSizeMd}" />
-      <Setter Property="Transitions">
-        <Transitions>
-          <BrushTransition Property="Fill" Duration="{theme:AnimationNormalMs}" />
-          <BrushTransition Property="Stroke" Duration="{theme:AnimationNormalMs}" />
-        </Transitions>
-      </Setter>
-    </Style>
-    <Style Selector="^ /template/ Ellipse#Pip">
-      <Setter Property="Width" Value="{size:Scaled {size:IconSizeMd}, 0.25}" />
-      <Setter Property="Height" Value="{size:Scaled {size:IconSizeMd}, 0.25}" />
-      <Setter Property="Fill" Value="{color:AccentBrush Light1}" />
-      <Setter Property="Transitions">
-        <Transitions>
-          <DoubleTransition Property="Width" Duration="{theme:AnimationNormalMs}" />
-          <DoubleTransition Property="Height" Duration="{theme:AnimationNormalMs}" />
-          <BrushTransition Property="Fill" Duration="{theme:AnimationNormalMs}" />
-        </Transitions>
-      </Setter>
-    </Style>
+      <Skin.Styles>
+        <Style Element="PipBackground">
+          <Properties Width="Size.IconSizeMd"
+                      Height="Size.IconSizeMd" />
+          <Property Name="Transitions">
+            <Transitions>
+              <BrushTransition Property="Fill" Duration="@AnimationNormalMs" />
+              <BrushTransition Property="Stroke" Duration="@AnimationNormalMs" />
+            </Transitions>
+          </Property>
+        </Style>
+        <Style Element="Pip">
+          <Properties Width="Scaled(Size.IconSizeMd, 0.25)"
+                      Height="Scaled(Size.IconSizeMd, 0.25)"
+                      Fill="{color:AccentBrush Light1}" />
+          <Property Name="Transitions">
+            <Transitions>
+              <DoubleTransition Property="Width" Duration="@AnimationNormalMs" />
+              <DoubleTransition Property="Height" Duration="@AnimationNormalMs" />
+              <BrushTransition Property="Fill" Duration="@AnimationNormalMs" />
+            </Transitions>
+          </Property>
+        </Style>
 
-    <Style Selector="^:pointerover /template/ Ellipse#Pip">
-      <Setter Property="Width" Value="{size:Scaled {size:IconSizeMd}, 0.5}" />
-      <Setter Property="Height" Value="{size:Scaled {size:IconSizeMd}, 0.5}" />
-      <Setter Property="Fill" Value="{color:AccentLineDefault}" />
-    </Style>
+        <Style State="Hover" Preview="false" Element="Pip">
+          <Properties Width="Scaled(Size.IconSizeMd, 0.5)"
+                      Height="Scaled(Size.IconSizeMd, 0.5)"
+                      Fill="Color.AccentLineDefault" />
+        </Style>
 
-    <Style Selector="^:pressed /template/ Ellipse#Pip">
-      <Setter Property="Width" Value="{size:Scaled {size:IconSizeMd}, 0.25}" />
-      <Setter Property="Height" Value="{size:Scaled {size:IconSizeMd}, 0.25}" />
-      <Setter Property="Fill" Value="{color:AccentLineDefault}" />
-    </Style>
+        <Style State="Pressed" Preview="false" Element="Pip">
+          <Properties Width="Scaled(Size.IconSizeMd, 0.25)"
+                      Height="Scaled(Size.IconSizeMd, 0.25)"
+                      Fill="Color.AccentLineDefault" />
+        </Style>
 
-    <Style Selector="^:disabled /template/ Ellipse#Pip">
-      <Setter Property="Fill" Value="{color:AccentBrush Light2}" />
-    </Style>
+        <Style State="Disabled" Element="Pip">
+          <Properties Fill="{color:AccentBrush Light2}" />
+        </Style>
 
-    <Style Selector="^:selected /template/ Ellipse#Pip">
-      <Setter Property="Width" Value="{size:Scaled {size:IconSizeMd}, 0.5}" />
-      <Setter Property="Height" Value="{size:Scaled {size:IconSizeMd}, 0.5}" />
-      <Setter Property="Fill" Value="{color:AccentLineDefault}" />
-    </Style>
+        <Style State="Selected" Element="Pip">
+          <Properties Width="Scaled(Size.IconSizeMd, 0.5)"
+                      Height="Scaled(Size.IconSizeMd, 0.5)"
+                      Fill="Color.AccentLineDefault" />
+        </Style>
 
-    <Style Selector="^:selected:pointerover /template/ Ellipse#Pip">
-      <Setter Property="Width" Value="{size:Scaled {size:IconSizeMd}, 0.5}" />
-      <Setter Property="Height" Value="{size:Scaled {size:IconSizeMd}, 0.5}" />
-      <Setter Property="Fill" Value="{color:AccentLineDefault}" />
-    </Style>
-  </ControlTheme>
+        <Style Selector="^:selected:pointerover /template/ Ellipse#Pip">
+          <Properties Width="Scaled(Size.IconSizeMd, 0.5)"
+                      Height="Scaled(Size.IconSizeMd, 0.5)"
+                      Fill="Color.AccentLineDefault" />
+        </Style>
+      </Skin.Styles>
+    </Template>
+  </Skin>
 
-  <ControlTheme x:Key="{x:Type PipsPager}" TargetType="PipsPager">
-    <Setter Property="Background" Value="{color:SurfaceBorderless}" />
-    <Setter Property="CornerRadius" Value="{size:RadiusSm}" />
+  <Skin Target="PipsPager">
+    <Properties Background="Color.SurfaceBorderless"
+                CornerRadius="Size.RadiusSm" />
     <!-- Breathing room around the whole control, and an even gap between the arrows and the dots -->
-    <Setter Property="Padding" Value="{size:Edges {size:SpacingLg}}" />
+    <Properties Padding="Edges(Size.SpacingLg)" />
     <!-- Hug the arrows and the dots; never stretch to the host's width -->
-    <Setter Property="HorizontalAlignment" Value="{theme:StandardAlignmentHorizontal}" />
-    <Setter Property="VerticalAlignment" Value="{theme:StandardAlignmentVertical}" />
-    <Setter Property="IsTabStop" Value="False" />
-    <Setter Property="PreviousButtonTheme" Value="{StaticResource PipsPagerPreviousButtonTheme}" />
-    <Setter Property="NextButtonTheme" Value="{StaticResource PipsPagerNextButtonTheme}" />
-    <Setter Property="ClipToBounds" Value="{theme:ControlClipToBounds}" />
+    <Properties HorizontalAlignment="@StandardAlignmentHorizontal"
+                VerticalAlignment="@StandardAlignmentVertical"
+                IsTabStop="False"
+                PreviousButtonTheme="Resource(PipsPagerPreviousButtonTheme)"
+                NextButtonTheme="Resource(PipsPagerNextButtonTheme)"
+                ClipToBounds="@ControlClipToBounds" />
 
-    <Setter Property="Template">
-      <ControlTemplate>
-        <!-- Rounded face painting the theme's recessed fill behind the arrows and the dots -->
-        <Border Name="PART_RootPanel"
-                Background="{TemplateBinding Background}"
-                CornerRadius="{TemplateBinding CornerRadius}"
-                ClipToBounds="False">
-          <!-- Breathing room between the dots and the arrows -->
-          <Border Padding="{TemplateBinding Padding}">
-            <!-- Lays the arrows and the dot strip out in a row or column -->
-            <DockPanel LastChildFill="True">
-              <Button Name="PART_PreviousButton"
-                      Theme="{TemplateBinding PreviousButtonTheme}"
-                      IsVisible="{TemplateBinding IsPreviousButtonVisible}"
-                      theme:Preview.State="{Binding (theme:Preview.State), RelativeSource={RelativeSource TemplatedParent}}"
-                      VerticalAlignment="Center"
-                      HorizontalAlignment="Center">
-                <PathIcon Name="PreviousButtonIcon"
-                          Data="{icons:ChevronLeft}" />
-              </Button>
+    <Template>
+      <!-- Rounded face painting the theme's recessed fill behind the arrows and the dots -->
+      <Border Name="PART_RootPanel"
+              Background="Template.Background"
+              CornerRadius="Template.CornerRadius"
+              ClipToBounds="False">
+        <!-- Breathing room between the dots and the arrows -->
+        <Border Padding="Template.Padding">
+          <!-- Lays the arrows and the dot strip out in a row or column -->
+          <DockPanel LastChildFill="True">
+            <Button Name="PART_PreviousButton"
+                    Theme="Template.PreviousButtonTheme"
+                    IsVisible="Template.IsPreviousButtonVisible"
+                    Preview.State="{Binding (Preview.State), RelativeSource={RelativeSource TemplatedParent}}"
+                    VerticalAlignment="string(Center)"
+                    HorizontalAlignment="string(Center)">
+              <PathIcon Name="PreviousButtonIcon"
+                        Data="Icons.ChevronLeft">
+                <Skin.Styles>
+                  <Properties Width="Size.IconSizeMd"
+                              Height="Size.IconSizeMd" />
+                </Skin.Styles>
+              </PathIcon>
+            </Button>
 
-              <Button Name="PART_NextButton"
-                      Theme="{TemplateBinding NextButtonTheme}"
-                      IsVisible="{TemplateBinding IsNextButtonVisible}"
-                      theme:Preview.State="{Binding (theme:Preview.State), RelativeSource={RelativeSource TemplatedParent}}"
-                      VerticalAlignment="Center"
-                      HorizontalAlignment="Center">
-                <PathIcon Name="NextButtonIcon"
-                          Data="{icons:ChevronRight}" />
-              </Button>
+            <Button Name="PART_NextButton"
+                    Theme="Template.NextButtonTheme"
+                    IsVisible="Template.IsNextButtonVisible"
+                    Preview.State="{Binding (Preview.State), RelativeSource={RelativeSource TemplatedParent}}"
+                    VerticalAlignment="string(Center)"
+                    HorizontalAlignment="string(Center)">
+              <PathIcon Name="NextButtonIcon"
+                        Data="Icons.ChevronRight">
+                <Skin.Styles>
+                  <Properties Width="Size.IconSizeMd"
+                              Height="Size.IconSizeMd" />
+                </Skin.Styles>
+              </PathIcon>
+            </Button>
 
-              <!-- One dot per page, the current one selected -->
-              <ListBox Name="PART_PipsPagerList"
-                       Background="Transparent"
-                       BorderThickness="0"
-                       Padding="0"
-                       HorizontalAlignment="Center"
-                       VerticalAlignment="Center"
-                       ScrollViewer.HorizontalScrollBarVisibility="Hidden"
-                       ScrollViewer.VerticalScrollBarVisibility="Hidden"
-                       ItemsSource="{Binding TemplateSettings.Pips, RelativeSource={RelativeSource TemplatedParent}}"
-                       SelectedIndex="{Binding SelectedPageIndex, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                       AutoScrollToSelectedItem="False"
-                       ClipToBounds="False"
-                       ItemContainerTheme="{StaticResource PipsPagerItemTheme}">
-                <ListBox.Styles>
-                  <Style Selector="ScrollViewer">
-                    <Setter Property="ClipToBounds" Value="False" />
-                    <!-- One background throughout: the strip shows the face's recessed fill -->
-                    <Setter Property="Background" Value="Transparent" />
-                  </Style>
-                </ListBox.Styles>
-                <ListBox.ItemsPanel>
-                  <ItemsPanelTemplate>
-                    <!-- Lays the pips out in a row or column -->
-                    <StackPanel Orientation="{Binding Orientation, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=PipsPager}}"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                Spacing="0" />
-                  </ItemsPanelTemplate>
-                </ListBox.ItemsPanel>
-              </ListBox>
-            </DockPanel>
-          </Border>
+            <!-- One dot per page, the current one selected -->
+            <ListBox Name="PART_PipsPagerList"
+                     Background="string(Transparent)"
+                     BorderThickness="0"
+                     Padding="0"
+                     HorizontalAlignment="string(Center)"
+                     VerticalAlignment="string(Center)"
+                     ScrollViewer.HorizontalScrollBarVisibility="string(Hidden)"
+                     ScrollViewer.VerticalScrollBarVisibility="string(Hidden)"
+                     ItemsSource="{Binding TemplateSettings.Pips, RelativeSource={RelativeSource TemplatedParent}}"
+                     SelectedIndex="{Binding SelectedPageIndex, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                     AutoScrollToSelectedItem="False"
+                     ClipToBounds="False"
+                     ItemContainerTheme="Resource(PipsPagerItemTheme)">
+              <ListBox.Styles>
+                <Style Selector="ScrollViewer">
+                  <Properties ClipToBounds="False" />
+                  <!-- One background throughout: the strip shows the face's recessed fill -->
+                  <Properties Background="string(Transparent)" />
+                </Style>
+              </ListBox.Styles>
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <!-- Lays the pips out in a row or column -->
+                  <StackPanel Orientation="{Binding Orientation, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=PipsPager}}"
+                              HorizontalAlignment="string(Center)"
+                              VerticalAlignment="string(Center)"
+                              Spacing="0" />
+                </ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+            </ListBox>
+          </DockPanel>
         </Border>
-      </ControlTemplate>
-    </Setter>
+      </Border>
 
-    <Style Selector="^ /template/ PathIcon#PreviousButtonIcon">
-      <Setter Property="Width" Value="{size:IconSizeMd}" />
-      <Setter Property="Height" Value="{size:IconSizeMd}" />
-    </Style>
-    <Style Selector="^ /template/ PathIcon#NextButtonIcon">
-      <Setter Property="Width" Value="{size:IconSizeMd}" />
-      <Setter Property="Height" Value="{size:IconSizeMd}" />
-    </Style>
+      <Skin.Styles>
+        <Style Element="PART_PreviousButton">
+          <Properties DockPanel.Dock="string(Left)" />
+        </Style>
+        <Style Element="PART_NextButton">
+          <Properties DockPanel.Dock="string(Right)" />
+        </Style>
 
-    <Style Selector="^ /template/ Button#PART_PreviousButton">
-      <Setter Property="DockPanel.Dock" Value="Left" />
-    </Style>
-    <Style Selector="^ /template/ Button#PART_NextButton">
-      <Setter Property="DockPanel.Dock" Value="Right" />
-    </Style>
+        <Style State="Vertical" Element="PART_PreviousButton">
+          <Properties DockPanel.Dock="string(Top)" />
+        </Style>
+        <Style State="Vertical" Element="PART_NextButton">
+          <Properties DockPanel.Dock="string(Bottom)" />
+        </Style>
 
-    <Style Selector="^:vertical /template/ Button#PART_PreviousButton">
-      <Setter Property="DockPanel.Dock" Value="Top" />
-    </Style>
-    <Style Selector="^:vertical /template/ Button#PART_NextButton">
-      <Setter Property="DockPanel.Dock" Value="Bottom" />
-    </Style>
+        <Style Selector="^:vertical /template/ Button#PART_PreviousButton PathIcon#PreviousButtonIcon">
+          <Properties Data="Icons.ChevronUp" />
+        </Style>
+        <Style Selector="^:vertical /template/ Button#PART_NextButton PathIcon#NextButtonIcon">
+          <Properties Data="Icons.ChevronDown" />
+        </Style>
 
-    <Style Selector="^:vertical /template/ Button#PART_PreviousButton PathIcon#PreviousButtonIcon">
-      <Setter Property="Data" Value="{icons:ChevronUp}" />
-    </Style>
-    <Style Selector="^:vertical /template/ Button#PART_NextButton PathIcon#NextButtonIcon">
-      <Setter Property="Data" Value="{icons:ChevronDown}" />
-    </Style>
+        <!-- The strip's own extent, so it is big enough for its pips from the very first layout. -->
 
-    <!-- The strip's own extent, so it is big enough for its pips from the very first layout. -->
+        <!-- The vertical pager stacks its pips, so its strip is sized by height, not width. -->
+        <Style State="Vertical" Element="PART_PipsPagerList">
+          <Property Name="MinHeight">
+            <MultiBinding Converter="{x:Static controls:PipsPagerStripExtentConverter.Instance}">
+              <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="NumberOfPages" />
+              <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="MaxVisiblePips" />
+              <size:Scaled Value="Size.ControlHeightSm" By="0.75" />
+            </MultiBinding>
+          </Property>
+        </Style>
 
-    <!-- The vertical pager stacks its pips, so its strip is sized by height, not width. -->
-    <Style Selector="^:vertical /template/ ListBox#PART_PipsPagerList">
-      <Setter Property="MinHeight">
-        <MultiBinding Converter="{x:Static controls:PipsPagerStripExtentConverter.Instance}">
-          <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="NumberOfPages" />
-          <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="MaxVisiblePips" />
-          <size:Scaled Value="{size:ControlHeightSm}" By="0.75" />
-        </MultiBinding>
-      </Setter>
-    </Style>
+        <Style State="Horizontal" Element="PART_PipsPagerList">
+          <Property Name="MinWidth">
+            <MultiBinding Converter="{x:Static controls:PipsPagerStripExtentConverter.Instance}">
+              <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="NumberOfPages" />
+              <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="MaxVisiblePips" />
+              <size:Scaled Value="Size.ControlHeightSm" By="0.75" />
+            </MultiBinding>
+          </Property>
+        </Style>
 
-    <Style Selector="^:horizontal /template/ ListBox#PART_PipsPagerList">
-      <Setter Property="MinWidth">
-        <MultiBinding Converter="{x:Static controls:PipsPagerStripExtentConverter.Instance}">
-          <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="NumberOfPages" />
-          <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="MaxVisiblePips" />
-          <size:Scaled Value="{size:ControlHeightSm}" By="0.75" />
-        </MultiBinding>
-      </Setter>
-    </Style>
+        <Style State="Disabled">
+          <Properties Opacity="Size.DisabledOpacity" />
+        </Style>
 
-    <Style Selector="^:disabled">
-      <Setter Property="Opacity" Value="{size:DisabledOpacity}" />
-    </Style>
+        <!-- First page state: the back arrow stays in the layout at zero opacity, so the control never changes size -->
+        <Style Selector="^:first-page /template/ Button#PART_PreviousButton">
+          <Properties Opacity="0"
+                      IsHitTestVisible="False" />
+        </Style>
 
-    <!-- First page state: the back arrow stays in the layout at zero opacity, so the control never changes size -->
-    <Style Selector="^:first-page /template/ Button#PART_PreviousButton">
-      <Setter Property="Opacity" Value="0" />
-      <Setter Property="IsHitTestVisible" Value="False" />
-    </Style>
-
-    <!-- Last page state: the forward arrow stays in the layout at zero opacity, so the control never changes size -->
-    <Style Selector="^:last-page /template/ Button#PART_NextButton">
-      <Setter Property="Opacity" Value="0" />
-      <Setter Property="IsHitTestVisible" Value="False" />
-    </Style>
-  </ControlTheme>
+        <!-- Last page state: the forward arrow stays in the layout at zero opacity, so the control never changes size -->
+        <Style Selector="^:last-page /template/ Button#PART_NextButton">
+          <Properties Opacity="0"
+                      IsHitTestVisible="False" />
+        </Style>
+      </Skin.Styles>
+    </Template>
+  </Skin>
 </ResourceDictionary>

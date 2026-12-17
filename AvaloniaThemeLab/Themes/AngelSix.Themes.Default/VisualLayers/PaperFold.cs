@@ -5,6 +5,8 @@ namespace AngelSix.Themes.Default;
 /// <summary>The flap is a foreground layer so it covers the illustration's inset rules.</summary>
 public sealed class PaperFold : IllustratedLayer
 {
+    #region Methods
+
     public override void Render(DrawingContext context)
     {
         var right = Bounds.Width - PaperSheets.RightInset;
@@ -17,4 +19,6 @@ public sealed class PaperFold : IllustratedLayer
         context.DrawGeometry(fold, null, PaperSheets.Polygon(
             new(left, 0.5), new(right, bottom), new(left, bottom)));
     }
+
+    #endregion Methods
 }

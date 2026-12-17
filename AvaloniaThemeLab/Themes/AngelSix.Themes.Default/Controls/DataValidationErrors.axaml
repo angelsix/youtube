@@ -1,111 +1,89 @@
-<ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:controls="using:AngelSix.ThemeEngine.Controls"
-                    xmlns:collections="using:System.Collections"
-                    xmlns:theme="using:AngelSix.ThemeEngine.Generated"
-                    xmlns:color="using:AngelSix.ThemeEngine.Colors"
-                    xmlns:size="using:AngelSix.ThemeEngine.Sizes"
-                    xmlns:icons="using:AngelSix.ThemeEngine.Icons"
-                    xmlns:sys="using:System"
-                    xmlns:default="using:AngelSix.Themes.Default">
+<Skin Target="DataValidationErrors" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" BindingFirst="true">
   <!-- Design preview: one shared column. -->
-  <DataTemplate x:Key="DataValidationErrorsPreview">
-    <StackPanel Spacing="{size:SpacingXl}">
-      <!-- Clean value: the wrapper renders nothing extra around healthy content -->
-      <TextBox Text="Valid" Width="{size:Scaled 140}" />
-      <!-- Single error: glyph + message in the error color beneath the field -->
-      <TextBox Text="Invalid" Width="{size:Scaled 140}">
-        <DataValidationErrors.Error>
-          <sys:Exception>
-            <x:Arguments>
-              <x:String>Value is not valid</x:String>
-            </x:Arguments>
-          </sys:Exception>
-        </DataValidationErrors.Error>
-      </TextBox>
-      <!-- Long error: message wraps to two lines without stretching the field -->
-      <TextBox Text="Too long" Width="{size:Scaled 200}">
-        <DataValidationErrors.Error>
-          <sys:Exception>
-            <x:Arguments>
-              <x:String>A much longer validation message that would otherwise stretch the control well beyond its natural width</x:String>
-            </x:Arguments>
-          </sys:Exception>
-        </DataValidationErrors.Error>
-      </TextBox>
-    </StackPanel>
-  </DataTemplate>
+  <Preview PreviewOrientation="Horizontal" Spacing="Size.SpacingXl">
+    <!-- Clean value: the wrapper renders nothing extra around healthy content -->
+    <TextBox Text="string(Valid)" Width="Scaled(140)" />
+    <!-- Single error: glyph + message in the error color beneath the field -->
+    <TextBox Text="string(Invalid)" Width="Scaled(140)">
+      <DataValidationErrors.Error>
+        <sys:Exception>
+          <x:Arguments>
+            <x:String>Value is not valid</x:String>
+          </x:Arguments>
+        </sys:Exception>
+      </DataValidationErrors.Error>
+    </TextBox>
+    <!-- Long error: message wraps to two lines without stretching the field -->
+    <TextBox Text="string(Too long)" Width="Scaled(200)">
+      <DataValidationErrors.Error>
+        <sys:Exception>
+          <x:Arguments>
+            <x:String>A much longer validation message that would otherwise stretch the control well beyond its natural width</x:String>
+          </x:Arguments>
+        </sys:Exception>
+      </DataValidationErrors.Error>
+    </TextBox>
+  </Preview>
 
-  <Design.PreviewWith>
-    <Border>
-      <Border.Styles>
-        <default:DefaultTheme />
-      </Border.Styles>
+  <Properties ClipToBounds="@ControlClipToBounds" />
+  <Property Name="Template">
+    <ControlTemplate TargetType="string(DataValidationErrors)">
+      <!-- Layout root stacking the message under the control -->
+      <DockPanel LastChildFill="True">
+        <!-- Error message shown while the value is invalid -->
+        <ContentControl Name="PART_ErrorIndicator"
+                        DockPanel.Dock="string(Bottom)"
+                        Width="{Binding #PART_ContentPresenter.Bounds.Width}"
+                        Content="{Binding (DataValidationErrors.Errors)}"
+                        ContentTemplate="Template.ErrorTemplate"
+                        DataContext="Template.Owner"
+                        IsVisible="{Binding (DataValidationErrors.HasErrors)}" />
+        <ContentPresenter Name="PART_ContentPresenter"
+                          Padding="Template.Padding"
+                          Background="Template.Background"
+                          BorderBrush="Template.BorderBrush"
+                          BorderThickness="Template.BorderThickness"
+                          Content="Template.Content"
+                          ContentTemplate="Template.ContentTemplate"
+                          CornerRadius="Template.CornerRadius" />
+      </DockPanel>
+    </ControlTemplate>
+  </Property>
 
-      <controls:LightDarkPreview Title="DataValidationErrors" Orientation="Horizontal" ContentTemplate="{StaticResource DataValidationErrorsPreview}" />
-    </Border>
-  </Design.PreviewWith>
-
-  <ControlTheme x:Key="{x:Type DataValidationErrors}"
-                TargetType="DataValidationErrors">
-    <Setter Property="ClipToBounds" Value="{theme:ControlClipToBounds}" />
-    <Setter Property="Template">
-      <ControlTemplate TargetType="DataValidationErrors">
-        <!-- Layout root stacking the message under the control -->
-        <DockPanel LastChildFill="True">
-          <!-- Error message shown while the value is invalid -->
-          <ContentControl Name="PART_ErrorIndicator"
-                          DockPanel.Dock="Bottom"
-                          Width="{Binding #PART_ContentPresenter.Bounds.Width}"
-                          Content="{Binding (DataValidationErrors.Errors)}"
-                          ContentTemplate="{TemplateBinding ErrorTemplate}"
-                          DataContext="{TemplateBinding Owner}"
-                          IsVisible="{Binding (DataValidationErrors.HasErrors)}" />
-          <ContentPresenter Name="PART_ContentPresenter"
-                            Padding="{TemplateBinding Padding}"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            Content="{TemplateBinding Content}"
-                            ContentTemplate="{TemplateBinding ContentTemplate}"
-                            CornerRadius="{TemplateBinding CornerRadius}" />
-        </DockPanel>
-      </ControlTemplate>
-    </Setter>
-
+  <Styles>
     <Style Selector="^ /template/ ContentControl#PART_ErrorIndicator">
-      <Setter Property="Margin" Value="{size:Edges Top={size:SpacingMd}}" />
+      <Properties Margin="Edges(Top=Size.SpacingMd)" />
     </Style>
+  </Styles>
 
-    <!-- Error message: the glyph and the text of each error, in the error color -->
-    <Setter Property="ErrorTemplate">
-      <DataTemplate>
-        <ItemsControl ItemsSource="{Binding}"
-                      x:DataType="collections:IEnumerable"
-                      Background="Transparent"
-                      BorderThickness="0"
-                      Padding="0"
-                      theme:Accent.Kind="Error"
-                      Foreground="{color:AccentInkDefault}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate>
-              <DockPanel LastChildFill="True">
-                <PathIcon DockPanel.Dock="Left"
-                          Data="{icons:Error}"
-                          VerticalAlignment="Top"
-                          Width="{size:IconSizeMd}"
-                          Height="{size:IconSizeMd}"
-                          Margin="{size:Edges Right={size:SpacingMd}}" />
-                <TextBlock Text="{Binding Converter={x:Static controls:ValidationErrorMessageConverter.Instance}}"
-                           ToolTip.Tip="{Binding Converter={x:Static controls:ValidationErrorMessageConverter.Instance}}"
-                           TextWrapping="Wrap"
-                           MaxLines="2"
-                           TextTrimming="CharacterEllipsis" />
-              </DockPanel>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-      </DataTemplate>
-    </Setter>
-  </ControlTheme>
-</ResourceDictionary>
+  <!-- Error message: the glyph and the text of each error, in the error color -->
+  <Property Name="ErrorTemplate">
+    <DataTemplate>
+      <ItemsControl ItemsSource="."
+                    x:DataType="collections:IEnumerable"
+                    Background="string(Transparent)"
+                    BorderThickness="0"
+                    Padding="0"
+                    Accent.Kind="string(Error)"
+                    Foreground="Color.AccentInkDefault">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <DockPanel LastChildFill="True">
+              <PathIcon DockPanel.Dock="string(Left)"
+                        Data="Icons.Error"
+                        VerticalAlignment="string(Top)"
+                        Width="Size.IconSizeMd"
+                        Height="Size.IconSizeMd"
+                        Margin="Edges(Right=Size.SpacingMd)" />
+              <TextBlock Text="{Binding Converter={x:Static controls:ValidationErrorMessageConverter.Instance}}"
+                         ToolTip.Tip="{Binding Converter={x:Static controls:ValidationErrorMessageConverter.Instance}}"
+                         TextWrapping="string(Wrap)"
+                         MaxLines="2"
+                         TextTrimming="string(CharacterEllipsis)" />
+            </DockPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </DataTemplate>
+  </Property>
+</Skin>

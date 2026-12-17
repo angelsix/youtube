@@ -7,6 +7,8 @@ namespace AngelSix.Themes.Default;
 /// <summary>A viewport-sized paper grid that reacts to pointer movement behind the content.</summary>
 public sealed class PaperGrid : InteractiveLayer
 {
+    #region Fields
+
     private const int Spacing = 40;
     private const double Influence = 155;
     private const double Lifetime = 1.05;
@@ -25,12 +27,20 @@ public sealed class PaperGrid : InteractiveLayer
     private Vector _speed;
     private long _lastMove;
 
+    #endregion Fields
+
+    #region Constructors
+
     public PaperGrid() : this(TimeProvider.System) { }
 
     public PaperGrid(TimeProvider clock) : base(clock)
     {
         _pens = Array.ConvertAll(_tones, tone => new Pen(tone));
     }
+
+    #endregion Constructors
+
+    #region Methods
 
     protected override void OnPaletteChanged()
     {
@@ -247,6 +257,10 @@ public sealed class PaperGrid : InteractiveLayer
         }
     }
 
+    #endregion Methods
+
+    #region Types
+
     private struct Node(Point home, int tone)
     {
         public readonly Point Home = home;
@@ -265,4 +279,6 @@ public sealed class PaperGrid : InteractiveLayer
         public Vector Velocity = velocity;
         public double Life = Lifetime;
     }
+
+    #endregion Types
 }

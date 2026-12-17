@@ -7,5 +7,9 @@ public sealed record NoticeScene(string Title, string Detail, string Icon, Accen
 
 public partial class NoticePreview : UserControl
 {
+    #region Constructors
+
     public NoticePreview() => InitializeComponent();
+
+    #endregion Constructors
 }

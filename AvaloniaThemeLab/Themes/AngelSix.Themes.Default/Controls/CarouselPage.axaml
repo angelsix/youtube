@@ -1,38 +1,28 @@
-<ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:theme="using:AngelSix.ThemeEngine.Generated"
-                    xmlns:color="using:AngelSix.ThemeEngine.Colors"
-                    xmlns:size="using:AngelSix.ThemeEngine.Sizes">
+<Skin Target="CarouselPage" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" BindingFirst="true">
   <theme:PreviewShownIn x:Key="CarouselPagePreviewShownIn"
-                        ShownIn="{x:Type Carousel}"
-                        Reason="The swipeable page is met inside the Carousel preview, beside the slides." />
+                        ShownIn="Type(Carousel)"
+                        Reason="string(The swipeable page is met inside the Carousel preview, beside the slides.)" />
 
-  <ControlTheme x:Key="{x:Type CarouselPage}" TargetType="CarouselPage">
+  <!-- Stage: the same fill Carousel rests on, named by the default surface stage default -->
+  <Properties Background="Color.BackgroundDefault"
+              Foreground="Color.TextDefault"
+              BorderBrush="string(Transparent)"
+              BorderThickness="Size.Edges" />
+  <!-- Container radius: the largest step on the ladder, so the inner page's RadiusSm runs concentric with it -->
+  <Properties CornerRadius="Size.RadiusMd"
+              Padding="Edges(Size.SpacingLg)"
+              ClipToBounds="@ControlClipToBounds" />
 
-    <!-- Stage: the same fill Carousel rests on, named by the default surface stage default -->
-    <Setter Property="Background" Value="{color:BackgroundDefault}" />
-    <Setter Property="Foreground" Value="{color:TextDefault}" />
-    <Setter Property="BorderBrush" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="{size:Edges}" />
-    <!-- Container radius: the largest step on the ladder, so the inner page's RadiusSm runs concentric with it -->
-    <Setter Property="CornerRadius" Value="{size:RadiusMd}" />
-    <Setter Property="Padding" Value="{size:Edges {size:SpacingLg}}" />
-    <Setter Property="ClipToBounds" Value="{theme:ControlClipToBounds}" />
-
-    <Setter Property="Template">
-      <ControlTemplate>
-        <Carousel Name="PART_Carousel"
-                  Margin="{TemplateBinding Padding}"
-                  Background="{TemplateBinding Background}"
-                  BorderBrush="{TemplateBinding BorderBrush}"
-                  BorderThickness="{TemplateBinding BorderThickness}"
-                  CornerRadius="{TemplateBinding CornerRadius}"
-                  Padding="{size:Edges}"
-                  ItemTemplate="{TemplateBinding PageTemplate}"
-                  PageTransition="{TemplateBinding PageTransition}"
-                  ItemsPanel="{TemplateBinding ItemsPanel}" />
-      </ControlTemplate>
-    </Setter>
-
-  </ControlTheme>
-</ResourceDictionary>
+  <Template>
+    <Carousel Name="PART_Carousel"
+              Margin="Template.Padding"
+              Background="Template.Background"
+              BorderBrush="Template.BorderBrush"
+              BorderThickness="Template.BorderThickness"
+              CornerRadius="Template.CornerRadius"
+              Padding="Size.Edges"
+              ItemTemplate="Template.PageTemplate"
+              PageTransition="Template.PageTransition"
+              ItemsPanel="Template.ItemsPanel" />
+  </Template>
+</Skin>

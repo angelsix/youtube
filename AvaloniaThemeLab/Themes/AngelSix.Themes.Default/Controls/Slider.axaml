@@ -1,419 +1,408 @@
-<ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:theme="using:AngelSix.ThemeEngine.Generated"
-                    xmlns:color="using:AngelSix.ThemeEngine.Colors"
-                    xmlns:size="using:AngelSix.ThemeEngine.Sizes"
-                    xmlns:controls="using:AngelSix.ThemeEngine.Controls"
-                    xmlns:sys="using:System"
-                    xmlns:default="using:AngelSix.Themes.Default">
+<ResourceDictionary BindingFirst="true">
   <!-- Design preview: two columns per pane. -->
   <DataTemplate x:Key="SliderPreview">
-    <Grid ColumnDefinitions="Auto,*">
-      <StackPanel Spacing="{size:SpacingSm}">
-        <Label Content="Default" />
-        <Slider Width="{size:Scaled 240}" Value="50" />
-        <Label Content="Reversed" />
-        <Slider Width="{size:Scaled 240}" IsDirectionReversed="True" Value="50" />
-        <Label Content="Ticks outside" />
-        <Slider Width="{size:Scaled 240}" Value="50" TickPlacement="Outside" TickFrequency="10" />
-        <Label Content="Hover" />
-        <Slider Width="{size:Scaled 240}" Value="50" theme:Preview.State="Hover" />
-        <Label Content="Pressed" />
-        <Slider Width="{size:Scaled 240}" Value="50" theme:Preview.State="Pressed" />
-        <Label Content="Focused" />
-        <Slider Width="{size:Scaled 240}" Value="50" theme:Preview.State="Focused" />
-        <Label Content="Disabled" />
-        <Slider Width="{size:Scaled 240}" Value="50" IsEnabled="False" />
-        <Label Content="Warning" theme:Accent.Kind="Warning" Foreground="{color:AccentInkDefault}" />
-        <Slider Width="{size:Scaled 240}" Value="50" theme:Accent.Kind="Warning" />
-        <Label Content="Success" theme:Accent.Kind="Success" Foreground="{color:AccentInkDefault}" />
-        <Slider Width="{size:Scaled 240}" Value="50" theme:Accent.Kind="Success" />
-        <Label Content="Error" theme:Accent.Kind="Error" Foreground="{color:AccentInkDefault}" />
-        <Slider Width="{size:Scaled 240}" Value="50">
+    <Grid ColumnDefinitions="string(Auto,*)">
+      <StackPanel Spacing="Size.SpacingSm">
+        <Label Content="string(Default)" />
+        <Slider Width="Scaled(240)" Value="50" />
+        <Label Content="string(Reversed)" />
+        <Slider Width="Scaled(240)" IsDirectionReversed="True" Value="50" />
+        <Label Content="string(Ticks outside)" />
+        <Slider Width="Scaled(240)" Value="50" TickPlacement="string(Outside)" TickFrequency="10" />
+        <Label Content="string(Hover)" />
+        <Slider Width="Scaled(240)" Value="50" Preview.State="Hover" />
+        <Label Content="string(Pressed)" />
+        <Slider Width="Scaled(240)" Value="50" Preview.State="Pressed" />
+        <Label Content="string(Focused)" />
+        <Slider Width="Scaled(240)" Value="50" Preview.State="Focused" />
+        <Label Content="string(Disabled)" />
+        <Slider Width="Scaled(240)" Value="50" IsEnabled="False" />
+        <Label Content="string(Warning)" Accent.Kind="string(Warning)" Foreground="Color.AccentInkDefault" />
+        <Slider Width="Scaled(240)" Value="50" Accent.Kind="string(Warning)" />
+        <Label Content="string(Success)" Accent.Kind="string(Success)" Foreground="Color.AccentInkDefault" />
+        <Slider Width="Scaled(240)" Value="50" Accent.Kind="string(Success)" />
+        <Label Content="string(Error)" Accent.Kind="string(Error)" Foreground="Color.AccentInkDefault" />
+        <Slider Width="Scaled(240)" Value="50">
           <DataValidationErrors.Error>
             <sys:Exception><x:Arguments><x:String>Error</x:String></x:Arguments></sys:Exception>
           </DataValidationErrors.Error>
         </Slider>
       </StackPanel>
-      <StackPanel Grid.Column="1" Spacing="{size:SpacingSm}" Margin="{size:Edges Left={size:SpacingXxl}}">
-        <Label Content="Vertical" />
-        <Slider Height="{size:Scaled 64}" Orientation="Vertical" Value="50" />
-        <Label Content="Vertical · Reversed" />
-        <Slider Height="{size:Scaled 64}" Orientation="Vertical" IsDirectionReversed="True" Value="50" />
-        <Label Content="Vertical · Ticks" />
-        <Slider Height="{size:Scaled 64}" Orientation="Vertical" TickPlacement="Outside" TickFrequency="10" Value="50" />
-        <Label Content="Vertical · Disabled" />
-        <Slider Height="{size:Scaled 64}" Orientation="Vertical" IsEnabled="False" Value="50" />
+      <StackPanel Grid.Column="1" Spacing="Size.SpacingSm" Margin="Edges(Left=Size.SpacingXxl)">
+        <Label Content="string(Vertical)" />
+        <Slider Height="Scaled(64)" Orientation="string(Vertical)" Value="50" />
+        <Label Content="string(Vertical · Reversed)" />
+        <Slider Height="Scaled(64)" Orientation="string(Vertical)" IsDirectionReversed="True" Value="50" />
+        <Label Content="string(Vertical · Ticks)" />
+        <Slider Height="Scaled(64)" Orientation="string(Vertical)" TickPlacement="string(Outside)" TickFrequency="10" Value="50" />
+        <Label Content="string(Vertical · Disabled)" />
+        <Slider Height="Scaled(64)" Orientation="string(Vertical)" IsEnabled="False" Value="50" />
       </StackPanel>
     </Grid>
   </DataTemplate>
 
   <Design.PreviewWith>
-    <Border Width="{size:Scaled 400}" Height="{size:Scaled 600}">
+    <Border Width="Scaled(400)" Height="Scaled(600)">
       <Border.Styles>
-        <default:DefaultTheme />
+        <DefaultTheme />
       </Border.Styles>
 
-      <controls:LightDarkPreview Title="Slider" ContentTemplate="{StaticResource SliderPreview}" />
+      <controls:LightDarkPreview Title="string(Slider)" ContentTemplate="Resource(SliderPreview)" />
 
     </Border>
   </Design.PreviewWith>
 
-  <ControlTheme x:Key="DefaultSliderHorizontalRepeatButton" TargetType="RepeatButton">
-    <Setter Property="ClipToBounds" Value="{theme:ControlClipToBounds}" />
-    <Setter Property="Template">
-      <ControlTemplate>
-        <!-- Layout root stacking the track over its hit area -->
-        <Grid>
-          <!-- Invisible area that widens the focus target -->
-          <Border x:Name="FocusTarget" Background="Transparent" />
-          <!-- Structural: track height -->
-          <Border x:Name="TrackBackground"
-                  Background="{TemplateBinding Background}"
-                  VerticalAlignment="Center"/>
-        </Grid>
-      </ControlTemplate>
-    </Setter>
+  <Skin Target="RepeatButton" Key="DefaultSliderHorizontalRepeatButton">
+    <Properties ClipToBounds="@ControlClipToBounds" />
+    <Template>
+      <!-- Layout root stacking the track over its hit area -->
+      <Grid>
+        <!-- Invisible area that widens the focus target -->
+        <Border Name="FocusTarget" Background="string(Transparent)">
+          <Skin.Styles>
+            <Properties Margin="Edges(Vertical=Scaled(Size.IconSizeMd, -0.5))" />
+          </Skin.Styles>
+        </Border>
+        <!-- Structural: track height -->
+        <Border Name="TrackBackground"
+                Background="Template.Background"
+                VerticalAlignment="string(Center)">
+          <Skin.Styles>
+            <Properties Height="Size.ThicknessLgDouble"
+                        CornerRadius="Size.RadiusSm" />
+          </Skin.Styles>
+        </Border>
+      </Grid>
+    </Template>
+  </Skin>
 
-    <Style Selector="^ /template/ Border#FocusTarget">
-      <Setter Property="Margin" Value="{size:Edges Vertical={size:Scaled {size:IconSizeMd}, -0.5}}" />
-    </Style>
+  <Skin Target="RepeatButton" Key="DefaultSliderVerticalRepeatButton">
+    <Properties ClipToBounds="@ControlClipToBounds" />
+    <Template>
+      <!-- Layout root stacking the track over its hit area -->
+      <Grid>
+        <!-- Invisible area that widens the focus target -->
+        <Border Name="FocusTarget" Background="string(Transparent)">
+          <Skin.Styles>
+            <Properties Margin="Edges(Vertical=Scaled(Size.IconSizeMd, -0.5))" />
+          </Skin.Styles>
+        </Border>
+        <!-- Structural: track width -->
+        <Border Name="TrackBackground"
+                Background="Template.Background"
+                HorizontalAlignment="string(Center)">
+          <Skin.Styles>
+            <Properties Width="Size.ThicknessLgDouble"
+                        CornerRadius="Size.RadiusSm" />
+          </Skin.Styles>
+        </Border>
+      </Grid>
+    </Template>
+  </Skin>
 
-    <Style Selector="^ /template/ Border#TrackBackground">
-      <Setter Property="Height" Value="{size:ThicknessLgDouble}" />
-      <Setter Property="CornerRadius" Value="{size:RadiusSm}" />
-    </Style>
-  </ControlTheme>
+  <Skin Target="Thumb" Key="DefaultSliderThumbTheme">
+    <Properties ClipToBounds="@ControlClipToBounds" />
+    <Template>
+      <Border
+          Background="Template.Background"
+          BorderBrush="Template.BorderBrush"
+          BorderThickness="Template.BorderThickness"
+          CornerRadius="Template.CornerRadius" />
+    </Template>
+  </Skin>
 
-  <ControlTheme x:Key="DefaultSliderVerticalRepeatButton" TargetType="RepeatButton">
-    <Setter Property="ClipToBounds" Value="{theme:ControlClipToBounds}" />
-    <Setter Property="Template">
-      <ControlTemplate>
-        <!-- Layout root stacking the track over its hit area -->
-        <Grid>
-          <!-- Invisible area that widens the focus target -->
-          <Border x:Name="FocusTarget" Background="Transparent" />
-          <!-- Structural: track width -->
-          <Border x:Name="TrackBackground"
-                  Background="{TemplateBinding Background}"
-                  HorizontalAlignment="Center"/>
-        </Grid>
-      </ControlTemplate>
-    </Setter>
+  <Skin Target="Slider">
 
-    <Style Selector="^ /template/ Border#FocusTarget">
-      <Setter Property="Margin" Value="{size:Edges Vertical={size:Scaled {size:IconSizeMd}, -0.5}}" />
-    </Style>
+    <Properties Background="Color.HoverBackgroundDefault"
+                Foreground="Color.SolidFillDefault"
+                BorderThickness="0"
+                CornerRadius="Size.RadiusSm"
+                HorizontalAlignment="@StandardAlignmentHorizontal"
+                VerticalAlignment="@StandardAlignmentVertical"
+                MinHeight="Size.ControlHeightSm"
+                MinWidth="Size.ControlHeightSm"
+                ClipToBounds="@ControlClipToBounds" />
 
-    <Style Selector="^ /template/ Border#TrackBackground">
-      <Setter Property="Width" Value="{size:ThicknessLgDouble}" />
-      <Setter Property="CornerRadius" Value="{size:RadiusSm}" />
-    </Style>
-  </ControlTheme>
-
-  <ControlTheme x:Key="DefaultSliderThumbTheme" TargetType="Thumb">
-    <Setter Property="ClipToBounds" Value="{theme:ControlClipToBounds}" />
-    <Setter Property="Template">
-      <ControlTemplate>
-        <Border
-            Background="{TemplateBinding Background}"
-            BorderBrush="{TemplateBinding BorderBrush}"
-            BorderThickness="{TemplateBinding BorderThickness}"
-            CornerRadius="{TemplateBinding CornerRadius}" />
-      </ControlTemplate>
-    </Setter>
-  </ControlTheme>
-
-  <ControlTheme x:Key="{x:Type Slider}" TargetType="Slider">
-
-    <Setter Property="Background" Value="{color:HoverBackgroundDefault}" />
-    <Setter Property="Foreground" Value="{color:SolidFillDefault}" />
-    <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="CornerRadius" Value="{size:RadiusSm}" />
-    <Setter Property="HorizontalAlignment" Value="{theme:StandardAlignmentHorizontal}" />
-    <Setter Property="VerticalAlignment" Value="{theme:StandardAlignmentVertical}" />
-    <Setter Property="MinHeight" Value="{size:ControlHeightSm}" />
-    <Setter Property="MinWidth" Value="{size:ControlHeightSm}" />
-    <Setter Property="ClipToBounds" Value="{theme:ControlClipToBounds}" />
-
-    <Style Selector="^:horizontal">
-      <Setter Property="Template">
-        <ControlTemplate>
-          <!-- Validation error message for the whole control -->
-          <DataValidationErrors>
-            <Border
-                BorderBrush="{TemplateBinding BorderBrush}"
-                BorderThickness="{TemplateBinding BorderThickness}"
-                CornerRadius="{TemplateBinding CornerRadius}">
-              <Grid x:Name="SliderContainer"
-                    Margin="{TemplateBinding Padding}"
-                    Background="Transparent">
-                <Grid.Styles>
-                  <Style Selector="TickBar">
-                    <Setter Property="ReservedSpace" Value="{Binding #PART_Track.Thumb.Bounds}" />
-                  </Style>
-                </Grid.Styles>
-                <!-- Rows: ticks above, track, ticks below -->
-                <Grid
-                    x:Name="HorizontalTemplate"
-                    VerticalAlignment="Center"
-                    ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,*,Auto">
-                  <TickBar
-                      Name="TopTickBar"
-                      Grid.ColumnSpan="3"
-                      Ticks="{TemplateBinding Ticks}"
-                      TickFrequency="{TemplateBinding Slider.TickFrequency}"
-                      Orientation="{TemplateBinding Slider.Orientation}"
-                      Minimum="{TemplateBinding Slider.Minimum}"
-                      Maximum="{TemplateBinding Slider.Maximum}"
-                      VerticalAlignment="Bottom"
-                      Placement="Top"
-                      IsVisible="False"
-                      IsDirectionReversed="{TemplateBinding IsDirectionReversed}"/>
-                  <!-- Structural: tick bar height -->
-                  <TickBar
-                      Name="BottomTickBar"
-                      Grid.Row="2"
-                      Grid.ColumnSpan="3"
-                      Ticks="{TemplateBinding Ticks}"
-                      TickFrequency="{TemplateBinding Slider.TickFrequency}"
-                      Orientation="{TemplateBinding Slider.Orientation}"
-                      Minimum="{TemplateBinding Slider.Minimum}"
-                      Maximum="{TemplateBinding Slider.Maximum}"
-                      VerticalAlignment="Top"
-                      Placement="Bottom"
-                      IsVisible="False"
-                      IsDirectionReversed="{TemplateBinding IsDirectionReversed}" />
-                  <!-- The draggable region the thumb moves along -->
-                  <Track
-                      Name="PART_Track"
-                      Grid.Row="1"
-                      Grid.ColumnSpan="3"
-                      Minimum="{TemplateBinding Minimum}"
-                      Maximum="{TemplateBinding Maximum}"
-                      Value="{TemplateBinding Value, Mode=TwoWay}"
-                      IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
-                      Orientation="Horizontal">
-                    <Track.DecreaseButton>
-                      <!-- Filled part of the track, before the thumb -->
-                      <RepeatButton
-                          Name="PART_DecreaseButton"
-                          Theme="{StaticResource DefaultSliderHorizontalRepeatButton}"
-                          Background="{TemplateBinding Foreground}"
-                          Focusable="False"/>
-                    </Track.DecreaseButton>
-                    <Track.IncreaseButton>
-                      <!-- Empty part of the track, after the thumb -->
-                      <RepeatButton
-                          Name="PART_IncreaseButton"
-                          Theme="{StaticResource DefaultSliderHorizontalRepeatButton}"
-                          Background="{TemplateBinding Background}"
-                          Focusable="False"/>
-                    </Track.IncreaseButton>
-                    <Thumb
-                        Name="thumb"
-                        Margin="0"
-                        Padding="0"
-                        BorderThickness="0"
-                        Theme="{StaticResource DefaultSliderThumbTheme}" />
-                  </Track>
+    <Styles>
+      <Style State="Horizontal">
+        <Property Name="Template">
+          <ControlTemplate>
+            <!-- Validation error message for the whole control -->
+            <DataValidationErrors>
+              <Border
+                  BorderBrush="Template.BorderBrush"
+                  BorderThickness="Template.BorderThickness"
+                  CornerRadius="Template.CornerRadius">
+                <Grid Name="SliderContainer"
+                      Margin="Template.Padding"
+                      Background="string(Transparent)">
+                  <Grid.Styles>
+                    <Style Selector="TickBar">
+                      <Properties ReservedSpace="{Binding #PART_Track.Thumb.Bounds}" />
+                    </Style>
+                  </Grid.Styles>
+                  <!-- Rows: ticks above, track, ticks below -->
+                  <Grid
+                      Name="HorizontalTemplate"
+                      VerticalAlignment="string(Center)"
+                      ColumnDefinitions="string(Auto,Auto,*)" RowDefinitions="string(Auto,*,Auto)">
+                    <TickBar
+                        Name="TopTickBar"
+                        Grid.ColumnSpan="3"
+                        Ticks="Template.Ticks"
+                        TickFrequency="Template.Slider.TickFrequency"
+                        Orientation="Template.Slider.Orientation"
+                        Minimum="Template.Slider.Minimum"
+                        Maximum="Template.Slider.Maximum"
+                        VerticalAlignment="string(Bottom)"
+                        Placement="string(Top)"
+                        IsVisible="False"
+                        IsDirectionReversed="Template.IsDirectionReversed"/>
+                    <!-- Structural: tick bar height -->
+                    <TickBar
+                        Name="BottomTickBar"
+                        Grid.Row="2"
+                        Grid.ColumnSpan="3"
+                        Ticks="Template.Ticks"
+                        TickFrequency="Template.Slider.TickFrequency"
+                        Orientation="Template.Slider.Orientation"
+                        Minimum="Template.Slider.Minimum"
+                        Maximum="Template.Slider.Maximum"
+                        VerticalAlignment="string(Top)"
+                        Placement="string(Bottom)"
+                        IsVisible="False"
+                        IsDirectionReversed="Template.IsDirectionReversed" />
+                    <!-- The draggable region the thumb moves along -->
+                    <Track
+                        Name="PART_Track"
+                        Grid.Row="1"
+                        Grid.ColumnSpan="3"
+                        Minimum="Template.Minimum"
+                        Maximum="Template.Maximum"
+                        Value="{Template Value, Mode=TwoWay}"
+                        IsDirectionReversed="Template.IsDirectionReversed"
+                        Orientation="string(Horizontal)">
+                      <Track.DecreaseButton>
+                        <!-- Filled part of the track, before the thumb -->
+                        <RepeatButton
+                            Name="PART_DecreaseButton"
+                            Theme="Resource(DefaultSliderHorizontalRepeatButton)"
+                            Background="Template.Foreground"
+                            Focusable="False"/>
+                      </Track.DecreaseButton>
+                      <Track.IncreaseButton>
+                        <!-- Empty part of the track, after the thumb -->
+                        <RepeatButton
+                            Name="PART_IncreaseButton"
+                            Theme="Resource(DefaultSliderHorizontalRepeatButton)"
+                            Background="Template.Background"
+                            Focusable="False"/>
+                      </Track.IncreaseButton>
+                      <Thumb
+                          Name="thumb"
+                          Margin="0"
+                          Padding="0"
+                          BorderThickness="0"
+                          Theme="Resource(DefaultSliderThumbTheme)" />
+                    </Track>
+                  </Grid>
                 </Grid>
-              </Grid>
-            </Border>
-          </DataValidationErrors>
-        </ControlTemplate>
-      </Setter>
-    </Style>
+              </Border>
+            </DataValidationErrors>
+          </ControlTemplate>
+        </Property>
+      </Style>
 
-    <Style Selector="^:vertical">
-      <Setter Property="Template">
-        <ControlTemplate>
-          <!-- Validation error message for the whole control -->
-          <DataValidationErrors>
-            <Border
-                BorderBrush="{TemplateBinding BorderBrush}"
-                BorderThickness="{TemplateBinding BorderThickness}"
-                CornerRadius="{TemplateBinding CornerRadius}">
-              <Grid x:Name="SliderContainer"
-                    Background="Transparent"
-                    Margin="{TemplateBinding Padding}">
-                <Grid.Styles>
-                  <Style Selector="TickBar">
-                    <Setter Property="ReservedSpace" Value="{Binding #PART_Track.Thumb.Bounds}" />
-                  </Style>
-                </Grid.Styles>
-                <!-- Columns: ticks left, track, ticks right -->
-                <Grid
-                    x:Name="VerticalTemplate"
-                    HorizontalAlignment="Center"
-                    RowDefinitions="*,Auto,Auto" ColumnDefinitions="Auto,*,Auto">
-                  <TickBar
-                      Name="LeftTickBar"
-                      Grid.RowSpan="3"
-                      Ticks="{TemplateBinding Ticks}"
-                      TickFrequency="{TemplateBinding Slider.TickFrequency}"
-                      Orientation="{TemplateBinding Slider.Orientation}"
-                      Minimum="{TemplateBinding Slider.Minimum}"
-                      Maximum="{TemplateBinding Slider.Maximum}"
-                      HorizontalAlignment="Right"
-                      Placement="Left"
-                      IsVisible="False"
-                      IsDirectionReversed="{TemplateBinding IsDirectionReversed}"/>
-                  <!-- Structural: tick bar width -->
-                  <TickBar 
-                      Name="RightTickBar"
-                      Grid.RowSpan="3"
-                      Grid.Column="2"
-                      Ticks="{TemplateBinding Ticks}"
-                      TickFrequency="{TemplateBinding Slider.TickFrequency}"
-                      Orientation="{TemplateBinding Slider.Orientation}"
-                      Minimum="{TemplateBinding Slider.Minimum}"
-                      Maximum="{TemplateBinding Slider.Maximum}"
-                      HorizontalAlignment="Left"
-                      Placement="Right" 
-                      IsVisible="False"
-                      IsDirectionReversed="{TemplateBinding IsDirectionReversed}"/>
-                  <!-- The draggable region the thumb moves along -->
-                  <Track
-                      Name="PART_Track"
-                      Grid.RowSpan="3"
-                      Grid.Column="1"
-                      Grid.ColumnSpan="1"
-                      Minimum="{TemplateBinding Minimum}"
-                      Maximum="{TemplateBinding Maximum}"
-                      Value="{TemplateBinding Value, Mode=TwoWay}"
-                      IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
-                      Orientation="Vertical">
-                    <Track.DecreaseButton>
-                      <!-- Filled part of the track, below the thumb -->
-                      <RepeatButton
-                          Name="PART_DecreaseButton"
-                          Theme="{StaticResource DefaultSliderVerticalRepeatButton}"
-                          Background="{TemplateBinding Foreground}"
-                          Focusable="False"/>
-                    </Track.DecreaseButton>
-                    <Track.IncreaseButton>
-                      <!-- Empty part of the track, above the thumb -->
-                      <RepeatButton
-                          Name="PART_IncreaseButton"
-                          Background="{TemplateBinding Background}"
-                          Theme="{StaticResource DefaultSliderVerticalRepeatButton}"
-                          Focusable="False"/>
-                    </Track.IncreaseButton>
-                    <Thumb
-                        Name="thumb"
-                        Margin="0"
-                        Padding="0"
-                        BorderThickness="0"
-                        Theme="{StaticResource DefaultSliderThumbTheme}" />
-                  </Track>
+      <Style State="Vertical">
+        <Property Name="Template">
+          <ControlTemplate>
+            <!-- Validation error message for the whole control -->
+            <DataValidationErrors>
+              <Border
+                  BorderBrush="Template.BorderBrush"
+                  BorderThickness="Template.BorderThickness"
+                  CornerRadius="Template.CornerRadius">
+                <Grid Name="SliderContainer"
+                      Background="string(Transparent)"
+                      Margin="Template.Padding">
+                  <Grid.Styles>
+                    <Style Selector="TickBar">
+                      <Properties ReservedSpace="{Binding #PART_Track.Thumb.Bounds}" />
+                    </Style>
+                  </Grid.Styles>
+                  <!-- Columns: ticks left, track, ticks right -->
+                  <Grid
+                      Name="VerticalTemplate"
+                      HorizontalAlignment="string(Center)"
+                      RowDefinitions="string(*,Auto,Auto)" ColumnDefinitions="string(Auto,*,Auto)">
+                    <TickBar
+                        Name="LeftTickBar"
+                        Grid.RowSpan="3"
+                        Ticks="Template.Ticks"
+                        TickFrequency="Template.Slider.TickFrequency"
+                        Orientation="Template.Slider.Orientation"
+                        Minimum="Template.Slider.Minimum"
+                        Maximum="Template.Slider.Maximum"
+                        HorizontalAlignment="string(Right)"
+                        Placement="string(Left)"
+                        IsVisible="False"
+                        IsDirectionReversed="Template.IsDirectionReversed"/>
+                    <!-- Structural: tick bar width -->
+                    <TickBar
+                        Name="RightTickBar"
+                        Grid.RowSpan="3"
+                        Grid.Column="2"
+                        Ticks="Template.Ticks"
+                        TickFrequency="Template.Slider.TickFrequency"
+                        Orientation="Template.Slider.Orientation"
+                        Minimum="Template.Slider.Minimum"
+                        Maximum="Template.Slider.Maximum"
+                        HorizontalAlignment="string(Left)"
+                        Placement="string(Right)"
+                        IsVisible="False"
+                        IsDirectionReversed="Template.IsDirectionReversed"/>
+                    <!-- The draggable region the thumb moves along -->
+                    <Track
+                        Name="PART_Track"
+                        Grid.RowSpan="3"
+                        Grid.Column="1"
+                        Grid.ColumnSpan="1"
+                        Minimum="Template.Minimum"
+                        Maximum="Template.Maximum"
+                        Value="{Template Value, Mode=TwoWay}"
+                        IsDirectionReversed="Template.IsDirectionReversed"
+                        Orientation="string(Vertical)">
+                      <Track.DecreaseButton>
+                        <!-- Filled part of the track, below the thumb -->
+                        <RepeatButton
+                            Name="PART_DecreaseButton"
+                            Theme="Resource(DefaultSliderVerticalRepeatButton)"
+                            Background="Template.Foreground"
+                            Focusable="False"/>
+                      </Track.DecreaseButton>
+                      <Track.IncreaseButton>
+                        <!-- Empty part of the track, above the thumb -->
+                        <RepeatButton
+                            Name="PART_IncreaseButton"
+                            Background="Template.Background"
+                            Theme="Resource(DefaultSliderVerticalRepeatButton)"
+                            Focusable="False"/>
+                      </Track.IncreaseButton>
+                      <Thumb
+                          Name="thumb"
+                          Margin="0"
+                          Padding="0"
+                          BorderThickness="0"
+                          Theme="Resource(DefaultSliderThumbTheme)" />
+                    </Track>
+                  </Grid>
                 </Grid>
-              </Grid>
-            </Border>
-          </DataValidationErrors>
-        </ControlTemplate>
-      </Setter>
-    </Style>
+              </Border>
+            </DataValidationErrors>
+          </ControlTemplate>
+        </Property>
+      </Style>
 
-    <Style Selector="^ /template/ Grid#HorizontalTemplate">
-      <Setter Property="MinHeight" Value="{size:ControlHeightSm}" />
-    </Style>
+      <Style Selector="^ /template/ Grid#HorizontalTemplate">
+        <Properties MinHeight="Size.ControlHeightSm" />
+      </Style>
 
-    <Style Selector="^ /template/ Grid#VerticalTemplate">
-      <Setter Property="MinWidth" Value="{size:ControlHeightSm}" />
-    </Style>
+      <Style Selector="^ /template/ Grid#VerticalTemplate">
+        <Properties MinWidth="Size.ControlHeightSm" />
+      </Style>
 
-    <!-- The thumb reads like a control: filled column, round face -->
-    <Style Selector="^ /template/ Thumb">
-      <Setter Property="Width" Value="{size:IconSizeMd}" />
-      <Setter Property="Height" Value="{size:IconSizeMd}" />
-      <Setter Property="Background" Value="{color:SolidFillDefault}" />
-      <Setter Property="CornerRadius" Value="{size:RadiusMd}" />
-    </Style>
-
-    <Style Selector="^ /template/ TickBar">
-      <Setter Property="Fill" Value="{color:AccentDividerDefault}" />
-    </Style>
-
-    <Style Selector="^ /template/ TickBar#TopTickBar">
-      <Setter Property="Height" Value="{size:ThicknessXxlDouble}" />
-      <Setter Property="Margin" Value="{size:Edges Bottom={size:SpacingMd}}" />
-    </Style>
-
-    <Style Selector="^ /template/ TickBar#BottomTickBar">
-      <Setter Property="Height" Value="{size:ThicknessXxlDouble}" />
-      <Setter Property="Margin" Value="{size:Edges Top={size:SpacingMd}}" />
-    </Style>
-
-    <Style Selector="^ /template/ TickBar#LeftTickBar">
-      <Setter Property="Width" Value="{size:ThicknessXxlDouble}" />
-      <Setter Property="Margin" Value="{size:Edges Right={size:SpacingMd}}" />
-    </Style>
-
-    <Style Selector="^ /template/ TickBar#RightTickBar">
-      <Setter Property="Width" Value="{size:ThicknessXxlDouble}" />
-      <Setter Property="Margin" Value="{size:Edges Left={size:SpacingMd}}" />
-    </Style>
-
-    <Style Selector="^[TickPlacement=TopLeft] /template/ TickBar#LeftTickBar, ^[TickPlacement=Outside] /template/ TickBar#LeftTickBar">
-      <Setter Property="IsVisible" Value="True" />
-    </Style>
-
-    <Style Selector="^[TickPlacement=TopLeft] /template/ TickBar#TopTickBar, ^[TickPlacement=Outside] /template/ TickBar#TopTickBar">
-      <Setter Property="IsVisible" Value="True" />
-    </Style>
-
-    <Style Selector="^[TickPlacement=BottomRight] /template/ TickBar#BottomTickBar, ^[TickPlacement=Outside] /template/ TickBar#BottomTickBar">
-      <Setter Property="IsVisible" Value="True" />
-    </Style>
-
-    <Style Selector="^[TickPlacement=BottomRight] /template/ TickBar#RightTickBar, ^[TickPlacement=Outside] /template/ TickBar#RightTickBar">
-      <Setter Property="IsVisible" Value="True" />
-    </Style>
-
-    <!-- Hover state: the thumb steps toward ink, the fill deepens one stage -->
-    <Style Selector="^:pointerover, ^[(theme|Preview.State)=Hover]">
+      <!-- The thumb reads like a control: filled column, round face -->
       <Style Selector="^ /template/ Thumb">
-        <Setter Property="Background" Value="{color:SolidFillHover}" />
+        <Properties Width="Size.IconSizeMd"
+                    Height="Size.IconSizeMd"
+                    Background="Color.SolidFillDefault"
+                    CornerRadius="Size.RadiusMd" />
       </Style>
-      <Style Selector="^ /template/ RepeatButton#PART_DecreaseButton">
-        <Setter Property="Background" Value="{color:SolidFillHover}" />
-      </Style>
-    </Style>
 
-    <!-- Pressed state: one stage deeper again -->
-    <Style Selector="^:pressed, ^[(theme|Preview.State)=Pressed]">
-      <Style Selector="^ /template/ Thumb">
-        <Setter Property="Background" Value="{color:SolidFillPressed}" />
+      <Style Selector="^ /template/ TickBar">
+        <Properties Fill="Color.AccentDividerDefault" />
       </Style>
-      <Style Selector="^ /template/ RepeatButton#PART_DecreaseButton">
-        <Setter Property="Background" Value="{color:SolidFillPressed}" />
-      </Style>
-    </Style>
 
-    <!-- Disabled state: the accented control dims as a whole, keeping its look -->
-    <Style Selector="^:disabled">
-      <Setter Property="Opacity" Value="{size:DisabledOpacityAccent}" />
-    </Style>
-
-    <!-- Focus state -->
-    <Style Selector="^:focus-visible, ^[(theme|Preview.State)=Focused]">
-      <Style Selector="^ /template/ Thumb">
-        <Setter Property="BorderBrush" Value="{color:AccentFocusBorder}" />
-        <Setter Property="BorderThickness" Value="0" />
+      <Style Selector="^ /template/ TickBar#TopTickBar">
+        <Properties Height="Size.ThicknessXxlDouble"
+                    Margin="Edges(Bottom=Size.SpacingMd)" />
       </Style>
-    </Style>
 
-    <!-- Error state: the frame pins the error hue on the fill and the thumb -->
-    <Style Selector="^:error">
-      <Setter Property="Foreground" Value="{color:AccentErrorBrush}" />
-      <Style Selector="^ /template/ RepeatButton#PART_DecreaseButton">
-        <Setter Property="Background" Value="{color:AccentErrorBrush}" />
+      <Style Selector="^ /template/ TickBar#BottomTickBar">
+        <Properties Height="Size.ThicknessXxlDouble"
+                    Margin="Edges(Top=Size.SpacingMd)" />
       </Style>
-      <Style Selector="^ /template/ Thumb">
-        <Setter Property="Background" Value="{color:AccentErrorBrush}" />
-      </Style>
-    </Style>
 
-  </ControlTheme>
+      <Style Selector="^ /template/ TickBar#LeftTickBar">
+        <Properties Width="Size.ThicknessXxlDouble"
+                    Margin="Edges(Right=Size.SpacingMd)" />
+      </Style>
+
+      <Style Selector="^ /template/ TickBar#RightTickBar">
+        <Properties Width="Size.ThicknessXxlDouble"
+                    Margin="Edges(Left=Size.SpacingMd)" />
+      </Style>
+
+      <Style Selector="^[TickPlacement=TopLeft] /template/ TickBar#LeftTickBar, ^[TickPlacement=Outside] /template/ TickBar#LeftTickBar">
+        <Properties IsVisible="True" />
+      </Style>
+
+      <Style Selector="^[TickPlacement=TopLeft] /template/ TickBar#TopTickBar, ^[TickPlacement=Outside] /template/ TickBar#TopTickBar">
+        <Properties IsVisible="True" />
+      </Style>
+
+      <Style Selector="^[TickPlacement=BottomRight] /template/ TickBar#BottomTickBar, ^[TickPlacement=Outside] /template/ TickBar#BottomTickBar">
+        <Properties IsVisible="True" />
+      </Style>
+
+      <Style Selector="^[TickPlacement=BottomRight] /template/ TickBar#RightTickBar, ^[TickPlacement=Outside] /template/ TickBar#RightTickBar">
+        <Properties IsVisible="True" />
+      </Style>
+
+      <!-- Hover state: the thumb steps toward ink, the fill deepens one stage -->
+      <Style State="Hover">
+        <Style Selector="^ /template/ Thumb">
+          <Properties Background="Color.SolidFillHover" />
+        </Style>
+        <Style Selector="^ /template/ RepeatButton#PART_DecreaseButton">
+          <Properties Background="Color.SolidFillHover" />
+        </Style>
+      </Style>
+
+      <!-- Pressed state: one stage deeper again -->
+      <Style State="Pressed">
+        <Style Selector="^ /template/ Thumb">
+          <Properties Background="Color.SolidFillPressed" />
+        </Style>
+        <Style Selector="^ /template/ RepeatButton#PART_DecreaseButton">
+          <Properties Background="Color.SolidFillPressed" />
+        </Style>
+      </Style>
+
+      <!-- Disabled state: the accented control dims as a whole, keeping its look -->
+      <Style State="Disabled">
+        <Properties Opacity="Size.DisabledOpacityAccent" />
+      </Style>
+
+      <!-- Focus state -->
+      <Style State="Focused">
+        <Style Selector="^ /template/ Thumb">
+          <Properties BorderBrush="Color.AccentFocusBorder"
+                      BorderThickness="0" />
+        </Style>
+      </Style>
+
+      <!-- Error state: the frame pins the error hue on the fill and the thumb -->
+      <Style State="Error">
+        <Properties Foreground="Color.AccentErrorBrush" />
+        <Style Selector="^ /template/ RepeatButton#PART_DecreaseButton">
+          <Properties Background="Color.AccentErrorBrush" />
+        </Style>
+        <Style Selector="^ /template/ Thumb">
+          <Properties Background="Color.AccentErrorBrush" />
+        </Style>
+      </Style>
+    </Styles>
+
+  </Skin>
 </ResourceDictionary>

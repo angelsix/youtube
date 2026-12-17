@@ -1,39 +1,38 @@
-using Avalonia;
+using AngelSix.ThemeEngine;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 using Avalonia.Utilities;
 using TextMateSharp.Grammars;
 using TextMateSharp.Registry;
+using TokenizeLineResult = TextMateSharp.Internal.Grammars.TokenizeLineResult;
 
 namespace AngelSix.Themes.Default;
 
 /// <summary>Selectable source text with TextMate scopes mapped to the active theme's inks.</summary>
-public sealed class SyntaxHighlighter : SelectableTextBlock
+[UiSnippet(Exclude = true)]
+public sealed partial class SyntaxHighlighter : SelectableTextBlock
 {
-    public static readonly StyledProperty<string> LanguageProperty =
-        AvaloniaProperty.Register<SyntaxHighlighter, string>(nameof(Language), "text");
-    public static readonly StyledProperty<CodePalette> PaletteProperty =
-        AvaloniaProperty.Register<SyntaxHighlighter, CodePalette>(nameof(Palette));
+    #region Properties
 
-    public string Language { get => GetValue(LanguageProperty); set => SetValue(LanguageProperty, value); }
-    public CodePalette Palette { get => GetValue(PaletteProperty); set => SetValue(PaletteProperty, value); }
+    [Styled(Default = "text", AffectsMeasure = true)]
+    public partial string Language { get; set; }
+
+    [Styled(AffectsMeasure = true)]
+    public partial CodePalette Palette { get; set; }
+
+    private static TimeSpan LineBudget { get; } = TimeSpan.FromMilliseconds(100);
     private static Lazy<RegistryOptions> Options { get; } = new(() => new RegistryOptions(ThemeName.DarkPlus));
     private static Lazy<Registry> RegistryCache { get; } = new(() => new Registry(Options.Value));
 
     protected override Type StyleKeyOverride => typeof(SelectableTextBlock);
 
-    static SyntaxHighlighter()
-    {
-        LanguageProperty.Changed.AddClassHandler<SyntaxHighlighter>(Refresh);
-        PaletteProperty.Changed.AddClassHandler<SyntaxHighlighter>(Refresh);
-    }
+    #endregion Properties
 
-    private static void Refresh(SyntaxHighlighter text, AvaloniaPropertyChangedEventArgs change)
-    {
-        text.InvalidateTextLayout();
-        text.InvalidateMeasure();
-    }
+    #region Methods
+
+    private void OnLanguageChanged() => InvalidateTextLayout();
+    private void OnPaletteChanged() => InvalidateTextLayout();
 
     protected override TextLayout CreateTextLayout(string? text)
     {
@@ -60,7 +59,14 @@ public sealed class SyntaxHighlighter : SelectableTextBlock
         var offset = 0;
         foreach (var line in text.Split('\n'))
         {
-            var result = grammar.TokenizeLine(line, stack, TimeSpan.FromMilliseconds(100));
+            var result = grammar.TokenizeLine(line, stack, LineBudget);
+            if (offset == 0 && result is TokenizeLineResult { StoppedEarly: true })
+            {
+                var warmed = grammar.TokenizeLine(line, null, LineBudget);
+                if (warmed is TokenizeLineResult { StoppedEarly: false } || warmed.Tokens.Length > result.Tokens.Length)
+                    result = warmed;
+            }
+
             stack = result.RuleStack;
             foreach (var token in result.Tokens)
             {
@@ -77,4 +83,6 @@ public sealed class SyntaxHighlighter : SelectableTextBlock
         return new TextLayout(text, typeface, FontSize, Foreground, TextAlignment, TextWrapping, TextTrimming,
             TextDecorations, FlowDirection, size.Width, size.Height, LineHeight, LetterSpacing, MaxLines, FontFeatures, spans);
     }
+
+    #endregion Methods
 }

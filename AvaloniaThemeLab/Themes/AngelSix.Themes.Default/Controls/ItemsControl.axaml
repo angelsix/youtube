@@ -1,68 +1,43 @@
-<ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:theme="using:AngelSix.ThemeEngine.Generated"
-                    xmlns:color="using:AngelSix.ThemeEngine.Colors"
-                    xmlns:size="using:AngelSix.ThemeEngine.Sizes"
-                    xmlns:controls="using:AngelSix.ThemeEngine.Controls"
-                    xmlns:generic="using:System.Collections.Generic"
-                    xmlns:default="using:AngelSix.Themes.Default">
-  <DataTemplate x:Key="ItemsControlPreview">
-    <StackPanel Spacing="{size:SpacingXl}" HorizontalAlignment="Left">
-      <!-- A short list: framed and padded, each row templated and spaced so it reads as a list, not loose text -->
-      <ItemsControl Width="{size:Scaled 240}">
-        <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate>
-            <StackPanel Orientation="Vertical" Spacing="{size:SpacingLg}" />
-          </ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate>
-            <TextBlock Text="{Binding}" />
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-        <ItemsControl.ItemsSource>
-          <generic:List x:TypeArguments="x:String">
-            <x:String>First item</x:String>
-            <x:String>Second item</x:String>
-            <x:String>Third item</x:String>
-          </generic:List>
-        </ItemsControl.ItemsSource>
-      </ItemsControl>
-    </StackPanel>
-  </DataTemplate>
+<Skin Target="ItemsControl" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:generic="using:System.Collections.Generic" BindingFirst="true">
+  <Preview Spacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
+    <!-- A short list: framed and padded, each row templated and spaced so it reads as a list, not loose text -->
+    <ItemsControl Width="Scaled(240)">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <StackPanel Orientation="string(Vertical)" Spacing="Size.SpacingLg" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <TextBlock Text="." />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+      <ItemsControl.ItemsSource>
+        <generic:List x:TypeArguments="x:String">
+          <x:String>First item</x:String>
+          <x:String>Second item</x:String>
+          <x:String>Third item</x:String>
+        </generic:List>
+      </ItemsControl.ItemsSource>
+    </ItemsControl>
+  </Preview>
 
-  <Design.PreviewWith>
-    <Border>
-      <Border.Styles>
-        <default:DefaultTheme />
-      </Border.Styles>
+  <Properties Background="Color.BackgroundDefault"
+              Foreground="Color.TextDefault"
+              BorderBrush="Color.BorderDefault"
+              BorderThickness="Size.ThicknessSm"
+              CornerRadius="Size.RadiusSm"
+              Padding="Edges(Size.SpacingLg)"
+              ClipToBounds="@ControlClipToBounds" />
 
-      <controls:LightDarkPreview Title="ItemsControl" ContentTemplate="{StaticResource ItemsControlPreview}" />
+  <Template>
+    <Border Background="Template.Background"
+            BorderBrush="Template.BorderBrush"
+            BorderThickness="Template.BorderThickness"
+            CornerRadius="Template.CornerRadius"
+            Padding="Template.Padding">
+      <ItemsPresenter Name="PART_ItemsPresenter"
+                      ItemsPanel="Template.ItemsPanel"/>
     </Border>
-  </Design.PreviewWith>
-
-  <ControlTheme x:Key="{x:Type ItemsControl}" TargetType="ItemsControl">
-
-    <Setter Property="Background" Value="{color:BackgroundDefault}" />
-    <Setter Property="Foreground" Value="{color:TextDefault}" />
-    <Setter Property="BorderBrush" Value="{color:BorderDefault}" />
-    <Setter Property="BorderThickness" Value="{size:ThicknessSm}" />
-    <Setter Property="CornerRadius" Value="{size:RadiusSm}" />
-    <Setter Property="Padding" Value="{size:Edges {size:SpacingLg}}" />
-    <Setter Property="ClipToBounds" Value="{theme:ControlClipToBounds}" />
-
-    <Setter Property="Template">
-      <ControlTemplate>
-        <Border Background="{TemplateBinding Background}"
-                BorderBrush="{TemplateBinding BorderBrush}"
-                BorderThickness="{TemplateBinding BorderThickness}"
-                CornerRadius="{TemplateBinding CornerRadius}"
-                Padding="{TemplateBinding Padding}">
-          <ItemsPresenter Name="PART_ItemsPresenter"
-                          ItemsPanel="{TemplateBinding ItemsPanel}"/>
-        </Border>
-      </ControlTemplate>
-    </Setter>
-
-  </ControlTheme>
-</ResourceDictionary>
+  </Template>
+</Skin>

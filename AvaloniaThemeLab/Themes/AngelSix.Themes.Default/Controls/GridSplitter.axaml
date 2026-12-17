@@ -1,92 +1,71 @@
-<ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:theme="using:AngelSix.ThemeEngine.Generated"
-                    xmlns:color="using:AngelSix.ThemeEngine.Colors"
-                    xmlns:size="using:AngelSix.ThemeEngine.Sizes"
-                    xmlns:controls="using:AngelSix.ThemeEngine.Controls"
-                    xmlns:default="using:AngelSix.Themes.Default">
-  <DataTemplate x:Key="GridSplitterPreview">
-    <StackPanel Spacing="{size:SpacingXl}" HorizontalAlignment="Left">
-      <!-- Overall container: Button's frame radius, outline and surface -->
-      <Border Width="{size:Scaled 360}" Height="{size:Scaled 160}"
-              Background="{color:BackgroundDefault}"
-              BorderBrush="{color:BorderDefault}"
-              BorderThickness="{size:ThicknessSm}"
-              CornerRadius="{size:RadiusSm}">
-        <Grid ColumnDefinitions="*, Auto, *">
-          <!-- Left pane: Button's rest surface, no outline of its own (the container's single outline frames both panes). -->
-          <Border Grid.Column="0"
-                  Background="{color:BackgroundDefault}"
-                  CornerRadius="{size:ConcentricCorners Radius={size:RadiusSm}, Thickness={size:ThicknessSm}, Left=True}">
-            <TextBlock Text="Left pane"
-                       Foreground="{color:TextDefault}"
-                       HorizontalAlignment="Center"
-                       VerticalAlignment="Center" />
-          </Border>
-          <GridSplitter Grid.Column="1" ResizeBehavior="PreviousAndNext" />
-          <!-- Right pane: Button's rest surface, no outline of its own. -->
-          <Border Grid.Column="2"
-                  Background="{color:BackgroundDefault}"
-                  CornerRadius="{size:ConcentricCorners Radius={size:RadiusSm}, Thickness={size:ThicknessSm}, Right=True}">
-            <TextBlock Text="Right pane"
-                       Foreground="{color:TextDefault}"
-                       HorizontalAlignment="Center"
-                       VerticalAlignment="Center" />
-          </Border>
-        </Grid>
-      </Border>
-    </StackPanel>
-  </DataTemplate>
-
-  <Design.PreviewWith>
-    <Border>
-      <Border.Styles>
-        <default:DefaultTheme />
-      </Border.Styles>
-
-      <controls:LightDarkPreview Title="GridSplitter" ContentTemplate="{StaticResource GridSplitterPreview}" />
-
+<Skin Target="GridSplitter" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" BindingFirst="true">
+  <Preview Spacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
+    <!-- Overall container: Button's frame radius, outline and surface -->
+    <Border Width="Scaled(360)" Height="Scaled(160)"
+            Background="Color.BackgroundDefault"
+            BorderBrush="Color.BorderDefault"
+            BorderThickness="Size.ThicknessSm"
+            CornerRadius="Size.RadiusSm">
+      <Grid ColumnDefinitions="string(*, Auto, *)">
+        <!-- Left pane: Button's rest surface, no outline of its own (the container's single outline frames both panes). -->
+        <Border Grid.Column="0"
+                Background="Color.BackgroundDefault"
+                CornerRadius="Corners(Radius=Size.RadiusSm, Thickness=Size.ThicknessSm, Left=True)">
+          <TextBlock Text="string(Left pane)"
+                     Foreground="Color.TextDefault"
+                     HorizontalAlignment="string(Center)"
+                     VerticalAlignment="string(Center)" />
+        </Border>
+        <GridSplitter Grid.Column="1" ResizeBehavior="string(PreviousAndNext)" />
+        <!-- Right pane: Button's rest surface, no outline of its own. -->
+        <Border Grid.Column="2"
+                Background="Color.BackgroundDefault"
+                CornerRadius="Corners(Radius=Size.RadiusSm, Thickness=Size.ThicknessSm, Right=True)">
+          <TextBlock Text="string(Right pane)"
+                     Foreground="Color.TextDefault"
+                     HorizontalAlignment="string(Center)"
+                     VerticalAlignment="string(Center)" />
+        </Border>
+      </Grid>
     </Border>
-  </Design.PreviewWith>
+  </Preview>
 
-  <ControlTheme x:Key="{x:Type GridSplitter}" TargetType="GridSplitter">
-    <Setter Property="Focusable" Value="True" />
-    <Setter Property="MinWidth" Value="{size:ThicknessXxlDouble}" />
-    <Setter Property="MinHeight" Value="{size:ThicknessXxlDouble}" />
-    <!-- Filled grip: a solid bar that stands out from the panes it divides. -->
-    <Setter Property="Background" Value="{color:SolidFillDefault}" />
-    <Setter Property="Foreground" Value="{color:TextDefault}" />
-    <Setter Property="ClipToBounds" Value="{theme:ControlClipToBounds}" />
+  <Properties Focusable="True"
+              MinWidth="Size.ThicknessXxlDouble"
+              MinHeight="Size.ThicknessXxlDouble" />
+  <!-- Filled grip: a solid bar that stands out from the panes it divides. -->
+  <Properties Background="Color.SolidFillDefault"
+              Foreground="Color.TextDefault"
+              ClipToBounds="@ControlClipToBounds" />
 
-    <!-- Template: the bar the user grabs to resize the neighbouring panes -->
-    <Setter Property="Template">
-      <ControlTemplate>
-        <Border Name="PART_Grip"
-                Background="{TemplateBinding Background}"
-                BorderBrush="{TemplateBinding BorderBrush}"
-                BorderThickness="{TemplateBinding BorderThickness}"
-                CornerRadius="{TemplateBinding CornerRadius}" />
-      </ControlTemplate>
-    </Setter>
+  <!-- Template: the bar the user grabs to resize the neighbouring panes -->
+  <Template>
+    <Border Name="PART_Grip"
+            Background="Template.Background"
+            BorderBrush="Template.BorderBrush"
+            BorderThickness="Template.BorderThickness"
+            CornerRadius="Template.CornerRadius" />
 
-    <!-- Hover state: the grip deepens so it reads as grabbable -->
-    <Style Selector="^:pointerover:not(:disabled)">
-      <Setter Property="Background" Value="{color:SolidFillHover}" />
-    </Style>
+    <Skin.Styles>
+      <!-- Hover state: the grip deepens so it reads as grabbable -->
+      <Style Selector="^:pointerover:not(:disabled)">
+        <Properties Background="Color.SolidFillHover" />
+      </Style>
 
-    <!-- Pressed state: deepest while the pointer holds it -->
-    <Style Selector="^:pressed">
-      <Setter Property="Background" Value="{color:SolidFillPressed}" />
-    </Style>
+      <!-- Pressed state: deepest while the pointer holds it -->
+      <Style State="Pressed" Preview="false">
+        <Properties Background="Color.SolidFillPressed" />
+      </Style>
 
-    <Style Selector="^:disabled">
-      <Setter Property="Opacity" Value="{size:DisabledOpacity}" />
-    </Style>
+      <Style State="Disabled">
+        <Properties Opacity="Size.DisabledOpacity" />
+      </Style>
 
-    <!-- Focus state -->
-    <Style Selector="^:focus-visible">
-      <Setter Property="BorderBrush" Value="{color:AccentFocusBorder}" />
-      <Setter Property="BorderThickness" Value="0" />
-    </Style>
-  </ControlTheme>
-</ResourceDictionary>
+      <!-- Focus state -->
+      <Style State="Focused" Preview="false">
+        <Properties BorderBrush="Color.AccentFocusBorder"
+                    BorderThickness="0" />
+      </Style>
+    </Skin.Styles>
+  </Template>
+</Skin>

@@ -1,20 +1,23 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:def="using:AngelSix.Themes.Default"
-             xmlns:size="using:AngelSix.ThemeEngine.Sizes"
-             xmlns:color="using:AngelSix.ThemeEngine.Colors"
-             x:Name="Root"
-             x:Class="AngelSix.Themes.Default.Card">
+<Widget BindingFirst="true">
+    <!-- Designer values leave the caller's data context and runtime properties untouched. -->
+    <Design.DesignStyle>
+        <Style Selector="Card">
+            <Properties Margin="Edges(Size.SpacingXxl)"
+                        Header="string(File manager)"
+                        Body="string(Draft.axaml)"
+                        Footer="string(Review changes)" />
+        </Style>
+    </Design.DesignStyle>
     <UserControl.Content>
         <!-- Top and bottom slots stay aligned across a row of cards. -->
-        <Border def:CardSurface.Kind="Raised" Padding="{size:CardPadding}">
-            <Grid RowDefinitions="Auto,*,Auto" RowSpacing="{size:SpacingXxl}">
-                <ContentControl Content="{Binding #Root.Header}" HorizontalContentAlignment="Stretch" />
-                <ContentControl Grid.Row="1" Content="{Binding #Root.Body}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
-                <Border Grid.Row="2" BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:Edges Top={size:ThicknessSmDouble}}" Padding="{size:Edges Top={size:SpacingLg}}">
-                    <ContentControl Content="{Binding #Root.Footer}" HorizontalContentAlignment="Stretch" />
+        <Border CardSurface.Kind="string(Raised)" Padding="Size.CardPadding">
+            <Grid RowDefinitions="string(Auto,*,Auto)" RowSpacing="Size.SpacingXxl">
+                <ContentControl Content="{Binding $parent[Card].Header}" HorizontalContentAlignment="string(Stretch)" />
+                <ContentControl Grid.Row="1" Content="{Binding $parent[Card].Body}" HorizontalContentAlignment="string(Stretch)" VerticalContentAlignment="string(Stretch)" />
+                <Border Grid.Row="2" BorderBrush="Color.PageRuleBrush" BorderThickness="Edges(Top=Size.ThicknessSmDouble)" Padding="Edges(Top=Size.SpacingLg)">
+                    <ContentControl Content="{Binding $parent[Card].Footer}" HorizontalContentAlignment="string(Stretch)" />
                 </Border>
             </Grid>
         </Border>
     </UserControl.Content>
-</UserControl>
+</Widget>

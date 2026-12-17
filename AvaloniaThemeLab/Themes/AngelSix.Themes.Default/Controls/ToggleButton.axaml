@@ -1,144 +1,121 @@
-<ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:theme="using:AngelSix.ThemeEngine.Generated"
-                    xmlns:color="using:AngelSix.ThemeEngine.Colors"
-                    xmlns:size="using:AngelSix.ThemeEngine.Sizes"
-                    xmlns:controls="using:AngelSix.ThemeEngine.Controls"
-                    xmlns:default="using:AngelSix.Themes.Default">
+<Skin Target="ToggleButton" BindingFirst="true">
   <!-- Design preview: one vertical column, one fixed width wide enough for the longest label. -->
-  <DataTemplate x:Key="ToggleButtonPreview">
-    <StackPanel Spacing="{size:SpacingXl}" HorizontalAlignment="Left">
-      <ToggleButton Width="{size:Scaled 240}" Content="Unchecked" />
-      <ToggleButton Width="{size:Scaled 240}" theme:Preview.State="Hover" Content="Hover" />
-      <ToggleButton Width="{size:Scaled 240}" theme:Preview.State="Pressed" Content="Pressed" />
-      <ToggleButton Width="{size:Scaled 240}" theme:Preview.State="Focused" Content="Focused" />
-      <ToggleButton Width="{size:Scaled 240}" IsEnabled="False" Content="Disabled" />
-      <ToggleButton Width="{size:Scaled 240}" IsChecked="True" Content="Checked" />
-      <ToggleButton Width="{size:Scaled 240}" theme:Accent.Kind="Warning" theme:Preview.State="Hover" IsChecked="True" Content="Checked · Warning · Hover" />
-      <ToggleButton Width="{size:Scaled 240}" IsChecked="True" IsEnabled="False" Content="Checked · Disabled" />
-      <ToggleButton Width="{size:Scaled 240}" IsThreeState="True" IsChecked="{x:Null}" Content="Indeterminate" />
-      <ToggleButton Width="{size:Scaled 240}" theme:Accent.Kind="Success" IsThreeState="True" IsChecked="{x:Null}" Content="Indeterminate · Success" />
-      <ToggleButton Width="{size:Scaled 240}" IsThreeState="True" IsChecked="{x:Null}" IsEnabled="False" Content="Indeterminate · Disabled" />
-    </StackPanel>
-  </DataTemplate>
+  <Preview PreviewOrientation="Vertical" Spacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
+    <ToggleButton Width="Scaled(240)" Content="string(Unchecked)" />
+    <ToggleButton Width="Scaled(240)" Preview.State="Hover" Content="string(Hover)" />
+    <ToggleButton Width="Scaled(240)" Preview.State="Pressed" Content="string(Pressed)" />
+    <ToggleButton Width="Scaled(240)" Preview.State="Focused" Content="string(Focused)" />
+    <ToggleButton Width="Scaled(240)" IsEnabled="False" Content="string(Disabled)" />
+    <ToggleButton Width="Scaled(240)" IsChecked="True" Content="string(Checked)" />
+    <ToggleButton Width="Scaled(240)" Accent.Kind="string(Warning)" Preview.State="Hover" IsChecked="True" Content="string(Checked · Warning · Hover)" />
+    <ToggleButton Width="Scaled(240)" IsChecked="True" IsEnabled="False" Content="string(Checked · Disabled)" />
+    <ToggleButton Width="Scaled(240)" IsThreeState="True" IsChecked="Null" Content="string(Indeterminate)" />
+    <ToggleButton Width="Scaled(240)" Accent.Kind="string(Success)" IsThreeState="True" IsChecked="Null" Content="string(Indeterminate · Success)" />
+    <ToggleButton Width="Scaled(240)" IsThreeState="True" IsChecked="Null" IsEnabled="False" Content="string(Indeterminate · Disabled)" />
+  </Preview>
 
-  <Design.PreviewWith>
-    <Border>
-      <Border.Styles>
-        <default:DefaultTheme />
-      </Border.Styles>
+  <!-- Visual defaults: identical to Button (outlined column) -->
+  <Properties Background="Color.BackgroundDefault"
+              Foreground="Color.TextDefault"
+              BorderBrush="Color.BorderDefault"
+              BorderThickness="Size.ThicknessSm"
+              CornerRadius="Size.RadiusSm"
+              Padding="Edges(Size.SpacingXl, Size.SpacingLg)"
+              MinHeight="Size.ControlHeightSm"
+              MinWidth="Size.ControlMinWidth"
+              HorizontalAlignment="@StandardAlignmentHorizontal"
+              VerticalAlignment="@StandardAlignmentVertical"
+              HorizontalContentAlignment="@ButtonAlignmentHorizontal"
+              VerticalContentAlignment="@ButtonAlignmentVertical"
+              ClipToBounds="@ControlClipToBounds" />
 
-      <controls:LightDarkPreview Title="ToggleButton" Orientation="Vertical" ContentTemplate="{StaticResource ToggleButtonPreview}" />
+  <Properties RenderTransform="string(none)" />
+  <Property Name="Transitions">
+    <Transitions>
+      <TransformOperationsTransition Property="RenderTransform" Duration="@AnimationFastMs" />
+    </Transitions>
+  </Property>
 
-    </Border>
-  </Design.PreviewWith>
+  <Template>
+    <ContentPresenter Name="PART_ContentPresenter"
+                      Background="Template.Background"
+                      BorderBrush="Template.BorderBrush"
+                      BorderThickness="Template.BorderThickness"
+                      CornerRadius="Template.CornerRadius"
+                      Content="Template.Content"
+                      ContentTemplate="Template.ContentTemplate"
+                      Padding="Template.Padding"
+                      HorizontalContentAlignment="Template.HorizontalContentAlignment"
+                      VerticalContentAlignment="Template.VerticalContentAlignment" />
 
-  <ControlTheme x:Key="{x:Type ToggleButton}" TargetType="ToggleButton">
+    <Skin.Styles>
+      <Style Selector="^ /template/ ContentPresenter">
+        <Properties RecognizesAccessKey="True" />
+      </Style>
 
-    <!-- Visual defaults: identical to Button (outlined column) -->
-    <Setter Property="Background" Value="{color:BackgroundDefault}" />
-    <Setter Property="Foreground" Value="{color:TextDefault}" />
-    <Setter Property="BorderBrush" Value="{color:BorderDefault}" />
-    <Setter Property="BorderThickness" Value="{size:ThicknessSm}" />
-    <Setter Property="CornerRadius" Value="{size:RadiusSm}" />
-    <Setter Property="Padding" Value="{size:Edges {size:SpacingXl}, {size:SpacingLg}}" />
-    <Setter Property="MinHeight" Value="{size:ControlHeightSm}" />
-    <Setter Property="MinWidth" Value="{size:ControlMinWidth}" />
-    <Setter Property="HorizontalAlignment" Value="{theme:StandardAlignmentHorizontal}" />
-    <Setter Property="VerticalAlignment" Value="{theme:StandardAlignmentVertical}" />
-    <Setter Property="HorizontalContentAlignment" Value="{theme:ButtonAlignmentHorizontal}" />
-    <Setter Property="VerticalContentAlignment" Value="{theme:ButtonAlignmentVertical}" />
-    <Setter Property="ClipToBounds" Value="{theme:ControlClipToBounds}" />
+      <!-- Hover state: identical to Button -->
+      <Style State="Hover">
+        <Properties Background="Color.HoverBackgroundDefault"
+                    Foreground="Color.HoverTextDefault"
+                    RenderTransform="Scale(Size.HoverScale)"
+                    ZIndex="Size.HoverZIndex" />
+      </Style>
 
-    <Setter Property="RenderTransform" Value="none" />
-    <Setter Property="Transitions">
-      <Transitions>
-        <TransformOperationsTransition Property="RenderTransform" Duration="{theme:AnimationFastMs}" />
-      </Transitions>
-    </Setter>
+      <!-- Pressed state: identical to Button -->
+      <Style State="Pressed">
+        <Properties RenderTransform="Scale(Size.PressedScale)"
+                    Background="Color.PressedBackgroundDefault" />
+      </Style>
 
-    <Setter Property="Template">
-      <ControlTemplate>
-        <ContentPresenter x:Name="PART_ContentPresenter"
-                          Background="{TemplateBinding Background}"
-                          BorderBrush="{TemplateBinding BorderBrush}"
-                          BorderThickness="{TemplateBinding BorderThickness}"
-                          CornerRadius="{TemplateBinding CornerRadius}"
-                          Content="{TemplateBinding Content}"
-                          ContentTemplate="{TemplateBinding ContentTemplate}"
-                          Padding="{TemplateBinding Padding}"
-                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
-      </ControlTemplate>
-    </Setter>
+      <!-- Disabled state: identical to Button (whole-face dimming, no recolored fill) -->
+      <Style State="Disabled">
+        <Properties Opacity="Size.DisabledOpacity" />
+      </Style>
 
-    <Style Selector="^ /template/ ContentPresenter">
-      <Setter Property="RecognizesAccessKey" Value="True" />
-    </Style>
+      <!-- Focus state -->
+      <Style State="Focused">
+        <Properties BorderBrush="Color.AccentFocusBorder" />
+        <!-- The focus weight is 0, the weight the pinned focus example has always drawn. -->
+        <Properties BorderThickness="0" />
+      </Style>
 
-    <!-- Hover state: identical to Button -->
-    <Style Selector="^:pointerover, ^[(theme|Preview.State)=Hover]">
-      <Setter Property="Background" Value="{color:HoverBackgroundDefault}" />
-      <Setter Property="Foreground" Value="{color:HoverTextDefault}" />
-      <Setter Property="RenderTransform" Value="{theme:TransformScale {size:HoverScale}}" />
-      <Setter Property="ZIndex" Value="{size:HoverZIndex}" />
-    </Style>
+      <!-- Checked  the solid-fill face with the on-fill ink the policy picks for it -->
+      <Style State="Checked">
+        <Properties Background="Color.SolidFillDefault"
+                    BorderBrush="string(Transparent)"
+                    Foreground="Color.OnSolidFillInkDefault" />
+      </Style>
 
-    <!-- Pressed state: identical to Button -->
-    <Style Selector="^:pressed, ^[(theme|Preview.State)=Pressed]">
-      <Setter Property="RenderTransform" Value="{theme:TransformScale {size:PressedScale}}" />
-      <Setter Property="Background" Value="{color:PressedBackgroundDefault}" />
-    </Style>
+      <!-- Checked hover: the solid face steps one stage deeper ({color:SolidFillHover}). -->
+      <Style Selector="^:checked:pointerover, ^:checked[(Preview.State)=Hover]">
+        <Properties Background="Color.SolidFillHover"
+                    BorderBrush="string(Transparent)"
+                    Foreground="Color.OnSolidFillInkDefault" />
+      </Style>
 
-    <!-- Disabled state: identical to Button (whole-face dimming, no recolored fill) -->
-    <Style Selector="^:disabled">
-      <Setter Property="Opacity" Value="{size:DisabledOpacity}" />
-    </Style>
+      <!-- Checked pressed: the solid face steps two stages deeper ({color:SolidFillPressed}). -->
+      <Style Selector="^:checked:pressed, ^:checked[(Preview.State)=Pressed]">
+        <Properties Background="Color.SolidFillPressed"
+                    BorderBrush="string(Transparent)"
+                    Foreground="Color.OnSolidFillInkDefault" />
+      </Style>
 
-    <!-- Focus state -->
-    <Style Selector="^:focus-visible, ^[(theme|Preview.State)=Focused]">
-      <Setter Property="BorderBrush" Value="{color:AccentFocusBorder}" />
-      <!-- The focus weight is 0, the weight the pinned focus example has always drawn. -->
-      <Setter Property="BorderThickness" Value="0" />
-    </Style>
+      <Style Selector="^:checked:disabled">
+        <Properties Opacity="Size.DisabledOpacityChecked" />
+      </Style>
 
-    <!-- Checked default: the solid-fill face with the on-fill ink the policy picks for it -->
-    <Style Selector="^:checked">
-      <Setter Property="Background" Value="{color:SolidFillDefault}" />
-      <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="Foreground" Value="{color:OnSolidFillInkDefault}" />
-    </Style>
+      <Style State="Indeterminate">
+        <Properties Background="Color.HoverBackgroundDefault" />
+      </Style>
 
-    <!-- Checked hover: the solid face steps one stage deeper ({color:SolidFillHover}). -->
-    <Style Selector="^:checked:pointerover, ^:checked[(theme|Preview.State)=Hover]">
-      <Setter Property="Background" Value="{color:SolidFillHover}" />
-      <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="Foreground" Value="{color:OnSolidFillInkDefault}" />
-    </Style>
+      <Style Selector="^:indeterminate:pointerover, ^:indeterminate[(Preview.State)=Hover]">
+        <Properties Background="Color.PressedBackgroundDefault"
+                    Foreground="Color.HoverTextDefault" />
+      </Style>
 
-    <!-- Checked pressed: the solid face steps two stages deeper ({color:SolidFillPressed}). -->
-    <Style Selector="^:checked:pressed, ^:checked[(theme|Preview.State)=Pressed]">
-      <Setter Property="Background" Value="{color:SolidFillPressed}" />
-      <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="Foreground" Value="{color:OnSolidFillInkDefault}" />
-    </Style>
-
-    <Style Selector="^:checked:disabled">
-      <Setter Property="Opacity" Value="{size:DisabledOpacityChecked}" />
-    </Style>
-
-    <Style Selector="^:indeterminate">
-      <Setter Property="Background" Value="{color:HoverBackgroundDefault}" />
-    </Style>
-
-    <Style Selector="^:indeterminate:pointerover, ^:indeterminate[(theme|Preview.State)=Hover]">
-      <Setter Property="Background" Value="{color:PressedBackgroundDefault}" />
-      <Setter Property="Foreground" Value="{color:HoverTextDefault}" />
-    </Style>
-
-    <Style Selector="^:indeterminate:pressed, ^:indeterminate[(theme|Preview.State)=Pressed]">
-      <Setter Property="Background" Value="{color:PressedBackgroundDefault}" />
-    </Style>
-
-  </ControlTheme>
-</ResourceDictionary>
+      <Style Selector="^:indeterminate:pressed, ^:indeterminate[(Preview.State)=Pressed]">
+        <Properties Background="Color.PressedBackgroundDefault" />
+      </Style>
+    </Skin.Styles>
+  </Template>
+</Skin>

@@ -1,6 +1,6 @@
 using System.Windows.Input;
+using AngelSix.ThemeEngine;
 using AngelSix.ThemeEngine.Generated;
-using Avalonia;
 using Avalonia.Controls;
 
 namespace AngelSix.Themes.Default;
@@ -13,13 +13,19 @@ public interface IButtonChoice
 
 public partial class ButtonPalette : UserControl
 {
-    public static readonly StyledProperty<IEnumerable<IButtonChoice>?> ChoicesProperty =
-        AvaloniaProperty.Register<ButtonPalette, IEnumerable<IButtonChoice>?>(nameof(Choices));
-    public static readonly StyledProperty<ICommand?> CommandProperty =
-        AvaloniaProperty.Register<ButtonPalette, ICommand?>(nameof(Command));
+    #region Properties
 
-    public IEnumerable<IButtonChoice>? Choices { get => GetValue(ChoicesProperty); set => SetValue(ChoicesProperty, value); }
-    public ICommand? Command { get => GetValue(CommandProperty); set => SetValue(CommandProperty, value); }
+    [Styled]
+    public partial IEnumerable<IButtonChoice>? Choices { get; set; }
+
+    [Styled]
+    public partial ICommand? Command { get; set; }
+
+    #endregion Properties
+
+    #region Constructors
 
     public ButtonPalette() => InitializeComponent();
+
+    #endregion Constructors
 }
