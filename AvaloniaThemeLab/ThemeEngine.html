@@ -294,6 +294,8 @@
   <a class="sub" href="#how-icons">Icons</a>
   <a class="sub" href="#how-mvvm">AngelSix.Mvvm</a>
   <a class="sub" href="#how-preview">Previews</a>
+  <a class="sub" href="#binding-first">Binding-first values</a>
+  <a class="sub" href="#skin-styles">Skin styles</a>
   <a class="sub" href="#how-snippets">Editor snippets</a>
   <a class="sub" href="#how-attached">Attached properties</a>
   <a href="#knowledge">Avalonia knowledge</a>
@@ -780,7 +782,66 @@ public partial class AppTheme : DefaultTheme
 
   <!-- ---------- previews ---------- -->
   <h3 id="how-preview"><span class="n">10</span>Previews</h3>
-  <p>Each control file carries a <code>{Name}Preview</code> template and a <code>Design.PreviewWith</code> that shows it through <code>LightDarkPreview</code>, side by side in both palettes. <code>theme:Preview.State="Hover"</code> pins a control in a state, so hover, pressed and focused are visible at once. The playground's gallery shows the same templates.</p>
+  <p>Inside a <code>Skin</code>, <code>&lt;Preview&gt;</code> uses a <code>StackPanel</code> by default. Choose another root with <code>Type</code>. Put styles in <code>Preview.Styles</code> and the compiler attaches them to whichever root you choose.</p>
+  <pre><code>&lt;Preview Type="Grid"&gt;
+    &lt;Preview.Styles&gt;
+        &lt;Style Selector="Button"&gt;
+            &lt;Properties HorizontalAlignment="Stretch" /&gt;
+        &lt;/Style&gt;
+    &lt;/Preview.Styles&gt;
+    &lt;Button Content="Save" /&gt;
+&lt;/Preview&gt;</code></pre>
+  <p>For one control, use <code>&lt;Preview Type="Button" Content="Save" /&gt;</code>. Custom types can use a declared namespace prefix. The selected type determines which properties and children are valid. When switching from a StackPanel to a Grid, for example, replace <code>Spacing</code> with <code>RowSpacing</code> or <code>ColumnSpacing</code>. Older previews using <code>Panel</code> still work. Specify only one of <code>Panel</code> and <code>Type</code>.</p>
+  <p>The compiler generates the <code>{Name}Preview</code> template for the gallery and <code>Design.PreviewWith</code> for side-by-side light and dark previews. Use <code>Preview.State="Hover"</code> to pin a sample in its hover state.</p>
+
+  <h3 id="binding-first">Binding-first values</h3>
+  <p>Put <code>BindingFirst="true"</code> on the root to opt in for that file. A bare path reads the data context. Wrap literal text in <code>string(...)</code>. Numbers and booleans stay literal. Names, types, selectors and property names keep their structural meaning. Traditional brace expressions still work.</p>
+  <pre><code>&lt;Widget x:DataType="FeatureCardData" BindingFirst="true"&gt;
+    &lt;StackPanel Spacing="Size.SpacingLg"&gt;
+        &lt;TextBlock Text="Title" FontFamily="@HeadingFontFamily" /&gt;
+        &lt;Button Content="string(Read the guide)" Command="Guide" /&gt;
+    &lt;/StackPanel&gt;
+&lt;/Widget&gt;</code></pre>
+  <p><code>Text="Title"</code> tracks the model. <code>Text="string(Title)"</code> always prints Title. Use <code>.</code> for the whole data item and <code>$self</code> for the control. <code>Color.</code>, <code>Size.</code>, <code>Icons.</code> and <code>@</code> select colour, size, icon and general theme tokens. Use <code>Edges(Top=Size.SpacingLg)</code> or <code>Scaled(Size.FontSizeMd, 1.5)</code> for compound sizes.</p>
+  <pre><code>&lt;States&gt;
+    &lt;Hover Background="Color.HoverBackgroundDefault" /&gt;
+    &lt;Pressed RenderTransform="Scale(Size.PressedScale)" /&gt;
+    &lt;Disabled Opacity="Size.DisabledOpacity" /&gt;
+&lt;/States&gt;</code></pre>
+  <p>In a skin template, <code>Template.Content</code> reads the templated property and <code>Template.Icon.Data</code> reads an attached property. <code>Parent.Padding.Left</code> follows the skin target. <code>Has(Content)</code> means non-null, including empty text. <code>Missing(Content)</code> tests for null and <code>Not(IsEnabled)</code> negates a boolean. In views and widgets those predicates read the model. In classic skin syntax the equivalent is <code>{Has Content}</code>.</p>
+  <p>Put styles before visual children. In binding-first files the compiler emits nested part rules before the surrounding states, preserving order within each group. See Button and FeatureCard for complete examples. Other files retain classic value handling. To bypass compact processing for a native file, start with <code>&lt;!-- compact:off --&gt;</code> and include the standard XAML declarations.</p>
+  <p><a href="ThemeRules.html#plugin-free-builds">No editor plugin is needed</a> to build, run or publish. The local prerelease packages must be available to restore.</p>
+
+  <h3 id="skin-styles">Skin styles</h3>
+  <p>A skin declares its target once. Inside its template, <code>{Parent Padding.Left}</code> reads the left padding of that target. In a Button skin this expands to <code>{Binding $parent[Button].Padding.Left}</code>. The longer <code>{Binding Parent.Padding.Left}</code> also works. Keep the explicit ancestor syntax when you need a different control.</p>
+  <pre><code>&lt;Skin Target="Button"&gt;
+    &lt;Template&gt;
+        &lt;DockPanel Name="PART_IconLayout"&gt;
+            &lt;Styles&gt;
+                &lt;Properties HorizontalSpacing="{Parent Padding.Left}" /&gt;
+                &lt;When Icon.Placement="Right"&gt;
+                    &lt;Properties HorizontalSpacing="{Parent Padding.Right}" /&gt;
+                &lt;/When&gt;
+            &lt;/Styles&gt;
+            &lt;ContentPresenter Name="PART_ContentPresenter" Content="{Template Content}"&gt;
+                &lt;Skin.Styles&gt;
+                    &lt;Properties RecognizesAccessKey="True" /&gt;
+                &lt;/Skin.Styles&gt;
+            &lt;/ContentPresenter&gt;
+        &lt;/DockPanel&gt;
+        &lt;Skin.Styles&gt;
+            &lt;Style State="Hover"&gt;
+                &lt;Properties Background="{color:HoverBackgroundDefault}" /&gt;
+            &lt;/Style&gt;
+            &lt;Style State="Focused" Element="PART_IconLayout"&gt;
+                &lt;Properties Background="{color:BackgroundDefault}" /&gt;
+            &lt;/Style&gt;
+        &lt;/Skin.Styles&gt;
+    &lt;/Template&gt;
+&lt;/Skin&gt;</code></pre>
+  <p>In this excerpt, <code>When</code> tests the owning Button and sets a property on its DockPanel. Place rules inside a named part to target it, or specify <code>Element</code> from a template-level rule. Unknown or ambiguous part names fail the build. A nested data template has its own namescope.</p>
+  <p>Use <code>Skin.Styles</code> on a single-content host so the editor can distinguish rules from content. Both forms emit control-theme styles in declaration order. Native <code>ContentPresenter.Styles</code> stays local and can take precedence over a window override.</p>
+  <p>Hover, Pressed and Focused include their pinned preview states. Use <code>Preview="false"</code> for a live-only rule. Keep <code>Selector</code> for compound or type-wide conditions. Use <code>Properties</code> for attributes and <code>Property Name="Transitions"</code> for a nested value.</p>
 
   <!-- ---------- snippets ---------- -->
   <h3 id="how-snippets"><span class="n">11</span>Editor snippets</h3>
