@@ -1,14 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:icons="using:AngelSix.ThemeEngine.Icons"
-             xmlns:controls="using:AvaloniaThemeLab.WidgetLibrary.Controls"
-             xmlns:vm="using:AvaloniaThemeLab.WidgetLibrary.ViewModels"
-             xmlns:ui="using:AngelSix.Themes.Default"
-             xmlns:size="using:AngelSix.ThemeEngine.Sizes"
-             xmlns:color="using:AngelSix.ThemeEngine.Colors"
-             xmlns:theme="using:AngelSix.ThemeEngine.Generated"
-             x:Class="AvaloniaThemeLab.WidgetLibrary.Views.IntroView"
-             x:DataType="vm:MainWindowViewModel">
+<View x:DataType="vm:MainWindowViewModel">
     <!-- The trail covers the paper while the invitation stays clickable. -->
     <Panel Background="{theme:IntroPaper}" Opacity="{Binding Intro.Fade}">
         <Viewbox Opacity="{Binding Intro.DrawingOpacity}" StretchDirection="DownOnly" Margin="{size:Edges {size:SpacingXxl}}">
@@ -54,12 +44,12 @@
                         <TranslateTransform Y="{Binding Intro.Frame.ActionOffset}" />
                     </Border.RenderTransform>
                     <StackPanel Spacing="{size:SpacingLg}" HorizontalAlignment="Center">
-                        <Button ui:ButtonFace.Kind="Secondary" Content="{Binding Intro.Frame.Prompt}" IsHitTestVisible="{Binding Intro.Ready}" Focusable="{Binding Intro.Ready}"
+                        <Button ButtonFace.Kind="Secondary" Content="{Binding Intro.Frame.Prompt}" IsHitTestVisible="{Binding Intro.Ready}" Focusable="{Binding Intro.Ready}"
                                 Command="{Binding Intro.BeginCommand}" IsDefault="{Binding Intro.Ready}" MinWidth="{size:Scaled {size:ControlHeightLg}, 4}"
                                 AutomationProperties.Name="Start the journey" />
                         <!-- Fade the slot so the button keeps its own disabled and pointer states. -->
                         <Border HorizontalAlignment="Center" Opacity="{Binding Intro.ReplayOpacity}">
-                            <Button ui:ButtonFace.Kind="Bare" theme:Icon.Data="{icons:Refresh}" AutomationProperties.Name="Replay introduction"
+                            <Button ButtonFace.Kind="Bare" Icon.Data="{icons:Refresh}" AutomationProperties.Name="Replay introduction"
                                     Command="{Binding Intro.ReplayCommand}" IsHitTestVisible="{Binding Intro.ReplayReady}"
                                     Focusable="{Binding Intro.ReplayReady}" />
                         </Border>
@@ -72,4 +62,4 @@
             <ui:PencilTrail Overlay="True" Opacity="{Binding Intro.DrawingOpacity}" Palette="{theme:Illustration}" />
         </ui:Layers.Overlay>
     </Panel>
-</UserControl>
+</View>

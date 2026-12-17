@@ -10,11 +10,19 @@ using AvaloniaThemeLab.WidgetLibrary.ViewModels;
 using AvaloniaThemeLab.WidgetLibrary.Views;
 using Microsoft.Extensions.DependencyInjection;
 
+[assembly: UiSnippet(Exclude = true)]
+
 namespace AvaloniaThemeLab.WidgetLibrary;
 
-public partial class App : Application, IServiceHost
+public class App : Application, IServiceHost
 {
+    #region Properties
+
     public IServiceProvider Services { get; private set; } = null!;
+
+    #endregion Properties
+
+    #region Methods
 
     public override void Initialize()
     {
@@ -40,4 +48,6 @@ public partial class App : Application, IServiceHost
 
         base.OnFrameworkInitializationCompleted();
     }
+
+    #endregion Methods
 }

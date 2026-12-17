@@ -10,6 +10,8 @@ using AvaloniaThemeLab.ThemePlayground.ViewModels;
 using AvaloniaThemeLab.ThemePlayground.Views;
 using Microsoft.Extensions.DependencyInjection;
 
+[assembly: AngelSix.ThemeEngine.UiSnippet(Exclude = true)]
+
 namespace AvaloniaThemeLab.ThemePlayground;
 
 public partial class App : Application, IServiceHost

@@ -9,7 +9,13 @@ namespace AvaloniaThemeLab.WidgetLibrary.Navigation;
 
 public sealed class SectionLink : ICommand
 {
+    #region Fields
+
     private readonly string? _destination;
+
+    #endregion Fields
+
+    #region Properties
 
     public static SectionLink Go { get; } = new(null);
     public static SectionLink Features { get; } = new("Features");
@@ -19,9 +25,21 @@ public sealed class SectionLink : ICommand
     public static SectionLink Introduction { get; } = new(null);
     public static SectionLink Example { get; } = new("Workshop");
 
+    #endregion Properties
+
+    #region Events
+
     public event EventHandler? CanExecuteChanged { add { } remove { } }
 
+    #endregion Events
+
+    #region Constructors
+
     private SectionLink(string? name) => _destination = name;
+
+    #endregion Constructors
+
+    #region Methods
 
     public bool CanExecute(object? parameter) => parameter is Control;
 
@@ -49,4 +67,6 @@ public sealed class SectionLink : ICommand
         }
         SectionScroll.For(page).MoveTo(section);
     }
+
+    #endregion Methods
 }

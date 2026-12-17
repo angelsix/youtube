@@ -6,6 +6,8 @@ namespace AvaloniaThemeLab.WidgetLibrary.ViewModels;
 /// <summary>A single run of the intro, driven by the host's animation frames.</summary>
 public sealed partial class IntroTimeline : ViewModelBase
 {
+    #region Fields
+
     private const string Invitation = "Start the journey";
     private const double ColourStart = 1550;
     private const double ColourDuration = 1200;
@@ -22,6 +24,10 @@ public sealed partial class IntroTimeline : ViewModelBase
     private bool _leaving;
     private bool _replaying;
 
+    #endregion Fields
+
+    #region Properties
+
     [Observable] public partial bool IsOpen { get; private set; }
     [Observable, NotifyPropertyChangedFor(nameof(ReplayReady))] public partial bool Ready { get; private set; } = true;
     [Observable, NotifyPropertyChangedFor(nameof(ReplayReady))] public partial double ReplayOpacity { get; private set; } = 1;
@@ -34,8 +40,16 @@ public sealed partial class IntroTimeline : ViewModelBase
     [Observable] public partial bool PageEnabled { get; private set; } = true;
     [Observable, NotifyPropertyChangedFor(nameof(PageOffset))] public partial double PageOpacity { get; private set; } = 1;
 
+    #endregion Properties
+
+    #region Commands
+
     public IRelayCommand BeginCommand => Command(() => Exit(false));
     public IRelayCommand ReplayCommand => Command(() => Exit(true));
+
+    #endregion Commands
+
+    #region Methods
 
     private void Exit(bool replay)
     {
@@ -152,13 +166,19 @@ public sealed partial class IntroTimeline : ViewModelBase
         }
         return 1 - Math.Pow(1 - high, 3);
     }
+
+    #endregion Methods
 }
 
 public sealed record IntroFrame(double Card, double Title, double Subtitle, double Action, double Six,
     double Splash, double Drops, double Fill, double Underline, double Echo, string Prompt)
 {
+    #region Properties
+
     public double CardOffset => 14 * (1 - Card);
     public double TitleOffset => 14 * (1 - Title);
     public double SubtitleOffset => 14 * (1 - Subtitle);
     public double ActionOffset => 14 * (1 - Action);
+
+    #endregion Properties
 }

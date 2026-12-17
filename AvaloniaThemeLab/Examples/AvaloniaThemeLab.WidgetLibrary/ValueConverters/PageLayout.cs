@@ -7,9 +7,15 @@ namespace AvaloniaThemeLab.WidgetLibrary.ValueConverters;
 
 public sealed partial class PageLayout
 {
+    #region Fields
+
     public const double InitialWidth = 1440;
     public const double InitialHeight = 960;
     public const double MinimumWidth = 320;
+
+    #endregion Fields
+
+    #region Properties
 
     [Attached<Window>]
     public static readonly AttachedProperty<double> AvailableWidthProperty;
@@ -34,4 +40,6 @@ public sealed partial class PageLayout
     public static FuncValueConverter<double, int> HeroSpan { get; } = new(width => width >= 960 ? 1 : 2);
     public static FuncValueConverter<double, int> ArtColumn { get; } = new(width => width >= 960 ? 1 : 0);
     public static FuncValueConverter<double, int> ArtRow { get; } = new(width => width >= 960 ? 0 : 1);
+
+    #endregion Properties
 }

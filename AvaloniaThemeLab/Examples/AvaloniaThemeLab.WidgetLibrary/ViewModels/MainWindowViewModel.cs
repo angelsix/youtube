@@ -17,7 +17,7 @@ public sealed partial class MainWindowViewModel(
 {
     #region Fields
 
-    private FeatureCard[]? _features;
+    private FeatureCardData[]? _features;
 
     #endregion Fields
 
@@ -47,7 +47,7 @@ public sealed partial class MainWindowViewModel(
         new("0", "copied control templates", nameof(ThemeIconGallery.DemoMark))
     ];
 
-    public IReadOnlyList<FeatureCard> Features => _features ??=
+    public IReadOnlyList<FeatureCardData> Features => _features ??=
     [
         new("CHAPTER  01", nameof(ThemeIconGallery.RampMark), "Colour", "One seed", "per accent ramp",
             "Choose an accent once. Text, controls and illustrations can all draw different shades from it.",

@@ -1,19 +1,9 @@
 <!-- Theme Exception: WindowBounds: initial native-window dimensions are independent of content density. -->
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:size="using:AngelSix.ThemeEngine.Sizes"
-        xmlns:color="using:AngelSix.ThemeEngine.Colors"
-        xmlns:controls="using:AngelSix.ThemeEngine.Controls"
-        xmlns:converters="using:AvaloniaThemeLab.ThemePlayground.ValueConverters"
-        xmlns:vm="using:AvaloniaThemeLab.ThemePlayground.ViewModels"
+<Window xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:DataType="vm:MainWindowViewModel"
         mc:Ignorable="d"
-        x:Class="AvaloniaThemeLab.ThemePlayground.Views.MainWindow"
-        x:DataType="vm:MainWindowViewModel"
         Design.DataContext="{DesignContext}"
         Title="AvaloniaThemeLab.ThemePlayground"
-        Width="1200" Height="800">
+        Width="1200" Height="800" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:controls="using:AngelSix.ThemeEngine.Controls">
   <!-- Per-preview options the theme files key beside their {Name}Preview template. -->
   <Window.Resources>
     <converters:PreviewOrientationConverter x:Key="PreviewOrientationConverter" />
@@ -21,7 +11,7 @@
   <Window.Styles>
     <!-- The page's inset inside its viewer is the page's Margin: a viewer's Padding is left out of its scroll extent -->
     <Style Selector="ScrollViewer#PageHost > :is(ContentControl)">
-      <Setter Property="Margin" Value="{size:Edges {size:SpacingMd}}" />
+      <Properties Margin="{size:Edges {size:SpacingMd}}" />
     </Style>
   </Window.Styles>
   <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,*"
@@ -29,7 +19,7 @@
     <TextBox Grid.Row="0" Grid.Column="0" Text="{Binding SearchText}" PlaceholderText="Search controls"
              HorizontalAlignment="Stretch" />
     <!-- Theme Exception: x:Name: SidebarEntries is referenced by MainWindow.axaml.cs for deferred click reveal and by GalleryInteractionTests. -->
-    <ListBox x:Name="SidebarEntries" Grid.Row="1" Grid.Column="0" Width="{size:SurfaceWidthSm}"
+    <ListBox Name="SidebarEntries" Grid.Row="1" Grid.Column="0" Width="{size:SurfaceWidthSm}"
              ItemsSource="{Binding Catalogue.Entries}" SelectedItem="{Binding SelectedEntry}">
       <!-- One template for every entry kind (both derive GalleryEntryViewModel.Name). -->
       <ListBox.ItemTemplate>
@@ -43,14 +33,14 @@
       <!-- Opens the live theme editor over this window -->
       <Button DockPanel.Dock="Right" Content="Settings" Command="{Binding OpenSettingsCommand}" />
       <!-- Theme Exception: Theme: LightDarkPreviewSwatches is a named theme supplied by the reusable preview control. -->
-      <ListBox x:Name="AccentPicker" DockPanel.Dock="Right"
-               Theme="{StaticResource LightDarkPreviewSwatches}"
+      <ListBox Name="AccentPicker" DockPanel.Dock="Right"
+               Theme="{av:StaticResource LightDarkPreviewSwatches}"
                ItemsSource="{x:Static vm:MainWindowViewModel.AccentChoices}"
                SelectedItem="{Binding SelectedAccent, Mode=TwoWay}">
         <!-- Each header swatch paints its hue's list-row pressed fill. -->
         <ListBox.Styles>
           <Style Selector="ListBoxItem">
-            <Setter Property="Background" Value="{color:PressedBackgroundDefault}" />
+            <Properties Background="{color:PressedBackgroundDefault}" />
           </Style>
         </ListBox.Styles>
       </ListBox>
@@ -58,16 +48,16 @@
       <TextBlock Text="{Binding ShownEntry?.Name}" />
     </DockPanel>
     <!-- Bound to ShownEntry, not SelectedEntry: the sidebar selects on pointer press, so a clicked row flips SelectedEntry mid-click. -->
-    <ScrollViewer x:Name="PageHost" Grid.Row="1" Grid.Column="1" Content="{Binding ShownEntry}">
+    <ScrollViewer Name="PageHost" Grid.Row="1" Grid.Column="1" Content="{Binding ShownEntry}">
       <ScrollViewer.DataTemplates>
         <!-- Control shown by its theme preview: light and dark halves side by side, each preview centred in its half. -->
         <DataTemplate DataType="vm:ControlEntryViewModel" x:DataType="vm:ControlEntryViewModel">
           <!-- Orientation comes from each control's own theme file ({Name}PreviewOrientation,) -->
           <controls:LightDarkPreview Title="{Binding Name}"
-                                      Orientation="{Binding ControlType, Converter={StaticResource PreviewOrientationConverter}}"
+                                      Orientation="{Binding ControlType, Converter={av:StaticResource PreviewOrientationConverter}}"
                                      HorizontalContentAlignment="Center"
                                      SelectedAccent="{Binding SelectedItem, ElementName=AccentPicker, Mode=TwoWay}"
-                                     ContentTemplate="{Binding ControlType, Converter={StaticResource PreviewTemplateConverter}}" />
+                                     ContentTemplate="{Binding ControlType, Converter={av:StaticResource PreviewTemplateConverter}}" />
         </DataTemplate>
       </ScrollViewer.DataTemplates>
     </ScrollViewer>

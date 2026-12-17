@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.Linq;
 using System.Xml.Linq;
+using AngelSix.ThemeEngine;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data.Converters;
@@ -12,24 +13,22 @@ using AvaloniaThemeLab.WidgetLibrary.ViewModels;
 namespace AvaloniaThemeLab.WidgetLibrary.Controls;
 
 /// <summary>Reveals the separate pen strokes of a supplied SVG by contour length.</summary>
-public sealed class LogoDrawing : Control
+public sealed partial class LogoDrawing : Control
 {
+    #region Fields
+
     private (Geometry Shape, Pen Pen)[]? _strokes;
     private Rect _viewBox;
 
-    public static readonly StyledProperty<IntroFrame?> FrameProperty =
-        AvaloniaProperty.Register<LogoDrawing, IntroFrame?>(nameof(Frame));
+    #endregion Fields
 
-    public static readonly StyledProperty<Color> InkProperty =
-        AvaloniaProperty.Register<LogoDrawing, Color>(nameof(Ink));
+    #region Properties
 
-    public Color Ink { get => GetValue(InkProperty); set => SetValue(InkProperty, value); }
+    [Styled(AffectsRender = true)]
+    public partial IntroFrame? Frame { get; set; }
 
-    public IntroFrame? Frame
-    {
-        get => GetValue(FrameProperty);
-        set => SetValue(FrameProperty, value);
-    }
+    [Styled(AffectsRender = true)]
+    public partial Color Ink { get; set; }
 
     public string? Asset { get; set; }
 
@@ -46,11 +45,11 @@ public sealed class LogoDrawing : Control
         };
     });
 
-    static LogoDrawing()
-    {
-        AffectsRender<LogoDrawing>(FrameProperty, InkProperty);
-        InkProperty.Changed.AddClassHandler<LogoDrawing>((drawing, _) => drawing._strokes = null);
-    }
+    #endregion Properties
+
+    #region Methods
+
+    private void OnInkChanged() => _strokes = null;
 
     public override void Render(DrawingContext context)
     {
@@ -98,4 +97,6 @@ public sealed class LogoDrawing : Control
                     double.Parse(path.Attribute("stroke-width")!.Value, CultureInfo.InvariantCulture),
                     lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round)))];
     }
+
+    #endregion Methods
 }

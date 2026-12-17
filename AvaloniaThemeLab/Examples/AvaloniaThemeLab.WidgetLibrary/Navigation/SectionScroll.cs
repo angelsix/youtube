@@ -9,12 +9,18 @@ namespace AvaloniaThemeLab.WidgetLibrary.Navigation;
 /// <summary>One section jump per viewer. New links retarget it and manual scrolling takes over.</summary>
 public sealed partial class SectionScroll
 {
+    #region Fields
+
     private readonly ScrollViewer _page;
     private Control? _destination;
     private TimeSpan? _start;
     private TimeSpan _duration;
     private Vector _initial;
     private Vector _last;
+
+    #endregion Fields
+
+    #region Properties
 
     [Attached<ScrollViewer>]
     public static readonly AttachedProperty<TimeSpan> DurationProperty;
@@ -26,11 +32,19 @@ public sealed partial class SectionScroll
 
     public Action<Action<TimeSpan>> RequestFrame { get; set; }
 
+    #endregion Properties
+
+    #region Constructors
+
     private SectionScroll(ScrollViewer viewer)
     {
         _page = viewer;
         RequestFrame = callback => TopLevel.GetTopLevel(_page)?.RequestAnimationFrame(callback);
     }
+
+    #endregion Constructors
+
+    #region Methods
 
     public static SectionScroll For(ScrollViewer viewer) => Instances.GetValue(viewer, value => new SectionScroll(value));
 
@@ -86,4 +100,6 @@ public sealed partial class SectionScroll
         else
             _destination = null;
     }
+
+    #endregion Methods
 }

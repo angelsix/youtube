@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Text.RegularExpressions;
+using AngelSix.ThemeEngine;
 using AngelSix.Themes.Default;
 using Avalonia;
 using Avalonia.Controls;
@@ -12,18 +13,27 @@ using Avalonia.VisualTree;
 namespace AvaloniaThemeLab.WidgetLibrary.Controls;
 
 /// <summary>Preserve the site's vector paths, hatching and opacity while resolving its inks from the theme.</summary>
-public sealed class ThemedLogo : Image
+public sealed partial class ThemedLogo : Image
 {
+    #region Fields
+
     private string? _svg;
     private ScrollViewer? _page;
 
-    public static readonly StyledProperty<IllustrationPalette> PaletteProperty =
-        AvaloniaProperty.Register<ThemedLogo, IllustrationPalette>(nameof(Palette));
+    #endregion Fields
+
+    #region Properties
+
+    [Styled]
+    public partial IllustrationPalette Palette { get; set; }
 
     public string Asset { get; set; } = "avares://AvaloniaThemeLab.WidgetLibrary/Assets/graphite.svg";
-    public IllustrationPalette Palette { get => GetValue(PaletteProperty); set => SetValue(PaletteProperty, value); }
 
-    static ThemedLogo() => PaletteProperty.Changed.AddClassHandler<ThemedLogo>((logo, _) => logo.ApplyPalette());
+    #endregion Properties
+
+    #region Methods
+
+    private void OnPaletteChanged() => ApplyPalette();
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -85,4 +95,6 @@ public sealed class ThemedLogo : Image
         CacheMode = null;
         Source = new SvgImage { Source = SvgSource.LoadFromSvg(markup) };
     }
+
+    #endregion Methods
 }

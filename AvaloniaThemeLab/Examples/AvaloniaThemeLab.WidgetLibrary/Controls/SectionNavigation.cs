@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using AngelSix.ThemeEngine;
 using AngelSix.Themes.Default;
 using Avalonia;
 using Avalonia.Controls;
@@ -7,8 +8,10 @@ using Avalonia.Media;
 
 namespace AvaloniaThemeLab.WidgetLibrary.Controls;
 
-public sealed class SectionNavigation : Control
+public sealed partial class SectionNavigation : Control
 {
+    #region Fields
+
     private Button? _active;
     private Rect _current;
     private Rect _from;
@@ -16,34 +19,35 @@ public sealed class SectionNavigation : Control
     private TimeSpan? _start;
     private bool _animating;
 
-    public static readonly StyledProperty<StackPanel?> LinksProperty =
-        AvaloniaProperty.Register<SectionNavigation, StackPanel?>(nameof(Links));
-    public static readonly StyledProperty<ScrollViewer?> PageProperty =
-        AvaloniaProperty.Register<SectionNavigation, ScrollViewer?>(nameof(Page));
-    public static readonly StyledProperty<double> LineThicknessProperty =
-        AvaloniaProperty.Register<SectionNavigation, double>(nameof(LineThickness), 1);
-    public static readonly StyledProperty<IBrush?> InkProperty =
-        AvaloniaProperty.Register<SectionNavigation, IBrush?>(nameof(Ink));
-    public static readonly StyledProperty<TimeSpan> DurationProperty =
-        AvaloniaProperty.Register<SectionNavigation, TimeSpan>(nameof(Duration));
+    #endregion Fields
 
-    public StackPanel? Links { get => GetValue(LinksProperty); set => SetValue(LinksProperty, value); }
-    public ScrollViewer? Page { get => GetValue(PageProperty); set => SetValue(PageProperty, value); }
-    public double LineThickness { get => GetValue(LineThicknessProperty); set => SetValue(LineThicknessProperty, value); }
-    public IBrush? Ink { get => GetValue(InkProperty); set => SetValue(InkProperty, value); }
-    public TimeSpan Duration { get => GetValue(DurationProperty); set => SetValue(DurationProperty, value); }
+    #region Properties
 
-    static SectionNavigation()
+    [Styled]
+    public partial StackPanel? Links { get; set; }
+
+    [Styled]
+    public partial ScrollViewer? Page { get; set; }
+
+    [Styled(Default = 1d, AffectsArrange = true)]
+    public partial double LineThickness { get; set; }
+
+    [Styled(AffectsRender = true)]
+    public partial IBrush? Ink { get; set; }
+
+    [Styled]
+    public partial TimeSpan Duration { get; set; }
+
+    #endregion Properties
+
+    #region Methods
+
+    private void OnPageChanged(ScrollViewer? previous, ScrollViewer? currentPage)
     {
-        AffectsRender<SectionNavigation>(InkProperty);
-        AffectsArrange<SectionNavigation>(LineThicknessProperty);
-        PageProperty.Changed.AddClassHandler<SectionNavigation>((indicator, change) =>
-        {
-            if (change.OldValue is ScrollViewer previous)
-                previous.ScrollChanged -= indicator.OnScroll;
-            if (change.NewValue is ScrollViewer currentPage)
-                currentPage.ScrollChanged += indicator.OnScroll;
-        });
+        if (previous != null)
+            previous.ScrollChanged -= OnScroll;
+        if (currentPage != null)
+            currentPage.ScrollChanged += OnScroll;
     }
 
     protected override void OnLoaded(Avalonia.Interactivity.RoutedEventArgs e)
@@ -129,4 +133,6 @@ public sealed class SectionNavigation : Control
         if (Ink is not null && _current.Width > 0)
             context.FillRectangle(Ink, _current);
     }
+
+    #endregion Methods
 }

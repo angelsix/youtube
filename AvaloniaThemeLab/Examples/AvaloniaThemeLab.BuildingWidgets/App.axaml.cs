@@ -8,6 +8,8 @@ using AvaloniaThemeLab.BuildingWidgets.ViewModels;
 using AvaloniaThemeLab.BuildingWidgets.Views;
 using Microsoft.Extensions.DependencyInjection;
 
+[assembly: AngelSix.ThemeEngine.UiSnippet(Prefix = "widgets")]
+
 namespace AvaloniaThemeLab.BuildingWidgets;
 
 public partial class App : Application, IServiceHost

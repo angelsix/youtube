@@ -1,12 +1,4 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:theme="using:AngelSix.ThemeEngine.Generated"
-             xmlns:size="using:AngelSix.ThemeEngine.Sizes"
-             xmlns:color="using:AngelSix.ThemeEngine.Colors"
-             xmlns:icons="using:AngelSix.ThemeEngine.Icons"
-             xmlns:vm="using:AvaloniaThemeLab.BuildingWidgets.ViewModels"
-             x:Class="AvaloniaThemeLab.BuildingWidgets.Widgets.SideNav"
-             x:DataType="vm:SideNavViewModel"
+<Widget x:DataType="vm:SideNavViewModel"
              Design.DataContext="{DesignContext}">
   <UserControl.Resources>
     <!-- Reusable top-level nav item template (shared by TopItems and FooterItems) -->
@@ -37,7 +29,7 @@
               BorderThickness="{size:Edges Right={size:ThicknessSmDouble}}"
               Padding="{size:Edges {size:SpacingXl}}">
         <!-- Rail rows: brand header, navigation tree, pinned settings footer -->
-        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="{size:SpacingMd}" theme:Accent.Kind="{theme:DefaultAccent}">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="{size:SpacingMd}" Accent.Kind="{theme:DefaultAccent}">
           <!-- Brand badge and title -->
           <StackPanel Grid.Row="0"
                       Orientation="Horizontal"
@@ -72,10 +64,10 @@
                      Padding="0"
                      ItemsSource="{Binding TopItems}"
                      SelectedItem="{Binding ActiveItem, Mode=TwoWay}"
-                     ItemTemplate="{StaticResource IconNavItemTemplate}">
+                     ItemTemplate="{av:StaticResource IconNavItemTemplate}">
               <ListBox.Styles>
                 <Style Selector="ListBoxItem">
-                  <Setter Property="Padding" Value="{size:Edges {size:SpacingXxl}, {size:SpacingXl}}" />
+                  <Properties Padding="{size:Edges {size:SpacingXxl}, {size:SpacingXl}}" />
                 </Style>
               </ListBox.Styles>
             </ListBox>
@@ -111,7 +103,7 @@
                 </ListBox.ItemTemplate>
                 <ListBox.Styles>
                   <Style Selector="ListBoxItem">
-                    <Setter Property="Padding" Value="{size:Edges Left={size:Scaled {size:IconSizeMd}, 2.5}, Top={size:SpacingXl}, Right={size:SpacingXxl}, Bottom={size:SpacingXl}}" />
+                    <Properties Padding="{size:Edges Left={size:Scaled {size:IconSizeMd}, 2.5}, Top={size:SpacingXl}, Right={size:SpacingXxl}, Bottom={size:SpacingXl}}" />
                   </Style>
                 </ListBox.Styles>
               </ListBox>
@@ -125,10 +117,10 @@
                    Padding="0"
                    ItemsSource="{Binding FooterItems}"
                    SelectedItem="{Binding ActiveItem, Mode=TwoWay}"
-                   ItemTemplate="{StaticResource IconNavItemTemplate}">
+                   ItemTemplate="{av:StaticResource IconNavItemTemplate}">
             <ListBox.Styles>
               <Style Selector="ListBoxItem">
-                <Setter Property="Padding" Value="{size:Edges {size:SpacingXxl}, {size:SpacingXl}}" />
+                <Properties Padding="{size:Edges {size:SpacingXxl}, {size:SpacingXl}}" />
               </Style>
             </ListBox.Styles>
           </ListBox>
@@ -169,11 +161,11 @@
 
           <!-- Primary and secondary action buttons -->
           <StackPanel Orientation="Horizontal" Spacing="{size:SpacingLg}">
-            <Button Content="New" theme:Accent.Kind="{theme:DefaultAccent}" />
+            <Button Content="New" Accent.Kind="{theme:DefaultAccent}" />
             <Button Content="Export" />
           </StackPanel>
         </StackPanel>
       </Border>
     </Grid>
   </Border>
-</UserControl>
+</Widget>

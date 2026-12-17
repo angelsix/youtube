@@ -840,4 +840,67 @@ public sealed class WidgetLibraryWindowTests
             window.Close();
         }
     }
+
+    [AvaloniaFact]
+    [Trait("Tier", "Unit")]
+    public void Palette_keeps_the_callers_context_and_updates_the_choice_and_command_together()
+    {
+        var pencil = new PencilTheme();
+        using var context = new ThemeContext(pencil, restorePreviousOnDispose: true);
+        var model = new WidgetLibrary.ViewModels.MainWindowViewModel(context, pencil, new DefaultTheme(), new IntroTimeline());
+        var palette = new ButtonPalette { DataContext = model };
+        var window = new Window { Width = 540, Height = 180, Content = palette };
+        try
+        {
+            window.Show();
+            Assert.Empty(palette.GetVisualDescendants().OfType<Button>());
+            palette.Command = model.NextCommand;
+            palette.Choices = [model.Samples[1]];
+            window.UpdateLayout();
+            var button = Assert.Single(palette.GetVisualDescendants().OfType<Button>());
+            Assert.Equal("Save", button.Content);
+            Assert.Same(model.NextCommand, button.Command);
+            Assert.Same(button, button.CommandParameter);
+
+            palette.Command = model.ResetCommand;
+            palette.Choices = [model.Samples[4]];
+            window.UpdateLayout();
+            button = Assert.Single(palette.GetVisualDescendants().OfType<Button>());
+            Assert.Equal("Remove", button.Content);
+            Assert.Same(model.ResetCommand, button.Command);
+            Assert.Same(model, palette.DataContext);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    [Trait("Tier", "Unit")]
+    public void A_feature_card_uses_its_callers_model_and_both_actions()
+    {
+        var pencil = new PencilTheme();
+        using var context = new ThemeContext(pencil, restorePreviousOnDispose: true);
+        var model = new WidgetLibrary.ViewModels.MainWindowViewModel(context, pencil, new DefaultTheme(), new IntroTimeline());
+        var card = new FeatureCard { DataContext = model.Features[1] };
+        var window = new Window { Width = 540, Height = 480, Content = card };
+        try
+        {
+            window.Show();
+            var buttons = card.GetVisualDescendants().OfType<Button>().ToArray();
+            Assert.Equal(2, buttons.Length);
+            Assert.Same(model.CompareCommand, buttons[0].Command);
+            Assert.Same(WidgetLibrary.Navigation.SectionLink.Guide, buttons[1].Command);
+            card.DataContext = model.Features[2];
+            window.UpdateLayout();
+            Assert.Same(WidgetLibrary.Navigation.SectionLink.Workshop, buttons[0].Command);
+            Assert.Same(buttons[0], buttons[0].CommandParameter);
+            Assert.DoesNotContain(card.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "Type");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
 }
