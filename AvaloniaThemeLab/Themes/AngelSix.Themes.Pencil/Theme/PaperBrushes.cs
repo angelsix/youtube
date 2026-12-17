@@ -6,6 +6,8 @@ namespace AngelSix.Themes.Pencil;
 
 public sealed partial class PencilTheme
 {
+    #region Properties
+
     public override IBrush IntroPaper => new RadialGradientBrush
     {
         Center = new RelativePoint(0.5, 0.45, RelativeUnit.Relative),
@@ -62,4 +64,6 @@ public sealed partial class PencilTheme
             new GradientStop(Paper, 1)
         ]
     };
+
+    #endregion Properties
 }

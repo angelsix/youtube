@@ -9,6 +9,8 @@ namespace AngelSix.Themes.Pencil;
 [Theme(FallbackHue = "Neutral")]
 public sealed partial class PencilTheme : DefaultTheme
 {
+    #region Properties
+
     public override PencilIcons Icons { get; } = new();
     public override bool AutoHideScrollBars => true;
     public Color ScrollInk => EffectiveIsDark ? Color.Parse("#A2CFB889") : Color.Parse("#978F784C");
@@ -30,6 +32,10 @@ public sealed partial class PencilTheme : DefaultTheme
     public override BoxShadows PanelShadow => PaperShadow(false);
     public override BoxShadows HoverPanelShadow => PaperShadow(true);
 
+    #endregion Properties
+
+    #region Constructors
+
     public PencilTheme()
     {
         FontFamily = new FontFamily("avares://AngelSix.Themes.Pencil/Fonts#DM Sans");
@@ -42,6 +48,10 @@ public sealed partial class PencilTheme : DefaultTheme
         Animation = 190;
     }
 
+    #endregion Constructors
+
+    #region Methods
+
     private Color Shade(double amount) => SaturationRamp.Mix(AccentNeutral, AccentSurface, amount);
     private BoxShadows PaperShadow(bool raised) => new(
         new BoxShadow { OffsetY = ThicknessLgDouble, Color = SaturationRamp.Mix(PageRule, SectionFill, 0.28) },
@@ -52,4 +62,6 @@ public sealed partial class PencilTheme : DefaultTheme
             Spread = -SpacingMd,
             Color = EffectiveIsDark ? Color.Parse("#9B101611") : Color.Parse("#52463622")
         }]);
+
+    #endregion Methods
 }
