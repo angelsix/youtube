@@ -2,25 +2,25 @@
   <!-- Shown inside the TableView entry, as a table is the only place one is met -->
   <theme:PreviewShownIn x:Key="TableViewColumnHeaderPreviewShownIn"
                         ShownIn="Type(TableView)"
-                        Reason="string(Headers are met inside a table; the TableView entry shows resizing, its absence and the header hue.)" />
+                        Reason="Headers are met inside a table; the TableView entry shows resizing, its absence and the header hue." />
 
   <Skin Target="TableViewColumnHeader">
 
     <!-- No fill, not even Transparent: a hit-testable header would cover the grip half that overhangs it -->
     <Properties Background="Null"
-                Foreground="Color.DimTextDefault"
-                FontSize="Size.FontSizeSm"
-                FontWeight="@FontWeightSemiBold"
-                BorderBrush="Color.AccentDividerDefault"
-                BorderThickness="Edges(Right=Size.ThicknessSmDouble)"
-                MinHeight="Size.ControlHeightSm"
-                Padding="Edges(Size.SpacingXl, Size.SpacingLg)"
-                HorizontalContentAlignment="@StandardAlignmentHorizontal"
-                VerticalContentAlignment="@StandardAlignmentVertical"
-                ClipToBounds="@ControlClipToBounds" />
+                Foreground="@Color.DimTextDefault"
+                FontSize="@Size.FontSizeSm"
+                FontWeight="@Theme.FontWeightSemiBold"
+                BorderBrush="@Color.AccentDividerDefault"
+                BorderThickness="Edges(Right: @Size.ThicknessSmDouble)"
+                MinHeight="@Size.ControlHeightSm"
+                Padding="Edges(@Size.SpacingXl, @Size.SpacingLg)"
+                HorizontalContentAlignment="@Theme.StandardAlignmentHorizontal"
+                VerticalContentAlignment="@Theme.StandardAlignmentVertical"
+                ClipToBounds="@Theme.ControlClipToBounds" />
 
     <Property Name="Template">
-      <ControlTemplate TargetType="string(TableViewColumnHeader)">
+      <ControlTemplate TargetType="TableViewColumnHeader">
         <!-- Layout root overlapping the label and its resize grip -->
         <Panel>
           <ContentPresenter Name="PART_ContentPresenter"
@@ -35,7 +35,7 @@
           <!-- PART_Resizer: the grip dragged to resize the column -->
           <Thumb Name="PART_Resizer"
                  Theme="Resource(DefaultTableViewColumnResizer)"
-                 IsEnabled="{Binding Column.CanUserEffectivelyResize, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=False}" />
+                 IsEnabled="Bind(Template.Column.CanUserEffectivelyResize, Fallback: False)" />
         </Panel>
       </ControlTemplate>
     </Property>
@@ -43,12 +43,12 @@
     <Styles>
       <!-- Last column: the table's frame already closes it -->
       <Style Selector="^:nth-last-child(1)">
-        <Properties BorderThickness="Size.Edges" />
+        <Properties BorderThickness="@Size.Edges" />
       </Style>
 
       <!-- Last column: its grip stays inside the column, as there is no next column to straddle -->
       <Style Selector="^:nth-last-child(1) /template/ Thumb#PART_Resizer">
-        <Properties Margin="Size.Edges" />
+        <Properties Margin="@Size.Edges" />
       </Style>
     </Styles>
 
@@ -57,24 +57,24 @@
   <Skin Target="Thumb" Key="DefaultTableViewColumnResizer">
 
     <!-- Visual defaults: an invisible hit strip along the column's right hairline -->
-    <Properties Background="string(Transparent)"
-                Width="Scaled(Size.ControlHeightSm, 0.25)"
-                MinWidth="Scaled(Size.IconSizeSm, 0.5)" />
+    <Properties Background="Transparent"
+                Width="Scaled(@Size.ControlHeightSm, 0.25)"
+                MinWidth="Scaled(@Size.IconSizeSm, 0.5)" />
     <!-- Theme Exception: the grip sits on the column's right edge; no alignment token means "the far edge" -->
-    <Properties HorizontalAlignment="string(Right)"
-                Cursor="string(SizeWestEast)"
-                ClipToBounds="@ControlClipToBounds" />
+    <Properties HorizontalAlignment="Right"
+                Cursor="SizeWestEast"
+                ClipToBounds="@Theme.ControlClipToBounds" />
 
     <Template>
       <Border Background="Template.Background" />
 
       <States>
-        <Hover Preview="false" Background="Color.HoverBackgroundDefault" />
+        <Hover Preview="false" Background="@Color.HoverBackgroundDefault" />
 
-        <Pressed Preview="false" Background="Color.PressedBackgroundDefault" />
+        <Pressed Preview="false" Background="@Color.PressedBackgroundDefault" />
 
         <!-- Disabled state: a column that cannot be resized shows no grip and changes no cursor -->
-        <Disabled Cursor="string(Arrow)"
+        <Disabled Cursor="Arrow"
                   IsHitTestVisible="False" />
       </States>
     </Template>

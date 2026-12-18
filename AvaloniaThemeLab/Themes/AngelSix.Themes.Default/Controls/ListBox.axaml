@@ -1,11 +1,11 @@
-<Skin Target="ListBox" BindingFirst="true">
+<Skin Target="ListBox">
   <!-- Design preview: the item states live inside the list, the way a user meets them. -->
   <DataTemplate x:Key="ListBoxPreview">
-    <UniformGrid Columns="2" ColumnSpacing="Size.SpacingXl">
-      <Grid RowDefinitions="string(Auto,Auto,Auto,Auto)" RowSpacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
-        <TextBlock Grid.Row="0" Text="string(Row states)" FontSize="Size.FontSizeSm" Foreground="Color.DimTextDefault" />
+    <UniformGrid Columns="2" ColumnSpacing="@Size.SpacingXl">
+      <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="@Size.SpacingXl" HorizontalAlignment="Left">
+        <TextBlock Grid.Row="0" Text="Row states" FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" />
         <!-- Every state a row can be in, pinned inside one real list. -->
-        <ListBox Grid.Row="1" Width="Scaled(190)" SelectionMode="string(Multiple)">
+        <ListBox Grid.Row="1" Width="Scaled(190)" SelectionMode="Multiple">
           <!-- Rest: the row's plain state -->
           <ListBoxItem>Default</ListBoxItem>
           <!-- Hover: the row's hover fill, pinned -->
@@ -15,36 +15,36 @@
           <!-- Selected: the outlined column, a light fill stage of the row's own hue -->
           <ListBoxItem IsSelected="True">Selected</ListBoxItem>
           <!-- The same rule under another accent kind: the fill takes that hue -->
-          <ListBoxItem IsSelected="True" Accent.Kind="string(Success)">Selected · Success</ListBoxItem>
+          <ListBoxItem IsSelected="True" Accent.Kind="Success">Selected · Success</ListBoxItem>
           <!-- Disabled: the whole row dims -->
           <ListBoxItem IsEnabled="False">Disabled</ListBoxItem>
           <!-- Disabled beats selection, keeping the chosen fill under the dim -->
           <ListBoxItem IsEnabled="False" IsSelected="True">Disabled + Selected</ListBoxItem>
         </ListBox>
-        <TextBlock Grid.Row="2" Text="string(Selection follows the hue)" FontSize="Size.FontSizeSm" Accent.Kind="string(Warning)" Foreground="Color.AccentInkDefault" />
+        <TextBlock Grid.Row="2" Text="Selection follows the hue" FontSize="@Size.FontSizeSm" Accent.Kind="Warning" Foreground="@Color.AccentInkDefault" />
         <!-- A chosen row takes the box's own hue -->
-        <ListBox Grid.Row="3" Width="Scaled(190)" SelectionMode="string(Multiple)" Accent.Kind="string(Warning)">
+        <ListBox Grid.Row="3" Width="Scaled(190)" SelectionMode="Multiple" Accent.Kind="Warning">
           <ListBoxItem IsSelected="True">First</ListBoxItem>
           <ListBoxItem>Second</ListBoxItem>
           <ListBoxItem IsSelected="True">Third</ListBoxItem>
         </ListBox>
       </Grid>
-      <Grid RowDefinitions="string(Auto,Auto,Auto,Auto,Auto,Auto)" RowSpacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
-        <TextBlock Grid.Row="0" Text="string(Single selection)" FontSize="Size.FontSizeSm" Foreground="Color.DimTextDefault" />
+      <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="@Size.SpacingXl" HorizontalAlignment="Left">
+        <TextBlock Grid.Row="0" Text="Single selection" FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" />
         <!-- One chosen row: a click elsewhere swaps the choice -->
         <ListBox Grid.Row="1" Width="Scaled(190)" SelectedIndex="1">
           <ListBoxItem>First</ListBoxItem>
           <ListBoxItem>Selected</ListBoxItem>
           <ListBoxItem>Third</ListBoxItem>
         </ListBox>
-        <TextBlock Grid.Row="2" Text="string(Toggle multi-select)" FontSize="Size.FontSizeSm" Foreground="Color.DimTextDefault" />
+        <TextBlock Grid.Row="2" Text="Toggle multi-select" FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" />
         <!-- Toggle mode: click adds or removes a row instead of swapping the choice -->
-        <ListBox Grid.Row="3" Width="Scaled(190)" SelectionMode="string(Toggle)" SelectedIndex="1" Accent.Kind="string(Success)">
+        <ListBox Grid.Row="3" Width="Scaled(190)" SelectionMode="Toggle" SelectedIndex="1" Accent.Kind="Success">
           <ListBoxItem>Alpha</ListBoxItem>
           <ListBoxItem>Beta</ListBoxItem>
           <ListBoxItem>Gamma</ListBoxItem>
         </ListBox>
-        <TextBlock Grid.Row="4" Text="string(Clickable rows)" FontSize="Size.FontSizeSm" Foreground="Color.DimTextDefault" />
+        <TextBlock Grid.Row="4" Text="Clickable rows" FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" />
         <!-- The rest and disabled rows the user or the crawler actually clicks -->
         <ListBox Grid.Row="5" Width="Scaled(190)">
           <ListBoxItem>Default</ListBoxItem>
@@ -60,21 +60,21 @@
         <DefaultTheme />
       </Border.Styles>
 
-      <controls:LightDarkPreview Title="string(ListBox)" Orientation="string(Vertical)" ContentTemplate="Resource(ListBoxPreview)" />
+      <controls:LightDarkPreview Title="ListBox" Orientation="Vertical" ContentTemplate="Resource(ListBoxPreview)" />
 
     </Border>
   </Design.PreviewWith>
 
-  <Properties Background="Color.BackgroundDefault"
-              Foreground="Color.TextDefault"
-              BorderBrush="Color.BorderDefault"
-              BorderThickness="Size.ThicknessSm"
-              CornerRadius="Size.RadiusSm"
-              Padding="Edges(Size.SpacingMd, Size.SpacingMd)"
-              ClipToBounds="@ControlClipToBounds" />
+  <Properties Background="@Color.BackgroundDefault"
+              Foreground="@Color.TextDefault"
+              BorderBrush="@Color.BorderDefault"
+              BorderThickness="@Size.ThicknessSm"
+              CornerRadius="@Size.RadiusSm"
+              Padding="Edges(@Size.SpacingMd, @Size.SpacingMd)"
+              ClipToBounds="@Theme.ControlClipToBounds" />
 
-  <Properties ScrollViewer.HorizontalScrollBarVisibility="string(Disabled)"
-              ScrollViewer.VerticalScrollBarVisibility="string(Auto)"
+  <Properties ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+              ScrollViewer.VerticalScrollBarVisibility="Auto"
               ScrollViewer.IsScrollChainingEnabled="True"
               ScrollViewer.IsScrollInertiaEnabled="True" />
 
@@ -87,9 +87,9 @@
             CornerRadius="Template.CornerRadius"
             Padding="Template.Padding">
       <ScrollViewer Name="PART_ScrollViewer"
-                    Background="string(Transparent)"
+                    Background="Transparent"
                     BorderThickness="0"
-                    CornerRadius="Corners(Padding=Template.Padding, All=True)"
+                    CornerRadius="Corners(Padding: Template.Padding, All: True)"
                     VerticalSnapPointsType="Template.ScrollViewer.VerticalSnapPointsType"
                     HorizontalSnapPointsType="Template.ScrollViewer.HorizontalSnapPointsType"
                     HorizontalScrollBarVisibility="Template.ScrollViewer.HorizontalScrollBarVisibility"

@@ -1,26 +1,26 @@
-<Skin Target="NotificationCard" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" BindingFirst="true">
+<Skin Target="NotificationCard" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!-- Design preview: the Normal card, then one card per NotificationType severity. -->
-  <Preview PreviewOrientation="Vertical" Orientation="string(Vertical)" Spacing="Size.SpacingXl">
-    <NotificationCard Classes="normal" Content="string(Normal)" />
-    <NotificationCard NotificationType="string(Information)" Content="string(Information)" />
-    <NotificationCard NotificationType="string(Success)" Content="string(Success)" />
-    <NotificationCard NotificationType="string(Warning)" Content="string(Warning)" />
-    <NotificationCard NotificationType="string(Error)" Content="string(Error)" />
+  <Preview PreviewOrientation="Vertical" Orientation="Vertical" Spacing="@Size.SpacingXl">
+    <NotificationCard Classes="normal" Content="Normal" />
+    <NotificationCard NotificationType="Information" Content="Information" />
+    <NotificationCard NotificationType="Success" Content="Success" />
+    <NotificationCard NotificationType="Warning" Content="Warning" />
+    <NotificationCard NotificationType="Error" Content="Error" />
   </Preview>
 
   <Properties UseLayoutRounding="True"
-              Width="Size.SurfaceWidthMd"
-              RenderTransformOrigin="string(50%,75%)"
-              BorderBrush="Color.BorderDefault"
-              BorderThickness="Size.ThicknessSm"
-              Background="Color.BackgroundDefault"
-              Foreground="Color.TextDefault"
-              CornerRadius="Size.RadiusSm"
-              HorizontalAlignment="@StandardAlignmentHorizontal"
-              VerticalAlignment="@StandardAlignmentVertical"
-              HorizontalContentAlignment="@StandardAlignmentHorizontal"
-              VerticalContentAlignment="@StandardAlignmentVertical"
-              ClipToBounds="@ControlClipToBounds" />
+              Width="@Size.SurfaceWidthMd"
+              RenderTransformOrigin="50%,75%"
+              BorderBrush="@Color.BorderDefault"
+              BorderThickness="@Size.ThicknessSm"
+              Background="@Color.BackgroundDefault"
+              Foreground="@Color.TextDefault"
+              CornerRadius="@Size.RadiusSm"
+              HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalAlignment="@Theme.StandardAlignmentVertical"
+              HorizontalContentAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalContentAlignment="@Theme.StandardAlignmentVertical"
+              ClipToBounds="@Theme.ControlClipToBounds" />
   <Template>
     <!-- Carries the dismiss transform while the card is closing -->
     <LayoutTransformControl Name="PART_LayoutTransformControl" UseRenderTransform="True">
@@ -37,14 +37,14 @@
                   BorderThickness="Template.BorderThickness"
                   CornerRadius="Template.CornerRadius">
             <!-- Bar on top, then the message beside a dismiss control in its corner -->
-            <Grid RowDefinitions="string(Auto,*)" ColumnDefinitions="string(*,Auto)">
+            <Grid RowDefinitions="Auto,*" ColumnDefinitions="*,Auto">
               <!-- Color bar marking the notification type; a Border so its top corners can follow the frame's curve -->
               <Border Name="PART_HeaderBar" Grid.Row="0" Grid.ColumnSpan="2" />
               <ContentPresenter Name="PART_ContentPresenter" Grid.Row="1" Grid.Column="0" Content="Template.Content" />
               <!-- Dismisses the card when clicked; sits in the body's top-right corner, inset from the frame by a spacing token -->
               <Button Name="PART_CloseButton" Grid.Row="1" Grid.Column="1"
                       NotificationCard.CloseOnClick="True">
-                <PathIcon Data="Icons.Close" />
+                <PathIcon Data="@Icons.Close" />
               </Button>
             </Grid>
           </Border>
@@ -55,7 +55,7 @@
 
   <!-- Entrance: fades the card in while it rises and settles onto its resting scale -->
   <ControlTheme.Animations>
-    <Animation Duration="string(0:0:0.45)" Easing="string(QuadraticEaseIn)" FillMode="string(Forward)">
+    <Animation Duration="0:0:0.45" Easing="QuadraticEaseIn" FillMode="Forward">
       <KeyFrame Cue="0%">
         <Properties Opacity="0"
                     TranslateTransform.Y="20"
@@ -77,9 +77,9 @@
   <Styles>
     <!-- Closing: scales and slides the card out as it is dismissed -->
     <When IsClosing="true" Element="PART_LayoutTransformControl">
-      <Properties RenderTransformOrigin="string(50%,0%)" />
+      <Properties RenderTransformOrigin="50%,0%" />
       <Style.Animations>
-        <Animation Duration="string(0:0:0.75)" Easing="string(QuadraticEaseOut)" FillMode="string(Forward)">
+        <Animation Duration="0:0:0.75" Easing="QuadraticEaseOut" FillMode="Forward">
           <KeyFrame Cue="0%">
             <Properties TranslateTransform.X="0"
                         ScaleTransform.ScaleY="1" />
@@ -98,7 +98,7 @@
 
     <When IsClosing="true">
       <Style.Animations>
-        <Animation Duration="string(0:0:1.25)" Easing="string(QuadraticEaseOut)" FillMode="string(Forward)">
+        <Animation Duration="0:0:1.25" Easing="QuadraticEaseOut" FillMode="Forward">
           <KeyFrame Cue="100%">
             <Properties IsClosed="True" />
           </KeyFrame>
@@ -107,46 +107,46 @@
     </When>
 
     <Style Element="PART_ShadowBorder">
-      <Properties Background="Color.OverlayMediumBrush"
-                  Margin="Edges(Left=Size.SpacingLg, Top=Size.SpacingLg, Right=Size.SpacingLg, Bottom=Size.SpacingXxl)" />
+      <Properties Background="@Color.OverlayMediumBrush"
+                  Margin="Edges(Left: @Size.SpacingLg, Top: @Size.SpacingLg, Right: @Size.SpacingLg, Bottom: @Size.SpacingXxl)" />
     </Style>
 
     <!-- Outer border margin (offset from edge for shadow visibility) -->
     <Style Element="PART_OuterBorder">
-      <Properties Margin="Edges(Left=Size.SpacingLg, Top=Size.SpacingLg, Right=Size.SpacingLg, Bottom=Size.SpacingXxl)" />
+      <Properties Margin="Edges(Left: @Size.SpacingLg, Top: @Size.SpacingLg, Right: @Size.SpacingLg, Bottom: @Size.SpacingXxl)" />
     </Style>
 
     <!-- Header bar: the colored band marking the notification type, tinted by the card's hue. -->
     <Style Element="PART_HeaderBar">
-      <Properties Height="Size.ThicknessXxlDouble"
-                  Background="{color:AccentBrush Light2}"
-                  CornerRadius="Corners(Top=True)" />
+      <Properties Height="@Size.ThicknessXxlDouble"
+                  Background="@Color.AccentBrush(Light2)"
+                  CornerRadius="Corners(Top: True)" />
     </Style>
 
     <!-- Message: padded a step further in than the default content padding, so the text sits inside the card rather than on its edge. -->
     <Style Element="PART_ContentPresenter">
-      <Properties Padding="Edges(Size.SpacingXl)"
-                  VerticalContentAlignment="@StandardAlignmentVertical" />
+      <Properties Padding="Edges(@Size.SpacingXl)"
+                  VerticalContentAlignment="@Theme.StandardAlignmentVertical" />
     </Style>
 
     <Style Element="PART_CloseButton">
       <!-- Theme Exception: Top pins the button to the top-right corner; an edge-hugging alignment has no theme token -->
-      <Properties VerticalAlignment="string(Top)"
-                  Margin="Edges(Size.SpacingXl)" />
+      <Properties VerticalAlignment="Top"
+                  Margin="Edges(@Size.SpacingXl)" />
     </Style>
 
     <!-- Hue overrides: Information, Success, Warning and Error each pin their hue, so the bar, border and text follow from one block. -->
     <Style Selector="^:information:not(.normal)">
-      <Properties Accent.Kind="string(Primary)" />
+      <Properties Accent.Kind="Primary" />
     </Style>
     <Style State="Success">
-      <Properties Accent.Kind="string(Success)" />
+      <Properties Accent.Kind="Success" />
     </Style>
     <Style State="Warning">
-      <Properties Accent.Kind="string(Warning)" />
+      <Properties Accent.Kind="Warning" />
     </Style>
     <Style State="Error">
-      <Properties Accent.Kind="string(Error)" />
+      <Properties Accent.Kind="Error" />
     </Style>
   </Styles>
 </Skin>

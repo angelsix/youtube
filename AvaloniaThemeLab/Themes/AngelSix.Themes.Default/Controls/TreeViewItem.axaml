@@ -3,30 +3,30 @@
 
   <theme:PreviewShownIn x:Key="TreeViewItemPreviewShownIn"
                         ShownIn="Type(TreeView)"
-                        Reason="string(A node is met inside the tree that holds it.)" />
+                        Reason="A node is met inside the tree that holds it." />
 
   <Skin Target="ToggleButton" Key="DefaultTreeViewExpandCollapseChevron">
     <!-- Face is 24 tall/wide (clears the 24px hit-target floor); the glyph itself stays IconSizeMd -->
     <Properties Margin="0"
-                Width="Scaled(Size.IconSizeMd, 1.5)"
-                Height="Scaled(Size.IconSizeMd, 1.5)"
-                ClipToBounds="@ControlClipToBounds" />
+                Width="Scaled(@Size.IconSizeMd, 1.5)"
+                Height="Scaled(@Size.IconSizeMd, 1.5)"
+                ClipToBounds="@Theme.ControlClipToBounds" />
     <Template>
       <!-- The chevron: a rounded 90-degree arrow, pointing right when collapsed and down when expanded. -->
       <Border Name="ChevronRotator"
-              Background="string(Transparent)"
-              Width="Scaled(Size.IconSizeMd, 0.75)"
-              Height="Scaled(Size.IconSizeMd, 0.75)"
-              HorizontalAlignment="string(Center)"
-              VerticalAlignment="string(Center)"
-              RenderTransformOrigin="string(50%,50%)">
+              Background="Transparent"
+              Width="Scaled(@Size.IconSizeMd, 0.75)"
+              Height="Scaled(@Size.IconSizeMd, 0.75)"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              RenderTransformOrigin="50%,50%">
         <Path Name="ChevronPath"
               Fill="Template.Foreground"
-              Stretch="string(Uniform)"
-              HorizontalAlignment="string(Center)"
-              VerticalAlignment="string(Center)">
+              Stretch="Uniform"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center">
           <Skin.Styles>
-            <Properties Data="Icons.ExpandChevronDown" />
+            <Properties Data="@Icons.ExpandChevronDown" />
           </Skin.Styles>
         </Path>
       </Border>
@@ -39,7 +39,7 @@
           </Property>
           <Property Name="Transitions">
             <Transitions>
-              <TransformOperationsTransition Property="RenderTransform" Duration="@AnimationFastMs" />
+              <TransformOperationsTransition Property="RenderTransform" Duration="@Theme.AnimationFastMs" />
             </Transitions>
           </Property>
         </Style>
@@ -56,19 +56,19 @@
 
   <Skin Target="TreeViewItem">
 
-    <Properties Background="string(Transparent)"
-                Foreground="Color.TextDefault"
-                BorderBrush="string(Transparent)"
-                BorderThickness="Size.ThicknessSm"
-                CornerRadius="Size.RadiusSm"
-                Padding="Edges(Size.SpacingLg)" />
+    <Properties Background="Transparent"
+                Foreground="@Color.TextDefault"
+                BorderBrush="Transparent"
+                BorderThickness="@Size.ThicknessSm"
+                CornerRadius="@Size.RadiusSm"
+                Padding="Edges(@Size.SpacingLg)" />
     <!-- A row fills its tree, and so does its content: the highlight and hit area span the row, not the label -->
-    <Properties VerticalAlignment="@StandardAlignmentVertical" />
+    <Properties VerticalAlignment="@Theme.StandardAlignmentVertical" />
     <!-- Focus is the item's own inset border (below). -->
     <Properties FocusAdorner="Null"
-                ClipToBounds="@ControlClipToBounds" />
+                ClipToBounds="@Theme.ControlClipToBounds" />
     <!-- HorizontalContentAlignment and VerticalContentAlignment not on TreeViewItem -->
-    <Properties MinHeight="Size.ControlHeightSm" />
+    <Properties MinHeight="@Size.ControlHeightSm" />
 
     <Template>
       <!-- Layout root stacking children under the item -->
@@ -83,66 +83,66 @@
                 TemplatedControl.IsTemplateFocusTarget="True">
           <!-- Places the chevron left of the item's label. -->
           <Grid Name="PART_Header"
-                ColumnDefinitions="string(Auto, *)">
+                ColumnDefinitions="Auto, *">
             <Panel Name="PART_ExpandCollapseChevronContainer">
               <ToggleButton Name="PART_ExpandCollapseChevron"
                             Theme="Resource(DefaultTreeViewExpandCollapseChevron)"
                             Focusable="False"
-                            IsChecked="{Template IsExpanded, Mode=TwoWay}" />
+                            IsChecked="Template(IsExpanded, Mode: TwoWay)" />
             </Panel>
             <ContentPresenter Name="PART_HeaderPresenter"
                               Grid.Column="1"
                               Focusable="False"
-                              Background="string(Transparent)"
+                              Background="Transparent"
                               Content="Template.Header"
                               ContentTemplate="Template.HeaderTemplate"
                               HorizontalAlignment="Template.HorizontalAlignment"
                               VerticalAlignment="Template.VerticalAlignment"
-                              Margin="Edges(Right=Size.SpacingLg)" />
+                              Margin="Edges(Right: @Size.SpacingLg)" />
           </Grid>
         </Border>
         <ItemsPresenter Name="PART_ItemsPresenter"
                         IsVisible="Template.IsExpanded"
-                        Margin="Edges(Left=Scaled(Size.IconSizeMd, 2.375))"
+                        Margin="Edges(Left: Scaled(@Size.IconSizeMd, 2.375))"
                         ItemsPanel="Template.ItemsPanel" />
       </StackPanel>
 
       <Skin.Styles>
         <Style Selector="^ /template/ Border#PART_LayoutRoot:pointerover, ^[(Preview.State)=Hover] /template/ Border#PART_LayoutRoot">
-          <Properties Background="Color.HoverBackgroundDefault"
-                      BorderBrush="string(Transparent)" />
+          <Properties Background="@Color.HoverBackgroundDefault"
+                      BorderBrush="Transparent" />
         </Style>
 
         <!-- Pressed state: a deeper stage than hover, as ButtonSpinner presses -->
         <Style Selector="^:pressed /template/ Border#PART_LayoutRoot:pointerover, ^:pressed[(Preview.State)=Pressed] /template/ Border#PART_LayoutRoot">
-          <Properties Background="Color.PressedBackgroundDefault"
-                      BorderBrush="string(Transparent)" />
+          <Properties Background="@Color.PressedBackgroundDefault"
+                      BorderBrush="Transparent" />
         </Style>
 
         <!-- Disabled state: the whole row fades, selected or not, so a chosen-but-unavailable item still reads as chosen -->
         <Style State="Disabled">
-          <Properties Opacity="Size.DisabledOpacity" />
+          <Properties Opacity="@Size.DisabledOpacity" />
         </Style>
 
         <Style State="Selected" Element="PART_LayoutRoot">
-          <Properties Background="Color.SelectedBackgroundDefault"
-                      BorderBrush="string(Transparent)" />
+          <Properties Background="@Color.SelectedBackgroundDefault"
+                      BorderBrush="Transparent" />
         </Style>
 
         <Style Selector="^:selected /template/ Border#PART_LayoutRoot:pointerover, ^:selected[(Preview.State)=Hover] /template/ Border#PART_LayoutRoot">
-          <Properties Background="Color.SelectedBackgroundHover"
-                      BorderBrush="string(Transparent)" />
+          <Properties Background="@Color.SelectedBackgroundHover"
+                      BorderBrush="Transparent" />
         </Style>
 
         <Style Selector="^:pressed:selected /template/ Border#PART_LayoutRoot:pointerover, ^:pressed:selected[(Preview.State)=Pressed] /template/ Border#PART_LayoutRoot">
-          <Properties Background="Color.SelectedBackgroundPressed"
-                      BorderBrush="string(Transparent)" />
+          <Properties Background="@Color.SelectedBackgroundPressed"
+                      BorderBrush="Transparent" />
         </Style>
 
         <!-- The chevron cell reserves the leading column; a leaf keeps it so its label lines up with its parents'. -->
         <Style Element="PART_ExpandCollapseChevronContainer">
-          <Properties Width="Scaled(Size.IconSizeMd, 2.375)"
-                      Margin="Size.Edges" />
+          <Properties Width="Scaled(@Size.IconSizeMd, 2.375)"
+                      Margin="@Size.Edges" />
         </Style>
         <Style Selector="^:empty /template/ ToggleButton#PART_ExpandCollapseChevron">
           <Properties IsVisible="False" />
@@ -150,8 +150,8 @@
 
         <!-- Focus state -->
         <Style State="Focused" Preview="false" Element="PART_LayoutRoot">
-          <Properties BorderBrush="Color.AccentFocusBorder"
-                      BorderThickness="Size.ThicknessSm" />
+          <Properties BorderBrush="@Color.AccentFocusBorder"
+                      BorderThickness="@Size.ThicknessSm" />
         </Style>
       </Skin.Styles>
     </Template>

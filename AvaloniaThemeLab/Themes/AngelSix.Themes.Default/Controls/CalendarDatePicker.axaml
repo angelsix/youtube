@@ -1,21 +1,21 @@
 <ResourceDictionary BindingFirst="true">
   <!-- Design preview: every CalendarDatePicker state in one column. -->
   <DataTemplate x:Key="CalendarDatePickerPreview">
-    <StackPanel Spacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
+    <StackPanel Spacing="@Size.SpacingXl" HorizontalAlignment="Left">
       <!-- Resting field with a chosen date -->
-      <CalendarDatePicker Width="Size.SurfaceWidthSm" SelectedDate="string(2026-09-18)" />
+      <CalendarDatePicker Width="@Size.SurfaceWidthSm" SelectedDate="2026-09-18" />
       <!-- Empty field showing placeholder text -->
-      <CalendarDatePicker Width="Size.SurfaceWidthSm" PlaceholderText="string(Select a date)" />
+      <CalendarDatePicker Width="@Size.SurfaceWidthSm" PlaceholderText="Select a date" />
       <!-- Hover state -->
-      <CalendarDatePicker Width="Size.SurfaceWidthSm" SelectedDate="string(2026-09-18)" Preview.State="Hover" />
+      <CalendarDatePicker Width="@Size.SurfaceWidthSm" SelectedDate="2026-09-18" Preview.State="Hover" />
       <!-- Keyboard focus rings the frame -->
-      <CalendarDatePicker Width="Size.SurfaceWidthSm" SelectedDate="string(2026-09-18)" Preview.State="Focused" />
+      <CalendarDatePicker Width="@Size.SurfaceWidthSm" SelectedDate="2026-09-18" Preview.State="Focused" />
       <!-- Accent hue variant -->
-      <CalendarDatePicker Width="Size.SurfaceWidthSm" SelectedDate="string(2026-09-18)" Accent.Kind="string(Warning)" />
+      <CalendarDatePicker Width="@Size.SurfaceWidthSm" SelectedDate="2026-09-18" Accent.Kind="Warning" />
       <!-- Disabled state -->
-      <CalendarDatePicker Width="Size.SurfaceWidthSm" SelectedDate="string(2026-09-18)" IsEnabled="False" />
+      <CalendarDatePicker Width="@Size.SurfaceWidthSm" SelectedDate="2026-09-18" IsEnabled="False" />
       <!-- Validation error state -->
-      <CalendarDatePicker Width="Size.SurfaceWidthSm" SelectedDate="string(2026-09-18)">
+      <CalendarDatePicker Width="@Size.SurfaceWidthSm" SelectedDate="2026-09-18">
         <DataValidationErrors.Error>
           <sys:Exception>
             <x:Arguments>
@@ -33,23 +33,23 @@
         <DefaultTheme />
       </Border.Styles>
 
-      <controls:LightDarkPreview Title="string(CalendarDatePicker)" ContentTemplate="Resource(CalendarDatePickerPreview)" />
+      <controls:LightDarkPreview Title="CalendarDatePicker" ContentTemplate="Resource(CalendarDatePickerPreview)" />
     </Border>
   </Design.PreviewWith>
 
   <!-- The built-in Calendar sub-controls are hosted inside CalendarDatePicker's popup; standalone calendars use CalendarView. -->
   <theme:PreviewShownIn x:Key="CalendarPreviewShownIn"
                         ShownIn="Type(CalendarDatePicker)"
-                        Reason="string(The built-in Calendar is hosted inside CalendarDatePicker's popup; standalone calendars use CalendarView.)" />
+                        Reason="The built-in Calendar is hosted inside CalendarDatePicker's popup; standalone calendars use CalendarView." />
   <theme:PreviewShownIn x:Key="CalendarItemPreviewShownIn"
                         ShownIn="Type(CalendarDatePicker)"
-                        Reason="string(CalendarItem is met inside CalendarDatePicker's popup Calendar.)" />
+                        Reason="CalendarItem is met inside CalendarDatePicker's popup Calendar." />
   <theme:PreviewShownIn x:Key="CalendarButtonPreviewShownIn"
                         ShownIn="Type(CalendarDatePicker)"
-                        Reason="string(CalendarButton is met inside CalendarDatePicker's popup Calendar.)" />
+                        Reason="CalendarButton is met inside CalendarDatePicker's popup Calendar." />
   <theme:PreviewShownIn x:Key="CalendarDayButtonPreviewShownIn"
                         ShownIn="Type(CalendarDatePicker)"
-                        Reason="string(CalendarDayButton is met inside CalendarDatePicker's popup Calendar.)" />
+                        Reason="CalendarDayButton is met inside CalendarDatePicker's popup Calendar." />
 
   <!-- Inner text field: frameless so the picker frame owns every border and state, with double-disabled dimming cancelled and zero min-size so narrow pickers never overlap the trailing button. -->
   <Skin Target="TextBox" Key="DefaultCalendarDatePickerTextBox" BasedOn="Resource(DefaultFramelessTextBox)">
@@ -62,8 +62,8 @@
 
   <!-- Trailing calendar icon button seated inside the picker's right edge, with double-disabled dimming cancelled. -->
   <Skin Target="Button" Key="DefaultCalendarDatePickerButton" BasedOn="Resource(DefaultTextBoxFieldIconButton)">
-    <Properties VerticalAlignment="string(Stretch)"
-                CornerRadius="{size:ConcentricCorners Radius={Binding $parent[CalendarDatePicker].CornerRadius}, Thickness={Binding $parent[CalendarDatePicker].BorderThickness}, Right=True}" />
+    <Properties VerticalAlignment="Stretch"
+                CornerRadius="Corners(Radius: $parent[CalendarDatePicker].CornerRadius, Thickness: $parent[CalendarDatePicker].BorderThickness, Right: True)" />
     <States>
       <Disabled Opacity="1" />
     </States>
@@ -71,18 +71,18 @@
 
   <!-- Navigation button inside the popup Calendar header. -->
   <Skin Target="Button" Key="DefaultCalendarNavButton">
-    <Properties Background="string(Transparent)"
-                Foreground="Color.TextDefault"
-                BorderBrush="string(Transparent)"
+    <Properties Background="Transparent"
+                Foreground="@Color.TextDefault"
+                BorderBrush="Transparent"
                 BorderThickness="0"
-                Padding="Edges(Size.SpacingLg)"
-                ClipToBounds="@ControlClipToBounds"
-                HorizontalContentAlignment="string(Center)"
-                VerticalContentAlignment="@StandardAlignmentVertical"
-                RenderTransform="string(none)" />
+                Padding="Edges(@Size.SpacingLg)"
+                ClipToBounds="@Theme.ControlClipToBounds"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="@Theme.StandardAlignmentVertical"
+                RenderTransform="none" />
     <Property Name="Transitions">
       <Transitions>
-        <TransformOperationsTransition Property="RenderTransform" Duration="@AnimationFastMs" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="@Theme.AnimationFastMs" />
       </Transitions>
     </Property>
     <Template>
@@ -93,12 +93,12 @@
                         HorizontalContentAlignment="Template.HorizontalContentAlignment"
                         VerticalContentAlignment="Template.VerticalContentAlignment">
         <States>
-          <Pressed Preview="false" Foreground="Color.DimTextDefault" />
+          <Pressed Preview="false" Foreground="@Color.DimTextDefault" />
         </States>
       </ContentPresenter>
 
       <States>
-        <Disabled Opacity="Size.DisabledOpacity" />
+        <Disabled Opacity="@Size.DisabledOpacity" />
       </States>
     </Template>
   </Skin>
@@ -106,32 +106,32 @@
   <!-- Chevron navigation button inside the popup Calendar header: adds hover and press scale motion. -->
   <Skin Target="Button" Key="DefaultCalendarNavArrowButton" BasedOn="Resource(DefaultCalendarNavButton)">
     <States>
-      <Hover Preview="false" RenderTransform="Scale(Size.HoverScale)"
-                             ZIndex="Size.HoverZIndex" />
-      <Pressed Preview="false" RenderTransform="Scale(Size.PressedScale)" />
+      <Hover Preview="false" RenderTransform="Scale(@Size.HoverScale)"
+                             ZIndex="@Size.HoverZIndex" />
+      <Pressed Preview="false" RenderTransform="Scale(@Size.PressedScale)" />
     </States>
   </Skin>
 
   <!-- Month/year cell inside the popup Calendar's zoomed view. -->
   <Skin Target="CalendarButton">
-    <Properties ClickMode="string(Release)"
-                Background="string(Transparent)"
-                Foreground="Color.TextDefault"
-                CornerRadius="Size.RadiusSm"
-                MinWidth="Size.ControlHeightMd"
-                MinHeight="Size.ControlHeightMd"
-                HorizontalAlignment="string(Stretch)"
-                VerticalAlignment="string(Stretch)"
-                HorizontalContentAlignment="string(Center)"
-                VerticalContentAlignment="@StandardAlignmentVertical"
-                FontSize="Size.FontSizeMd"
-                ClipToBounds="@ControlClipToBounds" />
+    <Properties ClickMode="Release"
+                Background="Transparent"
+                Foreground="@Color.TextDefault"
+                CornerRadius="@Size.RadiusSm"
+                MinWidth="@Size.ControlHeightMd"
+                MinHeight="@Size.ControlHeightMd"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="@Theme.StandardAlignmentVertical"
+                FontSize="@Size.FontSizeMd"
+                ClipToBounds="@Theme.ControlClipToBounds" />
     <Template>
       <Panel>
         <Border Name="Fill"
                 Background="Template.Background"
                 CornerRadius="Template.CornerRadius"
-                Margin="Size.ThicknessSm"
+                Margin="@Size.ThicknessSm"
                 ClipToBounds="True">
           <ContentPresenter Name="PART_ContentPresenter"
                             Content="Template.Content"
@@ -139,38 +139,38 @@
                             HorizontalAlignment="Template.HorizontalContentAlignment"
                             VerticalAlignment="Template.VerticalContentAlignment" />
           <States>
-            <Hover Preview="false" Background="Color.HoverBackgroundDefault" />
-            <Pressed Preview="false" Background="Color.PressedBackgroundDefault" />
+            <Hover Preview="false" Background="@Color.HoverBackgroundDefault" />
+            <Pressed Preview="false" Background="@Color.PressedBackgroundDefault" />
           </States>
         </Border>
         <Border Name="SelectionRing"
-                Margin="Size.ThicknessSm"
+                Margin="@Size.ThicknessSm"
                 IsVisible="False"
                 IsHitTestVisible="False"
-                Background="string(Transparent)"
-                BorderThickness="Size.ThicknessMd"
-                CornerRadius="Corners(Radius=Template.CornerRadius, Stroke=Size.ThicknessMd, All=True)" />
+                Background="Transparent"
+                BorderThickness="@Size.ThicknessMd"
+                CornerRadius="Corners(Radius: Template.CornerRadius, Stroke: @Size.ThicknessMd, All: True)" />
       </Panel>
 
       <Skin.Styles>
         <Style State="Selected">
           <Style Element="Fill">
-            <Properties Background="Color.HoverBackgroundDefault" />
+            <Properties Background="@Color.HoverBackgroundDefault" />
           </Style>
           <Style Element="SelectionRing">
             <Properties IsVisible="True"
-                        BorderBrush="Color.DimTextDefault" />
+                        BorderBrush="@Color.DimTextDefault" />
           </Style>
           <Style Element="PART_ContentPresenter">
-            <Properties Foreground="Color.HoverTextDefault"
-                        FontWeight="@FontWeightSemiBold" />
+            <Properties Foreground="@Color.HoverTextDefault"
+                        FontWeight="@Theme.FontWeightSemiBold" />
           </Style>
         </Style>
         <Style State="Inactive" Element="PART_ContentPresenter">
-          <Properties Foreground="Color.DimTextDefault" />
+          <Properties Foreground="@Color.DimTextDefault" />
         </Style>
         <Style State="Disabled">
-          <Properties Opacity="Size.DisabledOpacity" />
+          <Properties Opacity="@Size.DisabledOpacity" />
         </Style>
       </Skin.Styles>
     </Template>
@@ -178,29 +178,29 @@
 
   <!-- Day cell inside the popup Calendar's month grid. -->
   <Skin Target="CalendarDayButton">
-    <Properties ClickMode="string(Release)"
-                Background="string(Transparent)"
-                Foreground="Color.TextDefault"
-                CornerRadius="Size.RadiusSm"
-                MinWidth="Size.ControlHeightSm"
-                MinHeight="Size.ControlHeightSm"
-                HorizontalAlignment="string(Stretch)"
-                VerticalAlignment="string(Stretch)"
-                HorizontalContentAlignment="string(Center)"
-                VerticalContentAlignment="@StandardAlignmentVertical"
-                FontSize="Size.FontSizeMd" />
+    <Properties ClickMode="Release"
+                Background="Transparent"
+                Foreground="@Color.TextDefault"
+                CornerRadius="@Size.RadiusSm"
+                MinWidth="@Size.ControlHeightSm"
+                MinHeight="@Size.ControlHeightSm"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="@Theme.StandardAlignmentVertical"
+                FontSize="@Size.FontSizeMd" />
     <Property Name="FontFeatures">
       <media:FontFeatureCollection>
-        <media:FontFeature Tag="string(tnum)" Value="1" />
+        <media:FontFeature Tag="tnum" Value="1" />
       </media:FontFeatureCollection>
     </Property>
-    <Properties ClipToBounds="@ControlClipToBounds" />
+    <Properties ClipToBounds="@Theme.ControlClipToBounds" />
     <Template>
       <Panel Name="Root">
         <Border Name="Fill"
                 Background="Template.Background"
                 CornerRadius="Template.CornerRadius"
-                Margin="Size.ThicknessSm"
+                Margin="@Size.ThicknessSm"
                 ClipToBounds="True">
           <ContentPresenter Name="PART_ContentPresenter"
                             Content="Template.Content"
@@ -208,57 +208,57 @@
                             HorizontalAlignment="Template.HorizontalContentAlignment"
                             VerticalAlignment="Template.VerticalContentAlignment" />
           <States>
-            <Hover Preview="false" Background="Color.HoverBackgroundDefault" />
-            <Pressed Preview="false" Background="Color.PressedBackgroundDefault" />
+            <Hover Preview="false" Background="@Color.HoverBackgroundDefault" />
+            <Pressed Preview="false" Background="@Color.PressedBackgroundDefault" />
           </States>
         </Border>
         <Border Name="SelectionRing"
-                Margin="Size.ThicknessSm"
+                Margin="@Size.ThicknessSm"
                 IsVisible="False"
                 IsHitTestVisible="False"
-                Background="string(Transparent)"
-                BorderThickness="Size.ThicknessMd"
-                CornerRadius="Corners(Radius=Template.CornerRadius, Stroke=Size.ThicknessMd, All=True)" />
+                Background="Transparent"
+                BorderThickness="@Size.ThicknessMd"
+                CornerRadius="Corners(Radius: Template.CornerRadius, Stroke: @Size.ThicknessMd, All: True)" />
       </Panel>
 
       <Skin.Styles>
         <Style State="Inactive" Element="PART_ContentPresenter">
-          <Properties Foreground="Color.DimTextDefault" />
+          <Properties Foreground="@Color.DimTextDefault" />
         </Style>
         <Style Selector="^:today /template/ ContentPresenter#PART_ContentPresenter">
-          <Properties Foreground="Color.AccentInkDefault"
-                      FontWeight="@FontWeightSemiBold" />
+          <Properties Foreground="@Color.AccentInkDefault"
+                      FontWeight="@Theme.FontWeightSemiBold" />
         </Style>
         <Style State="Selected">
           <Style Element="Fill">
-            <Properties Background="Color.HoverBackgroundDefault" />
+            <Properties Background="@Color.HoverBackgroundDefault" />
           </Style>
           <Style Element="SelectionRing">
             <Properties IsVisible="True"
-                        BorderBrush="Color.DimTextDefault" />
+                        BorderBrush="@Color.DimTextDefault" />
           </Style>
           <Style Element="PART_ContentPresenter">
-            <Properties Foreground="Color.HoverTextDefault"
-                        FontWeight="@FontWeightSemiBold" />
+            <Properties Foreground="@Color.HoverTextDefault"
+                        FontWeight="@Theme.FontWeightSemiBold" />
           </Style>
         </Style>
         <!-- CalendarItem assigns Opacity=1 locally on visible day cells, so blackout/disabled dimming targets the template root. -->
         <Style State="Blackout">
           <Style Element="Root">
-            <Properties Opacity="Size.DisabledOpacity" />
+            <Properties Opacity="@Size.DisabledOpacity" />
           </Style>
           <Style Element="PART_ContentPresenter">
-            <Properties Foreground="Color.DimTextDefault" />
+            <Properties Foreground="@Color.DimTextDefault" />
           </Style>
           <Style State="Hover" Preview="false" Element="Fill">
-            <Properties Background="string(Transparent)" />
+            <Properties Background="Transparent" />
           </Style>
           <Style State="Pressed" Preview="false" Element="Fill">
-            <Properties Background="string(Transparent)" />
+            <Properties Background="Transparent" />
           </Style>
         </Style>
         <Style State="Disabled" Element="Root">
-          <Properties Opacity="Size.DisabledOpacity" />
+          <Properties Opacity="@Size.DisabledOpacity" />
         </Style>
       </Skin.Styles>
     </Template>
@@ -266,21 +266,21 @@
 
   <!-- Month/year view host inside the popup Calendar. -->
   <Skin Target="CalendarItem">
-    <Properties Background="Color.BackgroundDefault"
-                Foreground="Color.TextDefault"
-                BorderBrush="Color.BorderDefault"
-                BorderThickness="Size.ThicknessSm"
-                CornerRadius="Size.RadiusMd"
-                Padding="Edges(Size.SpacingLg)"
-                HeaderBackground="string(Transparent)"
-                ClipToBounds="@ControlClipToBounds" />
+    <Properties Background="@Color.BackgroundDefault"
+                Foreground="@Color.TextDefault"
+                BorderBrush="@Color.BorderDefault"
+                BorderThickness="@Size.ThicknessSm"
+                CornerRadius="@Size.RadiusMd"
+                Padding="Edges(@Size.SpacingLg)"
+                HeaderBackground="Transparent"
+                ClipToBounds="@Theme.ControlClipToBounds" />
     <Property Name="DayTitleTemplate">
       <Template x:DataType="x:String">
         <TextBlock Text="."
-                   HorizontalAlignment="string(Center)"
-                   VerticalAlignment="string(Center)"
-                   FontSize="Size.FontSizeSm"
-                   Foreground="Color.DimTextDefault" />
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   FontSize="@Size.FontSizeSm"
+                   Foreground="@Color.DimTextDefault" />
       </Template>
     </Property>
     <Template>
@@ -290,32 +290,32 @@
               CornerRadius="Template.CornerRadius"
               Padding="Template.Padding">
         <!-- Rows: navigation header, then active month or year grid -->
-        <Grid RowDefinitions="string(Auto,*)">
+        <Grid RowDefinitions="Auto,*">
           <!-- Header bar: month/year title left, previous/next chevrons right -->
           <Border Background="Template.HeaderBackground"
-                  CornerRadius="Corners(Padding=Template.Padding, Top=True)">
-            <Grid ColumnDefinitions="string(*,Auto,Auto)">
+                  CornerRadius="Corners(Padding: Template.Padding, Top: True)">
+            <Grid ColumnDefinitions="*,Auto,Auto">
               <Button Name="PART_HeaderButton"
                       Theme="Resource(DefaultCalendarNavButton)"
                       Foreground="Template.Foreground"
-                      HorizontalContentAlignment="string(Left)"
-                      FontSize="Size.FontSizeLg"
-                      FontWeight="@FontWeightSemiBold" />
+                      HorizontalContentAlignment="Left"
+                      FontSize="@Size.FontSizeLg"
+                      FontWeight="@Theme.FontWeightSemiBold" />
               <Button Name="PART_PreviousButton"
                       Grid.Column="1"
                       Theme="Resource(DefaultCalendarNavArrowButton)"
                       Foreground="Template.Foreground">
-                <PathIcon Data="Icons.ChevronLeft"
-                          Width="Size.IconSizeMd"
-                          Height="Size.IconSizeMd" />
+                <PathIcon Data="@Icons.ChevronLeft"
+                          Width="@Size.IconSizeMd"
+                          Height="@Size.IconSizeMd" />
               </Button>
               <Button Name="PART_NextButton"
                       Grid.Column="2"
                       Theme="Resource(DefaultCalendarNavArrowButton)"
                       Foreground="Template.Foreground">
-                <PathIcon Data="Icons.ChevronRight"
-                          Width="Size.IconSizeMd"
-                          Height="Size.IconSizeMd" />
+                <PathIcon Data="@Icons.ChevronRight"
+                          Width="@Size.IconSizeMd"
+                          Height="@Size.IconSizeMd" />
               </Button>
             </Grid>
           </Border>
@@ -324,12 +324,12 @@
           <Panel Grid.Row="1">
             <Grid Name="PART_MonthView"
                   IsVisible="False"
-                  ColumnDefinitions="string(*,*,*,*,*,*,*)"
-                  RowDefinitions="string(Auto,*,*,*,*,*,*)" />
+                  ColumnDefinitions="*,*,*,*,*,*,*"
+                  RowDefinitions="Auto,*,*,*,*,*,*" />
             <Grid Name="PART_YearView"
                   IsVisible="False"
-                  ColumnDefinitions="string(*,*,*,*)"
-                  RowDefinitions="string(*,*,*)" />
+                  ColumnDefinitions="*,*,*,*"
+                  RowDefinitions="*,*,*" />
           </Panel>
         </Grid>
       </Border>
@@ -338,18 +338,18 @@
 
   <!-- Built-in Calendar hosted inside CalendarDatePicker's popup. -->
   <Skin Target="Calendar">
-    <Properties Background="Color.BackgroundDefault"
-                Foreground="Color.TextDefault"
-                BorderBrush="Color.BorderDefault"
-                BorderThickness="Size.ThicknessSm"
-                CornerRadius="Size.RadiusMd"
-                Padding="Edges(Size.SpacingLg)"
-                HeaderBackground="string(Transparent)"
-                HorizontalAlignment="@StandardAlignmentHorizontal"
-                VerticalAlignment="@StandardAlignmentVertical"
-                ClipToBounds="@ControlClipToBounds" />
+    <Properties Background="@Color.BackgroundDefault"
+                Foreground="@Color.TextDefault"
+                BorderBrush="@Color.BorderDefault"
+                BorderThickness="@Size.ThicknessSm"
+                CornerRadius="@Size.RadiusMd"
+                Padding="Edges(@Size.SpacingLg)"
+                HeaderBackground="Transparent"
+                HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+                VerticalAlignment="@Theme.StandardAlignmentVertical"
+                ClipToBounds="@Theme.ControlClipToBounds" />
     <Template>
-      <StackPanel Name="PART_Root" HorizontalAlignment="string(Center)">
+      <StackPanel Name="PART_Root" HorizontalAlignment="Center">
         <CalendarItem Name="PART_CalendarItem"
                       Background="Template.Background"
                       Foreground="Template.Foreground"
@@ -361,28 +361,28 @@
       </StackPanel>
 
       <States>
-        <Disabled Opacity="Size.DisabledOpacity" />
+        <Disabled Opacity="@Size.DisabledOpacity" />
       </States>
     </Template>
   </Skin>
 
   <!-- CalendarDatePicker: text field with trailing calendar button that opens a Calendar popup. -->
   <Skin Target="CalendarDatePicker">
-    <Properties Background="Color.BackgroundDefault"
-                Foreground="Color.TextDefault"
-                BorderBrush="Color.BorderDefault"
-                BorderThickness="Size.ThicknessSm"
-                CornerRadius="Size.RadiusSm"
-                Padding="Edges(Size.SpacingLg)"
-                MinHeight="Size.ControlHeightSm"
-                MinWidth="Size.ControlMinWidth"
-                PlaceholderForeground="Color.DimTextDefault"
-                HorizontalAlignment="@StandardAlignmentHorizontal"
-                VerticalAlignment="@StandardAlignmentVertical"
-                HorizontalContentAlignment="@StandardAlignmentHorizontal"
-                VerticalContentAlignment="@StandardAlignmentVertical"
+    <Properties Background="@Color.BackgroundDefault"
+                Foreground="@Color.TextDefault"
+                BorderBrush="@Color.BorderDefault"
+                BorderThickness="@Size.ThicknessSm"
+                CornerRadius="@Size.RadiusSm"
+                Padding="Edges(@Size.SpacingLg)"
+                MinHeight="@Size.ControlHeightSm"
+                MinWidth="@Size.ControlMinWidth"
+                PlaceholderForeground="@Color.DimTextDefault"
+                HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+                VerticalAlignment="@Theme.StandardAlignmentVertical"
+                HorizontalContentAlignment="@Theme.StandardAlignmentHorizontal"
+                VerticalContentAlignment="@Theme.StandardAlignmentVertical"
                 FocusAdorner="Null"
-                ClipToBounds="@ControlClipToBounds" />
+                ClipToBounds="@Theme.ControlClipToBounds" />
     <Template>
       <!-- Validation error host for the picker -->
       <DataValidationErrors>
@@ -395,20 +395,20 @@
                 MinWidth="Template.MinWidth"
                 MinHeight="Template.MinHeight">
           <!-- Columns: editable date text field on the left, calendar icon button on the right -->
-          <Grid ColumnDefinitions="string(*,Auto)">
+          <Grid ColumnDefinitions="*,Auto">
             <TextBox Name="PART_TextBox"
                      Grid.Column="0"
                      Theme="Resource(DefaultCalendarDatePickerTextBox)"
                      Foreground="Template.Foreground"
-                     Background="string(Transparent)"
-                     BorderBrush="string(Transparent)"
+                     Background="Transparent"
+                     BorderBrush="Transparent"
                      BorderThickness="0"
                      Padding="Template.Padding"
                      PlaceholderText="Template.PlaceholderText"
                      PlaceholderForeground="Template.PlaceholderForeground"
                      UseFloatingPlaceholder="Template.UseFloatingPlaceholder"
-                     HorizontalAlignment="string(Stretch)"
-                     VerticalAlignment="string(Stretch)"
+                     HorizontalAlignment="Stretch"
+                     VerticalAlignment="Stretch"
                      HorizontalContentAlignment="Template.HorizontalContentAlignment"
                      VerticalContentAlignment="Template.VerticalContentAlignment" />
             <Button Name="PART_Button"
@@ -416,21 +416,21 @@
                     Theme="Resource(DefaultCalendarDatePickerButton)"
                     Foreground="Template.Foreground"
                     Focusable="False">
-              <PathIcon Data="Icons.Calendar"
-                        Width="Size.IconSizeMd"
-                        Height="Size.IconSizeMd" />
+              <PathIcon Data="@Icons.Calendar"
+                        Width="@Size.IconSizeMd"
+                        Height="@Size.IconSizeMd" />
             </Button>
             <!-- Popup hosting the built-in Calendar, forwarding the picker's accent hue -->
             <Popup Name="PART_Popup"
-                   PlacementTarget="{TemplateBinding}"
-                   Placement="string(BottomEdgeAlignedLeft)"
+                   PlacementTarget="Template"
+                   Placement="BottomEdgeAlignedLeft"
                    WindowManagerAddShadowHint="False"
                    IsLightDismissEnabled="True">
               <Calendar Name="PART_Calendar"
-                        Accent.Kind="{Binding (Accent.Kind), RelativeSource={RelativeSource TemplatedParent}}"
+                        Accent.Kind="Bind(Template.(Accent.Kind))"
                         FirstDayOfWeek="Template.FirstDayOfWeek"
                         IsTodayHighlighted="Template.IsTodayHighlighted"
-                        SelectedDate="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=SelectedDate, Mode=TwoWay}"
+                        SelectedDate="Bind(Template.SelectedDate, Mode: TwoWay)"
                         DisplayDate="Template.DisplayDate"
                         DisplayDateStart="Template.DisplayDateStart"
                         DisplayDateEnd="Template.DisplayDateEnd" />
@@ -443,29 +443,29 @@
         <!-- Hover state -->
         <Style State="Hover">
           <Style Element="Background">
-            <Properties Background="Color.HoverBackgroundDefault" />
+            <Properties Background="@Color.HoverBackgroundDefault" />
           </Style>
         </Style>
 
         <!-- Focus state -->
         <Style Selector="^:focus-within, ^[(Preview.State)=Focused]">
           <Style Element="Background">
-            <Properties BorderBrush="Color.AccentFocusBorder" />
+            <Properties BorderBrush="@Color.AccentFocusBorder" />
           </Style>
         </Style>
 
         <!-- Disabled state -->
         <Style State="Disabled">
-          <Properties Opacity="Size.DisabledOpacity" />
+          <Properties Opacity="@Size.DisabledOpacity" />
           <Style Element="Background">
-            <Properties Background="Color.SurfaceBorderless"
-                        BorderBrush="Color.BorderDefault" />
+            <Properties Background="@Color.SurfaceBorderless"
+                        BorderBrush="@Color.BorderDefault" />
           </Style>
         </Style>
 
         <!-- Error state -->
         <Style State="Error" Element="Background">
-          <Properties BorderBrush="Color.AccentErrorBrush" />
+          <Properties BorderBrush="@Color.AccentErrorBrush" />
         </Style>
       </Skin.Styles>
     </Template>

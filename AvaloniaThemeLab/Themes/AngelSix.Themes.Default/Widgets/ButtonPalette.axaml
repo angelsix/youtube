@@ -1,23 +1,23 @@
-<Widget xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" BindingFirst="true">
+<Widget xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Designer values leave the caller's data context and runtime properties untouched. -->
     <Design.DesignStyle>
         <Style Selector="ButtonPalette">
-            <Properties Margin="Edges(Size.SpacingXxl)"
+            <Properties Margin="Edges(@Size.SpacingXxl)"
                         Choices="Static(design:WidgetDesignData.Choices)"
                         Command="Static(design:WidgetDesignData.PreviewCommand)" />
         </Style>
     </Design.DesignStyle>
     <!-- Fill the available width with real, independently themed choices. -->
-    <ItemsControl ItemsSource="{Binding $parent[ButtonPalette].Choices}" Background="string(Transparent)" Padding="0" BorderThickness="0" VerticalAlignment="string(Center)">
+    <ItemsControl ItemsSource="Parent.Choices" Background="Transparent" Padding="0" BorderThickness="0" VerticalAlignment="Center">
         <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
-                <UniformGrid Columns="3" ColumnSpacing="Size.SpacingLg" RowSpacing="Size.SpacingXl" />
+                <UniformGrid Columns="3" ColumnSpacing="@Size.SpacingLg" RowSpacing="@Size.SpacingXl" />
             </ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="IButtonChoice">
-                <Button HorizontalAlignment="string(Stretch)" Padding="Edges(Size.SpacingMd, Size.SpacingXl)" Content="Action" Accent.Kind="Accent"
-                        Command="{Binding $parent[ButtonPalette].Command}" CommandParameter="$self" />
+                <Button HorizontalAlignment="Stretch" Padding="Edges(@Size.SpacingMd, @Size.SpacingXl)" Content="$Action" Accent.Kind="$Accent"
+                        Command="Parent.Command" CommandParameter="$self" />
             </DataTemplate>
         </ItemsControl.ItemTemplate>
     </ItemsControl>

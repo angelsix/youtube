@@ -1,53 +1,53 @@
-<Widget x:DataType="FeatureCardData" BindingFirst="true">
+<Widget x:DataType="FeatureCardData">
     <!-- The designer supplies a sample without replacing the running view model. -->
     <Design.DesignStyle>
         <Style Selector="FeatureCard">
-            <Properties Margin="Edges(Size.SpacingXxl)"
+            <Properties Margin="Edges(@Size.SpacingXxl)"
                         DataContext="Static(design:WidgetDesignData.Chapter)" />
         </Style>
     </Design.DesignStyle>
     <!-- The chapter keeps its heading, notes and actions together. -->
-    <Border CardSurface.Kind="string(Raised)">
-        <Border BorderBrush="Color.AccentLineDefault" Accent.Kind="Accent"
-                BorderThickness="Edges(Top=Size.ThicknessLgDouble)" Padding="Size.FeaturePadding">
-            <Grid RowDefinitions="string(Auto,Auto,Auto,*,Auto)" RowSpacing="Size.SpacingXxl">
-                <StackPanel Orientation="string(Horizontal)" Spacing="Size.SpacingLg">
-                    <PathIcon Data="Icon(Icon)" Foreground="Color.AccentInkDefault" />
-                    <TextBlock Text="Label" FontWeight="@FontWeightBold" FontSize="Size.FontSizeSm" Foreground="Color.AccentInkDefault" />
+    <Border CardSurface.Kind="Raised">
+        <Border BorderBrush="@Color.AccentLineDefault" Accent.Kind="$Accent"
+                BorderThickness="Edges(Top: @Size.ThicknessLgDouble)" Padding="@Size.FeaturePadding">
+            <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="@Size.SpacingXxl">
+                <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingLg">
+                    <PathIcon Data="Icon($Icon)" Foreground="@Color.AccentInkDefault" />
+                    <TextBlock Text="$Label" FontWeight="@Theme.FontWeightBold" FontSize="@Size.FontSizeSm" Foreground="@Color.AccentInkDefault" />
                 </StackPanel>
-                <Grid Grid.Row="1" ColumnDefinitions="string(*,*)" ColumnSpacing="Size.SpacingLg">
-                    <Viewbox StretchDirection="string(DownOnly)" HorizontalAlignment="string(Left)">
-                        <TextBlock Text="Title" FontFamily="@HeadingFontFamily" Foreground="Color.TitleInkBrush" FontSize="Scaled(Size.FontSizeXxl, 2.4)" />
+                <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="@Size.SpacingLg">
+                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left">
+                        <TextBlock Text="$Title" FontFamily="@Theme.HeadingFontFamily" Foreground="@Color.TitleInkBrush" FontSize="Scaled(@Size.FontSizeXxl, 2.4)" />
                     </Viewbox>
-                    <StackPanel Grid.Column="1" VerticalAlignment="string(Center)" Spacing="Size.SpacingMd">
-                        <Viewbox StretchDirection="string(DownOnly)" HorizontalAlignment="string(Right)">
-                            <TextBlock Text="Value" FontFamily="@HeadingFontFamily" FontSize="Scaled(Size.FontSizeXxl, 1.25)" Foreground="Color.AccentInkDefault" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="@Size.SpacingMd">
+                        <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Right">
+                            <TextBlock Text="$Value" FontFamily="@Theme.HeadingFontFamily" FontSize="Scaled(@Size.FontSizeXxl, 1.25)" Foreground="@Color.AccentInkDefault" />
                         </Viewbox>
-                        <TextBlock Text="Caption" TextAlignment="string(Right)" TextWrapping="string(Wrap)" FontSize="Size.FontSizeSm" Foreground="Color.BodyInkBrush" />
+                        <TextBlock Text="$Caption" TextAlignment="Right" TextWrapping="Wrap" FontSize="@Size.FontSizeSm" Foreground="@Color.BodyInkBrush" />
                     </StackPanel>
                 </Grid>
-                <TextBlock Grid.Row="2" Text="Body" Foreground="Color.BodyInkBrush" FontSize="Size.FontSizeLg" TextWrapping="string(Wrap)" LineHeight="Size.FontSizeXxl" />
+                <TextBlock Grid.Row="2" Text="$Body" Foreground="@Color.BodyInkBrush" FontSize="@Size.FontSizeLg" TextWrapping="Wrap" LineHeight="@Size.FontSizeXxl" />
                 <!-- A single bullet layout serves all of the chapter notes. -->
-                <Border Grid.Row="3" BorderThickness="Edges(Top=Size.ThicknessSmDouble)" BorderBrush="Color.PageRuleBrush" Padding="Edges(Top=Size.SpacingXl)">
-                    <ItemsControl ItemsSource="Points" Background="string(Transparent)" BorderThickness="0" Padding="0">
+                <Border Grid.Row="3" BorderThickness="Edges(Top: @Size.ThicknessSmDouble)" BorderBrush="@Color.PageRuleBrush" Padding="Edges(Top: @Size.SpacingXl)">
+                    <ItemsControl ItemsSource="$Points" Background="Transparent" BorderThickness="0" Padding="0">
                         <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate><StackPanel Spacing="Size.SpacingLg" /></ItemsPanelTemplate>
+                            <ItemsPanelTemplate><StackPanel Spacing="@Size.SpacingLg" /></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="x:String">
-                                <Grid ColumnDefinitions="string(Auto,*)" ColumnSpacing="Size.SpacingLg">
-                                    <TextBlock Text="string(•)" Foreground="Color.HeadingInkBrush" />
-                                    <TextBlock Grid.Column="1" Text="." Foreground="Color.BodyInkBrush" TextWrapping="string(Wrap)" />
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="@Size.SpacingLg">
+                                    <TextBlock Text="•" Foreground="@Color.HeadingInkBrush" />
+                                    <TextBlock Grid.Column="1" Text="." Foreground="@Color.BodyInkBrush" TextWrapping="Wrap" />
                                 </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </Border>
                 <!-- Keep the two actions aligned across the row. -->
-                <WrapPanel Grid.Row="4" ItemSpacing="Size.SpacingLg" LineSpacing="Size.SpacingLg">
-                    <Button ButtonFace.Kind="string(Secondary)" Content="Action" Command="Open" CommandParameter="$self"
-                            Icon.Data="Icons.ArrowRight" Icon.Placement="string(Right)" />
-                    <Button ButtonFace.Kind="string(Bare)" Content="string(Read the guide)" Foreground="Color.HeadingInkBrush" Command="Guide" CommandParameter="$self" />
+                <WrapPanel Grid.Row="4" ItemSpacing="@Size.SpacingLg" LineSpacing="@Size.SpacingLg">
+                    <Button ButtonFace.Kind="Secondary" Content="$Action" Command="$Open" CommandParameter="$self"
+                            Icon.Data="@Icons.ArrowRight" Icon.Placement="Right" />
+                    <Button ButtonFace.Kind="Bare" Content="Read the guide" Foreground="@Color.HeadingInkBrush" Command="$Guide" CommandParameter="$self" />
                 </WrapPanel>
             </Grid>
         </Border>

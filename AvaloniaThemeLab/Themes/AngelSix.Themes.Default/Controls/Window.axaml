@@ -1,23 +1,23 @@
-<Skin Target="Window" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" BindingFirst="true">
+<Skin Target="Window" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!-- No design preview: a Window is a TopLevel that opens as its own OS surface. -->
 
   <theme:PreviewExcluded x:Key="WindowPreviewExcluded"
-                         Reason="string(A window opens as its own OS surface.)" />
+                         Reason="A window opens as its own OS surface." />
 
   <!-- Canvas color: SurfaceDefault follows the palette -->
-  <Properties Background="Color.SurfaceDefaultBrush" />
+  <Properties Background="@Color.SurfaceDefaultBrush" />
   <!-- The frame is drawn only by a dialog (below); a main window's edge is the OS's -->
-  <Properties BorderBrush="Color.BorderDefault"
-              BorderThickness="Size.Edges"
-              TransparencyBackgroundFallback="Color.SurfaceDefaultBrush"
-              TopLevel.SystemBarColor="Color.SurfaceDefaultBrush"
-              Foreground="{color:AccentBrush Dark8}"
-              FontSize="Size.FontSizeMd"
-              FontFamily="@FontFamily"
-              FontWeight="@FontWeightRegular"
-              HorizontalAlignment="@StandardAlignmentHorizontal"
-              VerticalAlignment="@StandardAlignmentVertical"
-              ClipToBounds="@ControlClipToBounds" />
+  <Properties BorderBrush="@Color.BorderDefault"
+              BorderThickness="@Size.Edges"
+              TransparencyBackgroundFallback="@Color.SurfaceDefaultBrush"
+              TopLevel.SystemBarColor="@Color.SurfaceDefaultBrush"
+              Foreground="@Color.AccentBrush(Dark8)"
+              FontSize="@Size.FontSizeMd"
+              FontFamily="@Theme.FontFamily"
+              FontWeight="@Theme.FontWeightRegular"
+              HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalAlignment="@Theme.StandardAlignmentVertical"
+              ClipToBounds="@Theme.ControlClipToBounds" />
   <!-- Content stretches to fill the client area -->
   <Template>
     <!-- Layout root stacking the surface behind the content -->
@@ -26,7 +26,7 @@
       <Border Name="PART_TransparencyFallback" IsHitTestVisible="False" />
       <Border Background="Template.Background" IsHitTestVisible="False" />
       <!-- Reserves space for the system title bar -->
-      <Panel Background="string(Transparent)" Margin="Template.WindowDecorationMargin" />
+      <Panel Background="Transparent" Margin="Template.WindowDecorationMargin" />
       <!-- Hosts overlays such as tooltips and adorners -->
       <VisualLayerManager Name="PART_VisualLayerManager">
         <ContentPresenter Name="PART_ContentPresenter"
@@ -46,10 +46,10 @@
     <Skin.Styles>
       <!-- Dialog class: a window shown over another reads as a surface, not the canvas. -->
       <Style Selector="^.dialog">
-        <Properties Background="Color.BackgroundDefault" />
+        <Properties Background="@Color.BackgroundDefault" />
         <!-- The frame is drawn on Windows only. -->
         <Property Name="BorderThickness">
-          <OnPlatform Default="Size.Edges" Windows="Size.ThicknessSm" />
+          <OnPlatform Default="@Size.Edges" Windows="@Size.ThicknessSm" />
         </Property>
       </Style>
     </Skin.Styles>

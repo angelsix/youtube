@@ -1,21 +1,21 @@
-<Skin Target="AdornerLayer" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" BindingFirst="true">
+<Skin Target="AdornerLayer" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!-- No design preview: an adorner layer draws only over elements it adorns; standalone it renders nothing -->
 
   <theme:PreviewExcluded x:Key="AdornerLayerPreviewExcluded"
-                         Reason="string(An adorner layer draws only over the elements it adorns.)" />
+                         Reason="An adorner layer draws only over the elements it adorns." />
 
   <Property Name="DefaultFocusAdorner">
     <FocusAdornerTemplate>
       <!-- The focus ring, just outside the control and following its corners -->
       <!-- Outset by its own width plus the halo's; the radius reads the focused control (AdornedElement) -->
-      <Border Margin="Edges(All=Scaled(Size.Thickness, -3))"
-              BorderThickness="Size.ThicknessMd"
-              BorderBrush="Color.AccentFocusBrush"
-              CornerRadius="{size:ConcentricCorners Radius={ReflectionBinding Path=(AdornerLayer.AdornedElement).CornerRadius, RelativeSource={RelativeSource Self}}, Thickness={ReflectionBinding Path=(AdornerLayer.AdornedElement).BorderThickness, RelativeSource={RelativeSource Self}}, Inset={ReflectionBinding Path=Margin, RelativeSource={RelativeSource Self}}, Stroke={ReflectionBinding Path=BorderThickness, RelativeSource={RelativeSource Self}}, All=True}">
+      <Border Margin="Edges(All: Scaled(@Size.Thickness, -3))"
+              BorderThickness="@Size.ThicknessMd"
+              BorderBrush="@Color.AccentFocusBrush"
+              CornerRadius="Corners(Radius: Reflect(Self.(AdornerLayer.AdornedElement).CornerRadius), Thickness: Reflect(Self.(AdornerLayer.AdornedElement).BorderThickness), Inset: Reflect(Self.Margin), Stroke: Reflect(Self.BorderThickness), All: True)">
         <!-- Light halo between the ring and the control -->
-        <Border BorderThickness="Size.ThicknessSm"
-                BorderBrush="Color.BackgroundDefault"
-                CornerRadius="{size:ConcentricCorners Radius={Binding $parent[Border].CornerRadius}, Thickness={Binding $parent[Border].BorderThickness}, Stroke={ReflectionBinding Path=BorderThickness, RelativeSource={RelativeSource Self}}, All=True}" />
+        <Border BorderThickness="@Size.ThicknessSm"
+                BorderBrush="@Color.BackgroundDefault"
+                CornerRadius="Corners(Radius: $parent[Border].CornerRadius, Thickness: $parent[Border].BorderThickness, Stroke: Reflect(Self.BorderThickness), All: True)" />
       </Border>
     </FocusAdornerTemplate>
   </Property>

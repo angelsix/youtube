@@ -1,42 +1,42 @@
-<Skin Target="HyperlinkButton" BindingFirst="true">
+<Skin Target="HyperlinkButton">
   <!-- Design preview: one link per line, every instance the same width. -->
-  <Preview PreviewOrientation="Vertical" Spacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
-    <HyperlinkButton Width="Scaled(240)" Content="string(Default)" />
-    <HyperlinkButton Width="Scaled(240)" Preview.State="Hover" Content="string(Hover)" />
-    <HyperlinkButton Width="Scaled(240)" Preview.State="Pressed" Content="string(Pressed)" />
-    <HyperlinkButton Width="Scaled(240)" Preview.State="Focused" Content="string(Focused)" />
-    <HyperlinkButton Width="Scaled(240)" Content="string(Disabled)" IsEnabled="False" />
+  <Preview PreviewOrientation="Vertical" Spacing="@Size.SpacingXl" HorizontalAlignment="Left">
+    <HyperlinkButton Width="Scaled(240)" Content="Default" />
+    <HyperlinkButton Width="Scaled(240)" Preview.State="Hover" Content="Hover" />
+    <HyperlinkButton Width="Scaled(240)" Preview.State="Pressed" Content="Pressed" />
+    <HyperlinkButton Width="Scaled(240)" Preview.State="Focused" Content="Focused" />
+    <HyperlinkButton Width="Scaled(240)" Content="Disabled" IsEnabled="False" />
     <!-- Accents recolor the text through the hue-aware ramp -->
-    <HyperlinkButton Width="Scaled(240)" Accent.Kind="string(Warning)" Preview.State="Hover" Content="string(Warning · Hover)" />
-    <HyperlinkButton Width="Scaled(240)" Accent.Kind="string(Success)" Preview.State="Focused" Content="string(Success · Focused)" />
+    <HyperlinkButton Width="Scaled(240)" Accent.Kind="Warning" Preview.State="Hover" Content="Warning · Hover" />
+    <HyperlinkButton Width="Scaled(240)" Accent.Kind="Success" Preview.State="Focused" Content="Success · Focused" />
     <!-- Size parity with a Button: same padding, so both measure identically tall -->
-    <StackPanel Orientation="string(Horizontal)" Spacing="Size.SpacingLg" HorizontalAlignment="string(Left)">
-      <Button Width="Scaled(120)" Content="string(Button)" />
-      <HyperlinkButton Width="Scaled(120)" Content="string(Link)" />
+    <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingLg" HorizontalAlignment="Left">
+      <Button Width="Scaled(120)" Content="Button" />
+      <HyperlinkButton Width="Scaled(120)" Content="Link" />
     </StackPanel>
   </Preview>
 
   <!-- Visual defaults: plain text, no fill, border or underline; the focus ring is the only frame -->
-  <Properties Cursor="string(Hand)"
-              Accent.Kind="string(Primary)"
-              Background="string(Transparent)"
-              BackgroundSizing="string(OuterBorderEdge)"
-              Foreground="Color.AccentInkDefault"
-              BorderBrush="string(Transparent)"
-              BorderThickness="Size.ThicknessSm"
-              CornerRadius="Size.RadiusSm" />
+  <Properties Cursor="Hand"
+              Accent.Kind="Primary"
+              Background="Transparent"
+              BackgroundSizing="OuterBorderEdge"
+              Foreground="@Color.AccentInkDefault"
+              BorderBrush="Transparent"
+              BorderThickness="@Size.ThicknessSm"
+              CornerRadius="@Size.RadiusSm" />
   <!-- Same outer size as a Button: Button's padding, no fill or border -->
-  <Properties Padding="Edges(Size.SpacingXl, Size.SpacingLg)"
-              HorizontalAlignment="@StandardAlignmentHorizontal"
-              VerticalAlignment="@StandardAlignmentVertical"
-              HorizontalContentAlignment="@StandardAlignmentHorizontal"
-              VerticalContentAlignment="@StandardAlignmentVertical"
-              ClipToBounds="@ControlClipToBounds" />
+  <Properties Padding="Edges(@Size.SpacingXl, @Size.SpacingLg)"
+              HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalAlignment="@Theme.StandardAlignmentVertical"
+              HorizontalContentAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalContentAlignment="@Theme.StandardAlignmentVertical"
+              ClipToBounds="@Theme.ControlClipToBounds" />
 
-  <Properties RenderTransform="string(none)" />
+  <Properties RenderTransform="none" />
   <Property Name="Transitions">
     <Transitions>
-      <TransformOperationsTransition Property="RenderTransform" Duration="@AnimationFastMs" />
+      <TransformOperationsTransition Property="RenderTransform" Duration="@Theme.AnimationFastMs" />
     </Transitions>
   </Property>
 
@@ -60,29 +60,29 @@
 
       <!-- Hover state: the ink stays at the accent text stage (Dark3) like every other accent text. -->
       <Style State="Hover">
-        <Properties RenderTransform="Scale(Size.HoverScale, 0.97664)"
-                    ZIndex="Size.HoverZIndex" />
+        <Properties RenderTransform="Scale(@Size.HoverScale, 0.97664)"
+                    ZIndex="@Size.HoverZIndex" />
       </Style>
 
       <!-- Pressed state: the ink stays at Dark3; feedback is the half-strength shrink -->
       <Style State="Pressed">
-        <Properties RenderTransform="Scale(Size.PressedScale, 1.01)" />
+        <Properties RenderTransform="Scale(@Size.PressedScale, 1.01)" />
       </Style>
 
       <Style State="Disabled">
-        <Properties Opacity="Size.DisabledOpacity" />
+        <Properties Opacity="@Size.DisabledOpacity" />
       </Style>
 
       <!-- Focus state -->
       <Style State="Focused">
-        <Properties BorderBrush="Color.AccentFocusBorder" />
+        <Properties BorderBrush="@Color.AccentFocusBorder" />
         <!-- The focus weight is 0, the weight the pinned focus example has always drawn. -->
         <Properties BorderThickness="0" />
       </Style>
 
       <!-- Visited state: stays at the accent text stage (Dark3). -->
       <Style State="Visited">
-        <Properties Foreground="Color.AccentInkDefault" />
+        <Properties Foreground="@Color.AccentInkDefault" />
       </Style>
     </Skin.Styles>
   </Template>

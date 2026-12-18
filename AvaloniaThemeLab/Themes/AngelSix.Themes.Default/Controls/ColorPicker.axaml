@@ -1,14 +1,14 @@
-<Skin Target="ColorPicker" xmlns:converters="using:Avalonia.Controls.Converters" BindingFirst="true">
+<Skin Target="ColorPicker" xmlns:converters="using:Avalonia.Controls.Converters">
   <!-- Design preview: one column of faces, every one the same fixed width; a click drops the editor. -->
   <DataTemplate x:Key="ColorPickerPreview" x:CompileBindings="True">
-    <StackPanel Name="Sample" controls:ColorSample.Seed="{color:AccentColor}" Spacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
-      <ColorPicker Width="Size.SurfaceWidthSm" HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" />
-      <ColorPicker Width="Size.SurfaceWidthSm" HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" IsAlphaEnabled="False" />
-      <ColorPicker Width="Size.SurfaceWidthSm" HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" Preview.State="Hover" />
-      <ColorPicker Width="Size.SurfaceWidthSm" HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" Preview.State="Pressed" />
-      <ColorPicker Width="Size.SurfaceWidthSm" HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" Preview.State="Focused" />
-      <ColorPicker Width="Size.SurfaceWidthSm" HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" Accent.Kind="string(Warning)" />
-      <ColorPicker Width="Size.SurfaceWidthSm" HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" IsEnabled="False" />
+    <StackPanel Name="Sample" controls:ColorSample.Seed="@Color.AccentColor" Spacing="@Size.SpacingXl" HorizontalAlignment="Left">
+      <ColorPicker Width="@Size.SurfaceWidthSm" HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" />
+      <ColorPicker Width="@Size.SurfaceWidthSm" HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" IsAlphaEnabled="False" />
+      <ColorPicker Width="@Size.SurfaceWidthSm" HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" Preview.State="Hover" />
+      <ColorPicker Width="@Size.SurfaceWidthSm" HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" Preview.State="Pressed" />
+      <ColorPicker Width="@Size.SurfaceWidthSm" HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" Preview.State="Focused" />
+      <ColorPicker Width="@Size.SurfaceWidthSm" HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" Accent.Kind="Warning" />
+      <ColorPicker Width="@Size.SurfaceWidthSm" HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" IsEnabled="False" />
     </StackPanel>
   </DataTemplate>
 
@@ -18,31 +18,31 @@
         <DefaultTheme />
       </Border.Styles>
 
-      <controls:LightDarkPreview Title="string(ColorPicker)" ContentTemplate="Resource(ColorPickerPreview)" />
+      <controls:LightDarkPreview Title="ColorPicker" ContentTemplate="Resource(ColorPickerPreview)" />
 
     </Border>
   </Design.PreviewWith>
 
-  <converters:ColorToHexConverter x:Key="DefaultColorPickerHexConverter" AlphaPosition="string(Trailing)" IsAlphaVisible="False" />
+  <converters:ColorToHexConverter x:Key="DefaultColorPickerHexConverter" AlphaPosition="Trailing" IsAlphaVisible="False" />
 
   <!-- Visual defaults: the face of a picker, the same as ComboBox's -->
-  <Properties Background="Color.BackgroundDefault"
-              Foreground="Color.TextDefault"
-              BorderBrush="Color.BorderDefault"
-              BorderThickness="Size.ThicknessSm"
-              CornerRadius="Size.RadiusSm"
-              Padding="Edges(Left=Size.SpacingXxl, Top=Size.SpacingMd, Bottom=Size.SpacingMd)"
-              MinWidth="Size.ControlMinWidth"
-              HorizontalAlignment="@StandardAlignmentHorizontal"
-              VerticalAlignment="@StandardAlignmentVertical"
-              HorizontalContentAlignment="@StandardAlignmentHorizontal"
-              VerticalContentAlignment="@StandardAlignmentVertical"
-              ClipToBounds="@ControlClipToBounds" />
+  <Properties Background="@Color.BackgroundDefault"
+              Foreground="@Color.TextDefault"
+              BorderBrush="@Color.BorderDefault"
+              BorderThickness="@Size.ThicknessSm"
+              CornerRadius="@Size.RadiusSm"
+              Padding="Edges(Left: @Size.SpacingXxl, Top: @Size.SpacingMd, Bottom: @Size.SpacingMd)"
+              MinWidth="@Size.ControlMinWidth"
+              HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalAlignment="@Theme.StandardAlignmentVertical"
+              HorizontalContentAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalContentAlignment="@Theme.StandardAlignmentVertical"
+              ClipToBounds="@Theme.ControlClipToBounds" />
 
   <!-- Behaviour: the same editor ColorView shows -->
-  <Properties ColorSpectrumComponents="string(SaturationValue)"
-              ColorSpectrumShape="string(Box)"
-              HexInputAlphaPosition="string(Trailing)" />
+  <Properties ColorSpectrumComponents="SaturationValue"
+              ColorSpectrumShape="Box"
+              HexInputAlphaPosition="Trailing" />
 
   <Template>
     <!-- The drop-down face that opens the editor -->
@@ -57,19 +57,19 @@
                     HorizontalContentAlignment="Template.HorizontalContentAlignment"
                     VerticalContentAlignment="Template.VerticalContentAlignment">
       <!-- The swatch and hex code on the face -->
-      <StackPanel Name="FaceContent" Orientation="string(Horizontal)">
+      <StackPanel Name="FaceContent" Orientation="Horizontal">
         <ColorPreviewer Name="FaceSwatch"
                         HsvColor="Template.HsvColor"
                         IsAccentColorsVisible="False"
                         IsHitTestVisible="False" />
-        <TextBlock Name="FaceText" Text="{Template Color, Converter={StaticResource DefaultColorPickerHexConverter}}" />
+        <TextBlock Name="FaceText" Text="Template(Color, Converter: Resource(DefaultColorPickerHexConverter))" />
       </StackPanel>
       <DropDownButton.Flyout>
-        <Flyout Placement="string(BottomEdgeAlignedLeft)">
+        <Flyout Placement="BottomEdgeAlignedLeft">
           <!-- The editor; forwards the picker's hue into the detached flyout -->
           <ColorView Name="FlyoutColorView"
-                     Accent.Kind="{Binding (Accent.Kind), RelativeSource={RelativeSource TemplatedParent}}"
-                     HsvColor="{Binding HsvColor, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                     Accent.Kind="Bind(Template.(Accent.Kind))"
+                     HsvColor="Bind(Template.HsvColor, Mode: TwoWay)"
                      ColorSpectrumComponents="Template.ColorSpectrumComponents"
                      ColorSpectrumShape="Template.ColorSpectrumShape"
                      HexInputAlphaPosition="Template.HexInputAlphaPosition"
@@ -96,16 +96,16 @@
 
       <!-- Swatch beside the hex code, both centred on the text line -->
       <Style Element="FaceContent">
-        <Properties Spacing="Size.SpacingLg" />
+        <Properties Spacing="@Size.SpacingLg" />
       </Style>
       <Style Element="FaceSwatch">
-        <Properties Width="Size.IconSizeMd"
-                    Height="Size.IconSizeMd"
-                    CornerRadius="Size.RadiusSm"
-                    VerticalAlignment="@StandardAlignmentVertical" />
+        <Properties Width="@Size.IconSizeMd"
+                    Height="@Size.IconSizeMd"
+                    CornerRadius="@Size.RadiusSm"
+                    VerticalAlignment="@Theme.StandardAlignmentVertical" />
       </Style>
       <Style Element="FaceText">
-        <Properties VerticalAlignment="@StandardAlignmentVertical" />
+        <Properties VerticalAlignment="@Theme.StandardAlignmentVertical" />
       </Style>
 
       <!-- Hover, pressed, focus and disabled are the face's own (DropDownButton). -->

@@ -1,22 +1,22 @@
 <ResourceDictionary BindingFirst="true">
   <!-- Design preview: location/hue folded onto the state instances so nothing repeats. -->
   <DataTemplate x:Key="ButtonSpinnerPreview">
-    <StackPanel Spacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
-      <ButtonSpinner Width="Scaled(240)" Content="string(Default)" />
-      <ButtonSpinner Width="Scaled(240)" ButtonSpinnerLocation="string(Left)"
-                     Accent.Kind="string(Warning)"
-                     Content="string(Left · Warning)" />
+    <StackPanel Spacing="@Size.SpacingXl" HorizontalAlignment="Left">
+      <ButtonSpinner Width="Scaled(240)" Content="Default" />
+      <ButtonSpinner Width="Scaled(240)" ButtonSpinnerLocation="Left"
+                     Accent.Kind="Warning"
+                     Content="Left · Warning" />
       <ButtonSpinner Width="Scaled(240)" Preview.State="Hover"
-                     Accent.Kind="string(Success)"
-                     Content="string(Hover · Success)" />
+                     Accent.Kind="Success"
+                     Content="Hover · Success" />
       <ButtonSpinner Width="Scaled(240)" Preview.State="Pressed"
-                     Content="string(Pressed)" />
-      <ButtonSpinner Width="Scaled(240)" ButtonSpinnerLocation="string(Left)"
-                     Accent.Kind="string(Warning)"
+                     Content="Pressed" />
+      <ButtonSpinner Width="Scaled(240)" ButtonSpinnerLocation="Left"
+                     Accent.Kind="Warning"
                      IsEnabled="False"
-                     Content="string(Disabled · Left)" />
-      <ButtonSpinner Width="Scaled(240)" Accent.Kind="string(Destructive)"
-                     Content="string(Error · Destructive)">
+                     Content="Disabled · Left" />
+      <ButtonSpinner Width="Scaled(240)" Accent.Kind="Destructive"
+                     Content="Error · Destructive">
         <DataValidationErrors.Error>
           <sys:Exception>
             <x:Arguments>
@@ -26,8 +26,8 @@
         </DataValidationErrors.Error>
       </ButtonSpinner>
       <ButtonSpinner Width="Scaled(240)" ShowButtonSpinner="False"
-                     Accent.Kind="string(Subtle)"
-                     Content="string(No spinner · Subtle)" />
+                     Accent.Kind="Subtle"
+                     Content="No spinner · Subtle" />
     </StackPanel>
   </DataTemplate>
 
@@ -37,20 +37,20 @@
         <DefaultTheme />
       </Border.Styles>
 
-      <controls:LightDarkPreview Title="string(ButtonSpinner)" Orientation="string(Horizontal)" ContentTemplate="Resource(ButtonSpinnerPreview)" />
+      <controls:LightDarkPreview Title="ButtonSpinner" Orientation="Horizontal" ContentTemplate="Resource(ButtonSpinnerPreview)" />
 
     </Border>
   </Design.PreviewWith>
 
   <Skin Target="RepeatButton" Key="DefaultButtonSpinnerRepeatButton" BasedOn="Resource(DefaultGlyphMotion)">
 
-    <Properties HorizontalContentAlignment="@StandardAlignmentHorizontal"
-                VerticalContentAlignment="@StandardAlignmentVertical"
-                HorizontalAlignment="@StandardAlignmentHorizontal"
-                ClipToBounds="@ControlClipToBounds" />
+    <Properties HorizontalContentAlignment="@Theme.StandardAlignmentHorizontal"
+                VerticalContentAlignment="@Theme.StandardAlignmentVertical"
+                HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+                ClipToBounds="@Theme.ControlClipToBounds" />
     <!-- Theme Exception: Stretch required to make spinner button hover effects full height -->
-    <Properties VerticalAlignment="string(Stretch)"
-                Background="string(Transparent)" />
+    <Properties VerticalAlignment="Stretch"
+                Background="Transparent" />
 
     <!-- Template: deliberately not BasedOn the RepeatButton theme -->
     <Template>
@@ -63,10 +63,10 @@
               Padding="Template.Padding">
         <!-- The glyph: the chevron, the only part that grows and shrinks. -->
         <ContentPresenter Name="PART_Glyph"
-                          Width="Size.IconSizeMd"
-                          Height="Size.IconSizeMd"
-                          HorizontalAlignment="@StandardAlignmentHorizontal"
-                          VerticalAlignment="@StandardAlignmentVertical"
+                          Width="@Size.IconSizeMd"
+                          Height="@Size.IconSizeMd"
+                          HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+                          VerticalAlignment="@Theme.StandardAlignmentVertical"
                           Content="Template.Content"
                           ContentTemplate="Template.ContentTemplate"
                           Foreground="Template.Foreground"
@@ -75,27 +75,27 @@
       </Border>
 
       <States>
-        <Disabled Opacity="Size.DisabledOpacity" />
+        <Disabled Opacity="@Size.DisabledOpacity" />
       </States>
     </Template>
   </Skin>
 
   <Skin Target="ButtonSpinner">
 
-    <Properties Padding="Edges(Horizontal=Size.SpacingXl)"
-                Background="Color.BackgroundDefault"
-                Foreground="Color.TextDefault"
-                BorderBrush="Color.BorderDefault"
-                BorderThickness="Size.ThicknessSm"
-                CornerRadius="Size.RadiusSm"
-                MinHeight="Size.ControlHeightSm"
-                MinWidth="Size.ControlMinWidth"
-                HorizontalAlignment="@StandardAlignmentHorizontal"
-                VerticalAlignment="@StandardAlignmentVertical"
-                HorizontalContentAlignment="@StandardAlignmentHorizontal"
-                VerticalContentAlignment="@StandardAlignmentVertical"
+    <Properties Padding="Edges(Horizontal: @Size.SpacingXl)"
+                Background="@Color.BackgroundDefault"
+                Foreground="@Color.TextDefault"
+                BorderBrush="@Color.BorderDefault"
+                BorderThickness="@Size.ThicknessSm"
+                CornerRadius="@Size.RadiusSm"
+                MinHeight="@Size.ControlHeightSm"
+                MinWidth="@Size.ControlMinWidth"
+                HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+                VerticalAlignment="@Theme.StandardAlignmentVertical"
+                HorizontalContentAlignment="@Theme.StandardAlignmentHorizontal"
+                VerticalContentAlignment="@Theme.StandardAlignmentVertical"
                 Focusable="True"
-                ClipToBounds="@ControlClipToBounds" />
+                ClipToBounds="@Theme.ControlClipToBounds" />
 
     <Template>
       <!-- Validation error message for the whole control -->
@@ -110,8 +110,8 @@
           <DockPanel>
             <Grid Name="PART_SpinnerPanel"
                   TabIndex="2"
-                  ColumnDefinitions="string(Auto,Auto)"
-                  DockPanel.Dock="string(Right)"
+                  ColumnDefinitions="Auto,Auto"
+                  DockPanel.Dock="Right"
                   IsVisible="Template.ShowButtonSpinner">
 
               <!-- Steps the value down, repeating while held: the inner arrow -->
@@ -121,7 +121,7 @@
                             BorderBrush="Template.BorderBrush"
                             Foreground="Template.Foreground"
                             Padding="Template.Padding">
-                <PathIcon Data="Icons.ChevronDown" />
+                <PathIcon Data="@Icons.ChevronDown" />
               </RepeatButton>
 
               <!-- Steps the value up, repeating while held: the outer arrow -->
@@ -131,7 +131,7 @@
                             BorderBrush="Template.BorderBrush"
                             Padding="Template.Padding"
                             Foreground="Template.Foreground">
-                <PathIcon Data="Icons.ChevronUp" />
+                <PathIcon Data="@Icons.ChevronUp" />
               </RepeatButton>
 
             </Grid>
@@ -151,13 +151,13 @@
 
       <Skin.Styles>
         <Style Selector="^ /template/ RepeatButton">
-          <Properties Padding="Edges(Size.SpacingXl)"
-                      BorderThickness="Edges(Left=Template.BorderThickness)" />
+          <Properties Padding="Edges(@Size.SpacingXl)"
+                      BorderThickness="Edges(Left: Template.BorderThickness)" />
         </Style>
 
         <Style Selector="^ /template/ RepeatButton > PathIcon">
-          <Properties Height="Size.IconSizeMd"
-                      Width="Size.IconSizeMd" />
+          <Properties Height="@Size.IconSizeMd"
+                      Width="@Size.IconSizeMd" />
         </Style>
 
         <Style Element="PART_DecreaseButton">
@@ -169,64 +169,64 @@
 
         <!-- Corner radius: the parts touching the frame follow its inner curve (ThemeRules: concentric corners) -->
         <Style Element="PART_ContentPresenter">
-          <Properties CornerRadius="Corners(Left=True)" />
+          <Properties CornerRadius="Corners(Left: True)" />
         </Style>
         <Style Element="PART_IncreaseButton">
-          <Properties CornerRadius="Corners(Right=True)" />
+          <Properties CornerRadius="Corners(Right: True)" />
         </Style>
 
         <!-- Hover state: on the buttons, not the Border (IsPointerOver quirk) -->
         <Style Selector="^ /template/ RepeatButton:pointerover:not(:disabled)">
-          <Properties Background="Color.HoverBackgroundDefault"
-                      Foreground="Color.HoverTextDefault" />
+          <Properties Background="@Color.HoverBackgroundDefault"
+                      Foreground="@Color.HoverTextDefault" />
         </Style>
 
         <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter:pointerover,
                          ^[(Preview.State)=Hover] /template/ ContentPresenter#PART_ContentPresenter">
-          <Properties Background="Color.HoverBackgroundDefault"
-                      Foreground="Color.HoverTextDefault" />
+          <Properties Background="@Color.HoverBackgroundDefault"
+                      Foreground="@Color.HoverTextDefault" />
         </Style>
 
         <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter,
                          ^[(Preview.State)=Pressed] /template/ ContentPresenter#PART_ContentPresenter">
-          <Properties Background="Color.PressedBackgroundDefault" />
+          <Properties Background="@Color.PressedBackgroundDefault" />
         </Style>
 
         <Style Selector="^ /template/ RepeatButton:pressed:not(:disabled)">
-          <Properties Background="Color.PressedBackgroundDefault" />
+          <Properties Background="@Color.PressedBackgroundDefault" />
         </Style>
 
         <Style State="Disabled">
-          <Properties Opacity="Size.DisabledOpacity" />
+          <Properties Opacity="@Size.DisabledOpacity" />
         </Style>
 
         <!-- Focus state -->
         <Style Selector="^:focus-visible /template/ Border">
-          <Properties BorderBrush="Color.AccentFocusBorder"
-                      BorderThickness="Size.ThicknessSm" />
+          <Properties BorderBrush="@Color.AccentFocusBorder"
+                      BorderThickness="@Size.ThicknessSm" />
         </Style>
 
         <Style State="Error">
-          <Properties BorderBrush="Color.AccentErrorBrush" />
+          <Properties BorderBrush="@Color.AccentErrorBrush" />
         </Style>
 
         <!-- Accent class: hue-agnostic, resolves against the control's Accent.Kind -->
 
         <Style State="Left">
           <Style Element="PART_SpinnerPanel">
-            <Properties DockPanel.Dock="string(Left)" />
+            <Properties DockPanel.Dock="Left" />
           </Style>
           <Style Selector="^ /template/ RepeatButton">
-            <Properties BorderThickness="Edges(Right=Template.BorderThickness)" />
+            <Properties BorderThickness="Edges(Right: Template.BorderThickness)" />
           </Style>
           <!-- Corner radius: the spinner on the left swaps which parts touch the frame -->
           <Style Element="PART_ContentPresenter">
-            <Properties CornerRadius="Corners(Right=True)" />
+            <Properties CornerRadius="Corners(Right: True)" />
           </Style>
           <!-- The outer edge is now the left one, so the up arrow moves to the first column and the down arrow to the second -->
           <Style Element="PART_IncreaseButton">
             <Property Name="Grid.Column" Value="0" />
-            <Properties CornerRadius="Corners(Left=True)" />
+            <Properties CornerRadius="Corners(Left: True)" />
           </Style>
           <Style Element="PART_DecreaseButton">
             <Property Name="Grid.Column" Value="1" />
@@ -236,7 +236,7 @@
 
         <!-- No spinner: the value fills the frame -->
         <When ShowButtonSpinner="False" Element="PART_ContentPresenter">
-          <Properties CornerRadius="Corners(All=True)" />
+          <Properties CornerRadius="Corners(All: True)" />
         </When>
       </Skin.Styles>
     </Template>

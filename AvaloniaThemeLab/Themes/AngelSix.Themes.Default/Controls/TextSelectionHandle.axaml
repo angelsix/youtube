@@ -1,14 +1,14 @@
-<Skin Target="TextSelectionHandle" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" BindingFirst="true">
+<Skin Target="TextSelectionHandle" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <theme:PreviewExcluded x:Key="TextSelectionHandlePreviewExcluded"
-                         Reason="string(Selection grips appear only under touch input; Avalonia has no public way to show them under a mouse.)" />
+                         Reason="Selection grips appear only under touch input; Avalonia has no public way to show them under a mouse." />
 
   <GeometryGroup x:Key="TextSelectionHandlePath">
     <CombinedGeometry>
       <CombinedGeometry.Geometry1>
-        <RectangleGeometry Rect="string(0,0,16,16)"/>
+        <RectangleGeometry Rect="0,0,16,16"/>
       </CombinedGeometry.Geometry1>
       <CombinedGeometry.Geometry2>
-        <EllipseGeometry Center="string(16,16)"
+        <EllipseGeometry Center="16,16"
                          RadiusX="16"
                          RadiusY="16"/>
       </CombinedGeometry.Geometry2>
@@ -18,7 +18,7 @@
   <GeometryGroup x:Key="TextCaretHandlePath">
     <CombinedGeometry>
       <CombinedGeometry.Geometry1>
-        <RectangleGeometry Rect="string(0,0,16,16)">
+        <RectangleGeometry Rect="0,0,16,16">
           <RectangleGeometry.Transform>
             <TransformGroup >
               <RotateTransform CenterX="16"
@@ -28,7 +28,7 @@
         </RectangleGeometry>
       </CombinedGeometry.Geometry1>
       <CombinedGeometry.Geometry2>
-        <EllipseGeometry Center="string(16,22.7)"
+        <EllipseGeometry Center="16,22.7"
                          RadiusX="16"
                          RadiusY="16"/>
       </CombinedGeometry.Geometry2>
@@ -36,37 +36,37 @@
   </GeometryGroup>
 
   <!-- The grip fill: the same solid accent face as the TextBox selection, so handles and selection agree. -->
-  <Properties Background="Color.SolidFillDefault"
-              HorizontalAlignment="@StandardAlignmentHorizontal"
-              ClipToBounds="@ControlClipToBounds" />
+  <Properties Background="@Color.SolidFillDefault"
+              HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+              ClipToBounds="@Theme.ControlClipToBounds" />
   <Property Name="Template">
     <Property.Value>
       <ControlTemplate>
         <!-- Layout root stacking the grip over its hit area -->
         <Grid>
-          <Border Name="PART_HitTarget" IsHitTestVisible="True" Background="string(Transparent)">
+          <Border Name="PART_HitTarget" IsHitTestVisible="True" Background="Transparent">
             <!-- The grip artwork, filled from the control's own Background so it follows the pane and accent -->
-            <Viewbox Name="PART_HandlePathIcon" Cursor="string(Arrow)">
+            <Viewbox Name="PART_HandlePathIcon" Cursor="Arrow">
               <Path Name="PART_GripArtwork"
-                    Data="{DynamicResource TextSelectionHandlePath}"
+                    Data="DynamicResource(TextSelectionHandlePath)"
                     Fill="Template.Background"
                     Stroke="Template.Background"
-                    StrokeThickness="Scaled(Size.ThicknessSmDouble, 0.5)"/>
+                    StrokeThickness="Scaled(@Size.ThicknessSmDouble, 0.5)"/>
             </Viewbox>
           </Border>
           <!-- The line joining the grip to the caret -->
           <Border Name="PART_Indicator"
-                  HorizontalAlignment="string(Center)"
-                  Width="Size.ThicknessSmDouble"
-                  VerticalAlignment="string(Top)"
-                  Height="Scaled(Size.SpacingLg, 0.625)"/>
+                  HorizontalAlignment="Center"
+                  Width="@Size.ThicknessSmDouble"
+                  VerticalAlignment="Top"
+                  Height="Scaled(@Size.SpacingLg, 0.625)"/>
         </Grid>
       </ControlTemplate>
     </Property.Value>
   </Property>
   <Styles>
     <Style Selector="^:caret /template/ Path#PART_GripArtwork">
-      <Property Name="Data" Value="{DynamicResource TextCaretHandlePath}" />
+      <Property Name="Data" Value="DynamicResource(TextCaretHandlePath)" />
     </Style>
     <Style Selector="^:start /template/ Viewbox#PART_HandlePathIcon">
       <Property Name="RenderTransform">
@@ -75,20 +75,20 @@
     </Style>
     <!-- Theme Exception: caret/end/start indicators anchor centre/left/right. -->
     <Style Selector="^:caret /template/ Border#PART_Indicator">
-      <Properties HorizontalAlignment="string(Center)" />
+      <Properties HorizontalAlignment="Center" />
     </Style>
     <Style Selector="^:end /template/ Border#PART_Indicator">
-      <Properties HorizontalAlignment="string(Left)" />
+      <Properties HorizontalAlignment="Left" />
     </Style>
     <Style Selector="^:start /template/ Border#PART_Indicator">
-      <Properties HorizontalAlignment="string(Right)" />
+      <Properties HorizontalAlignment="Right" />
     </Style>
 
     <Style Selector="^ /template/ Border#PART_HitTarget">
-      <Properties Padding="Edges(Bottom=Size.SpacingXxl)" />
+      <Properties Padding="Edges(Bottom: @Size.SpacingXxl)" />
     </Style>
     <Style Selector="^ /template/ Viewbox#PART_HandlePathIcon">
-      <Properties Height="Size.ControlHeightSm" />
+      <Properties Height="@Size.ControlHeightSm" />
     </Style>
     <!-- The indicator line takes the control's own Background -->
     <Style Selector="^ /template/ Border#PART_Indicator">

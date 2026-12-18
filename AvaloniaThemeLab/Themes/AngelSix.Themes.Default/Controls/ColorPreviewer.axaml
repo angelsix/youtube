@@ -1,39 +1,39 @@
-<Skin Target="ColorPreviewer" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:pc="using:Avalonia.Controls.Primitives.Converters" xmlns:converters="using:Avalonia.Controls.Converters" BindingFirst="true">
+<Skin Target="ColorPreviewer" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:pc="using:Avalonia.Controls.Primitives.Converters" xmlns:converters="using:Avalonia.Controls.Converters">
   <DataTemplate x:Key="ColorPreviewerPreview" x:CompileBindings="True">
-    <StackPanel Name="Sample" controls:ColorSample.Seed="{color:AccentColor}" Spacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
-      <Label Content="string(With shades)" />
-      <ColorPreviewer Width="Size.SurfaceWidthSm" HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" />
-      <Label Content="string(Color only)" />
-      <ColorPreviewer Width="Size.SurfaceWidthSm" IsAccentColorsVisible="False" HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" />
-      <Label Content="string(Accent ramp, Light10 to Dark10)" />
+    <StackPanel Name="Sample" controls:ColorSample.Seed="@Color.AccentColor" Spacing="@Size.SpacingXl" HorizontalAlignment="Left">
+      <Label Content="With shades" />
+      <ColorPreviewer Width="@Size.SurfaceWidthSm" HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" />
+      <Label Content="Color only" />
+      <ColorPreviewer Width="@Size.SurfaceWidthSm" IsAccentColorsVisible="False" HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" />
+      <Label Content="Accent ramp, Light10 to Dark10" />
       <!-- The theme's own stages of the pane's accent, lightest to darkest -->
-      <UniformGrid Width="Size.SurfaceWidthSm" Height="Size.ControlHeightSm" Rows="1">
-        <Border Background="{color:AccentBrush Light10}" />
-        <Border Background="{color:AccentBrush Light9}" />
-        <Border Background="{color:AccentBrush Light8}" />
-        <Border Background="{color:AccentBrush Light7}" />
-        <Border Background="{color:AccentBrush Light6}" />
-        <Border Background="{color:AccentBrush Light5}" />
-        <Border Background="{color:AccentBrush Light4}" />
-        <Border Background="{color:AccentBrush Light3}" />
-        <Border Background="{color:AccentBrush Light2}" />
-        <Border Background="{color:AccentBrush Light1}" />
-        <Border Background="Color.AccentBrush" />
-        <Border Background="{color:AccentBrush Dark1}" />
-        <Border Background="{color:AccentBrush Dark2}" />
-        <Border Background="{color:AccentBrush Dark3}" />
-        <Border Background="{color:AccentBrush Dark4}" />
-        <Border Background="{color:AccentBrush Dark5}" />
-        <Border Background="{color:AccentBrush Dark6}" />
-        <Border Background="{color:AccentBrush Dark7}" />
-        <Border Background="{color:AccentBrush Dark8}" />
-        <Border Background="{color:AccentBrush Dark9}" />
-        <Border Background="{color:AccentBrush Dark10}" />
+      <UniformGrid Width="@Size.SurfaceWidthSm" Height="@Size.ControlHeightSm" Rows="1">
+        <Border Background="@Color.AccentBrush(Light10)" />
+        <Border Background="@Color.AccentBrush(Light9)" />
+        <Border Background="@Color.AccentBrush(Light8)" />
+        <Border Background="@Color.AccentBrush(Light7)" />
+        <Border Background="@Color.AccentBrush(Light6)" />
+        <Border Background="@Color.AccentBrush(Light5)" />
+        <Border Background="@Color.AccentBrush(Light4)" />
+        <Border Background="@Color.AccentBrush(Light3)" />
+        <Border Background="@Color.AccentBrush(Light2)" />
+        <Border Background="@Color.AccentBrush(Light1)" />
+        <Border Background="@Color.AccentBrush" />
+        <Border Background="@Color.AccentBrush(Dark1)" />
+        <Border Background="@Color.AccentBrush(Dark2)" />
+        <Border Background="@Color.AccentBrush(Dark3)" />
+        <Border Background="@Color.AccentBrush(Dark4)" />
+        <Border Background="@Color.AccentBrush(Dark5)" />
+        <Border Background="@Color.AccentBrush(Dark6)" />
+        <Border Background="@Color.AccentBrush(Dark7)" />
+        <Border Background="@Color.AccentBrush(Dark8)" />
+        <Border Background="@Color.AccentBrush(Dark9)" />
+        <Border Background="@Color.AccentBrush(Dark10)" />
       </UniformGrid>
-      <Label Content="string(Translucent)" />
-      <ColorPreviewer Width="Size.SurfaceWidthSm" HsvColor="string(hsva(200, 80%, 90%, 0.4))" />
-      <Label Content="string(Disabled)" />
-      <ColorPreviewer Width="Size.SurfaceWidthSm" IsEnabled="False" HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" />
+      <Label Content="Translucent" />
+      <ColorPreviewer Width="@Size.SurfaceWidthSm" HsvColor="hsva(200, 80%, 90%, 0.4)" />
+      <Label Content="Disabled" />
+      <ColorPreviewer Width="@Size.SurfaceWidthSm" IsEnabled="False" HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" />
     </StackPanel>
   </DataTemplate>
 
@@ -43,7 +43,7 @@
         <DefaultTheme />
       </Border.Styles>
 
-      <controls:LightDarkPreview Title="string(ColorPreviewer)" ContentTemplate="Resource(ColorPreviewerPreview)" />
+      <controls:LightDarkPreview Title="ColorPreviewer" ContentTemplate="Resource(ColorPreviewerPreview)" />
 
     </Border>
   </Design.PreviewWith>
@@ -52,20 +52,20 @@
   <converters:ToBrushConverter x:Key="DefaultColorPreviewerBrushConverter" />
 
   <!-- Checkerboard mask behind translucent colors, shared by every color control. -->
-  <DrawingBrush x:Key="DefaultColorCheckerMask" TileMode="string(Tile)" DestinationRect="string(0,0,8,8)">
+  <DrawingBrush x:Key="DefaultColorCheckerMask" TileMode="Tile" DestinationRect="0,0,8,8">
     <DrawingBrush.Drawing>
-      <GeometryDrawing Brush="string(Black)" Geometry="string(M0,0 H1 V1 H0 Z M1,1 H2 V2 H1 Z)" />
+      <GeometryDrawing Brush="Black" Geometry="M0,0 H1 V1 H0 Z M1,1 H2 V2 H1 Z" />
     </DrawingBrush.Drawing>
   </DrawingBrush>
 
   <!-- Visual defaults: the background is the checkerboard's light square -->
-  <Properties Background="Color.NeutralLight10Brush"
-              BorderBrush="Color.BorderDefault"
-              BorderThickness="Size.ThicknessSm"
-              CornerRadius="Size.RadiusSm"
-              Height="Size.ControlHeightSm"
-              VerticalAlignment="@StandardAlignmentVertical"
-              ClipToBounds="@ControlClipToBounds" />
+  <Properties Background="@Color.NeutralLight10Brush"
+              BorderBrush="@Color.BorderDefault"
+              BorderThickness="@Size.ThicknessSm"
+              CornerRadius="@Size.RadiusSm"
+              Height="@Size.ControlHeightSm"
+              VerticalAlignment="@Theme.StandardAlignmentVertical"
+              ClipToBounds="@Theme.ControlClipToBounds" />
 
   <Template>
     <Border Background="Template.Background"
@@ -77,57 +77,57 @@
         <Border Name="CheckerSquares" OpacityMask="Resource(DefaultColorCheckerMask)">
           <Skin.Styles>
             <!-- Checkerboard dark square, following the frame's inner curve -->
-            <Properties Background="Color.NeutralLight6Brush"
-                        CornerRadius="Corners(All=True)" />
+            <Properties Background="@Color.NeutralLight6Brush"
+                        CornerRadius="Corners(All: True)" />
           </Skin.Styles>
         </Border>
         <!-- Row: two darker shades, the color, two lighter shades -->
-        <Grid ColumnDefinitions="string(Auto,Auto,*,Auto,Auto)">
+        <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
           <Border Name="PART_AccentDecrement2Border"
                   Grid.Column="0"
                   Tag="-2"
                   IsVisible="Template.IsAccentColorsVisible"
-                  Background="{Template HsvColor, Converter={StaticResource DefaultColorPreviewerAccentConverter}, ConverterParameter=-2}" />
+                  Background="Template(HsvColor, Converter: Resource(DefaultColorPreviewerAccentConverter), Parameter: -2)" />
           <Border Name="PART_AccentDecrement1Border"
                   Grid.Column="1"
                   Tag="-1"
                   IsVisible="Template.IsAccentColorsVisible"
-                  Background="{Template HsvColor, Converter={StaticResource DefaultColorPreviewerAccentConverter}, ConverterParameter=-1}" />
+                  Background="Template(HsvColor, Converter: Resource(DefaultColorPreviewerAccentConverter), Parameter: -1)" />
           <Border Name="PreviewColor"
                   Grid.Column="2"
-                  Background="{Template HsvColor, Converter={StaticResource DefaultColorPreviewerBrushConverter}}" />
+                  Background="Template(HsvColor, Converter: Resource(DefaultColorPreviewerBrushConverter))" />
           <Border Name="PART_AccentIncrement1Border"
                   Grid.Column="3"
                   Tag="1"
                   IsVisible="Template.IsAccentColorsVisible"
-                  Background="{Template HsvColor, Converter={StaticResource DefaultColorPreviewerAccentConverter}, ConverterParameter=1}" />
+                  Background="Template(HsvColor, Converter: Resource(DefaultColorPreviewerAccentConverter), Parameter: 1)" />
           <Border Name="PART_AccentIncrement2Border"
                   Grid.Column="4"
                   Tag="2"
                   IsVisible="Template.IsAccentColorsVisible"
-                  Background="{Template HsvColor, Converter={StaticResource DefaultColorPreviewerAccentConverter}, ConverterParameter=2}" />
+                  Background="Template(HsvColor, Converter: Resource(DefaultColorPreviewerAccentConverter), Parameter: 2)" />
         </Grid>
       </Panel>
     </Border>
 
     <Skin.Styles>
       <Style Selector="^ /template/ Border#PART_AccentDecrement2Border, ^ /template/ Border#PART_AccentDecrement1Border, ^ /template/ Border#PART_AccentIncrement1Border, ^ /template/ Border#PART_AccentIncrement2Border">
-        <Properties Width="Size.IconSizeLg" />
+        <Properties Width="@Size.IconSizeLg" />
       </Style>
 
       <!-- Outer swatches follow the frame's inner curve on the side they touch -->
       <Style Element="PART_AccentDecrement2Border">
-        <Properties CornerRadius="Corners(Left=True)" />
+        <Properties CornerRadius="Corners(Left: True)" />
       </Style>
       <Style Element="PART_AccentIncrement2Border">
-        <Properties CornerRadius="Corners(Right=True)" />
+        <Properties CornerRadius="Corners(Right: True)" />
       </Style>
       <When IsAccentColorsVisible="False" Element="PreviewColor">
-        <Properties CornerRadius="Corners(All=True)" />
+        <Properties CornerRadius="Corners(All: True)" />
       </When>
 
       <Style State="Disabled">
-        <Properties Opacity="Size.DisabledOpacity" />
+        <Properties Opacity="@Size.DisabledOpacity" />
       </Style>
     </Skin.Styles>
   </Template>

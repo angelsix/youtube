@@ -1,25 +1,25 @@
 <ResourceDictionary BindingFirst="true">
   <DataTemplate x:Key="ColorSliderPreview" x:CompileBindings="True">
-    <Grid Name="Sample" controls:ColorSample.Seed="{color:AccentColor}" ColumnDefinitions="string(Auto,Auto)">
-      <StackPanel Spacing="Size.SpacingXl">
-        <Label Content="string(Color)" />
-        <ColorPreviewer Width="Size.SurfaceWidthSm" IsAccentColorsVisible="False" HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" />
-        <Label Content="string(Hue)" />
-        <ColorSlider Width="Size.SurfaceWidthSm" ColorModel="string(Hsva)" ColorComponent="string(Component1)" IsPerceptive="True" HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" />
-        <Label Content="string(Saturation)" />
-        <ColorSlider Width="Size.SurfaceWidthSm" ColorModel="string(Hsva)" ColorComponent="string(Component2)" HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" />
-        <Label Content="string(Brightness)" />
-        <ColorSlider Width="Size.SurfaceWidthSm" ColorModel="string(Hsva)" ColorComponent="string(Component3)" HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" />
-        <Label Content="string(Opacity)" />
-        <ColorSlider Width="Size.SurfaceWidthSm" ColorModel="string(Hsva)" ColorComponent="string(Alpha)" HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" />
-        <Label Content="string(Focused)" />
-        <ColorSlider Width="Size.SurfaceWidthSm" ColorModel="string(Hsva)" ColorComponent="string(Component1)" IsPerceptive="True" HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" Preview.State="Focused" />
-        <Label Content="string(Disabled)" />
-        <ColorSlider Width="Size.SurfaceWidthSm" ColorModel="string(Hsva)" ColorComponent="string(Component1)" IsPerceptive="True" HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" IsEnabled="False" />
+    <Grid Name="Sample" controls:ColorSample.Seed="@Color.AccentColor" ColumnDefinitions="Auto,Auto">
+      <StackPanel Spacing="@Size.SpacingXl">
+        <Label Content="Color" />
+        <ColorPreviewer Width="@Size.SurfaceWidthSm" IsAccentColorsVisible="False" HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" />
+        <Label Content="Hue" />
+        <ColorSlider Width="@Size.SurfaceWidthSm" ColorModel="Hsva" ColorComponent="Component1" IsPerceptive="True" HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" />
+        <Label Content="Saturation" />
+        <ColorSlider Width="@Size.SurfaceWidthSm" ColorModel="Hsva" ColorComponent="Component2" HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" />
+        <Label Content="Brightness" />
+        <ColorSlider Width="@Size.SurfaceWidthSm" ColorModel="Hsva" ColorComponent="Component3" HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" />
+        <Label Content="Opacity" />
+        <ColorSlider Width="@Size.SurfaceWidthSm" ColorModel="Hsva" ColorComponent="Alpha" HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" />
+        <Label Content="Focused" />
+        <ColorSlider Width="@Size.SurfaceWidthSm" ColorModel="Hsva" ColorComponent="Component1" IsPerceptive="True" HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" Preview.State="Focused" />
+        <Label Content="Disabled" />
+        <ColorSlider Width="@Size.SurfaceWidthSm" ColorModel="Hsva" ColorComponent="Component1" IsPerceptive="True" HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" IsEnabled="False" />
       </StackPanel>
-      <StackPanel Grid.Column="1" Spacing="Size.SpacingXl" Margin="Edges(Left=Size.SpacingXxl)">
-        <Label Content="string(Vertical hue)" />
-        <ColorSlider Height="Size.SurfaceWidthSm" Orientation="string(Vertical)" ColorModel="string(Hsva)" ColorComponent="string(Component1)" IsPerceptive="True" HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" />
+      <StackPanel Grid.Column="1" Spacing="@Size.SpacingXl" Margin="Edges(Left: @Size.SpacingXxl)">
+        <Label Content="Vertical hue" />
+        <ColorSlider Height="@Size.SurfaceWidthSm" Orientation="Vertical" ColorModel="Hsva" ColorComponent="Component1" IsPerceptive="True" HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" />
       </StackPanel>
     </Grid>
   </DataTemplate>
@@ -30,15 +30,15 @@
         <DefaultTheme />
       </Border.Styles>
 
-      <controls:LightDarkPreview Title="string(ColorSlider)" ContentTemplate="Resource(ColorSliderPreview)" />
+      <controls:LightDarkPreview Title="ColorSlider" ContentTemplate="Resource(ColorSliderPreview)" />
 
     </Border>
   </Design.PreviewWith>
 
   <!-- Strip either side of the thumb: a click target with no face of its own -->
   <Skin Target="RepeatButton" Key="DefaultColorSliderRepeatButton">
-    <Properties Background="string(Transparent)"
-                ClipToBounds="@ControlClipToBounds" />
+    <Properties Background="Transparent"
+                ClipToBounds="@Theme.ControlClipToBounds" />
     <Template>
       <Border Background="Template.Background" />
     </Template>
@@ -46,11 +46,11 @@
 
   <!-- Thumb: a ring that rides the strip, so the color under it stays visible -->
   <Skin Target="Thumb" Key="DefaultColorSliderThumb">
-    <Properties Background="string(Transparent)"
-                BorderBrush="Color.TextDefault"
-                BorderThickness="Size.ThicknessMd"
-                CornerRadius="Size.RadiusMd"
-                ClipToBounds="@ControlClipToBounds" />
+    <Properties Background="Transparent"
+                BorderBrush="@Color.TextDefault"
+                BorderThickness="@Size.ThicknessMd"
+                CornerRadius="@Size.RadiusMd"
+                ClipToBounds="@Theme.ControlClipToBounds" />
     <Template>
       <Border Background="Template.Background"
               BorderBrush="Template.BorderBrush"
@@ -62,10 +62,10 @@
   <Skin Target="ColorSlider">
 
     <!-- Visual defaults: the strip's own fill is the gradient the control paints in code -->
-    <Properties BorderBrush="Color.BorderDefault"
-                BorderThickness="Size.ThicknessSm"
-                CornerRadius="Size.RadiusMd"
-                ClipToBounds="@ControlClipToBounds" />
+    <Properties BorderBrush="@Color.BorderDefault"
+                BorderThickness="@Size.ThicknessSm"
+                CornerRadius="@Size.RadiusMd"
+                ClipToBounds="@Theme.ControlClipToBounds" />
 
     <!-- Template: one for both orientations; the track follows Orientation -->
     <Template>
@@ -73,14 +73,14 @@
       <Panel>
         <Border Name="CheckerBase" CornerRadius="Template.CornerRadius">
           <Skin.Styles>
-            <Properties Background="Color.NeutralLight10Brush" />
+            <Properties Background="@Color.NeutralLight10Brush" />
           </Skin.Styles>
         </Border>
         <Border Name="CheckerSquares"
                 CornerRadius="Template.CornerRadius"
                 OpacityMask="Resource(DefaultColorCheckerMask)">
           <Skin.Styles>
-            <Properties Background="Color.NeutralLight6Brush" />
+            <Properties Background="@Color.NeutralLight6Brush" />
           </Skin.Styles>
         </Border>
         <Border Name="Strip"
@@ -94,7 +94,7 @@
         <Track Name="PART_Track"
                Minimum="Template.Minimum"
                Maximum="Template.Maximum"
-               Value="{Template Value, Mode=TwoWay}"
+               Value="Template(Value, Mode: TwoWay)"
                IsDirectionReversed="Template.IsDirectionReversed"
                Orientation="Template.Orientation">
           <Track.DecreaseButton>
@@ -114,38 +114,38 @@
       <Skin.Styles>
         <!-- Strip thickness by orientation: the strip is a control face, so it follows control height (24 at the default scale). -->
         <Style State="Horizontal">
-          <Properties Height="Scaled(Size.ControlHeightSm, 0.75)"
-                      MinWidth="Size.ControlMinWidth" />
+          <Properties Height="Scaled(@Size.ControlHeightSm, 0.75)"
+                      MinWidth="@Size.ControlMinWidth" />
           <Style Element="ColorSliderThumb">
-            <Properties Width="{Binding Height, RelativeSource={RelativeSource TemplatedParent}}"
-                        Height="{Binding Height, RelativeSource={RelativeSource TemplatedParent}}" />
+            <Properties Width="Bind(Template.Height)"
+                        Height="Bind(Template.Height)" />
           </Style>
         </Style>
         <Style State="Vertical">
-          <Properties Width="Scaled(Size.ControlHeightSm, 0.75)"
-                      MinHeight="Size.ControlMinWidth" />
+          <Properties Width="Scaled(@Size.ControlHeightSm, 0.75)"
+                      MinHeight="@Size.ControlMinWidth" />
           <Style Element="ColorSliderThumb">
-            <Properties Width="{Binding Width, RelativeSource={RelativeSource TemplatedParent}}"
-                        Height="{Binding Width, RelativeSource={RelativeSource TemplatedParent}}" />
+            <Properties Width="Bind(Template.Width)"
+                        Height="Bind(Template.Width)" />
           </Style>
         </Style>
 
         <!-- Thumb ring: dark on a light color, light on a dark one, whatever the palette. -->
         <Style Selector="^:dark-selector /template/ Thumb#ColorSliderThumb">
-          <Properties BorderBrush="Color.AccentNeutralBrush" />
+          <Properties BorderBrush="@Color.AccentNeutralBrush" />
         </Style>
         <Style Selector="^:light-selector /template/ Thumb#ColorSliderThumb">
           <!-- Theme Exception: the palette-fixed paper seed, for the reason above -->
-          <Properties BorderBrush="Color.AccentSurfaceBrush" />
+          <Properties BorderBrush="@Color.AccentSurfaceBrush" />
         </Style>
 
         <Style State="Disabled">
-          <Properties Opacity="Size.DisabledOpacity" />
+          <Properties Opacity="@Size.DisabledOpacity" />
         </Style>
 
         <!-- Focus state. -->
         <Style State="Focused" Element="ColorSliderThumb">
-          <Properties BorderBrush="Color.AccentFocusBorder" />
+          <Properties BorderBrush="@Color.AccentFocusBorder" />
         </Style>
       </Skin.Styles>
     </Template>

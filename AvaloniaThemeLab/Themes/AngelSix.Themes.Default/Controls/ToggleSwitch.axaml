@@ -1,32 +1,32 @@
-<Skin Target="ToggleSwitch" BindingFirst="true">
+<Skin Target="ToggleSwitch">
   <!-- Design preview: the shared state row, declared before Design.PreviewWith uses it. -->
-  <Preview PreviewOrientation="Horizontal" Spacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
-    <ToggleSwitch Content="string(Labels)" OffContent="string(Off)" OnContent="string(On)" />
-    <ToggleSwitch Content="string(On)" IsChecked="True" />
-    <ToggleSwitch Content="string(Hover)" Preview.State="Hover" />
-    <ToggleSwitch Content="string(Pressed)" Preview.State="Pressed" IsChecked="True" />
-    <ToggleSwitch Content="string(Off pressed)" Preview.State="Pressed" />
-    <ToggleSwitch Content="string(Focused)" Preview.State="Focused" />
-    <ToggleSwitch Content="string(Disabled)" IsEnabled="False" IsChecked="True" />
-    <ToggleSwitch Content="string(Warning)" Accent.Kind="string(Warning)" IsChecked="True" />
-    <ToggleSwitch Content="string(Favourite)" Accent.Kind="string(Favourite)" IsChecked="True" />
-    <ToggleSwitch Content="string(Success)" Accent.Kind="string(Success)" />
+  <Preview PreviewOrientation="Horizontal" Spacing="@Size.SpacingXl" HorizontalAlignment="Left">
+    <ToggleSwitch Content="Labels" OffContent="Off" OnContent="On" />
+    <ToggleSwitch Content="On" IsChecked="True" />
+    <ToggleSwitch Content="Hover" Preview.State="Hover" />
+    <ToggleSwitch Content="Pressed" Preview.State="Pressed" IsChecked="True" />
+    <ToggleSwitch Content="Off pressed" Preview.State="Pressed" />
+    <ToggleSwitch Content="Focused" Preview.State="Focused" />
+    <ToggleSwitch Content="Disabled" IsEnabled="False" IsChecked="True" />
+    <ToggleSwitch Content="Warning" Accent.Kind="Warning" IsChecked="True" />
+    <ToggleSwitch Content="Favourite" Accent.Kind="Favourite" IsChecked="True" />
+    <ToggleSwitch Content="Success" Accent.Kind="Success" />
 
     <!-- The knob's glyph slot, driven entirely from this page: one style per state, no retemplate.
          A consumer's page sets SwitchKnob.Content exactly like this. -->
-    <ToggleSwitch Content="string(Day / night)" IsChecked="True">
+    <ToggleSwitch Content="Day / night" IsChecked="True">
       <ToggleSwitch.Styles>
         <Style Selector="ToggleSwitch:unchecked">
           <Property Name="SwitchKnob.Content">
             <Template>
-              <Path Data="string(M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M19.8 4.2l-1.4 1.4M5.6 18.4 4.2 19.8)" Stroke="Color.TextDefault" StrokeThickness="1" Stretch="string(Uniform)" Width="Scaled(Size.ControlHeightSm, 0.3125)" Height="Scaled(Size.ControlHeightSm, 0.3125)" />
+              <Path Data="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M19.8 4.2l-1.4 1.4M5.6 18.4 4.2 19.8" Stroke="@Color.TextDefault" StrokeThickness="1" Stretch="Uniform" Width="Scaled(@Size.ControlHeightSm, 0.3125)" Height="Scaled(@Size.ControlHeightSm, 0.3125)" />
             </Template>
           </Property>
         </Style>
         <Style Selector="ToggleSwitch:checked">
           <Property Name="SwitchKnob.Content">
             <Template>
-              <Path Data="string(M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9)" Fill="Color.OnSolidFillInkDefault" Stretch="string(Uniform)" Width="Scaled(Size.ControlHeightSm, 0.3125)" Height="Scaled(Size.ControlHeightSm, 0.3125)" />
+              <Path Data="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9" Fill="@Color.OnSolidFillInkDefault" Stretch="Uniform" Width="Scaled(@Size.ControlHeightSm, 0.3125)" Height="Scaled(@Size.ControlHeightSm, 0.3125)" />
             </Template>
           </Property>
         </Style>
@@ -35,22 +35,22 @@
   </Preview>
 
   <!-- A switch has no surface: the canvas shows through behind the header and the track -->
-  <Properties Background="string(Transparent)"
-              Foreground="Color.TextDefault"
-              HorizontalAlignment="@StandardAlignmentHorizontal"
-              VerticalAlignment="@StandardAlignmentVertical"
-              HorizontalContentAlignment="@StandardAlignmentHorizontal"
-              VerticalContentAlignment="@StandardAlignmentVertical"
-              Padding="Edges(Size.SpacingMd, Size.SpacingSm)" />
+  <Properties Background="Transparent"
+              Foreground="@Color.TextDefault"
+              HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalAlignment="@Theme.StandardAlignmentVertical"
+              HorizontalContentAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalContentAlignment="@Theme.StandardAlignmentVertical"
+              Padding="Edges(@Size.SpacingMd, @Size.SpacingSm)" />
   <!-- The resting border weight the track draws at. -->
-  <Properties BorderThickness="Size.ThicknessSm"
-              ClipToBounds="@ControlClipToBounds" />
+  <Properties BorderThickness="@Size.ThicknessSm"
+              ClipToBounds="@Theme.ControlClipToBounds" />
   <Property Name="KnobTransitions">
     <Transitions>
       <DoubleTransition
-          Easing="string(CubicEaseOut)"
+          Easing="CubicEaseOut"
           Property="Canvas.Left"
-          Duration="@AnimationNormalMs" />
+          Duration="@Theme.AnimationNormalMs" />
     </Transitions>
   </Property>
 
@@ -58,17 +58,17 @@
     <!-- Frame carrying the control's padding; the canvas shows through -->
     <Border Background="Template.Background" Padding="Template.Padding">
       <!-- Layout root stacking the header above the switch -->
-      <Grid RowDefinitions="string(Auto,*)">
+      <Grid RowDefinitions="Auto,*">
 
       <ContentPresenter
           Name="PART_ContentPresenter"
           Grid.Row="0"
-          VerticalAlignment="string(Top)"
+          VerticalAlignment="Top"
           Content="Template.Content"
           ContentTemplate="Template.ContentTemplate">
         <Skin.Styles>
           <Properties RecognizesAccessKey="True"
-                      Margin="Edges(Bottom=Size.SpacingLg)" />
+                      Margin="Edges(Bottom: @Size.SpacingLg)" />
         </Skin.Styles>
       </ContentPresenter>
 
@@ -76,9 +76,9 @@
       <Grid
           Grid.Row="1"
           MinWidth="0"
-          HorizontalAlignment="string(Left)"
-          VerticalAlignment="string(Top)"
-          ColumnDefinitions="string(Auto,Auto)">
+          HorizontalAlignment="Left"
+          VerticalAlignment="Top"
+          ColumnDefinitions="Auto,Auto">
 
         <!-- Invisible click area covering the switch, its spacing bands and its label -->
         <Border
@@ -104,21 +104,21 @@
             Content="Template.OnContent"
             ContentTemplate="Template.OnContentTemplate" />
 
-        <StackPanel Grid.Column="0" VerticalAlignment="string(Center)">
+        <StackPanel Grid.Column="0" VerticalAlignment="Center">
           <Panel>
 
             <!-- The switch is one face built from its knob. -->
             <StackPanel
                 Name="PART_TrackStrut"
 
-                Orientation="string(Horizontal)"
+                Orientation="Horizontal"
                 IsHitTestVisible="False">
-              <Border Padding="Edges(Size.ThicknessSmDouble)">
-                <Border Width="Scaled(Size.ControlHeightSm, 0.3125)" Height="Scaled(Size.ControlHeightSm, 0.3125)" MinWidth="Scaled(6)" MinHeight="Scaled(6)" Margin="Edges(Size.SpacingMd)" />
+              <Border Padding="Edges(@Size.ThicknessSmDouble)">
+                <Border Width="Scaled(@Size.ControlHeightSm, 0.3125)" Height="Scaled(@Size.ControlHeightSm, 0.3125)" MinWidth="Scaled(6)" MinHeight="Scaled(6)" Margin="Edges(@Size.SpacingMd)" />
               </Border>
               <!-- The second knob cell: the room the knob travels into -->
-              <Border Padding="Edges(Size.ThicknessSmDouble)">
-                <Border Width="Scaled(Size.ControlHeightSm, 0.3125)" Height="Scaled(Size.ControlHeightSm, 0.3125)" MinWidth="Scaled(6)" MinHeight="Scaled(6)" Margin="Edges(Size.SpacingMd)" />
+              <Border Padding="Edges(@Size.ThicknessSmDouble)">
+                <Border Width="Scaled(@Size.ControlHeightSm, 0.3125)" Height="Scaled(@Size.ControlHeightSm, 0.3125)" MinWidth="Scaled(6)" MinHeight="Scaled(6)" Margin="Edges(@Size.SpacingMd)" />
               </Border>
             </StackPanel>
 
@@ -132,38 +132,38 @@
                 />
 
             <!-- The knob's own cell, one knob wide: an invisible knob sizes it, and the canvas fills it. -->
-            <Panel HorizontalAlignment="string(Left)">
+            <Panel HorizontalAlignment="Left">
               <!-- Sizes the cell: one knob -->
-              <Border Padding="Edges(Size.ThicknessSmDouble)" IsHitTestVisible="False">
-                <Border Width="Scaled(Size.ControlHeightSm, 0.3125)" Height="Scaled(Size.ControlHeightSm, 0.3125)" MinWidth="Scaled(6)" MinHeight="Scaled(6)" Margin="Edges(Size.SpacingMd)" />
+              <Border Padding="Edges(@Size.ThicknessSmDouble)" IsHitTestVisible="False">
+                <Border Width="Scaled(@Size.ControlHeightSm, 0.3125)" Height="Scaled(@Size.ControlHeightSm, 0.3125)" MinWidth="Scaled(6)" MinHeight="Scaled(6)" Margin="Edges(@Size.SpacingMd)" />
               </Border>
 
               <Canvas Name="PART_SwitchKnob">
                 <!-- The sliding knob: the outline's inset, then the gap, then the dot -->
                 <Panel
                     Name="PART_MovingKnobs"
-                    Width="{Binding #PART_SwitchKnob.Bounds.Width}"
-                    Height="{Binding #PART_SwitchKnob.Bounds.Height}"
-                    Background="string(Transparent)">
-                  <Panel Margin="Edges(Size.ThicknessSmDouble)">
+                    Width="$#PART_SwitchKnob.Bounds.Width"
+                    Height="$#PART_SwitchKnob.Bounds.Height"
+                    Background="Transparent">
+                  <Panel Margin="Edges(@Size.ThicknessSmDouble)">
                     <Ellipse Name="SwitchKnobOn"
-                             IsVisible="{Binding (SwitchKnob.Content), RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNull}}"
-                             Width="Scaled(Size.ControlHeightSm, 0.3125)" Height="Scaled(Size.ControlHeightSm, 0.3125)" MinWidth="Scaled(6)" MinHeight="Scaled(6)" Margin="Edges(Size.SpacingMd)" />
+                             IsVisible="Bind(Template.(SwitchKnob.Content), Converter: Static(ObjectConverters.IsNull))"
+                             Width="Scaled(@Size.ControlHeightSm, 0.3125)" Height="Scaled(@Size.ControlHeightSm, 0.3125)" MinWidth="Scaled(6)" MinHeight="Scaled(6)" Margin="Edges(@Size.SpacingMd)" />
                     <Ellipse Name="SwitchKnobOff"
-                             IsVisible="{Binding (SwitchKnob.Content), RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNull}}"
-                             Width="Scaled(Size.ControlHeightSm, 0.3125)" Height="Scaled(Size.ControlHeightSm, 0.3125)" MinWidth="Scaled(6)" MinHeight="Scaled(6)" Margin="Edges(Size.SpacingMd)" />
+                             IsVisible="Bind(Template.(SwitchKnob.Content), Converter: Static(ObjectConverters.IsNull))"
+                             Width="Scaled(@Size.ControlHeightSm, 0.3125)" Height="Scaled(@Size.ControlHeightSm, 0.3125)" MinWidth="Scaled(6)" MinHeight="Scaled(6)" Margin="Edges(@Size.SpacingMd)" />
                     <!-- The knob's icon slot: draws nothing until a consumer sets SwitchKnob.Content, and automatically replaces the default dot when set. -->
                     <ContentPresenter
                         Name="PART_KnobContent"
-                        HorizontalAlignment="string(Stretch)"
-                        VerticalAlignment="string(Stretch)"
-                        HorizontalContentAlignment="string(Center)"
-                        VerticalContentAlignment="string(Center)"
-                        Content="{Binding (SwitchKnob.Content), RelativeSource={RelativeSource TemplatedParent}}"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        Content="Bind(Template.(SwitchKnob.Content))"
                         IsHitTestVisible="False">
                       <Skin.Styles>
                         <!-- Consumers can override the knob icon inset with a style. -->
-                        <Properties Margin="Size.Edges" />
+                        <Properties Margin="@Size.Edges" />
                       </Skin.Styles>
                     </ContentPresenter>
                   </Panel>
@@ -178,85 +178,85 @@
 
     <Skin.Styles>
       <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter:empty">
-        <Properties Margin="Size.Edges" />
+        <Properties Margin="@Size.Edges" />
       </Style>
 
       <Style Selector="^ /template/ ContentPresenter#PART_OffContentPresenter, ^ /template/ ContentPresenter#PART_OnContentPresenter">
-        <Properties Margin="Edges(Left=Size.SpacingXl)" />
+        <Properties Margin="Edges(Left: @Size.SpacingXl)" />
       </Style>
 
       <Style Selector="^ /template/ ContentPresenter#PART_OffContentPresenter:empty, ^ /template/ ContentPresenter#PART_OnContentPresenter:empty">
-        <Properties Margin="Size.Edges"
+        <Properties Margin="@Size.Edges"
                     IsVisible="False" />
       </Style>
 
       <Style Element="SwitchAreaGrid">
-        <Properties Background="string(Transparent)" />
+        <Properties Background="Transparent" />
       </Style>
 
       <Style Element="OuterBorder">
-        <Properties Background="string(Transparent)"
-                    BorderBrush="Color.BorderDefault"
-                    BorderThickness="Size.ThicknessSm"
-                    CornerRadius="Size.RadiusMd" />
+        <Properties Background="Transparent"
+                    BorderBrush="@Color.BorderDefault"
+                    BorderThickness="@Size.ThicknessSm"
+                    CornerRadius="@Size.RadiusMd" />
         <Property Name="Transitions">
           <Transitions>
-            <BrushTransition Property="Background" Duration="@AnimationNormalMs" />
-            <BrushTransition Property="BorderBrush" Duration="@AnimationNormalMs" />
+            <BrushTransition Property="Background" Duration="@Theme.AnimationNormalMs" />
+            <BrushTransition Property="BorderBrush" Duration="@Theme.AnimationNormalMs" />
           </Transitions>
         </Property>
       </Style>
 
       <!-- The track covers the outline exactly: concentric with its drawn outer edge, from the outline's own tokens. -->
       <Style Element="SwitchKnobBounds">
-        <Properties Background="Color.BackgroundDefault"
-                    BorderThickness="Size.Edges"
-                    CornerRadius="{size:ConcentricCorners Radius={size:RadiusMd}, Thickness={size:Edges}, Inset={ReflectionBinding Path=Margin, RelativeSource={RelativeSource Self}}, All=True}" />
+        <Properties Background="@Color.BackgroundDefault"
+                    BorderThickness="@Size.Edges"
+                    CornerRadius="Corners(Radius: @Size.RadiusMd, Thickness: @Size.Edges, Inset: Reflect(Self.Margin), All: True)" />
         <Property Name="Transitions">
           <Transitions>
-            <BrushTransition Property="Background" Duration="@AnimationNormalMs" />
+            <BrushTransition Property="Background" Duration="@Theme.AnimationNormalMs" />
           </Transitions>
         </Property>
       </Style>
 
       <!-- The knob that rides the on track sits on the solid fill, so it takes the on-solid ink. -->
       <Style Element="SwitchKnobOn">
-        <Properties Fill="Color.OnSolidFillInkDefault" />
+        <Properties Fill="@Color.OnSolidFillInkDefault" />
       </Style>
 
       <Style Element="SwitchKnobOff">
-        <Properties Fill="Color.AccentLineDefault" />
+        <Properties Fill="@Color.AccentLineDefault" />
       </Style>
 
       <!-- Hover state: the outline keeps Button's constant rest border; only the inner fill steps up -->
       <Style State="Hover" Element="SwitchKnobOn">
-        <Properties Fill="Color.OnSolidFillInkDefault" />
+        <Properties Fill="@Color.OnSolidFillInkDefault" />
       </Style>
 
       <!-- Off track steps to Button's hover fill; the checked face keeps its own hue ramp -->
       <Style Selector="^:unchecked:pointerover /template/ Border#SwitchKnobBounds, ^:unchecked[(Preview.State)=Hover] /template/ Border#SwitchKnobBounds">
-        <Properties Background="Color.HoverBackgroundDefault" />
+        <Properties Background="@Color.HoverBackgroundDefault" />
       </Style>
 
       <!-- Pressed state: the outline keeps Button's constant rest border; the off track steps to Button's pressed fill -->
       <Style Selector="^:unchecked:pressed /template/ Border#SwitchKnobBounds, ^:unchecked[(Preview.State)=Pressed] /template/ Border#SwitchKnobBounds">
-        <Properties Background="Color.PressedBackgroundDefault" />
+        <Properties Background="@Color.PressedBackgroundDefault" />
       </Style>
 
       <Style State="Pressed" Element="SwitchKnobOn">
-        <Properties Fill="Color.OnSolidFillInkDefault" />
+        <Properties Fill="@Color.OnSolidFillInkDefault" />
       </Style>
 
       <!-- Disabled state: the whole switch dims under one opacity, checked fill included -->
       <Style State="Disabled">
-        <Properties Foreground="Color.DimTextDefault"
-                    Opacity="Size.DisabledOpacity" />
+        <Properties Foreground="@Color.DimTextDefault"
+                    Opacity="@Size.DisabledOpacity" />
       </Style>
 
       <!-- Checked state: the track keeps its outline, recolored to the solid fill so the filled face has no mismatched ring or anti-aliased seam -->
       <Style State="Checked" Element="OuterBorder">
-        <Properties Background="Color.SolidFillDefault"
-                    BorderBrush="Color.SolidFillDefault" />
+        <Properties Background="@Color.SolidFillDefault"
+                    BorderBrush="@Color.SolidFillDefault" />
       </Style>
 
       <Style State="Checked" Element="SwitchKnobOff">
@@ -266,30 +266,30 @@
       <Style State="Checked" Element="SwitchKnobBounds">
         <Properties Opacity="1" />
         <!-- The checked face is a solid fill, brighter than the outlined rest column. -->
-        <Properties Background="Color.SolidFillDefault"
-                    Margin="Edges(Size.ThicknessSmDouble)" />
+        <Properties Background="@Color.SolidFillDefault"
+                    Margin="Edges(@Size.ThicknessSmDouble)" />
       </Style>
 
       <!-- Checked (on) hover: the solid track steps one stage deeper ({color:SolidFillHover}). -->
       <Style Selector="^:checked:pointerover /template/ Border#SwitchKnobBounds, ^:checked[(Preview.State)=Hover] /template/ Border#SwitchKnobBounds">
-        <Properties Background="Color.SolidFillHover" />
+        <Properties Background="@Color.SolidFillHover" />
       </Style>
 
       <!-- Checked (on) hover: the outline follows the deepened fill so the ring stays seamless -->
       <Style Selector="^:checked:pointerover /template/ Border#OuterBorder, ^:checked[(Preview.State)=Hover] /template/ Border#OuterBorder">
-        <Properties Background="Color.SolidFillHover"
-                    BorderBrush="Color.SolidFillHover" />
+        <Properties Background="@Color.SolidFillHover"
+                    BorderBrush="@Color.SolidFillHover" />
       </Style>
 
       <!-- Checked (on) pressed: the solid track steps two stages deeper ({color:SolidFillPressed}) -->
       <Style Selector="^:checked:pressed /template/ Border#SwitchKnobBounds, ^:checked[(Preview.State)=Pressed] /template/ Border#SwitchKnobBounds">
-        <Properties Background="Color.SolidFillPressed" />
+        <Properties Background="@Color.SolidFillPressed" />
       </Style>
 
       <!-- Checked (on) pressed: the outline follows the deepened fill so the ring stays seamless -->
       <Style Selector="^:checked:pressed /template/ Border#OuterBorder, ^:checked[(Preview.State)=Pressed] /template/ Border#OuterBorder">
-        <Properties Background="Color.SolidFillPressed"
-                    BorderBrush="Color.SolidFillPressed" />
+        <Properties Background="@Color.SolidFillPressed"
+                    BorderBrush="@Color.SolidFillPressed" />
       </Style>
 
       <Style State="Checked" Element="SwitchKnobOn">
@@ -322,7 +322,7 @@
       <!-- The off track is a visible inner fill (Button's rest column), inset by the outline so the border shows. -->
       <Style State="Unchecked" Element="SwitchKnobBounds">
         <Properties Opacity="1"
-                    Margin="Edges(Size.ThicknessSmDouble)" />
+                    Margin="Edges(@Size.ThicknessSmDouble)" />
       </Style>
 
       <Style State="Unchecked" Element="PART_OffContentPresenter">
@@ -338,8 +338,8 @@
 
       <!-- Focus state: the track outline takes the focus color at the rest weight. -->
       <Style State="Focused" Element="OuterBorder">
-        <Properties BorderBrush="Color.AccentFocusBorder"
-                    BorderThickness="Size.ThicknessSm" />
+        <Properties BorderBrush="@Color.AccentFocusBorder"
+                    BorderThickness="@Size.ThicknessSm" />
       </Style>
     </Skin.Styles>
   </Template>

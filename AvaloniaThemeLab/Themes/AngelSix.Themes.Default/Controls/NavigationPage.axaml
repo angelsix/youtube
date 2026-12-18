@@ -3,11 +3,11 @@
   <DataTemplate x:Key="NavigationPagePreview">
     <!-- A single root page: Content takes exactly one child, so the bar, its title and the page content render. -->
     <Border Width="Scaled(340)" Height="Scaled(300)">
-      <NavigationPage BarHeight="Size.ControlHeightLg" HasShadow="True">
-        <ContentPage Header="string(Home)">
-          <TextBlock Text="string(Welcome to the home page)"
-                     HorizontalAlignment="string(Center)"
-                     VerticalAlignment="string(Center)" />
+      <NavigationPage BarHeight="@Size.ControlHeightLg" HasShadow="True">
+        <ContentPage Header="Home">
+          <TextBlock Text="Welcome to the home page"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center" />
         </ContentPage>
       </NavigationPage>
     </Border>
@@ -19,50 +19,50 @@
         <DefaultTheme />
       </Border.Styles>
 
-      <controls:LightDarkPreview Title="string(NavigationPage)" Orientation="string(Horizontal)" ContentTemplate="Resource(NavigationPagePreview)" />
+      <controls:LightDarkPreview Title="NavigationPage" Orientation="Horizontal" ContentTemplate="Resource(NavigationPagePreview)" />
 
     </Border>
   </Design.PreviewWith>
 
-  <Skin Target="Button" Key="DefaultNavigationBarButton" BasedOn="{StaticResource {x:Type Button}}">
+  <Skin Target="Button" Key="DefaultNavigationBarButton" BasedOn="Resource(Type(Button))">
     <Styles>
       <Style Selector="^ /template/ Border#PART_Border">
-        <Properties Background="string(Transparent)"
-                    CornerRadius="Size.RadiusSm" />
+        <Properties Background="Transparent"
+                    CornerRadius="@Size.RadiusSm" />
       </Style>
 
       <Style Selector="^:pointerover /template/ Border#PART_Border">
-        <Properties Background="Color.HoverBackgroundDefault" />
+        <Properties Background="@Color.HoverBackgroundDefault" />
       </Style>
 
       <Style Selector="^:pressed /template/ Border#PART_Border">
-        <Properties Background="Color.PressedBackgroundDefault" />
+        <Properties Background="@Color.PressedBackgroundDefault" />
       </Style>
 
       <Style Selector="^:focus-visible /template/ Border#PART_Border">
-        <Properties BorderBrush="Color.AccentLineDefault"
-                    BorderThickness="Size.ThicknessMd"
-                    CornerRadius="Size.RadiusSm" />
+        <Properties BorderBrush="@Color.AccentLineDefault"
+                    BorderThickness="@Size.ThicknessMd"
+                    CornerRadius="@Size.RadiusSm" />
       </Style>
 
       <Style State="Disabled">
-        <Properties Opacity="Size.DisabledOpacity" />
+        <Properties Opacity="@Size.DisabledOpacity" />
 
         <Style Selector="^ /template/ Border#PART_Border">
-          <Properties Background="string(Transparent)" />
+          <Properties Background="Transparent" />
         </Style>
       </Style>
     </Styles>
   </Skin>
 
   <Skin Target="NavigationPage">
-    <Properties Background="string(Transparent)"
-                BarHeight="Size.ControlHeightLg"
-                ClipToBounds="@ControlClipToBounds" />
+    <Properties Background="Transparent"
+                BarHeight="@Size.ControlHeightLg"
+                ClipToBounds="@Theme.ControlClipToBounds" />
     <!-- Squares the hosted page's top corners where it meets the navigation bar. -->
     <Property Name="PageTransition">
       <Property.Value>
-        <PageSlide Duration="string(0:0:0.3)" Orientation="string(Horizontal)" FillMode="string(Forward)">
+        <PageSlide Duration="0:0:0.3" Orientation="Horizontal" FillMode="Forward">
           <PageSlide.SlideInEasing>
             <SplineEasing X1="0.16" Y1="1" X2="0.3" Y2="1" />
           </PageSlide.SlideInEasing>
@@ -74,7 +74,7 @@
     </Property>
     <Property Name="ModalTransition">
       <Property.Value>
-        <PageSlide Duration="string(0:0:0.25)" Orientation="string(Vertical)" FillMode="string(Forward)">
+        <PageSlide Duration="0:0:0.25" Orientation="Vertical" FillMode="Forward">
           <PageSlide.SlideInEasing>
             <SplineEasing X1="0.16" Y1="1" X2="0.3" Y2="1" />
           </PageSlide.SlideInEasing>
@@ -90,14 +90,14 @@
         <!-- Layout root docking the bars around the page -->
         <DockPanel>
           <Border Name="PART_NavBarSpacer"
-                  Height="{Binding #PART_NavigationBar.Bounds.Height}"
+                  Height="$#PART_NavigationBar.Bounds.Height"
                   IsVisible="False"
-                  DockPanel.Dock="string(Top)" />
+                  DockPanel.Dock="Top" />
 
           <ContentPresenter Name="PART_BottomCommandBar"
-                            DockPanel.Dock="string(Bottom)"
+                            DockPanel.Dock="Bottom"
                             Background="Template.Background"
-                            Content="{Binding CurrentPage?.(NavigationPage.BottomCommandBar), RelativeSource={RelativeSource TemplatedParent}, FallbackValue={x:Null}}" />
+                            Content="Bind(Template.CurrentPage?.(NavigationPage.BottomCommandBar), Fallback: Null)" />
 
           <!-- Back and front presenters enable slide transitions without Control recycling. -->
           <Grid Name="PART_ContentHost"
@@ -109,24 +109,24 @@
         </DockPanel>
 
         <!-- The bar and the edge under it, stacked so the edge always sits at the bar's real bottom. -->
-        <StackPanel ZIndex="1" VerticalAlignment="string(Top)">
+        <StackPanel ZIndex="1" VerticalAlignment="Top">
           <Border Name="PART_NavigationBar"
                   ClipToBounds="True"
                   MinHeight="Template.EffectiveBarHeight">
             <!-- Places the back button left of the title -->
-            <Grid Name="PART_NavBarGrid" ColumnDefinitions="string(Auto, *, Auto)">
+            <Grid Name="PART_NavBarGrid" ColumnDefinitions="Auto, *, Auto">
               <Button Name="PART_BackButton"
                       Theme="Resource(DefaultNavigationBarButton)"
                       Grid.Column="0"
-                      Background="string(Transparent)"
+                      Background="Transparent"
                       IsVisible="Template.IsBackButtonEffectivelyVisible"
                       ToolTip.Tip="Null">
                 <!-- Overlaps the default arrow and a custom icon -->
-                <Panel Background="string(Transparent)">
-                  <Path Data="Icons.ChevronLeft"
+                <Panel Background="Transparent">
+                  <Path Data="@Icons.ChevronLeft"
                         Name="PART_BackButtonDefaultIcon"
-                        Fill="Color.TextDefault"
-                        Stretch="string(Uniform)" />
+                        Fill="@Color.TextDefault"
+                        Stretch="Uniform" />
                   <!-- Custom back icon, when one is supplied -->
                   <ContentPresenter
                     Name="PART_BackButtonContentPresenter" />
@@ -135,28 +135,28 @@
 
               <ContentPresenter Name="PART_Header"
                                 Grid.Column="1"
-                                Content="{Binding CurrentPage?.Header, RelativeSource={RelativeSource TemplatedParent}, FallbackValue={x:Null}}"
-                                ContentTemplate="{Binding CurrentPage?.HeaderTemplate, RelativeSource={RelativeSource TemplatedParent}, FallbackValue={x:Null}}" />
+                                Content="Bind(Template.CurrentPage?.Header, Fallback: Null)"
+                                ContentTemplate="Bind(Template.CurrentPage?.HeaderTemplate, Fallback: Null)" />
 
               <ContentPresenter Name="PART_TopCommandBar"
                                 Grid.Column="2"
-                                Content="{Binding CurrentPage?.(NavigationPage.TopCommandBar), RelativeSource={RelativeSource TemplatedParent}, FallbackValue={x:Null}}" />
+                                Content="Bind(Template.CurrentPage?.(NavigationPage.TopCommandBar), Fallback: Null)" />
             </Grid>
             <Skin.Styles>
               <!-- Default nav bar background, overridable via a more-specific style selector. -->
-              <Properties Background="Color.SurfaceBorderless"
-                          CornerRadius="{size:Corners Radius={size:RadiusSm}, Top=True}" />
+              <Properties Background="@Color.SurfaceBorderless"
+                          CornerRadius="@Size.Corners(Radius: @Size.RadiusSm, Top: True)" />
             </Skin.Styles>
           </Border>
 
           <Border Name="PART_BarEdge"
                   IsHitTestVisible="False"
-                  IsVisible="{Binding #PART_NavBarShadow.IsVisible}" />
+                  IsVisible="$#PART_NavBarShadow.IsVisible" />
         </StackPanel>
 
         <Border Name="PART_NavBarShadow"
                 ZIndex="1"
-                VerticalAlignment="string(Top)"
+                VerticalAlignment="Top"
                 IsVisible="False"
                 IsHitTestVisible="False" />
 
@@ -164,7 +164,7 @@
         <!-- Follows both presenters: the control swaps their roles when a stacked modal pops -->
         <Border Name="ModalScrim" ZIndex="98">
           <Border.IsVisible>
-            <MultiBinding Converter="{x:Static BoolConverters.Or}">
+            <MultiBinding Converter="Static(BoolConverters.Or)">
               <Binding ElementName="PART_ModalBackPresenter" Path="IsVisible" />
               <Binding ElementName="PART_ModalPresenter" Path="IsVisible" />
             </MultiBinding>
@@ -183,49 +183,49 @@
       <Skin.Styles>
         <!-- Nav bar grid margin: the side inset, and a spacing step above and below the title -->
         <Style Element="PART_NavBarGrid">
-          <Properties Margin="Edges(Left=Size.SpacingXxl, Vertical=Size.SpacingLg)" />
+          <Properties Margin="Edges(Left: @Size.SpacingXxl, Vertical: @Size.SpacingLg)" />
         </Style>
 
         <Style Element="PART_BackButton">
-          <Properties Padding="Edges(Left=Size.SpacingXl, Right=Size.SpacingXl)" />
+          <Properties Padding="Edges(Left: @Size.SpacingXl, Right: @Size.SpacingXl)" />
         </Style>
 
         <Style Element="PART_BackButtonDefaultIcon">
-          <Properties Width="Size.IconSizeMd"
-                      Height="Size.IconSizeMd" />
+          <Properties Width="@Size.IconSizeMd"
+                      Height="@Size.IconSizeMd" />
         </Style>
 
         <!-- Header font size, margin, ink and alignment -->
         <Style Element="PART_Header">
-          <Properties FontSize="Size.FontSizeXl"
-                      Margin="Edges(Right=Size.SpacingXxl)"
-                      Foreground="Color.TextDefault"
-                      VerticalAlignment="@StandardAlignmentVertical"
-                      HorizontalContentAlignment="@StandardAlignmentHorizontal" />
+          <Properties FontSize="@Size.FontSizeXl"
+                      Margin="Edges(Right: @Size.SpacingXxl)"
+                      Foreground="@Color.TextDefault"
+                      VerticalAlignment="@Theme.StandardAlignmentVertical"
+                      HorizontalContentAlignment="@Theme.StandardAlignmentHorizontal" />
         </Style>
 
         <Style Element="PART_TopCommandBar">
-          <Properties Foreground="Color.TextDefault"
-                      HorizontalAlignment="@StandardAlignmentHorizontal"
-                      VerticalContentAlignment="@StandardAlignmentVertical" />
+          <Properties Foreground="@Color.TextDefault"
+                      HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+                      VerticalContentAlignment="@Theme.StandardAlignmentVertical" />
         </Style>
 
         <Style Selector="^ /template/ ContentPresenter#PART_PageBackPresenter, ^ /template/ ContentPresenter#PART_PagePresenter">
         </Style>
 
         <Style Element="PART_BackButtonDefaultIcon">
-          <Properties HorizontalAlignment="@StandardAlignmentHorizontal"
-                      VerticalAlignment="@StandardAlignmentVertical" />
+          <Properties HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+                      VerticalAlignment="@Theme.StandardAlignmentVertical" />
         </Style>
         <Style Element="PART_BackButtonContentPresenter">
-          <Properties HorizontalAlignment="@StandardAlignmentHorizontal"
-                      VerticalAlignment="@StandardAlignmentVertical" />
+          <Properties HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+                      VerticalAlignment="@Theme.StandardAlignmentVertical" />
         </Style>
 
         <!-- Strip beneath the bar: a solid stage-default token edge, not an overlay scrim. -->
         <Style Element="PART_BarEdge">
-          <Properties Height="Size.ThicknessLgDouble"
-                      Background="Color.BorderDefault" />
+          <Properties Height="@Size.ThicknessLgDouble"
+                      Background="@Color.BorderDefault" />
         </Style>
 
         <Style Element="PART_NavBarShadow">
@@ -234,15 +234,15 @@
         </Style>
 
         <Style Element="ModalScrim">
-          <Properties Background="Color.OverlayMediumBrush" />
+          <Properties Background="@Color.OverlayMediumBrush" />
         </Style>
 
         <!-- Modal surface: inset over the scrim, its padding the shadow band around the page -->
         <Style Selector="^ /template/ ContentPresenter#PART_ModalBackPresenter, ^ /template/ ContentPresenter#PART_ModalPresenter">
-          <Properties Margin="Edges(Size.SpacingXxl)"
-                      Padding="Edges(Size.SpacingLg)"
-                      Background="Color.OverlayWeakBrush"
-                      CornerRadius="Size.RadiusMd" />
+          <Properties Margin="Edges(@Size.SpacingXxl)"
+                      Padding="Edges(@Size.SpacingLg)"
+                      Background="@Color.OverlayWeakBrush"
+                      CornerRadius="@Size.RadiusMd" />
         </Style>
 
         <!-- :nav-bar-inset: spacer reserves nav-bar height so content is pushed below -->
@@ -252,26 +252,26 @@
 
         <!-- :nav-bar-compact: collapse CommandBar labels when bar is too short -->
         <Style Selector="^:nav-bar-compact /template/ ContentPresenter#PART_TopCommandBar CommandBar">
-          <Properties DefaultLabelPosition="string(Collapsed)" />
+          <Properties DefaultLabelPosition="Collapsed" />
         </Style>
 
         <!-- CommandBar styles (moved from ContentPresenter.Styles per/3) -->
         <Style Selector="^ /template/ ContentPresenter#PART_TopCommandBar CommandBar">
-          <Properties Background="string(Transparent)"
+          <Properties Background="Transparent"
                       MinHeight="0"
                       Padding="0" />
         </Style>
         <Style Selector="^ /template/ ContentPresenter#PART_TopCommandBar CommandBarButton">
           <Properties MinHeight="0"
-                      Padding="Edges(Left=Size.SpacingXxl, Right=Size.SpacingXxl)" />
+                      Padding="Edges(Left: @Size.SpacingXxl, Right: @Size.SpacingXxl)" />
         </Style>
         <Style Selector="^ /template/ ContentPresenter#PART_TopCommandBar CommandBarToggleButton">
           <Properties MinHeight="0"
-                      Padding="Edges(Left=Size.SpacingXxl, Right=Size.SpacingXxl)" />
+                      Padding="Edges(Left: @Size.SpacingXxl, Right: @Size.SpacingXxl)" />
         </Style>
         <Style Selector="^ /template/ ContentPresenter#PART_TopCommandBar Button#PART_OverflowButton">
           <Properties MinHeight="0"
-                      Padding="Edges(Left=Size.SpacingXxl, Right=Size.SpacingXxl)" />
+                      Padding="Edges(Left: @Size.SpacingXxl, Right: @Size.SpacingXxl)" />
         </Style>
       </Skin.Styles>
     </Template>

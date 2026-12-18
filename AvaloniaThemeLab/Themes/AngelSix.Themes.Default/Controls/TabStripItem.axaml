@@ -1,26 +1,26 @@
-<Skin Target="TabStripItem" BindingFirst="true">
+<Skin Target="TabStripItem">
   <!-- The gallery entry lives on the TabStrip preview, which pins every TabStripItem state inside a real TabStrip. -->
 
   <theme:PreviewShownIn x:Key="TabStripItemPreviewShownIn"
                         ShownIn="Type(TabStrip)"
-                        Reason="string(A strip item is met inside the strip that holds it.)" />
+                        Reason="A strip item is met inside the strip that holds it." />
 
-  <Properties Background="Color.BackgroundDefault"
-              Foreground="Color.TextDefault"
-              BorderBrush="string(Transparent)"
-              BorderThickness="Size.Edges" />
+  <Properties Background="@Color.BackgroundDefault"
+              Foreground="@Color.TextDefault"
+              BorderBrush="Transparent"
+              BorderThickness="@Size.Edges" />
   <!-- Rounded on the two corners away from the selection line, which hugs the bottom edge -->
-  <Properties CornerRadius="{size:Corners Radius={size:RadiusSm}, Top=True}"
-              FontSize="Size.FontSizeLg"
-              Padding="Edges(Horizontal=Size.SpacingXxl)"
-              Margin="Size.Edges"
-              MinHeight="Size.ControlHeightLg"
-              MinWidth="Size.ControlMinWidth"
-              HorizontalAlignment="@StandardAlignmentHorizontal"
-              VerticalAlignment="@StandardAlignmentVertical"
-              HorizontalContentAlignment="@StandardAlignmentHorizontal"
-              VerticalContentAlignment="@StandardAlignmentVertical"
-              ClipToBounds="@ControlClipToBounds" />
+  <Properties CornerRadius="@Size.Corners(Radius: @Size.RadiusSm, Top: True)"
+              FontSize="@Size.FontSizeLg"
+              Padding="Edges(Horizontal: @Size.SpacingXxl)"
+              Margin="@Size.Edges"
+              MinHeight="@Size.ControlHeightLg"
+              MinWidth="@Size.ControlMinWidth"
+              HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalAlignment="@Theme.StandardAlignmentVertical"
+              HorizontalContentAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalContentAlignment="@Theme.StandardAlignmentVertical"
+              ClipToBounds="@Theme.ControlClipToBounds" />
 
   <Template>
     <!-- Outer frame around the tab; the item's padding rides on the label so the pipe can span the whole face -->
@@ -48,35 +48,35 @@
 
     <Skin.Styles>
       <Style Element="PART_SelectedPipe">
-        <Properties Background="Color.AccentInkDefault"
-                    CornerRadius="Size.RadiusSm"
-                    Height="Size.SpacingSm" />
+        <Properties Background="@Color.AccentInkDefault"
+                    CornerRadius="@Size.RadiusSm"
+                    Height="@Size.SpacingSm" />
         <!-- Theme Exception: the pipe hugs the bottom edge by default (Top-placement indicator). -->
-        <Properties VerticalAlignment="string(Bottom)" />
+        <Properties VerticalAlignment="Bottom" />
       </Style>
 
       <Style State="Hover" Element="PART_LayoutRoot">
-        <Properties Background="Color.HoverBackgroundDefault"
-                    TextElement.Foreground="Color.HoverTextDefault" />
+        <Properties Background="@Color.HoverBackgroundDefault"
+                    TextElement.Foreground="@Color.HoverTextDefault" />
       </Style>
 
       <Style State="Pressed" Element="PART_LayoutRoot">
-        <Properties Background="Color.PressedBackgroundDefault" />
+        <Properties Background="@Color.PressedBackgroundDefault" />
       </Style>
 
       <Style State="Disabled">
-        <Properties Opacity="Size.DisabledOpacity" />
+        <Properties Opacity="@Size.DisabledOpacity" />
       </Style>
 
       <Style State="Focused" Element="PART_LayoutRoot">
-        <Properties BorderBrush="Color.AccentFocusBorder"
+        <Properties BorderBrush="@Color.AccentFocusBorder"
                     BorderThickness="0" />
       </Style>
 
       <!-- Selected state: the selected row's tint. -->
       <Style State="Selected">
-        <Properties Background="Color.SelectedBackgroundDefault"
-                    Foreground="Color.TextDefault" />
+        <Properties Background="@Color.SelectedBackgroundDefault"
+                    Foreground="@Color.TextDefault" />
       </Style>
       <Style State="Selected" Element="PART_SelectedPipe">
         <Properties IsVisible="True" />
@@ -84,12 +84,12 @@
 
       <!-- Selected hover state: the selected row's tint, one stage deeper than the selection itself -->
       <Style Selector="^:selected:pointerover /template/ Border#PART_LayoutRoot, ^:selected[(Preview.State)=Hover] /template/ Border#PART_LayoutRoot">
-        <Properties Background="Color.SelectedBackgroundHover" />
+        <Properties Background="@Color.SelectedBackgroundHover" />
       </Style>
 
       <!-- Selected pressed state: the selected row's tint, two stages deeper than the selection itself -->
       <Style Selector="^:selected:pressed /template/ Border#PART_LayoutRoot, ^:selected[(Preview.State)=Pressed] /template/ Border#PART_LayoutRoot">
-        <Properties Background="Color.SelectedBackgroundPressed" />
+        <Properties Background="@Color.SelectedBackgroundPressed" />
       </Style>
     </Skin.Styles>
   </Template>

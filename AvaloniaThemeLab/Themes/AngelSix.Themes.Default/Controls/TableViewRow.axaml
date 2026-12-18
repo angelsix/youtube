@@ -1,21 +1,21 @@
-<Skin Target="TableViewRow" BindingFirst="true">
+<Skin Target="TableViewRow">
   <!-- Shown inside the TableView entry, as a table is the only place one is met -->
   <theme:PreviewShownIn x:Key="TableViewRowPreviewShownIn"
                         ShownIn="Type(TableView)"
-                        Reason="string(Rows are met inside a table; the TableView entry shows every row state.)" />
+                        Reason="Rows are met inside a table; the TableView entry shows every row state." />
 
   <!-- Visual defaults: the list row's look (ListBoxItem, ComboBoxItem), with a resting transparent hairline border that focus colors in place -->
-  <Properties Background="string(Transparent)"
-              Foreground="Color.TextDefault"
-              BorderBrush="string(Transparent)"
-              BorderThickness="Size.ThicknessSm" />
+  <Properties Background="Transparent"
+              Foreground="@Color.TextDefault"
+              BorderBrush="Transparent"
+              BorderThickness="@Size.ThicknessSm" />
   <!-- Parallel to the table's curved frame: the frame's radius pulled in by its 1px border + 4px padding -->
-  <Properties CornerRadius="Corners(Radius=Size.RadiusSm, Thickness=Size.ThicknessSm, Inset=Edges(All=Scaled(Size.SpacingMd, 1.25)), All=True)"
-              MinHeight="Size.ControlHeightSm" />
+  <Properties CornerRadius="Corners(Radius: @Size.RadiusSm, Thickness: @Size.ThicknessSm, Inset=Edges(All: Scaled(@Size.SpacingMd, 1.25)), All: True)"
+              MinHeight="@Size.ControlHeightSm" />
   <!-- The cells carry the content padding, so the row adds none and its columns line up with the headers -->
-  <Properties Padding="Size.Edges"
-              VerticalAlignment="@StandardAlignmentVertical"
-              ClipToBounds="@ControlClipToBounds" />
+  <Properties Padding="@Size.Edges"
+              VerticalAlignment="@Theme.StandardAlignmentVertical"
+              ClipToBounds="@Theme.ControlClipToBounds" />
   <!-- Focus is the row's own inset border (below). -->
   <Properties FocusAdorner="Null" />
 
@@ -23,10 +23,10 @@
     <!-- Layout root stacking the row over its bottom hairline -->
     <DockPanel>
       <!-- Hairline ruling this row off from the next -->
-      <Border Name="PART_Divider" DockPanel.Dock="string(Bottom)">
+      <Border Name="PART_Divider" DockPanel.Dock="Bottom">
         <Skin.Styles>
-          <Properties Height="Size.ThicknessSmDouble"
-                      Background="Color.AccentDividerDefault" />
+          <Properties Height="@Size.ThicknessSmDouble"
+                      Background="@Color.AccentDividerDefault" />
         </Skin.Styles>
       </Border>
       <!-- The row face that shows hover, selection and focus -->
@@ -51,38 +51,38 @@
 
       <Style Selector="^:pointerover /template/ Border#PART_RowFace,
                        ^[(Preview.State)=Hover] /template/ Border#PART_RowFace">
-        <Properties Background="Color.HoverBackgroundDefault" />
+        <Properties Background="@Color.HoverBackgroundDefault" />
       </Style>
 
       <Style Selector="^:pressed /template/ Border#PART_RowFace,
                        ^[(Preview.State)=Pressed] /template/ Border#PART_RowFace">
-        <Properties Background="Color.PressedBackgroundDefault" />
+        <Properties Background="@Color.PressedBackgroundDefault" />
       </Style>
 
       <!-- Disabled state: the whole row fades, selected or not, so a chosen-but-unavailable row still reads as chosen -->
       <Style State="Disabled">
-        <Properties Opacity="Size.DisabledOpacity" />
+        <Properties Opacity="@Size.DisabledOpacity" />
       </Style>
 
       <!-- Selected state: the outlined column, not the filled one, exactly as ListBoxItem and ComboBoxItem -->
       <Style State="Selected" Element="PART_RowFace">
-        <Properties Background="Color.SelectedBackgroundDefault" />
+        <Properties Background="@Color.SelectedBackgroundDefault" />
       </Style>
 
       <Style Selector="^:selected:pointerover /template/ Border#PART_RowFace,
                        ^:selected[(Preview.State)=Hover] /template/ Border#PART_RowFace">
-        <Properties Background="Color.SelectedBackgroundHover" />
+        <Properties Background="@Color.SelectedBackgroundHover" />
       </Style>
 
       <Style Selector="^:selected:pressed /template/ Border#PART_RowFace,
                        ^:selected[(Preview.State)=Pressed] /template/ Border#PART_RowFace">
-        <Properties Background="Color.SelectedBackgroundPressed" />
+        <Properties Background="@Color.SelectedBackgroundPressed" />
       </Style>
 
       <!-- Focus state. -->
       <Style Selector="^:focus-visible, ^:selected:focus-visible, ^[(Preview.State)=Focused]">
-        <Properties BorderBrush="Color.AccentFocusBorder"
-                    BorderThickness="Size.ThicknessSm" />
+        <Properties BorderBrush="@Color.AccentFocusBorder"
+                    BorderThickness="@Size.ThicknessSm" />
       </Style>
     </Skin.Styles>
   </Template>

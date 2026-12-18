@@ -1,7 +1,7 @@
-<Skin Target="AutoCompleteBox" BindingFirst="true">
+<Skin Target="AutoCompleteBox">
   <!-- Design preview: the shared state column, declared before Design.PreviewWith uses it. -->
-  <Preview PreviewOrientation="Vertical" Spacing="Size.SpacingXxl" HorizontalAlignment="string(Left)">
-    <AutoCompleteBox Width="Scaled(200)" PlaceholderText="string(Default)">
+  <Preview PreviewOrientation="Vertical" Spacing="@Size.SpacingXxl" HorizontalAlignment="Left">
+    <AutoCompleteBox Width="Scaled(200)" PlaceholderText="Default">
       <AutoCompleteBox.ItemsSource>
         <generic:List x:TypeArguments="x:String">
           <x:String>Apple</x:String>
@@ -11,7 +11,7 @@
         </generic:List>
       </AutoCompleteBox.ItemsSource>
     </AutoCompleteBox>
-    <AutoCompleteBox Width="Scaled(200)" Preview.State="Focused" PlaceholderText="string(Focused)">
+    <AutoCompleteBox Width="Scaled(200)" Preview.State="Focused" PlaceholderText="Focused">
       <AutoCompleteBox.ItemsSource>
         <generic:List x:TypeArguments="x:String">
           <x:String>Apple</x:String>
@@ -21,7 +21,7 @@
         </generic:List>
       </AutoCompleteBox.ItemsSource>
     </AutoCompleteBox>
-    <AutoCompleteBox Width="Scaled(200)" Accent.Kind="string(Warning)" PlaceholderText="string(Warn)">
+    <AutoCompleteBox Width="Scaled(200)" Accent.Kind="Warning" PlaceholderText="Warn">
       <AutoCompleteBox.ItemsSource>
         <generic:List x:TypeArguments="x:String">
           <x:String>Apple</x:String>
@@ -31,7 +31,7 @@
         </generic:List>
       </AutoCompleteBox.ItemsSource>
     </AutoCompleteBox>
-    <AutoCompleteBox Width="Scaled(200)" Accent.Kind="string(Success)" PlaceholderText="string(Success)">
+    <AutoCompleteBox Width="Scaled(200)" Accent.Kind="Success" PlaceholderText="Success">
       <AutoCompleteBox.ItemsSource>
         <generic:List x:TypeArguments="x:String">
           <x:String>Apple</x:String>
@@ -41,7 +41,7 @@
         </generic:List>
       </AutoCompleteBox.ItemsSource>
     </AutoCompleteBox>
-    <AutoCompleteBox Width="Scaled(200)" IsEnabled="False" Text="string(Disabled)">
+    <AutoCompleteBox Width="Scaled(200)" IsEnabled="False" Text="Disabled">
       <AutoCompleteBox.ItemsSource>
         <generic:List x:TypeArguments="x:String">
           <x:String>Apple</x:String>
@@ -53,18 +53,18 @@
     </AutoCompleteBox>
   </Preview>
 
-  <Properties Background="Color.BackgroundDefault"
-              Foreground="Color.TextDefault"
-              PlaceholderForeground="Color.DimTextDefault"
-              BorderBrush="Color.AccentLineDefault"
-              BorderThickness="Size.ThicknessSm"
-              CornerRadius="Size.RadiusSm"
-              HorizontalAlignment="@StandardAlignmentHorizontal"
-              VerticalAlignment="@StandardAlignmentVertical"
-              Padding="Edges(Size.SpacingLg)"
-              MinHeight="Size.ControlHeightSm"
-              MaxDropDownHeight="Scaled(Size.ControlHeightSm, 12)"
-              ClipToBounds="@ControlClipToBounds" />
+  <Properties Background="@Color.BackgroundDefault"
+              Foreground="@Color.TextDefault"
+              PlaceholderForeground="@Color.DimTextDefault"
+              BorderBrush="@Color.AccentLineDefault"
+              BorderThickness="@Size.ThicknessSm"
+              CornerRadius="@Size.RadiusSm"
+              HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalAlignment="@Theme.StandardAlignmentVertical"
+              Padding="Edges(@Size.SpacingLg)"
+              MinHeight="@Size.ControlHeightSm"
+              MaxDropDownHeight="Scaled(@Size.ControlHeightSm, 12)"
+              ClipToBounds="@Theme.ControlClipToBounds" />
 
   <Template>
     <!-- Validation error message for the whole control -->
@@ -84,7 +84,7 @@
                  BorderBrush="Template.BorderBrush"
                  BorderThickness="Template.BorderThickness"
                  CornerRadius="Template.CornerRadius"
-                 CaretIndex="{Template CaretIndex, Mode=TwoWay}"
+                 CaretIndex="Template(CaretIndex, Mode: TwoWay)"
                  ClearSelectionOnLostFocus="Template.ClearSelectionOnLostFocus"
                  Padding="Template.Padding"
                  FontFamily="Template.FontFamily"
@@ -96,31 +96,31 @@
                  InnerLeftContent="Template.InnerLeftContent"
                  InnerRightContent="Template.InnerRightContent">
           <Skin.Styles>
-            <Properties VerticalContentAlignment="@StandardAlignmentVertical"
-                        HorizontalContentAlignment="@StandardAlignmentHorizontal" />
+            <Properties VerticalContentAlignment="@Theme.StandardAlignmentVertical"
+                        HorizontalContentAlignment="@Theme.StandardAlignmentHorizontal" />
           </Skin.Styles>
         </TextBox>
 
         <Popup Name="PART_Popup"
                WindowManagerAddShadowHint="False"
-               MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}"
+               MinWidth="Bind(Template.Bounds.Width)"
                MaxHeight="Template.MaxDropDownHeight"
                IsLightDismissEnabled="True"
-               PlacementTarget="{TemplateBinding}">
+               PlacementTarget="Template">
 
           <Border Name="PART_SuggestionsContainer">
 
             <ListBox Name="PART_SelectingItemsControl"
                      BorderThickness="0"
-                     Background="string(Transparent)"
+                     Background="Transparent"
                      ItemTemplate="Template.ItemTemplate"
                      ScrollViewer.IsScrollChainingEnabled="False" />
             <Skin.Styles>
-              <Properties BorderThickness="Size.ThicknessSm"
-                          BorderBrush="Color.BorderDefault"
-                          Background="Color.BackgroundDefault"
-                          CornerRadius="Size.RadiusMd"
-                          Padding="Edges(Vertical=Size.SpacingSm)" />
+              <Properties BorderThickness="@Size.ThicknessSm"
+                          BorderBrush="@Color.BorderDefault"
+                          Background="@Color.BackgroundDefault"
+                          CornerRadius="@Size.RadiusMd"
+                          Padding="Edges(Vertical: @Size.SpacingSm)" />
             </Skin.Styles>
           </Border>
         </Popup>
@@ -129,21 +129,21 @@
 
     <Skin.Styles>
       <Style Element="PART_SelectingItemsControl">
-        <Properties Margin="Edges(Left=Scaled(-1), Right=Scaled(-1))" />
+        <Properties Margin="Edges(Left: Scaled(-1), Right: Scaled(-1))" />
       </Style>
 
       <Style State="Hover" Preview="false" Element="PART_TextBox">
-        <Properties Background="Color.HoverBackgroundDefault" />
+        <Properties Background="@Color.HoverBackgroundDefault" />
       </Style>
 
       <Style State="Disabled">
-        <Properties Opacity="Size.DisabledOpacity" />
+        <Properties Opacity="@Size.DisabledOpacity" />
       </Style>
 
       <!-- Focus state -->
       <Style State="Focused" Element="PART_TextBox">
-        <Properties BorderBrush="Color.AccentFocusBorder"
-                    BorderThickness="Size.ThicknessSm" />
+        <Properties BorderBrush="@Color.AccentFocusBorder"
+                    BorderThickness="@Size.ThicknessSm" />
       </Style>
     </Skin.Styles>
   </Template>

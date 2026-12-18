@@ -1,44 +1,44 @@
-<Skin Target="RepeatButton" BindingFirst="true">
+<Skin Target="RepeatButton">
   <!-- Design preview: one vertical column, one fixed width wide enough for the longest label. -->
-  <Preview PreviewOrientation="Vertical" Spacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
+  <Preview PreviewOrientation="Vertical" Spacing="@Size.SpacingXl" HorizontalAlignment="Left">
     <!-- Counting example: the label rises with every click, and with every repeat while held -->
     <RepeatButton Width="Scaled(300)"
                   x:DataType="design:RepeatButtonDesignModel"
                   DataContext="Static(design:RepeatButtonDesignData.HoldSample)"
-                  Command="IncrementCommand"
-                  Content="Label" />
+                  Command="$IncrementCommand"
+                  Content="$Label" />
     <RepeatButton Width="Scaled(300)" Delay="300" Interval="100"
                   x:DataType="design:RepeatButtonDesignModel"
                   DataContext="Static(design:RepeatButtonDesignData.DelaySample)"
-                  Command="IncrementCommand"
-                  Content="Label" />
-    <RepeatButton Width="Scaled(300)" Preview.State="Hover" Content="string(Hover)" />
-    <RepeatButton Width="Scaled(300)" Preview.State="Pressed" Content="string(Pressed)" />
-    <RepeatButton Width="Scaled(300)" Preview.State="Focused" Content="string(Focused)" />
-    <RepeatButton Width="Scaled(300)" IsEnabled="False" Content="string(Disabled)" />
-    <RepeatButton Width="Scaled(300)" Accent.Kind="string(Warning)" Preview.State="Hover" Content="string(Warning · Hover)" />
-    <RepeatButton Width="Scaled(300)" Accent.Kind="string(Success)" Preview.State="Focused" Content="string(Success · Focused)" />
+                  Command="$IncrementCommand"
+                  Content="$Label" />
+    <RepeatButton Width="Scaled(300)" Preview.State="Hover" Content="Hover" />
+    <RepeatButton Width="Scaled(300)" Preview.State="Pressed" Content="Pressed" />
+    <RepeatButton Width="Scaled(300)" Preview.State="Focused" Content="Focused" />
+    <RepeatButton Width="Scaled(300)" IsEnabled="False" Content="Disabled" />
+    <RepeatButton Width="Scaled(300)" Accent.Kind="Warning" Preview.State="Hover" Content="Warning · Hover" />
+    <RepeatButton Width="Scaled(300)" Accent.Kind="Success" Preview.State="Focused" Content="Success · Focused" />
   </Preview>
 
   <!-- Visual defaults: identical to Button (outlined column) -->
-  <Properties Background="Color.BackgroundDefault"
-              Foreground="Color.TextDefault"
-              BorderBrush="Color.BorderDefault"
-              BorderThickness="Size.ThicknessSm"
-              CornerRadius="Size.RadiusSm"
-              Padding="Edges(Size.SpacingXl, Size.SpacingLg)"
-              MinHeight="Size.ControlHeightSm"
-              MinWidth="Size.ControlMinWidth"
-              HorizontalAlignment="@StandardAlignmentHorizontal"
-              VerticalAlignment="@StandardAlignmentVertical"
-              HorizontalContentAlignment="@ButtonAlignmentHorizontal"
-              VerticalContentAlignment="@ButtonAlignmentVertical"
-              ClipToBounds="@ControlClipToBounds" />
+  <Properties Background="@Color.BackgroundDefault"
+              Foreground="@Color.TextDefault"
+              BorderBrush="@Color.BorderDefault"
+              BorderThickness="@Size.ThicknessSm"
+              CornerRadius="@Size.RadiusSm"
+              Padding="Edges(@Size.SpacingXl, @Size.SpacingLg)"
+              MinHeight="@Size.ControlHeightSm"
+              MinWidth="@Size.ControlMinWidth"
+              HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalAlignment="@Theme.StandardAlignmentVertical"
+              HorizontalContentAlignment="@Theme.ButtonAlignmentHorizontal"
+              VerticalContentAlignment="@Theme.ButtonAlignmentVertical"
+              ClipToBounds="@Theme.ControlClipToBounds" />
 
-  <Properties RenderTransform="string(none)" />
+  <Properties RenderTransform="none" />
   <Property Name="Transitions">
     <Transitions>
-      <TransformOperationsTransition Property="RenderTransform" Duration="@AnimationFastMs" />
+      <TransformOperationsTransition Property="RenderTransform" Duration="@Theme.AnimationFastMs" />
     </Transitions>
   </Property>
 
@@ -64,27 +64,27 @@
 
       <!-- Hover state: identical to Button -->
       <Style State="Hover">
-        <Properties Background="Color.HoverBackgroundDefault"
-                    Foreground="Color.HoverTextDefault"
-                    RenderTransform="Scale(Size.HoverScale)"
-                    ZIndex="Size.HoverZIndex" />
+        <Properties Background="@Color.HoverBackgroundDefault"
+                    Foreground="@Color.HoverTextDefault"
+                    RenderTransform="Scale(@Size.HoverScale)"
+                    ZIndex="@Size.HoverZIndex" />
       </Style>
 
       <!-- Pressed state: identical to Button -->
       <Style State="Pressed">
-        <Properties RenderTransform="Scale(Size.PressedScale)"
-                    Background="Color.PressedBackgroundDefault" />
+        <Properties RenderTransform="Scale(@Size.PressedScale)"
+                    Background="@Color.PressedBackgroundDefault" />
       </Style>
 
       <!-- Disabled state: identical to Button (whole-face dimming, no recolored fill) -->
       <Style State="Disabled">
-        <Properties Opacity="Size.DisabledOpacity" />
+        <Properties Opacity="@Size.DisabledOpacity" />
       </Style>
 
       <!-- Focus state. -->
       <Style State="Focused" Element="PART_Border">
-        <Properties BorderBrush="Color.AccentFocusBorder"
-                    BorderThickness="Size.ThicknessSm" />
+        <Properties BorderBrush="@Color.AccentFocusBorder"
+                    BorderThickness="@Size.ThicknessSm" />
       </Style>
     </Skin.Styles>
   </Template>

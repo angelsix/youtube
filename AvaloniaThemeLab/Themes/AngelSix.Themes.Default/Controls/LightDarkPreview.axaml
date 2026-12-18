@@ -1,14 +1,14 @@
 <ResourceDictionary BindingFirst="true">
   <DataTemplate x:Key="LightDarkPreviewPreview">
-    <StackPanel Spacing="Size.SpacingXl" Width="Scaled(220)">
-      <Button Content="string(Click me)" Width="Scaled(200)" />
-      <CheckBox Content="string(Checked)" IsChecked="True" Width="Scaled(200)" />
-      <TextBox PlaceholderText="string(Type here)" Width="Scaled(200)" />
-      <TextBlock Text="string(Hello, theme)" />
+    <StackPanel Spacing="@Size.SpacingXl" Width="Scaled(220)">
+      <Button Content="Click me" Width="Scaled(200)" />
+      <CheckBox Content="Checked" IsChecked="True" Width="Scaled(200)" />
+      <TextBox PlaceholderText="Type here" Width="Scaled(200)" />
+      <TextBlock Text="Hello, theme" />
       <!-- Refusal case: explicit Foreground wins over the pane's inherited color. -->
-      <TextBlock Text="string(Explicit warning ink)" Accent.Kind="string(Warning)" Foreground="Color.AccentInkDefault" />
+      <TextBlock Text="Explicit warning ink" Accent.Kind="Warning" Foreground="@Color.AccentInkDefault" />
       <!-- The caption names the token, so the picture says which one it is. -->
-      <TextBlock Text="string(Warning · AccentInkDefault)" FontSize="Size.FontSizeSm" Accent.Kind="string(Warning)" Foreground="Color.AccentInkDefault" />
+      <TextBlock Text="Warning · AccentInkDefault" FontSize="@Size.FontSizeSm" Accent.Kind="Warning" Foreground="@Color.AccentInkDefault" />
     </StackPanel>
   </DataTemplate>
 
@@ -18,7 +18,7 @@
         <DefaultTheme />
       </Border.Styles>
 
-      <controls:LightDarkPreview Title="string(LightDarkPreview)" PaneContentTemplate="Resource(LightDarkPreviewPreview)" />
+      <controls:LightDarkPreview Title="LightDarkPreview" PaneContentTemplate="Resource(LightDarkPreviewPreview)" />
 
     </Border>
   </Design.PreviewWith>
@@ -26,15 +26,15 @@
   <!-- One accent swatch: a dot in its own hue, ringed when it is the picked one. -->
   <Skin Target="ListBoxItem" Key="LightDarkPreviewSwatch" x:DataType="theme:AccentHue">
     <Properties ThemeAccent.Hue="."
-                Background="Color.PressedBackgroundDefault"
-                BorderBrush="string(Transparent)"
-                BorderThickness="Size.ThicknessMd"
-                Padding="Edges(Size.SpacingSm)"
-                CornerRadius="Size.RadiusMd"
-                Width="Size.IconSizeLg"
-                Height="Size.IconSizeLg"
+                Background="@Color.PressedBackgroundDefault"
+                BorderBrush="Transparent"
+                BorderThickness="@Size.ThicknessMd"
+                Padding="Edges(@Size.SpacingSm)"
+                CornerRadius="@Size.RadiusMd"
+                Width="@Size.IconSizeLg"
+                Height="@Size.IconSizeLg"
                 ToolTip.Tip="."
-                ClipToBounds="@ControlClipToBounds" />
+                ClipToBounds="@Theme.ControlClipToBounds" />
     <Template>
       <Border BorderBrush="Template.BorderBrush"
               BorderThickness="Template.BorderThickness"
@@ -45,83 +45,83 @@
       </Border>
 
       <States>
-        <Hover Preview="false" BorderBrush="Color.BorderDefault" />
+        <Hover Preview="false" BorderBrush="@Color.BorderDefault" />
 
-        <Selected BorderBrush="Color.TextDefault" />
+        <Selected BorderBrush="@Color.TextDefault" />
 
-        <Focused Preview="false" BorderBrush="Color.AccentFocusBrush" />
+        <Focused Preview="false" BorderBrush="@Color.AccentFocusBrush" />
       </States>
     </Template>
   </Skin>
 
   <!-- The row of accent swatches in a pane's header -->
   <Skin Target="ListBox" Key="LightDarkPreviewSwatches">
-    <Properties Padding="Edges(Left=Size.SpacingLg)"
-                VerticalAlignment="@StandardAlignmentVertical"
-                SelectionMode="string(AlwaysSelected)"
+    <Properties Padding="Edges(Left: @Size.SpacingLg)"
+                VerticalAlignment="@Theme.StandardAlignmentVertical"
+                SelectionMode="AlwaysSelected"
                 ItemContainerTheme="Resource(LightDarkPreviewSwatch)"
-                ClipToBounds="@ControlClipToBounds" />
+                ClipToBounds="@Theme.ControlClipToBounds" />
     <Template>
       <ItemsPresenter Name="PART_ItemsPresenter" Margin="Template.Padding" ItemsPanel="Template.ItemsPanel" />
     </Template>
     <Property Name="ItemsPanel">
       <ItemsPanelTemplate>
-        <StackPanel Orientation="string(Horizontal)" />
+        <StackPanel Orientation="Horizontal" />
       </ItemsPanelTemplate>
     </Property>
   </Skin>
 
   <!-- Two identical panes, the second flipped into a dark region. -->
   <Skin Target="controls:LightDarkPreview">
-    <Properties ClipToBounds="@ControlClipToBounds"
-                FontSize="Size.FontSizeMd"
-                FontFamily="@FontFamily"
-                FontWeight="@FontWeightRegular" />
+    <Properties ClipToBounds="@Theme.ControlClipToBounds"
+                FontSize="@Size.FontSizeMd"
+                FontFamily="@Theme.FontFamily"
+                FontWeight="@Theme.FontWeightRegular" />
     <!-- Where each pane places its caption and content across its width. -->
     <Template>
       <!-- The two panes, in equal cells: side by side each takes half the width, stacked each takes the full width -->
       <UniformGrid Name="PART_Panes">
         <!-- Light: pinned light (ThemeRegion.IsDark False, engine 1.30), so it stays light when the app switches to its dark palette. -->
-        <Border Name="PART_LightPane" Padding="Edges(Left=Size.SpacingXxl, Top=Size.SpacingXxl, Right=Size.SpacingXxl, Bottom=Size.SpacingLg)" ThemeRegion.IsDark="False" Background="Color.SurfaceDefaultBrush">
+        <Border Name="PART_LightPane" Padding="Edges(Left: @Size.SpacingXxl, Top: @Size.SpacingXxl, Right: @Size.SpacingXxl, Bottom: @Size.SpacingLg)" ThemeRegion.IsDark="False" Background="@Color.SurfaceDefaultBrush">
           <!-- A Grid, not a StackPanel. -->
-          <Grid ColumnDefinitions="string(*)" RowDefinitions="string(Auto,*)" RowSpacing="Size.SpacingMd" VerticalAlignment="string(Top)">
+          <Grid ColumnDefinitions="*" RowDefinitions="Auto,*" RowSpacing="@Size.SpacingMd" VerticalAlignment="Top">
             <!-- The pane's header: its caption and, below it, the accent picker -->
-            <Grid Grid.Row="0" RowDefinitions="string(Auto,*)" RowSpacing="Size.SpacingXl">
+            <Grid Grid.Row="0" RowDefinitions="Auto,*" RowSpacing="@Size.SpacingXl">
               <Label Grid.Row="0" Content="{Binding Title, RelativeSource={RelativeSource FindAncestor, AncestorType=controls:LightDarkPreview}, StringFormat='{}{0} - Light'}"
                      HorizontalAlignment="Template.HorizontalContentAlignment" />
               <!-- The pane's accent picker, below the caption -->
               <ListBox Grid.Row="1" Theme="Resource(LightDarkPreviewSwatches)" IsVisible="Template.IsAccentPickerVisible"
-                       SelectedItem="{Template SelectedAccent, Mode=TwoWay}" ItemsSource="Template.AccentChoices"
+                       SelectedItem="Template(SelectedAccent, Mode: TwoWay)" ItemsSource="Template.AccentChoices"
                        HorizontalAlignment="Template.HorizontalContentAlignment" />
             </Grid>
             <!-- The preview content, in the theme's own auto-hide scrolling viewport. -->
-            <ScrollViewer Grid.Row="1" Background="string(Transparent)" BorderThickness="Size.Edges" AllowAutoHide="True"
-                          HorizontalScrollBarVisibility="string(Auto)" VerticalScrollBarVisibility="string(Auto)">
+            <ScrollViewer Grid.Row="1" Background="Transparent" BorderThickness="@Size.Edges" AllowAutoHide="True"
+                          HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
               <ContentControl HorizontalAlignment="Template.HorizontalContentAlignment" ThemeAccent.Hue="Template.SelectedAccent"
-                              Margin="Edges(Top=Size.SpacingLg, Bottom=Size.SpacingLg)"
+                              Margin="Edges(Top: @Size.SpacingLg, Bottom: @Size.SpacingLg)"
                               ContentTemplate="{Binding PaneContentTemplate, RelativeSource={RelativeSource FindAncestor, AncestorType=controls:LightDarkPreview}}" />
             </ScrollViewer>
           </Grid>
         </Border>
 
         <!-- The dark pane's inset matches the light one's exactly (see the light pane above) -->
-        <Border Name="PART_DarkPane" Padding="Edges(Left=Size.SpacingXxl, Top=Size.SpacingXxl, Right=Size.SpacingXxl, Bottom=Size.SpacingLg)" ThemeRegion.IsDark="True" Background="Color.SurfaceDefaultBrush">
+        <Border Name="PART_DarkPane" Padding="Edges(Left: @Size.SpacingXxl, Top: @Size.SpacingXxl, Right: @Size.SpacingXxl, Bottom: @Size.SpacingLg)" ThemeRegion.IsDark="True" Background="@Color.SurfaceDefaultBrush">
           <!-- The dark pane lays out exactly like the light one -->
-          <Grid ColumnDefinitions="string(*)" RowDefinitions="string(Auto,*)" RowSpacing="Size.SpacingMd" VerticalAlignment="string(Top)">
+          <Grid ColumnDefinitions="*" RowDefinitions="Auto,*" RowSpacing="@Size.SpacingMd" VerticalAlignment="Top">
             <!-- The pane's header: its caption and, below it, the accent picker -->
-            <Grid Grid.Row="0" RowDefinitions="string(Auto,*)" RowSpacing="Size.SpacingXl">
+            <Grid Grid.Row="0" RowDefinitions="Auto,*" RowSpacing="@Size.SpacingXl">
               <Label Grid.Row="0" Content="{Binding Title, RelativeSource={RelativeSource FindAncestor, AncestorType=controls:LightDarkPreview}, StringFormat='{}{0} - Dark'}"
                      HorizontalAlignment="Template.HorizontalContentAlignment" />
               <!-- The pane's accent picker, below the caption -->
               <ListBox Grid.Row="1" Theme="Resource(LightDarkPreviewSwatches)" IsVisible="Template.IsAccentPickerVisible"
-                       SelectedItem="{Template SelectedAccent, Mode=TwoWay}" ItemsSource="Template.AccentChoices"
+                       SelectedItem="Template(SelectedAccent, Mode: TwoWay)" ItemsSource="Template.AccentChoices"
                        HorizontalAlignment="Template.HorizontalContentAlignment" />
             </Grid>
             <!-- The preview content, in the theme's own auto-hide scrolling viewport -->
-            <ScrollViewer Grid.Row="1" Background="string(Transparent)" BorderThickness="Size.Edges" AllowAutoHide="True"
-                          HorizontalScrollBarVisibility="string(Auto)" VerticalScrollBarVisibility="string(Auto)">
+            <ScrollViewer Grid.Row="1" Background="Transparent" BorderThickness="@Size.Edges" AllowAutoHide="True"
+                          HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
               <ContentControl HorizontalAlignment="Template.HorizontalContentAlignment" ThemeAccent.Hue="Template.SelectedAccent"
-                              Margin="Edges(Top=Size.SpacingLg, Bottom=Size.SpacingLg)"
+                              Margin="Edges(Top: @Size.SpacingLg, Bottom: @Size.SpacingLg)"
                               ContentTemplate="{Binding PaneContentTemplate, RelativeSource={RelativeSource FindAncestor, AncestorType=controls:LightDarkPreview}}" />
             </ScrollViewer>
           </Grid>
@@ -130,16 +130,16 @@
 
       <Skin.Styles>
         <Style Selector="^ /template/ Label">
-          <Properties Padding="Size.Edges" />
+          <Properties Padding="@Size.Edges" />
         </Style>
 
         <Style x:SetterTargetType="Border" Selector="^ /template/ Border#PART_LightPane, ^ /template/ Border#PART_DarkPane">
-          <Properties TextElement.Foreground="{color:AccentBrush Dark8}" />
+          <Properties TextElement.Foreground="@Color.AccentBrush(Dark8)" />
         </Style>
 
         <!-- The scrolling viewport carries the theme's own Foreground (TextDefault), and a control's Foreground beats an inherited one. -->
         <Style Selector="^ /template/ ScrollViewer">
-          <Properties Foreground="{color:AccentBrush Dark8}" />
+          <Properties Foreground="@Color.AccentBrush(Dark8)" />
         </Style>
 
         <!-- Side by side: one row of two equal columns -->

@@ -1,24 +1,24 @@
-<Skin Target="HeaderedContentControl" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" BindingFirst="true">
+<Skin Target="HeaderedContentControl" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!-- Design preview: one row per state. -->
-  <Preview Spacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
-    <HeaderedContentControl Width="Scaled(280)" Header="string(Section header)" Content="string(Body content)" />
-    <HeaderedContentControl Width="Scaled(280)" Accent.Kind="string(Warning)"
-                            Header="string(Warning · Section header)" Content="string(Body content)" />
+  <Preview Spacing="@Size.SpacingXl" HorizontalAlignment="Left">
+    <HeaderedContentControl Width="Scaled(280)" Header="Section header" Content="Body content" />
+    <HeaderedContentControl Width="Scaled(280)" Accent.Kind="Warning"
+                            Header="Warning · Section header" Content="Body content" />
     <HeaderedContentControl Width="Scaled(280)" IsEnabled="False"
-                            Header="string(Disabled · Section header)" Content="string(Body content)" />
+                            Header="Disabled · Section header" Content="Body content" />
   </Preview>
 
-  <Properties Background="Color.BackgroundDefault"
-              Foreground="Color.TextDefault"
-              BorderBrush="Color.BorderDefault"
-              BorderThickness="Size.ThicknessSm"
-              CornerRadius="Size.RadiusSm"
-              Padding="Edges(Size.SpacingLg)"
-              HorizontalAlignment="@StandardAlignmentHorizontal"
-              VerticalAlignment="@StandardAlignmentVertical"
-              HorizontalContentAlignment="@StandardAlignmentHorizontal"
-              VerticalContentAlignment="@StandardAlignmentVertical"
-              ClipToBounds="@ControlClipToBounds" />
+  <Properties Background="@Color.BackgroundDefault"
+              Foreground="@Color.TextDefault"
+              BorderBrush="@Color.BorderDefault"
+              BorderThickness="@Size.ThicknessSm"
+              CornerRadius="@Size.RadiusSm"
+              Padding="Edges(@Size.SpacingLg)"
+              HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalAlignment="@Theme.StandardAlignmentVertical"
+              HorizontalContentAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalContentAlignment="@Theme.StandardAlignmentVertical"
+              ClipToBounds="@Theme.ControlClipToBounds" />
 
   <Template>
     <Border BorderBrush="Template.BorderBrush"
@@ -27,7 +27,7 @@
             Background="Template.Background"
             Padding="Template.Padding">
       <!-- Stacks the header, its divider and the content -->
-      <Grid RowDefinitions="string(Auto, Auto, *)">
+      <Grid RowDefinitions="Auto, Auto, *">
         <ContentPresenter Name="PART_HeaderPresenter"
                           Content="Template.Header"
                           ContentTemplate="Template.HeaderTemplate"
@@ -36,7 +36,7 @@
                           Grid.Row="0">
           <Skin.Styles>
             <!-- The header reads as a heading: semi-bold ink at the body size -->
-            <Properties FontWeight="@FontWeightSemiBold"
+            <Properties FontWeight="@Theme.FontWeightSemiBold"
                         RecognizesAccessKey="True" />
           </Skin.Styles>
         </ContentPresenter>
@@ -45,9 +45,9 @@
                    Grid.Row="1">
           <Skin.Styles>
             <!-- Hairline under the header: one spacing step of air on either side so it never touches the text. -->
-            <Properties Height="Size.ThicknessSmDouble"
-                        Fill="Color.AccentDividerDefault"
-                        Margin="Edges(Top=Size.SpacingMd, Bottom=Size.SpacingMd)" />
+            <Properties Height="@Size.ThicknessSmDouble"
+                        Fill="@Color.AccentDividerDefault"
+                        Margin="Edges(Top: @Size.SpacingMd, Bottom: @Size.SpacingMd)" />
           </Skin.Styles>
         </Rectangle>
         <ContentPresenter Name="PART_ContentPresenter"
@@ -62,7 +62,7 @@
     <Skin.Styles>
       <!-- Disabled state: whole-control dimming, like every other control -->
       <Style State="Disabled">
-        <Properties Opacity="Size.DisabledOpacity" />
+        <Properties Opacity="@Size.DisabledOpacity" />
       </Style>
 
       <Style Element="PART_ContentPresenter">

@@ -1,10 +1,10 @@
 <ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" BindingFirst="true">
   <!-- Design preview: default, a markup-pinned selection and a Warning-hued pinned selection. -->
   <DataTemplate x:Key="SelectableTextBlockPreview">
-    <StackPanel Spacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
+    <StackPanel Spacing="@Size.SpacingXl" HorizontalAlignment="Left">
       <SelectableTextBlock Width="Scaled(240)">Select me — this line is selectable.</SelectableTextBlock>
       <SelectableTextBlock Width="Scaled(240)" SelectionStart="0" SelectionEnd="10">Select me — this line is selectable.</SelectableTextBlock>
-      <SelectableTextBlock Width="Scaled(240)" Accent.Kind="string(Warning)"
+      <SelectableTextBlock Width="Scaled(240)" Accent.Kind="Warning"
                            SelectionStart="0" SelectionEnd="10">Select me — this line is selectable.</SelectableTextBlock>
     </StackPanel>
   </DataTemplate>
@@ -15,7 +15,7 @@
         <DefaultTheme />
       </Border.Styles>
 
-      <controls:LightDarkPreview Title="string(SelectableTextBlock)" ContentTemplate="Resource(SelectableTextBlockPreview)" />
+      <controls:LightDarkPreview Title="SelectableTextBlock" ContentTemplate="Resource(SelectableTextBlockPreview)" />
 
     </Border>
   </Design.PreviewWith>
@@ -23,28 +23,28 @@
   <Skin Target="SelectableTextBlock">
 
     <!-- Visual defaults: bare text like TextBlock — no fill, no padding; ink from the theme -->
-    <Properties Background="string(Transparent)"
-                Foreground="Color.TextDefault"
-                HorizontalAlignment="@StandardAlignmentHorizontal"
-                VerticalAlignment="@StandardAlignmentVertical" />
+    <Properties Background="Transparent"
+                Foreground="@Color.TextDefault"
+                HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+                VerticalAlignment="@Theme.StandardAlignmentVertical" />
     <!-- Selection: the solid-fill column (the filled face and its on-fill ink), so it follows Accent.Kind and reads on every hue -->
-    <Properties SelectionBrush="Color.SolidFillDefault"
-                SelectionForegroundBrush="Color.OnSolidFillInkDefault" />
+    <Properties SelectionBrush="@Color.SolidFillDefault"
+                SelectionForegroundBrush="@Color.OnSolidFillInkDefault" />
 
     <Styles>
       <When IsEnabled="True">
-        <Properties Cursor="string(IBeam)"
+        <Properties Cursor="IBeam"
                     ContextFlyout="Resource(SelectableTextBlockContextFlyout)" />
       </When>
 
       <Style State="Disabled">
-        <Properties Opacity="Size.DisabledOpacity" />
+        <Properties Opacity="@Size.DisabledOpacity" />
       </Style>
     </Styles>
   </Skin>
 
-  <MenuFlyout x:Key="SelectableTextBlockContextFlyout" Placement="string(Bottom)">
-    <MenuItem Header="string(Copy)" Command="{Binding $parent[SelectableTextBlock].Copy}"
-              IsEnabled="{Binding $parent[SelectableTextBlock].CanCopy}" InputGesture="Static(TextBox.CopyGesture)" />
+  <MenuFlyout x:Key="SelectableTextBlockContextFlyout" Placement="Bottom">
+    <MenuItem Header="Copy" Command="$parent[SelectableTextBlock].Copy"
+              IsEnabled="$parent[SelectableTextBlock].CanCopy" InputGesture="Static(TextBox.CopyGesture)" />
   </MenuFlyout>
 </ResourceDictionary>

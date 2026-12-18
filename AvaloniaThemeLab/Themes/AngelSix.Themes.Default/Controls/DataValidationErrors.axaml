@@ -1,10 +1,10 @@
-<Skin Target="DataValidationErrors" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" BindingFirst="true">
+<Skin Target="DataValidationErrors" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!-- Design preview: one shared column. -->
-  <Preview PreviewOrientation="Horizontal" Spacing="Size.SpacingXl">
+  <Preview PreviewOrientation="Horizontal" Spacing="@Size.SpacingXl">
     <!-- Clean value: the wrapper renders nothing extra around healthy content -->
-    <TextBox Text="string(Valid)" Width="Scaled(140)" />
+    <TextBox Text="Valid" Width="Scaled(140)" />
     <!-- Single error: glyph + message in the error color beneath the field -->
-    <TextBox Text="string(Invalid)" Width="Scaled(140)">
+    <TextBox Text="Invalid" Width="Scaled(140)">
       <DataValidationErrors.Error>
         <sys:Exception>
           <x:Arguments>
@@ -14,7 +14,7 @@
       </DataValidationErrors.Error>
     </TextBox>
     <!-- Long error: message wraps to two lines without stretching the field -->
-    <TextBox Text="string(Too long)" Width="Scaled(200)">
+    <TextBox Text="Too long" Width="Scaled(200)">
       <DataValidationErrors.Error>
         <sys:Exception>
           <x:Arguments>
@@ -25,19 +25,19 @@
     </TextBox>
   </Preview>
 
-  <Properties ClipToBounds="@ControlClipToBounds" />
+  <Properties ClipToBounds="@Theme.ControlClipToBounds" />
   <Property Name="Template">
-    <ControlTemplate TargetType="string(DataValidationErrors)">
+    <ControlTemplate TargetType="DataValidationErrors">
       <!-- Layout root stacking the message under the control -->
       <DockPanel LastChildFill="True">
         <!-- Error message shown while the value is invalid -->
         <ContentControl Name="PART_ErrorIndicator"
-                        DockPanel.Dock="string(Bottom)"
-                        Width="{Binding #PART_ContentPresenter.Bounds.Width}"
-                        Content="{Binding (DataValidationErrors.Errors)}"
+                        DockPanel.Dock="Bottom"
+                        Width="$#PART_ContentPresenter.Bounds.Width"
+                        Content="$(DataValidationErrors.Errors)"
                         ContentTemplate="Template.ErrorTemplate"
                         DataContext="Template.Owner"
-                        IsVisible="{Binding (DataValidationErrors.HasErrors)}" />
+                        IsVisible="$(DataValidationErrors.HasErrors)" />
         <ContentPresenter Name="PART_ContentPresenter"
                           Padding="Template.Padding"
                           Background="Template.Background"
@@ -52,7 +52,7 @@
 
   <Styles>
     <Style Selector="^ /template/ ContentControl#PART_ErrorIndicator">
-      <Properties Margin="Edges(Top=Size.SpacingMd)" />
+      <Properties Margin="Edges(Top: @Size.SpacingMd)" />
     </Style>
   </Styles>
 
@@ -61,25 +61,25 @@
     <DataTemplate>
       <ItemsControl ItemsSource="."
                     x:DataType="collections:IEnumerable"
-                    Background="string(Transparent)"
+                    Background="Transparent"
                     BorderThickness="0"
                     Padding="0"
-                    Accent.Kind="string(Error)"
-                    Foreground="Color.AccentInkDefault">
+                    Accent.Kind="Error"
+                    Foreground="@Color.AccentInkDefault">
         <ItemsControl.ItemTemplate>
           <DataTemplate>
             <DockPanel LastChildFill="True">
-              <PathIcon DockPanel.Dock="string(Left)"
-                        Data="Icons.Error"
-                        VerticalAlignment="string(Top)"
-                        Width="Size.IconSizeMd"
-                        Height="Size.IconSizeMd"
-                        Margin="Edges(Right=Size.SpacingMd)" />
-              <TextBlock Text="{Binding Converter={x:Static controls:ValidationErrorMessageConverter.Instance}}"
-                         ToolTip.Tip="{Binding Converter={x:Static controls:ValidationErrorMessageConverter.Instance}}"
-                         TextWrapping="string(Wrap)"
+              <PathIcon DockPanel.Dock="Left"
+                        Data="@Icons.Error"
+                        VerticalAlignment="Top"
+                        Width="@Size.IconSizeMd"
+                        Height="@Size.IconSizeMd"
+                        Margin="Edges(Right: @Size.SpacingMd)" />
+              <TextBlock Text="Bind(Converter: Static(controls:ValidationErrorMessageConverter.Instance))"
+                         ToolTip.Tip="Bind(Converter: Static(controls:ValidationErrorMessageConverter.Instance))"
+                         TextWrapping="Wrap"
                          MaxLines="2"
-                         TextTrimming="string(CharacterEllipsis)" />
+                         TextTrimming="CharacterEllipsis" />
             </DockPanel>
           </DataTemplate>
         </ItemsControl.ItemTemplate>

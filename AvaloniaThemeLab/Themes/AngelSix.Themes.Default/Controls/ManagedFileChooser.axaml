@@ -3,12 +3,12 @@
   <Orientation x:Key="ManagedFileChooserPreviewOrientation">Vertical</Orientation>
 
   <DataTemplate x:Key="ManagedFileChooserPreview">
-    <StackPanel Orientation="string(Vertical)" Spacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
+    <StackPanel Orientation="Vertical" Spacing="@Size.SpacingXl" HorizontalAlignment="Left">
       <dialogs:ManagedFileChooser Width="Scaled(832)" Height="Scaled(600)"
                                    DataContext="Static(design:ManagedFileChooserDesignData.Sample)" />
 
-      <dialogs:ManagedFileChooserOverwritePrompt FileName="string(report.pdf)" HorizontalAlignment="string(Left)"
-                                                 Width="Size.SurfaceWidthSm" />
+      <dialogs:ManagedFileChooserOverwritePrompt FileName="report.pdf" HorizontalAlignment="Left"
+                                                 Width="@Size.SurfaceWidthSm" />
     </StackPanel>
   </DataTemplate>
 
@@ -18,7 +18,7 @@
         <DefaultTheme />
       </Border.Styles>
 
-      <controls:LightDarkPreview Title="string(ManagedFileChooser)" Orientation="string(Vertical)" ContentTemplate="Resource(ManagedFileChooserPreview)" />
+      <controls:LightDarkPreview Title="ManagedFileChooser" Orientation="Vertical" ContentTemplate="Resource(ManagedFileChooserPreview)" />
 
     </Border>
   </Design.PreviewWith>
@@ -27,21 +27,21 @@
 
   <theme:PreviewShownIn x:Key="ManagedFileChooserOverwritePromptPreviewShownIn"
                         ShownIn="Type(dialogs:ManagedFileChooser)"
-                        Reason="string(The overwrite prompt is met inside the chooser that raises it.)" />
+                        Reason="The overwrite prompt is met inside the chooser that raises it." />
 
   <Skin Target="ListBox" Key="DefaultManagedFileChooserQuickLinks">
     <Properties Margin="0" />
     <!-- Borderless surface: no border of its own, so it fills with SurfaceBorderless (ThemeRules) -->
-    <Properties Background="Color.SurfaceBorderless"
+    <Properties Background="@Color.SurfaceBorderless"
                 BorderThickness="0"
-                Padding="Edges(Size.SpacingMd)"
-                ClipToBounds="@ControlClipToBounds" />
+                Padding="Edges(@Size.SpacingMd)"
+                ClipToBounds="@Theme.ControlClipToBounds" />
     <Template>
       <!-- Layout root stacking the shadow behind the list -->
       <Panel>
         <!-- Inset shadow for depth (themed — replaces hardcoded BoxShadow). -->
         <Border Name="PART_ShadowBorder"
-                CornerRadius="Corners(Radius=Size.RadiusMd, Thickness=Size.ThicknessSm, Left=True)"
+                CornerRadius="Corners(Radius: @Size.RadiusMd, Thickness: @Size.ThicknessSm, Left: True)"
                 IsHitTestVisible="False"/>
         <!-- Outer frame around the quick links list. -->
         <Border Name="border"
@@ -49,7 +49,7 @@
                 BorderBrush="Template.BorderBrush"
                 BorderThickness="Template.BorderThickness"
                 ClipToBounds="Template.ClipToBounds"
-                CornerRadius="Corners(Radius=Size.RadiusMd, Thickness=Size.ThicknessSm, Left=True)">
+                CornerRadius="Corners(Radius: @Size.RadiusMd, Thickness: @Size.ThicknessSm, Left: True)">
           <!-- Scrolls the quick links when they overflow -->
           <ScrollViewer Name="PART_ScrollViewer" HorizontalScrollBarVisibility="Template.ScrollViewer.HorizontalScrollBarVisibility" VerticalScrollBarVisibility="Template.ScrollViewer.VerticalScrollBarVisibility">
             <ItemsPresenter Name="PART_ItemsPresenter"
@@ -63,17 +63,17 @@
       <Skin Target="ListBoxItem">
         <!-- The same inset the theme's own list rows use (ListBoxItem.axaml). -->
         <!-- The rail's row takes the theme's own list-row inset. -->
-        <Properties Padding="Edges(Size.SpacingXxl, Size.SpacingLg)"
-                    VerticalContentAlignment="@StandardAlignmentVertical"
-                    ClipToBounds="@ControlClipToBounds" />
+        <Properties Padding="Edges(@Size.SpacingXxl, @Size.SpacingLg)"
+                    VerticalContentAlignment="@Theme.StandardAlignmentVertical"
+                    ClipToBounds="@Theme.ControlClipToBounds" />
         <!-- The places are reached with the pointer, as in the stock. -->
         <Properties Focusable="False" />
         <Template>
           <!-- Outer frame around one quick link; the outline fill alone marks hover/selection -->
           <Border Name="LayoutRoot">
             <ContentPresenter Name="PART_ContentPresenter"
-                        Background="string(Transparent)"
-                        BorderBrush="string(Transparent)"
+                        Background="Transparent"
+                        BorderBrush="Transparent"
                         BorderThickness="0"
                         ContentTemplate="Template.ContentTemplate"
                         Content="Template.Content"
@@ -83,28 +83,28 @@
           <!-- The row's content fills the row, so the row's grid lays out across the whole rail and its columns round exactly as the file list's rows' do -->
             <Skin.Styles>
               <!-- Themed defaults for inner template elements. -->
-              <Properties CornerRadius="Size.RadiusSm"
-                          Margin="Size.Edges" />
+              <Properties CornerRadius="@Size.RadiusSm"
+                          Margin="@Size.Edges" />
               <!-- Selected rows are outlined, not filled (ThemeRules): light fill stage, TextDefault text -->
               <Style State="Hover" Preview="false">
-                <Properties Background="Color.HoverBackgroundDefault" />
+                <Properties Background="@Color.HoverBackgroundDefault" />
               </Style>
               <Style State="Selected">
-                <Properties Background="Color.SelectedBackgroundDefault" />
+                <Properties Background="@Color.SelectedBackgroundDefault" />
               </Style>
             </Skin.Styles>
           </Border>
 
           <Skin.Styles>
             <Style Selector="^:selected:pointerover /template/ Border#LayoutRoot">
-              <Properties Background="Color.SelectedBackgroundHover" />
+              <Properties Background="@Color.SelectedBackgroundHover" />
             </Style>
             <Style Selector="^:selected:pressed /template/ Border#LayoutRoot">
-              <Properties Background="Color.SelectedBackgroundPressed" />
+              <Properties Background="@Color.SelectedBackgroundPressed" />
             </Style>
             <!-- Disabled state: the whole row fades, as in the theme's own ListBoxItem theme -->
             <Style State="Disabled">
-              <Properties Opacity="Size.DisabledOpacity" />
+              <Properties Opacity="@Size.DisabledOpacity" />
             </Style>
           </Skin.Styles>
         </Template>
@@ -114,12 +114,12 @@
     <Styles>
       <!-- Inset shadow for depth -->
       <Style Element="PART_ShadowBorder">
-        <Properties Background="Color.OverlayWeakBrush"
-                    Margin="Edges(Right=Size.ThicknessXxlDouble)" />
+        <Properties Background="@Color.OverlayWeakBrush"
+                    Margin="Edges(Right: @Size.ThicknessXxlDouble)" />
       </Style>
       <!-- The scroller is transparent so the rail's own surface fill shows through. -->
       <Style Element="PART_ScrollViewer">
-        <Properties Background="string(Transparent)"
+        <Properties Background="Transparent"
                     BorderThickness="0" />
       </Style>
     </Styles>
@@ -127,31 +127,31 @@
 
   <!-- The column splitter in the file list's header. -->
   <Skin Target="GridSplitter" Key="DefaultManagedFileChooserColumnSplitter">
-    <Properties Background="Color.BorderDefault"
-                Foreground="Color.TextDefault"
+    <Properties Background="@Color.BorderDefault"
+                Foreground="@Color.TextDefault"
                 BorderThickness="0"
                 CornerRadius="0"
-                MinWidth="Scaled(Size.ControlHeightSm, 0.375)"
-                ClipToBounds="@ControlClipToBounds" />
+                MinWidth="Scaled(@Size.ControlHeightSm, 0.375)"
+                ClipToBounds="@Theme.ControlClipToBounds" />
 
     <Template>
-      <Border Background="string(Transparent)"
+      <Border Background="Transparent"
               BorderBrush="Template.BorderBrush"
               BorderThickness="Template.BorderThickness"
               CornerRadius="Template.CornerRadius">
         <!-- The visible rule, one pixel wide, centred in the grab strip -->
-        <Rectangle Width="Size.ThicknessSmDouble" HorizontalAlignment="string(Center)"
+        <Rectangle Width="@Size.ThicknessSmDouble" HorizontalAlignment="Center"
                    Fill="Template.Background" />
       </Border>
 
       <Skin.Styles>
         <!-- Hover state: the hairline deepens so it reads as grabbable -->
         <Style Selector="^:pointerover:not(:disabled)">
-          <Properties Background="Color.AccentLineDefault" />
+          <Properties Background="@Color.AccentLineDefault" />
         </Style>
 
         <Style State="Disabled">
-          <Properties Opacity="Size.DisabledOpacity" />
+          <Properties Opacity="@Size.DisabledOpacity" />
         </Style>
       </Skin.Styles>
     </Template>
@@ -159,13 +159,13 @@
 
   <Skin Target="ListBoxItem" Key="DefaultManagedFileChooserFileRow">
     <!-- The same left inset the header row takes, and a vertical one that keeps the row's icon clear of its neighbours -->
-    <Properties Padding="Edges(Left=Size.SpacingXxl, Top=Size.SpacingLg, Right=Size.Edges, Bottom=Size.SpacingLg)"
-                VerticalContentAlignment="@StandardAlignmentVertical"
-                ClipToBounds="@ControlClipToBounds" />
+    <Properties Padding="Edges(Left: @Size.SpacingXxl, Top: @Size.SpacingLg, Right: @Size.Edges, Bottom: @Size.SpacingLg)"
+                VerticalContentAlignment="@Theme.StandardAlignmentVertical"
+                ClipToBounds="@Theme.ControlClipToBounds" />
     <!-- Focus is the row's own inset border, as in the theme's own ListBoxItem theme -->
     <Properties FocusAdorner="Null" />
     <!-- Transparent, not unset. -->
-    <Properties Background="string(Transparent)" />
+    <Properties Background="Transparent" />
     <Template>
       <!-- The row's label; the selected row's tint spans the whole row -->
       <ContentPresenter Name="PART_ContentPresenter"
@@ -179,26 +179,26 @@
                         VerticalContentAlignment="Template.VerticalContentAlignment"
                         HorizontalContentAlignment="Template.HorizontalContentAlignment">
         <States>
-          <Hover Preview="false" Background="Color.HoverBackgroundDefault" />
-          <Pressed Preview="false" Background="Color.PressedBackgroundDefault" />
+          <Hover Preview="false" Background="@Color.HoverBackgroundDefault" />
+          <Pressed Preview="false" Background="@Color.PressedBackgroundDefault" />
           <!-- Selected state: the outlined column, not the filled one (ThemeRules) -->
-          <Selected Background="Color.SelectedBackgroundDefault" />
+          <Selected Background="@Color.SelectedBackgroundDefault" />
         </States>
       </ContentPresenter>
 
       <Skin.Styles>
         <Style Selector="^:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-          <Properties Background="Color.SelectedBackgroundHover" />
+          <Properties Background="@Color.SelectedBackgroundHover" />
         </Style>
         <Style Selector="^:selected:pressed /template/ ContentPresenter#PART_ContentPresenter">
-          <Properties Background="Color.SelectedBackgroundPressed" />
+          <Properties Background="@Color.SelectedBackgroundPressed" />
         </Style>
         <!-- Disabled state: the whole row fades, as in the theme's own ListBoxItem theme -->
         <Style State="Disabled">
-          <Properties Opacity="Size.DisabledOpacity" />
+          <Properties Opacity="@Size.DisabledOpacity" />
         </Style>
         <Style State="Focused" Preview="false">
-          <Properties BorderBrush="Color.AccentFocusBorder" />
+          <Properties BorderBrush="@Color.AccentFocusBorder" />
           <!-- The focus weight equals the row's resting weight (0), so focusing a row never resizes it -->
           <Properties BorderThickness="0" />
         </Style>
@@ -207,137 +207,137 @@
   </Skin>
 
   <Skin Target="dialogs:ManagedFileChooser">
-    <Properties ClipToBounds="@ControlClipToBounds" />
+    <Properties ClipToBounds="@Theme.ControlClipToBounds" />
     <ControlTheme.Resources>
       <ResourceDictionary>
         <!-- Icon artwork: intrinsic glyphs, exempt from theming per ThemeRules.html -->
         <GradientStops x:Key="IconRes.FolderBackGradientStops">
         </GradientStops>
         <GradientStops x:Key="IconRes.FolderFrontGradientStops">
-          <GradientStop Offset="0" Color="string(#FFFFDA6F)"/>
-          <GradientStop Offset="1" Color="string(#FFFEC326)"/>
+          <GradientStop Offset="0" Color="#FFFFDA6F"/>
+          <GradientStop Offset="1" Color="#FFFEC326"/>
         </GradientStops>
         <DrawingGroup x:Key="LevelUp">
-          <GeometryDrawing Brush="string(#00FFFFFF)" Geometry="string(F1M16,16L0,16 0,0 16,0z)" />
-          <GeometryDrawing Brush="string(#FFF6F6F6)" Geometry="string(F1M14.5,0L6.39,0 5.39,2 2.504,2C1.677,2 1,2.673 1,3.5L1,10.582 1,10.586 1,15.414 3,13.414 3,16 7,16 7,13.414 9,15.414 9,13 14.5,13C15.327,13 16,12.327 16,11.5L16,1.5C16,0.673 15.327,0 14.5,0)" />
-          <GeometryDrawing Brush="string(#FFDCB679)" Geometry="string(F1M14,3L7.508,3 8.008,2 8.012,2 14,2z M14.5,1L7.008,1 6.008,3 2.504,3C2.227,3 2,3.224 2,3.5L2,9.582 4.998,6.586 9,10.586 9,12 14.5,12C14.775,12 15,11.776 15,11.5L15,1.5C15,1.224 14.775,1 14.5,1)" />
-          <GeometryDrawing Brush="string(#FF00529C)" Geometry="string(F1M8,11L5,8 2,11 2,13 4,11 4,15 6,15 6,11 8,13z)" />
-          <GeometryDrawing Brush="string(#FFF0EFF1)" Geometry="string(F1M8.0001,1.9996L7.5001,3.0006 14.0001,3.0006 14.0001,1.9996z)" />
+          <GeometryDrawing Brush="#00FFFFFF" Geometry="F1M16,16L0,16 0,0 16,0z" />
+          <GeometryDrawing Brush="#FFF6F6F6" Geometry="F1M14.5,0L6.39,0 5.39,2 2.504,2C1.677,2 1,2.673 1,3.5L1,10.582 1,10.586 1,15.414 3,13.414 3,16 7,16 7,13.414 9,15.414 9,13 14.5,13C15.327,13 16,12.327 16,11.5L16,1.5C16,0.673 15.327,0 14.5,0" />
+          <GeometryDrawing Brush="#FFDCB679" Geometry="F1M14,3L7.508,3 8.008,2 8.012,2 14,2z M14.5,1L7.008,1 6.008,3 2.504,3C2.227,3 2,3.224 2,3.5L2,9.582 4.998,6.586 9,10.586 9,12 14.5,12C14.775,12 15,11.776 15,11.5L15,1.5C15,1.224 14.775,1 14.5,1" />
+          <GeometryDrawing Brush="#FF00529C" Geometry="F1M8,11L5,8 2,11 2,13 4,11 4,15 6,15 6,11 8,13z" />
+          <GeometryDrawing Brush="#FFF0EFF1" Geometry="F1M8.0001,1.9996L7.5001,3.0006 14.0001,3.0006 14.0001,1.9996z" />
         </DrawingGroup>
         <internal:ResourceSelectorConverter x:Key="Icons">
           <DrawingGroup x:Key="Icon_Folder">
-            <GeometryDrawing Geometry="string(M 0 0 L 16 16)"/>
-            <GeometryDrawing Geometry="string(M 0 3 C 0,1 0,1 2,1 L 5 1 C 5.5,1 6,1 6.5,1.5 L 8 3 L 14 3 C 16,3 16,3 16,5
+            <GeometryDrawing Geometry="M 0 0 L 16 16"/>
+            <GeometryDrawing Geometry="M 0 3 C 0,1 0,1 2,1 L 5 1 C 5.5,1 6,1 6.5,1.5 L 8 3 L 14 3 C 16,3 16,3 16,5
                         L 16,12 C 16,14 16,14 14,14
-                        L 2,14 C 0,14 0,14 0,12 Z)">
+                        L 2,14 C 0,14 0,14 0,12 Z">
               <GeometryDrawing.Brush>
-                <LinearGradientBrush StartPoint="string(1%,4%)" EndPoint="string(23%,20%)">
-                  <GradientStop Offset="0" Color="string(#FFFFC018)"/>
-                  <GradientStop Offset="1" Color="string(#FFDFA32D)"/>
+                <LinearGradientBrush StartPoint="1%,4%" EndPoint="23%,20%">
+                  <GradientStop Offset="0" Color="#FFFFC018"/>
+                  <GradientStop Offset="1" Color="#FFDFA32D"/>
                 </LinearGradientBrush>
               </GeometryDrawing.Brush>
             </GeometryDrawing>
-            <GeometryDrawing Geometry="string(M 0 4.5 L 8 4.5 L 8 9 L 0 9 Z)">
+            <GeometryDrawing Geometry="M 0 4.5 L 8 4.5 L 8 9 L 0 9 Z">
               <GeometryDrawing.Brush>
-                <LinearGradientBrush StartPoint="string(0%,4.5%)" EndPoint="string(0%,5%)">
-                  <GradientStop Offset="0" Color="string(#00D7A018)"/>
-                  <GradientStop Offset="1" Color="string(#7FD7A018)"/>
+                <LinearGradientBrush StartPoint="0%,4.5%" EndPoint="0%,5%">
+                  <GradientStop Offset="0" Color="#00D7A018"/>
+                  <GradientStop Offset="1" Color="#7FD7A018"/>
                 </LinearGradientBrush>
               </GeometryDrawing.Brush>
             </GeometryDrawing>
-            <GeometryDrawing Geometry="string(M 0 9 C 0,5 0,5 2,5 L 5 5 C 5.5,5 6,5 6.5,4.75 L 8 4 L 14 4 C 16,4 16,4 16,6
+            <GeometryDrawing Geometry="M 0 9 C 0,5 0,5 2,5 L 5 5 C 5.5,5 6,5 6.5,4.75 L 8 4 L 14 4 C 16,4 16,4 16,6
                                                     L 16,11 C 16,13 16,13 14,13
-                                                    L 2,13 C 0,13 0,13 0,11 Z)">
+                                                    L 2,13 C 0,13 0,13 0,11 Z">
               <GeometryDrawing.Brush>
-                <LinearGradientBrush StartPoint="string(1%,6%)" EndPoint="string(23%,19%)">
-                  <GradientStop Offset="0" Color="string(#FFFFE69D)"/>
-                  <GradientStop Offset="1" Color="string(#FFFFC937)"/>
+                <LinearGradientBrush StartPoint="1%,6%" EndPoint="23%,19%">
+                  <GradientStop Offset="0" Color="#FFFFE69D"/>
+                  <GradientStop Offset="1" Color="#FFFFC937"/>
                 </LinearGradientBrush>
               </GeometryDrawing.Brush>
             </GeometryDrawing>
-            <GeometryDrawing Geometry="string(M 0 9 C 0,5 0,5 2,5 L 5 5 C 5.5,5 6,5 6.5,4.75 L 8 4 L 14 4
-                                                    L 8 4.25 C 6,5.25 5.5,5.25 5.125,5.25 L 2 5.25 C 0,5.25 0,5.25 0,9.25 z)" Brush="string(#7FFFFFFF)"/>
+            <GeometryDrawing Geometry="M 0 9 C 0,5 0,5 2,5 L 5 5 C 5.5,5 6,5 6.5,4.75 L 8 4 L 14 4
+                                                    L 8 4.25 C 6,5.25 5.5,5.25 5.125,5.25 L 2 5.25 C 0,5.25 0,5.25 0,9.25 z" Brush="#7FFFFFFF"/>
           </DrawingGroup>
           <DrawingGroup x:Key="Icon_File">
-            <GeometryDrawing Geometry="string(M 0 0 L 16 16)"/>
-            <GeometryDrawing Geometry="string(M 2 0 L 10 0 L 14 4 L 14 16 L 2 16 Z)" Brush="string(#FF797774)"/>
-            <GeometryDrawing Geometry="string(M 3 1 L 9.7 1 L 13 4.3 L 13 15 L 3 15 Z)" Brush="string(#FFFAFAFA)"/>
-            <GeometryDrawing Geometry="string(L 9 1 L 9 5 L 14 5 L 14 4 L 10 4 L 10 1 Z)" Brush="string(#FF797774)"/>
+            <GeometryDrawing Geometry="M 0 0 L 16 16"/>
+            <GeometryDrawing Geometry="M 2 0 L 10 0 L 14 4 L 14 16 L 2 16 Z" Brush="#FF797774"/>
+            <GeometryDrawing Geometry="M 3 1 L 9.7 1 L 13 4.3 L 13 15 L 3 15 Z" Brush="#FFFAFAFA"/>
+            <GeometryDrawing Geometry="L 9 1 L 9 5 L 14 5 L 14 4 L 10 4 L 10 1 Z" Brush="#FF797774"/>
           </DrawingGroup>
           <DrawingGroup x:Key="Icon_Volume">
-            <GeometryDrawing Geometry="string(M 0 0 L 16 16)"/>
-            <GeometryDrawing Geometry="string(M 4 5 L 12 5 L 14.5 7.5 C 15,8 15,8 15,9 L 1 9 C 1,8 1,8 1.5 7.5 Z)" Brush="string(#FFE1E3E6)"/>
-            <GeometryDrawing Geometry="string(M 12 5 L 14.5 7.5 C 15,8 15,8 15,9 L 10 9 L 10 5 Z)">
+            <GeometryDrawing Geometry="M 0 0 L 16 16"/>
+            <GeometryDrawing Geometry="M 4 5 L 12 5 L 14.5 7.5 C 15,8 15,8 15,9 L 1 9 C 1,8 1,8 1.5 7.5 Z" Brush="#FFE1E3E6"/>
+            <GeometryDrawing Geometry="M 12 5 L 14.5 7.5 C 15,8 15,8 15,9 L 10 9 L 10 5 Z">
               <GeometryDrawing.Brush>
-                <LinearGradientBrush StartPoint="string(12%,5%)" EndPoint="string(11.5%,5.5%)">
-                  <GradientStop Offset="0" Color="string(#FFCDCFD1)"/>
-                  <GradientStop Offset="1" Color="string(#00CDCFD1)"/>
+                <LinearGradientBrush StartPoint="12%,5%" EndPoint="11.5%,5.5%">
+                  <GradientStop Offset="0" Color="#FFCDCFD1"/>
+                  <GradientStop Offset="1" Color="#00CDCFD1"/>
                 </LinearGradientBrush>
               </GeometryDrawing.Brush>
             </GeometryDrawing>
-            <GeometryDrawing Geometry="string(M 4 5 L 1.5 7.5 C 1,8 1,8 1,9 L 4 9 L 6 9 L 6 5 Z)">
+            <GeometryDrawing Geometry="M 4 5 L 1.5 7.5 C 1,8 1,8 1,9 L 4 9 L 6 9 L 6 5 Z">
               <GeometryDrawing.Brush>
-                <LinearGradientBrush StartPoint="string(4%,5%)" EndPoint="string(4.5%,5.5%)">
-                  <GradientStop Offset="0" Color="string(#FFCDCFD1)"/>
-                  <GradientStop Offset="1" Color="string(#00CDCFD1)"/>
+                <LinearGradientBrush StartPoint="4%,5%" EndPoint="4.5%,5.5%">
+                  <GradientStop Offset="0" Color="#FFCDCFD1"/>
+                  <GradientStop Offset="1" Color="#00CDCFD1"/>
                 </LinearGradientBrush>
               </GeometryDrawing.Brush>
             </GeometryDrawing>
-            <GeometryDrawing Geometry="string(M 1 9 C 1,8 1,8 2,8 L 14 8
+            <GeometryDrawing Geometry="M 1 9 C 1,8 1,8 2,8 L 14 8
                                                     C 15,8 15,8 15,9 L 15 11
                                                     C 15,12 15,12 14,12 L 2 12
-                                                    C 1,12 1,12 1,11 Z)">
+                                                    C 1,12 1,12 1,11 Z">
               <GeometryDrawing.Brush>
-                <LinearGradientBrush StartPoint="string(0%,8%)" EndPoint="string(0%,12%)">
-                  <GradientStop Offset="0" Color="string(#FF737374)"/>
-                  <GradientStop Offset="1" Color="string(#FFA8A8A8)"/>
+                <LinearGradientBrush StartPoint="0%,8%" EndPoint="0%,12%">
+                  <GradientStop Offset="0" Color="#FF737374"/>
+                  <GradientStop Offset="1" Color="#FFA8A8A8"/>
                 </LinearGradientBrush>
               </GeometryDrawing.Brush>
             </GeometryDrawing>
-            <GeometryDrawing Geometry="string(M 2 9 C 2,8 2,8 3,8 L 13 8
+            <GeometryDrawing Geometry="M 2 9 C 2,8 2,8 3,8 L 13 8
                                                     C 14,8 14,8 14,9 L 14 10
                                                     C 14,11 14,11 13,11 L 3 11
-                                                    C 2,11 2,11 2,10 Z)">
+                                                    C 2,11 2,11 2,10 Z">
               <GeometryDrawing.Brush>
-                <LinearGradientBrush StartPoint="string(0%,8%)" EndPoint="string(0%,11%)">
-                  <GradientStop Offset="0" Color="string(#FF333333)"/>
-                  <GradientStop Offset="1" Color="string(#FF5A5A5A)"/>
+                <LinearGradientBrush StartPoint="0%,8%" EndPoint="0%,11%">
+                  <GradientStop Offset="0" Color="#FF333333"/>
+                  <GradientStop Offset="1" Color="#FF5A5A5A"/>
                 </LinearGradientBrush>
               </GeometryDrawing.Brush>
             </GeometryDrawing>
             <GeometryDrawing>
               <GeometryDrawing.Geometry>
-                <EllipseGeometry Rect="string(2.5,8.5,2,2)"/>
+                <EllipseGeometry Rect="2.5,8.5,2,2"/>
               </GeometryDrawing.Geometry>
               <GeometryDrawing.Brush>
-                <RadialGradientBrush GradientOrigin="string(3.5%,9.5%)" Center="string(3.5%,9.5%)">
-                  <GradientStop Offset="0.8" Color="string(#4001FF01)"/>
-                  <GradientStop Offset="1" Color="string(#0001FF01)"/>
+                <RadialGradientBrush GradientOrigin="3.5%,9.5%" Center="3.5%,9.5%">
+                  <GradientStop Offset="0.8" Color="#4001FF01"/>
+                  <GradientStop Offset="1" Color="#0001FF01"/>
                 </RadialGradientBrush>
               </GeometryDrawing.Brush>
             </GeometryDrawing>
             <GeometryDrawing>
               <GeometryDrawing.Geometry>
-                <EllipseGeometry Rect="string(3,9,1,1)"/>
+                <EllipseGeometry Rect="3,9,1,1"/>
               </GeometryDrawing.Geometry>
               <GeometryDrawing.Brush>
-                <RadialGradientBrush GradientOrigin="string(3.5%,9.5%)" Center="string(3.25%,9.75%)">
-                  <GradientStop Offset="0" Color="string(#FFB6FFB6)"/>
-                  <GradientStop Offset="1" Color="string(#FF01FF01)"/>
+                <RadialGradientBrush GradientOrigin="3.5%,9.5%" Center="3.25%,9.75%">
+                  <GradientStop Offset="0" Color="#FFB6FFB6"/>
+                  <GradientStop Offset="1" Color="#FF01FF01"/>
                 </RadialGradientBrush>
               </GeometryDrawing.Brush>
             </GeometryDrawing>
-            <GeometryDrawing Geometry="string(M 3.23483495705 9.76516504295 A 0.375,0.375 180 1 0 3.76516504295,9.23483495705 A 0.4375,0.4375 135 0 1 3.23483495705,9.76516504295 Z)" Brush="string(#FF00B300)"/>
+            <GeometryDrawing Geometry="M 3.23483495705 9.76516504295 A 0.375,0.375 180 1 0 3.76516504295,9.23483495705 A 0.4375,0.4375 135 0 1 3.23483495705,9.76516504295 Z" Brush="#FF00B300"/>
           </DrawingGroup>
         </internal:ResourceSelectorConverter>
       </ResourceDictionary>
     </ControlTheme.Resources>
-    <Properties Background="Color.BackgroundDefault"
-                Foreground="Color.TextDefault"
-                BorderBrush="Color.BorderDefault"
-                BorderThickness="Size.ThicknessSm"
-                CornerRadius="Size.RadiusMd"
-                Padding="Size.Edges" />
+    <Properties Background="@Color.BackgroundDefault"
+                Foreground="@Color.TextDefault"
+                BorderBrush="@Color.BorderDefault"
+                BorderThickness="@Size.ThicknessSm"
+                CornerRadius="@Size.RadiusMd"
+                Padding="@Size.Edges" />
     <Property Name="Template"
             x:DataType="internal:ManagedFileChooserViewModel">
       <ControlTemplate>
@@ -350,7 +350,7 @@
           <!-- Layout root docking the panels around the file list -->
           <DockPanel>
             <!-- Shortcuts to common folders, down the left; sized by their widest entry. -->
-            <ListBox Name="PART_QuickLinks" Theme="Resource(DefaultManagedFileChooserQuickLinks)" DockPanel.Dock="string(Left)" ItemsSource="QuickLinks" SelectedIndex="QuickLinksSelectedIndex" Focusable="False">
+            <ListBox Name="PART_QuickLinks" Theme="Resource(DefaultManagedFileChooserQuickLinks)" DockPanel.Dock="Left" ItemsSource="$QuickLinks" SelectedIndex="$QuickLinksSelectedIndex" Focusable="False">
               <ListBox.ItemsPanel>
                 <ItemsPanelTemplate>
                   <StackPanel />
@@ -359,117 +359,117 @@
               <ListBox.ItemTemplate>
                 <DataTemplate>
                   <!-- One shortcut: its icon and name. -->
-                  <Grid Background="string(Transparent)" HorizontalAlignment="string(Stretch)">
+                  <Grid Background="Transparent" HorizontalAlignment="Stretch">
                     <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="{size:GridPixels Value={size:Scaled {size:IconSizeMd}, 1.5}}" />
-                      <ColumnDefinition Width="string(*)" />
-                      <ColumnDefinition Width="string(Auto)" />
-                      <ColumnDefinition Width="string(Auto)" />
-                      <ColumnDefinition Width="string(Auto)" />
-                      <ColumnDefinition Width="string(Auto)" />
-                      <ColumnDefinition Width="string(Auto)" />
-                      <ColumnDefinition Width="string(Auto)" />
+                      <ColumnDefinition Width="@Size.GridPixels(Value: Scaled(@Size.IconSizeMd, 1.5))" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <Image Grid.Column="0" Width="Size.IconSizeMd" Height="Size.IconSizeMd"
-                           VerticalAlignment="string(Center)"
-                           Margin="Edges(Right=Size.SpacingLg)"
-                           HorizontalAlignment="string(Left)">
+                    <Image Grid.Column="0" Width="@Size.IconSizeMd" Height="@Size.IconSizeMd"
+                           VerticalAlignment="Center"
+                           Margin="Edges(Right: @Size.SpacingLg)"
+                           HorizontalAlignment="Left">
                       <Image.Source>
-                        <DrawingImage Drawing="{Binding IconKey, Converter={StaticResource Icons}}"/>
+                        <DrawingImage Drawing="Bind($IconKey, Converter: Resource(Icons))"/>
                       </Image.Source>
                     </Image>
-                    <TextBlock Grid.Column="1" Text="DisplayName" VerticalAlignment="string(Center)"
-                               TextTrimming="string(CharacterEllipsis)" MaxLines="1"/>
+                    <TextBlock Grid.Column="1" Text="$DisplayName" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" MaxLines="1"/>
                   </Grid>
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
-            <DockPanel Name="NavBar" DockPanel.Dock="string(Top)">
-              <Rectangle Name="NavBarSeparator" Height="Size.ThicknessSmDouble" DockPanel.Dock="string(Bottom)"/>
+            <DockPanel Name="NavBar" DockPanel.Dock="Top">
+              <Rectangle Name="NavBarSeparator" Height="@Size.ThicknessSmDouble" DockPanel.Dock="Bottom"/>
               <!-- Places the buttons either side of the path -->
               <DockPanel Name="NavBarInner">
-                <Button Name="GoUpButton" Command="GoUp" DockPanel.Dock="string(Left)">
-                  <PathIcon Data="Icons.ArrowUp" Width="Size.IconSizeMd" Height="Size.IconSizeMd"/>
+                <Button Name="GoUpButton" Command="$GoUp" DockPanel.Dock="Left">
+                  <PathIcon Data="@Icons.ArrowUp" Width="@Size.IconSizeMd" Height="@Size.IconSizeMd"/>
                 </Button>
-                <Button Name="RefreshButton" Command="Refresh" DockPanel.Dock="string(Right)">
-                  <PathIcon Data="Icons.Refresh" Width="Size.IconSizeMd" Height="Size.IconSizeMd"/>
+                <Button Name="RefreshButton" Command="$Refresh" DockPanel.Dock="Right">
+                  <PathIcon Data="@Icons.Refresh" Width="@Size.IconSizeMd" Height="@Size.IconSizeMd"/>
                 </Button>
-                <TextBox Name="Location" Text="Location" PlaceholderText="string(Folder path)"
-                         ScrollViewer.VerticalScrollBarVisibility="string(Hidden)">
+                <TextBox Name="Location" Text="$Location" PlaceholderText="Folder path"
+                         ScrollViewer.VerticalScrollBarVisibility="Hidden">
                   <TextBox.KeyBindings>
-                    <KeyBinding Command="EnterPressed" Gesture="string(Enter)"/>
+                    <KeyBinding Command="$EnterPressed" Gesture="Enter"/>
                   </TextBox.KeyBindings>
                 </TextBox>
               </DockPanel>
             </DockPanel>
-            <DockPanel Name="BottomBar" DockPanel.Dock="string(Bottom)">
-              <Rectangle Name="BottomBarSeparator" Height="Size.ThicknessSmDouble" DockPanel.Dock="string(Top)"/>
+            <DockPanel Name="BottomBar" DockPanel.Dock="Bottom">
+              <Rectangle Name="BottomBarSeparator" Height="@Size.ThicknessSmDouble" DockPanel.Dock="Top"/>
               <!-- Stacks the file name row above the buttons -->
-              <DockPanel Name="BottomBarInner" DockPanel.Dock="string(Top)">
-                <DockPanel Name="BottomBarTop" DockPanel.Dock="string(Top)">
+              <DockPanel Name="BottomBarInner" DockPanel.Dock="Top">
+                <DockPanel Name="BottomBarTop" DockPanel.Dock="Top">
                   <!-- Limits the list to matching file types -->
-                  <ComboBox DockPanel.Dock="string(Right)"
-                      IsVisible="ShowFilters"
-                      ItemsSource="Filters"
-                      SelectedItem="SelectedFilter" />
+                  <ComboBox DockPanel.Dock="Right"
+                      IsVisible="$ShowFilters"
+                      ItemsSource="$Filters"
+                      SelectedItem="$SelectedFilter" />
                   <!-- The file name being saved or opened -->
-                  <TextBox Name="FileName" Text="FileName" PlaceholderText="string(File name)" IsVisible="{Binding !SelectingFolder}" />
+                  <TextBox Name="FileName" Text="$FileName" PlaceholderText="File name" IsVisible="$!SelectingFolder" />
                 </DockPanel>
-                <CheckBox IsChecked="ShowHiddenFiles" Content="string(Show hidden files)" DockPanel.Dock="string(Left)"/>
-                <Grid Name="Finalize" HorizontalAlignment="string(Right)" ColumnSpacing="Size.SpacingLg">
+                <CheckBox IsChecked="$ShowHiddenFiles" Content="Show hidden files" DockPanel.Dock="Left"/>
+                <Grid Name="Finalize" HorizontalAlignment="Right" ColumnSpacing="@Size.SpacingLg">
                   <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="{size:GridPixels Value={size:Scaled {size:ControlMinWidth}, 1.2}}" />
-                    <ColumnDefinition Width="{size:GridPixels Value={size:Scaled {size:ControlMinWidth}, 1.2}}" />
+                    <ColumnDefinition Width="@Size.GridPixels(Value: Scaled(@Size.ControlMinWidth, 1.2))" />
+                    <ColumnDefinition Width="@Size.GridPixels(Value: Scaled(@Size.ControlMinWidth, 1.2))" />
                   </Grid.ColumnDefinitions>
-                  <Button Grid.Column="0" Command="Cancel" Content="string(Cancel)" IsCancel="True"
-                          Accent.Kind="string(Destructive)" />
-                  <Button Grid.Column="1" Command="Ok" Content="string(Save)" IsDefault="True"
-                          Accent.Kind="string(Success)" />
+                  <Button Grid.Column="0" Command="$Cancel" Content="Cancel" IsCancel="True"
+                          Accent.Kind="Destructive" />
+                  <Button Grid.Column="1" Command="$Ok" Content="Save" IsDefault="True"
+                          Accent.Kind="Success" />
                 </Grid>
               </DockPanel>
             </DockPanel>
 
             <!-- Layout root docking the headers above the files -->
             <DockPanel Grid.IsSharedSizeScope="True">
-              <Grid Name="FileHeaders" DockPanel.Dock="string(Top)" HorizontalAlignment="string(Left)">
+              <Grid Name="FileHeaders" DockPanel.Dock="Top" HorizontalAlignment="Left">
                 <Grid.ColumnDefinitions>
                   <!-- The icon's column: the rows' icons sit in it, and the header's own "Name" heading is indented by the label's inset so the two line up. -->
-                  <ColumnDefinition Width="{size:GridPixels Value={size:Scaled {size:IconSizeMd}, 1.5}}" />
-                  <ColumnDefinition Width="string(Auto)" SharedSizeGroup="string(Name)" />
+                  <ColumnDefinition Width="@Size.GridPixels(Value: Scaled(@Size.IconSizeMd, 1.5))" />
+                  <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
                   <!-- The name column's width is shared with the rows, so a drag in the header resizes the column in every row too. -->
-                  <ColumnDefinition Width="{size:GridPixels Value={size:Scaled {size:ControlHeightSm}, 0.375}}" SharedSizeGroup="string(SplitA)" />
-                  <ColumnDefinition Width="{size:GridPixels Value={size:Scaled {size:ControlMinWidth}, 2.5}}" SharedSizeGroup="string(Modified)" />
-                  <ColumnDefinition Width="{size:GridPixels Value={size:Scaled {size:ControlHeightSm}, 0.375}}" SharedSizeGroup="string(SplitB)" />
-                  <ColumnDefinition Width="{size:GridPixels Value={size:Scaled {size:ControlMinWidth}, 1.25}}" SharedSizeGroup="string(Type)" />
-                  <ColumnDefinition Width="{size:GridPixels Value={size:Scaled {size:ControlHeightSm}, 0.375}}" SharedSizeGroup="string(SplitC)" />
-                  <ColumnDefinition Width="string(*)" SharedSizeGroup="string(Size)" />
+                  <ColumnDefinition Width="@Size.GridPixels(Value: Scaled(@Size.ControlHeightSm, 0.375))" SharedSizeGroup="SplitA" />
+                  <ColumnDefinition Width="@Size.GridPixels(Value: Scaled(@Size.ControlMinWidth, 2.5))" SharedSizeGroup="Modified" />
+                  <ColumnDefinition Width="@Size.GridPixels(Value: Scaled(@Size.ControlHeightSm, 0.375))" SharedSizeGroup="SplitB" />
+                  <ColumnDefinition Width="@Size.GridPixels(Value: Scaled(@Size.ControlMinWidth, 1.25))" SharedSizeGroup="Type" />
+                  <ColumnDefinition Width="@Size.GridPixels(Value: Scaled(@Size.ControlHeightSm, 0.375))" SharedSizeGroup="SplitC" />
+                  <ColumnDefinition Width="*" SharedSizeGroup="Size" />
                 </Grid.ColumnDefinitions>
 
-                <Border Grid.Column="0" HorizontalAlignment="string(Left)" />
+                <Border Grid.Column="0" HorizontalAlignment="Left" />
                 <!-- The name column's heading; it starts where the rows' names start, so the two line up -->
-                <TextBlock Name="HeaderName" Grid.Column="1" Text="string(Name)"
-                           VerticalAlignment="string(Center)"/>
+                <TextBlock Name="HeaderName" Grid.Column="1" Text="Name"
+                           VerticalAlignment="Center"/>
                 <!-- The hairline between the name and the date; dragging it widens the date column -->
                 <GridSplitter Name="HeaderSplitA" Grid.Column="2"
                               Theme="Resource(DefaultManagedFileChooserColumnSplitter)" />
-                <TextBlock Name="HeaderModified" Grid.Column="3" Text="string(Date Modified)" VerticalAlignment="string(Center)"/>
+                <TextBlock Name="HeaderModified" Grid.Column="3" Text="Date Modified" VerticalAlignment="Center"/>
                 <!-- The hairline between the date and the type; dragging it widens the date column -->
                 <GridSplitter Name="HeaderSplitB" Grid.Column="4"
                               Theme="Resource(DefaultManagedFileChooserColumnSplitter)" />
-                <TextBlock Name="HeaderType" Grid.Column="5" Text="string(Type)" VerticalAlignment="string(Center)"/>
+                <TextBlock Name="HeaderType" Grid.Column="5" Text="Type" VerticalAlignment="Center"/>
                 <!-- The hairline between the type and the size; dragging it widens the type column -->
                 <GridSplitter Name="HeaderSplitC" Grid.Column="6"
                               Theme="Resource(DefaultManagedFileChooserColumnSplitter)" />
-                <TextBlock Name="HeaderSize" Grid.Column="7" Text="string(Size)"
-                           HorizontalAlignment="string(Right)" VerticalAlignment="string(Center)"/>
+                <TextBlock Name="HeaderSize" Grid.Column="7" Text="Size"
+                           HorizontalAlignment="Right" VerticalAlignment="Center"/>
               </Grid>
               <!-- The files and folders in this folder. -->
               <ListBox Name="PART_Files"
-                  ItemsSource="Items"
+                  ItemsSource="$Items"
                   ItemContainerTheme="Resource(DefaultManagedFileChooserFileRow)"
-                  SelectionMode="SelectionMode"
-                  SelectedItems="SelectedItems"
-                  ScrollViewer.HorizontalScrollBarVisibility="string(Disabled)">
+                  SelectionMode="$SelectionMode"
+                  SelectedItems="$SelectedItems"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                 <ListBox.ItemsPanel>
                   <ItemsPanelTemplate>
                     <StackPanel />
@@ -478,39 +478,39 @@
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="internal:ManagedFileChooserItemViewModel">
                     <!-- One row: icon, name, date, type and size. -->
-                    <Grid Background="string(Transparent)" HorizontalAlignment="string(Left)">
+                    <Grid Background="Transparent" HorizontalAlignment="Left">
                       <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="{size:GridPixels Value={size:Scaled {size:IconSizeMd}, 1.5}}" />
+                        <ColumnDefinition Width="@Size.GridPixels(Value: Scaled(@Size.IconSizeMd, 1.5))" />
                         <!-- The name column's width is shared with the rows, so a drag in the header resizes the column in every row too. -->
-                        <ColumnDefinition Width="string(Auto)" SharedSizeGroup="string(Name)" />
-                        <ColumnDefinition Width="{size:GridPixels Value={size:Scaled {size:ControlHeightSm}, 0.375}}" SharedSizeGroup="string(SplitA)" />
-                        <ColumnDefinition Width="{size:GridPixels Value={size:Scaled {size:ControlMinWidth}, 2.5}}" SharedSizeGroup="string(Modified)" />
-                        <ColumnDefinition Width="{size:GridPixels Value={size:Scaled {size:ControlHeightSm}, 0.375}}" SharedSizeGroup="string(SplitB)" />
-                        <ColumnDefinition Width="{size:GridPixels Value={size:Scaled {size:ControlMinWidth}, 1.25}}" SharedSizeGroup="string(Type)" />
-                        <ColumnDefinition Width="{size:GridPixels Value={size:Scaled {size:ControlHeightSm}, 0.375}}" SharedSizeGroup="string(SplitC)" />
-                        <ColumnDefinition Width="string(Auto)" SharedSizeGroup="string(Size)" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                        <ColumnDefinition Width="@Size.GridPixels(Value: Scaled(@Size.ControlHeightSm, 0.375))" SharedSizeGroup="SplitA" />
+                        <ColumnDefinition Width="@Size.GridPixels(Value: Scaled(@Size.ControlMinWidth, 2.5))" SharedSizeGroup="Modified" />
+                        <ColumnDefinition Width="@Size.GridPixels(Value: Scaled(@Size.ControlHeightSm, 0.375))" SharedSizeGroup="SplitB" />
+                        <ColumnDefinition Width="@Size.GridPixels(Value: Scaled(@Size.ControlMinWidth, 1.25))" SharedSizeGroup="Type" />
+                        <ColumnDefinition Width="@Size.GridPixels(Value: Scaled(@Size.ControlHeightSm, 0.375))" SharedSizeGroup="SplitC" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Size" />
                       </Grid.ColumnDefinitions>
                       <!-- The row's icon, at the same size and with the same gap to the name as the places rail's icons (the theme's content inset) -->
-                      <Image Width="Size.IconSizeMd" Height="Size.IconSizeMd" VerticalAlignment="string(Center)"
-                             Margin="Edges(Right=Size.SpacingLg)"
-                             HorizontalAlignment="string(Left)">
+                      <Image Width="@Size.IconSizeMd" Height="@Size.IconSizeMd" VerticalAlignment="Center"
+                             Margin="Edges(Right: @Size.SpacingLg)"
+                             HorizontalAlignment="Left">
                         <Image.Source>
-                          <DrawingImage Drawing="{Binding IconKey, Converter={StaticResource Icons}}"/>
+                          <DrawingImage Drawing="Bind($IconKey, Converter: Resource(Icons))"/>
                         </Image.Source>
                       </Image>
-                      <TextBlock Grid.Column="1" Text="DisplayName" VerticalAlignment="string(Center)"/>
-                      <Rectangle Name="RowSplitA" Grid.Column="2" VerticalAlignment="string(Stretch)"
-                                 Width="Size.ThicknessSmDouble"
-                                 Margin="Edges(Left=Size.SpacingMd, Right=Size.SpacingMd)"/>
-                      <TextBlock Grid.Column="3" Text="Modified" VerticalAlignment="string(Center)"/>
-                      <Rectangle Name="RowSplitB" Grid.Column="4" VerticalAlignment="string(Stretch)"
-                                 Width="Size.ThicknessSmDouble"
-                                 Margin="Edges(Left=Size.SpacingMd, Right=Size.SpacingMd)"/>
-                      <TextBlock Grid.Column="5" Text="Type" VerticalAlignment="string(Center)"/>
-                      <Rectangle Name="RowSplitC" Grid.Column="6" VerticalAlignment="string(Stretch)"
-                                 Width="Size.ThicknessSmDouble"
-                                 Margin="Edges(Left=Size.SpacingMd, Right=Size.SpacingMd)"/>
-                      <TextBlock Grid.Column="7" HorizontalAlignment="string(Right)" VerticalAlignment="string(Center)">
+                      <TextBlock Grid.Column="1" Text="$DisplayName" VerticalAlignment="Center"/>
+                      <Rectangle Name="RowSplitA" Grid.Column="2" VerticalAlignment="Stretch"
+                                 Width="@Size.ThicknessSmDouble"
+                                 Margin="Edges(Left: @Size.SpacingMd, Right: @Size.SpacingMd)"/>
+                      <TextBlock Grid.Column="3" Text="$Modified" VerticalAlignment="Center"/>
+                      <Rectangle Name="RowSplitB" Grid.Column="4" VerticalAlignment="Stretch"
+                                 Width="@Size.ThicknessSmDouble"
+                                 Margin="Edges(Left: @Size.SpacingMd, Right: @Size.SpacingMd)"/>
+                      <TextBlock Grid.Column="5" Text="$Type" VerticalAlignment="Center"/>
+                      <Rectangle Name="RowSplitC" Grid.Column="6" VerticalAlignment="Stretch"
+                                 Width="@Size.ThicknessSmDouble"
+                                 Margin="Edges(Left: @Size.SpacingMd, Right: @Size.SpacingMd)"/>
+                      <TextBlock Grid.Column="7" HorizontalAlignment="Right" VerticalAlignment="Center">
                         <TextBlock.Text>
                           <Binding Path="Size">
                             <Binding.Converter>
@@ -532,57 +532,57 @@
     <Styles>
       <!-- Themed defaults for inner template elements -->
       <Style Selector="^ /template/ DockPanel#NavBar">
-        <Properties Margin="Edges(Left=Size.SpacingXl, Top=Size.SpacingXl, Right=Size.SpacingXl)" />
+        <Properties Margin="Edges(Left: @Size.SpacingXl, Top: @Size.SpacingXl, Right: @Size.SpacingXl)" />
       </Style>
       <!-- Single hairline under the address bar (neutral groove tone). -->
       <Style Selector="^ /template/ Rectangle#NavBarSeparator">
-        <Properties Fill="Color.BorderDefault"
-                    Margin="Edges(Top=Size.SpacingXl)" />
+        <Properties Fill="@Color.BorderDefault"
+                    Margin="Edges(Top: @Size.SpacingXl)" />
       </Style>
       <Style Selector="^ /template/ DockPanel#NavBarInner">
-        <Properties Margin="Edges(Left=Size.SpacingMd, Right=Size.SpacingMd)" />
+        <Properties Margin="Edges(Left: @Size.SpacingMd, Right: @Size.SpacingMd)" />
       </Style>
       <Style Selector="^ /template/ Button#GoUpButton">
-        <Properties Margin="Edges(Right=Size.SpacingLg)" />
+        <Properties Margin="Edges(Right: @Size.SpacingLg)" />
       </Style>
       <Style Selector="^ /template/ Button#RefreshButton">
-        <Properties Margin="Edges(Left=Size.SpacingLg)" />
+        <Properties Margin="Edges(Left: @Size.SpacingLg)" />
       </Style>
       <Style Selector="^ /template/ DockPanel#BottomBar">
-        <Properties Margin="Edges(Left=Size.SpacingXl, Right=Size.SpacingXl, Bottom=Size.SpacingXl)" />
+        <Properties Margin="Edges(Left: @Size.SpacingXl, Right: @Size.SpacingXl, Bottom: @Size.SpacingXl)" />
       </Style>
       <!-- Single hairline above the action bar (the same groove tone as the one under the path). -->
       <Style Selector="^ /template/ Rectangle#BottomBarSeparator">
-        <Properties Fill="Color.BorderDefault"
-                    Margin="Edges(Top=Size.SpacingXl, Bottom=Size.SpacingXl)" />
+        <Properties Fill="@Color.BorderDefault"
+                    Margin="Edges(Top: @Size.SpacingXl, Bottom: @Size.SpacingXl)" />
       </Style>
       <Style Selector="^ /template/ DockPanel#BottomBarInner">
-        <Properties Margin="Edges(Left=Size.SpacingMd, Right=Size.SpacingMd, Bottom=Size.SpacingMd)" />
+        <Properties Margin="Edges(Left: @Size.SpacingMd, Right: @Size.SpacingMd, Bottom: @Size.SpacingMd)" />
       </Style>
       <!-- The gap between the file-name row and the button row. -->
       <Style Selector="^ /template/ DockPanel#BottomBarTop">
-        <Properties Margin="Edges(Bottom=Size.SpacingXl)" />
+        <Properties Margin="Edges(Bottom: @Size.SpacingXl)" />
       </Style>
       <Style Selector="^ /template/ Grid#FileHeaders">
-        <Properties Margin="Edges(Left=Size.SpacingXxl, Top=Size.SpacingMd, Bottom=Size.SpacingMd)" />
+        <Properties Margin="Edges(Left: @Size.SpacingXxl, Top: @Size.SpacingMd, Bottom: @Size.SpacingMd)" />
       </Style>
       <Style Selector="^ /template/ GridSplitter#HeaderSplitA, ^ /template/ GridSplitter#HeaderSplitB, ^ /template/ GridSplitter#HeaderSplitC">
-        <Properties Background="Color.BorderDefault" />
+        <Properties Background="@Color.BorderDefault" />
       </Style>
       <!-- The same 1px rules between the rows' columns -->
       <Style Selector="^ /template/ Rectangle#RowSplitA, ^ /template/ Rectangle#RowSplitB, ^ /template/ Rectangle#RowSplitC">
-        <Properties Fill="Color.BorderDefault" />
+        <Properties Fill="@Color.BorderDefault" />
       </Style>
       <!-- Places rail keeps the reference's 200px width. -->
       <Style Selector="^ /template/ ListBox#PART_QuickLinks">
-        <Properties Width="Scaled(Size.ControlMinWidth, 3.125)" />
+        <Properties Width="Scaled(@Size.ControlMinWidth, 3.125)" />
       </Style>
       <!-- The file list fills whatever is left below the header row. -->
       <Style Selector="^ /template/ ListBox#PART_Files">
-        <Properties Background="string(Transparent)"
+        <Properties Background="Transparent"
                     BorderThickness="0"
-                    Padding="Size.Edges"
-                    Margin="Size.Edges" />
+                    Padding="@Size.Edges"
+                    Margin="@Size.Edges" />
       </Style>
       <!-- The path and file-name fields stretch across their rows, flanked by the toolbar buttons and the filter combo -->
       <Style Selector="^ /template/ TextBox#Location">
@@ -591,45 +591,45 @@
       </Style>
 
       <Style Selector="^ /template/ DockPanel#NavBar Button, ^ /template/ DockPanel#NavBar TextBox">
-        <Properties MinHeight="Size.ControlHeightMd" />
+        <Properties MinHeight="@Size.ControlHeightMd" />
       </Style>
       <Style Selector="^ /template/ TextBox#Location, ^ /template/ TextBox#FileName">
-        <Properties MinHeight="Size.ControlHeightMd" />
+        <Properties MinHeight="@Size.ControlHeightMd" />
       </Style>
       <Style Selector="^ /template/ DockPanel#NavBar Button">
-        <Properties MinWidth="Size.ControlHeightMd"
+        <Properties MinWidth="@Size.ControlHeightMd"
                     BorderThickness="0" />
       </Style>
       <Style Selector="^ /template/ DockPanel#NavBar Button:not(:pointerover):not(:pressed)">
-        <Properties Background="string(Transparent)" />
+        <Properties Background="Transparent" />
       </Style>
 
       <Style Selector="^ /template/ Grid#Finalize > Button">
-        <Properties HorizontalContentAlignment="@ButtonAlignmentHorizontal"
-                    MinWidth="Size.ControlMinWidth" />
+        <Properties HorizontalContentAlignment="@Theme.ButtonAlignmentHorizontal"
+                    MinWidth="@Size.ControlMinWidth" />
       </Style>
 
       <!-- Focus state: the frame carries the focus ring -->
       <Style Selector="^:focus-visible /template/ Border#PART_FrameBorder">
-        <Properties BorderBrush="Color.AccentFocusBorder" />
+        <Properties BorderBrush="@Color.AccentFocusBorder" />
         <!-- The focus weight equals the frame's resting weight, so focusing never resizes the frame -->
-        <Properties BorderThickness="Size.ThicknessSm" />
+        <Properties BorderThickness="@Size.ThicknessSm" />
       </Style>
     </Styles>
   </Skin>
 
   <Skin Target="dialogs:ManagedFileChooserOverwritePrompt">
-    <Properties Background="Color.BackgroundDefault"
-                Foreground="Color.TextDefault"
-                BorderBrush="Color.BorderDefault"
-                BorderThickness="Size.ThicknessSm"
-                CornerRadius="Size.RadiusMd"
-                Padding="Edges(Size.SpacingXl)"
-                MinWidth="Size.SurfaceWidthSm"
-                MaxWidth="Size.SurfaceWidthLg"
-                HorizontalAlignment="@StandardAlignmentHorizontal"
-                VerticalAlignment="@StandardAlignmentVertical"
-                ClipToBounds="@ControlClipToBounds" />
+    <Properties Background="@Color.BackgroundDefault"
+                Foreground="@Color.TextDefault"
+                BorderBrush="@Color.BorderDefault"
+                BorderThickness="@Size.ThicknessSm"
+                CornerRadius="@Size.RadiusMd"
+                Padding="Edges(@Size.SpacingXl)"
+                MinWidth="@Size.SurfaceWidthSm"
+                MaxWidth="@Size.SurfaceWidthLg"
+                HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+                VerticalAlignment="@Theme.StandardAlignmentVertical"
+                ClipToBounds="@Theme.ControlClipToBounds" />
     <Template>
       <Border Background="Template.Background"
               BorderBrush="Template.BorderBrush"
@@ -639,20 +639,20 @@
         <!-- Stacks the heading, the warning and its buttons -->
         <StackPanel Name="PART_OverwritePromptRoot">
           <TextBlock Name="PART_OverwritePromptHeading"
-                     FontWeight="@FontWeightSemiBold"
-                     FontSize="Size.FontSizeLg"
-                     Text="string(Replace file?)" />
-          <TextBlock TextWrapping="string(Wrap)"
+                     FontWeight="@Theme.FontWeightSemiBold"
+                     FontSize="@Size.FontSizeLg"
+                     Text="Replace file?" />
+          <TextBlock TextWrapping="Wrap"
                      Text="{Binding FileName, RelativeSource={RelativeSource TemplatedParent}, StringFormat='{}{0} already exists. Do you want to replace it?'}" />
           <StackPanel Name="PART_OverwritePromptButtons"
-                      HorizontalAlignment="string(Right)"
-                      Orientation="string(Horizontal)">
-            <Button Accent.Kind="string(Destructive)" Content="string(No)"
+                      HorizontalAlignment="Right"
+                      Orientation="Horizontal">
+            <Button Accent.Kind="Destructive" Content="No"
                     IsCancel="True"
-                    Command="{Binding Cancel, RelativeSource={RelativeSource TemplatedParent}}"  />
-            <Button Accent.Kind="string(Success)" Content="string(Yes)"
+                    Command="Bind(Template.Cancel)"  />
+            <Button Accent.Kind="Success" Content="Yes"
                     IsDefault="True"
-                    Command="{Binding Confirm, RelativeSource={RelativeSource TemplatedParent}}" />
+                    Command="Bind(Template.Confirm)" />
           </StackPanel>
         </StackPanel>
       </Border>
@@ -660,15 +660,15 @@
       <Skin.Styles>
         <!-- OverwritePrompt buttons MinWidth -->
         <Style Selector="^ /template/ StackPanel#PART_OverwritePromptButtons Button">
-          <Properties MinWidth="Size.ControlMinWidth" />
+          <Properties MinWidth="@Size.ControlMinWidth" />
         </Style>
 
         <!-- Tighter rhythm inside the prompt: heading, warning and buttons sit close together -->
         <Style Element="PART_OverwritePromptRoot">
-          <Properties Spacing="Size.SpacingLg" />
+          <Properties Spacing="@Size.SpacingLg" />
         </Style>
         <Style Element="PART_OverwritePromptButtons">
-          <Properties Spacing="Size.SpacingXxl" />
+          <Properties Spacing="@Size.SpacingXxl" />
         </Style>
       </Skin.Styles>
     </Template>

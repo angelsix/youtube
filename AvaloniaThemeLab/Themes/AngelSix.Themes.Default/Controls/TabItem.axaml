@@ -1,25 +1,25 @@
-<Skin Target="TabItem" BindingFirst="true">
+<Skin Target="TabItem">
   <!-- The gallery entry lives on the TabControl preview, which pins every TabItem state inside a real TabControl. -->
 
   <theme:PreviewShownIn x:Key="TabItemPreviewShownIn"
                         ShownIn="Type(TabControl)"
-                        Reason="string(A tab is met inside the tab control that holds it.)" />
+                        Reason="A tab is met inside the tab control that holds it." />
 
-  <Properties Background="Color.BackgroundDefault"
-              Foreground="Color.TextDefault"
-              BorderBrush="string(Transparent)"
-              BorderThickness="Size.Edges" />
+  <Properties Background="@Color.BackgroundDefault"
+              Foreground="@Color.TextDefault"
+              BorderBrush="Transparent"
+              BorderThickness="@Size.Edges" />
   <!-- Rounded on the two corners away from the selection line; the placement styles below flip which pair curves -->
-  <Properties CornerRadius="{size:Corners Radius={size:RadiusSm}, Top=True}"
-              FontSize="Size.FontSizeLg"
-              Padding="Edges(Horizontal=Size.SpacingXxl)"
-              Margin="Size.Edges"
-              MinHeight="Size.ControlHeightMd"
-              HorizontalAlignment="@StandardAlignmentHorizontal"
-              VerticalAlignment="@StandardAlignmentVertical"
-              HorizontalContentAlignment="@StandardAlignmentHorizontal"
-              VerticalContentAlignment="@StandardAlignmentVertical"
-              ClipToBounds="@ControlClipToBounds" />
+  <Properties CornerRadius="@Size.Corners(Radius: @Size.RadiusSm, Top: True)"
+              FontSize="@Size.FontSizeLg"
+              Padding="Edges(Horizontal: @Size.SpacingXxl)"
+              Margin="@Size.Edges"
+              MinHeight="@Size.ControlHeightMd"
+              HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalAlignment="@Theme.StandardAlignmentVertical"
+              HorizontalContentAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalContentAlignment="@Theme.StandardAlignmentVertical"
+              ClipToBounds="@Theme.ControlClipToBounds" />
 
   <Template>
     <!-- Outer frame around the tab; the item's padding rides on the label so the pipe can hug the frame's own edges -->
@@ -48,35 +48,35 @@
     <Skin.Styles>
       <!-- Selected pipe visuals: a 2px bar spanning the item's full cross-axis, hugging the edge that faces the content -->
       <Style Element="PART_SelectedPipe">
-        <Properties Background="Color.AccentInkDefault"
-                    CornerRadius="Size.RadiusSm"
-                    Height="Size.SpacingSm" />
+        <Properties Background="@Color.AccentInkDefault"
+                    CornerRadius="@Size.RadiusSm"
+                    Height="@Size.SpacingSm" />
         <!-- Theme Exception: the pipe hugs the bottom edge by default (Top-placement indicator). -->
-        <Properties VerticalAlignment="string(Bottom)" />
+        <Properties VerticalAlignment="Bottom" />
       </Style>
 
       <Style State="Hover" Element="PART_LayoutRoot">
-        <Properties Background="Color.HoverBackgroundDefault"
-                    TextElement.Foreground="Color.HoverTextDefault" />
+        <Properties Background="@Color.HoverBackgroundDefault"
+                    TextElement.Foreground="@Color.HoverTextDefault" />
       </Style>
 
       <Style State="Pressed" Element="PART_LayoutRoot">
-        <Properties Background="Color.PressedBackgroundDefault" />
+        <Properties Background="@Color.PressedBackgroundDefault" />
       </Style>
 
       <Style State="Disabled">
-        <Properties Opacity="Size.DisabledOpacity" />
+        <Properties Opacity="@Size.DisabledOpacity" />
       </Style>
 
       <Style State="Focused" Element="PART_LayoutRoot">
-        <Properties BorderBrush="Color.AccentFocusBorder"
+        <Properties BorderBrush="@Color.AccentFocusBorder"
                     BorderThickness="0" />
       </Style>
 
       <!-- Selected state: the selected row's tint. -->
       <Style State="Selected">
-        <Properties Background="Color.SelectedBackgroundDefault"
-                    Foreground="Color.TextDefault" />
+        <Properties Background="@Color.SelectedBackgroundDefault"
+                    Foreground="@Color.TextDefault" />
       </Style>
       <Style State="Selected" Element="PART_SelectedPipe">
         <Properties IsVisible="True" />
@@ -84,60 +84,60 @@
 
       <!-- Selected hover state: the selected row's tint, one stage deeper than the selection itself -->
       <Style Selector="^:selected:pointerover /template/ Border#PART_LayoutRoot, ^:selected[(Preview.State)=Hover] /template/ Border#PART_LayoutRoot">
-        <Properties Background="Color.SelectedBackgroundHover" />
+        <Properties Background="@Color.SelectedBackgroundHover" />
       </Style>
 
       <!-- Selected pressed state: the selected row's tint, two stages deeper than the selection itself -->
       <Style Selector="^:selected:pressed /template/ Border#PART_LayoutRoot, ^:selected[(Preview.State)=Pressed] /template/ Border#PART_LayoutRoot">
-        <Properties Background="Color.SelectedBackgroundPressed" />
+        <Properties Background="@Color.SelectedBackgroundPressed" />
       </Style>
 
       <!-- TabStripPlacement: Left. -->
       <When TabStripPlacement="Left">
-        <Properties CornerRadius="{size:Corners Radius={size:RadiusSm}, Left=True}" />
+        <Properties CornerRadius="@Size.Corners(Radius: @Size.RadiusSm, Left: True)" />
       </When>
       <When TabStripPlacement="Left" Element="PART_SelectedPipe">
-        <Properties Width="Size.SpacingSm" />
+        <Properties Width="@Size.SpacingSm" />
         <!-- Release the base state's 2px Height so the pipe spans the item's full height -->
-        <Properties Height="string(NaN)" />
+        <Properties Height="NaN" />
         <!-- Theme Exception: the pipe hugs the right edge for Left placement. -->
-        <Properties HorizontalAlignment="string(Right)" />
+        <Properties HorizontalAlignment="Right" />
         <!-- Theme Exception: the pipe spans the item's full height for side placements. -->
-        <Properties VerticalAlignment="string(Stretch)" />
+        <Properties VerticalAlignment="Stretch" />
       </When>
       <!-- Keep the label clear of the pipe: reserve the pipe's width on the right edge -->
       <When TabStripPlacement="Left" Element="PART_ContentPresenter">
-        <Properties Margin="Edges(Right=Size.SpacingSm)" />
+        <Properties Margin="Edges(Right: @Size.SpacingSm)" />
       </When>
 
       <!-- TabStripPlacement: Top keeps the pipe at the bottom edge (the base corners already face away from it). -->
       <When TabStripPlacement="Top" Element="PART_SelectedPipe">
         <!-- Theme Exception: the pipe hugs the bottom edge for Top placement. -->
-        <Properties VerticalAlignment="string(Bottom)" />
+        <Properties VerticalAlignment="Bottom" />
       </When>
       <When TabStripPlacement="Bottom">
-        <Properties CornerRadius="{size:Corners Radius={size:RadiusSm}, Bottom=True}" />
+        <Properties CornerRadius="@Size.Corners(Radius: @Size.RadiusSm, Bottom: True)" />
       </When>
       <When TabStripPlacement="Bottom" Element="PART_SelectedPipe">
         <!-- Theme Exception: the pipe hugs the top edge for Bottom placement. -->
-        <Properties VerticalAlignment="string(Top)" />
+        <Properties VerticalAlignment="Top" />
       </When>
 
       <!-- TabStripPlacement: Right. -->
       <When TabStripPlacement="Right">
-        <Properties CornerRadius="{size:Corners Radius={size:RadiusSm}, Right=True}" />
+        <Properties CornerRadius="@Size.Corners(Radius: @Size.RadiusSm, Right: True)" />
       </When>
       <When TabStripPlacement="Right" Element="PART_SelectedPipe">
-        <Properties Width="Size.SpacingSm" />
+        <Properties Width="@Size.SpacingSm" />
         <!-- Release the base state's 2px Height so the pipe spans the item's full height -->
-        <Properties Height="string(NaN)"
-                    HorizontalAlignment="@StandardAlignmentHorizontal" />
+        <Properties Height="NaN"
+                    HorizontalAlignment="@Theme.StandardAlignmentHorizontal" />
         <!-- Theme Exception: the pipe hugs the left edge for Right placement. -->
-        <Properties VerticalAlignment="string(Stretch)" />
+        <Properties VerticalAlignment="Stretch" />
       </When>
       <!-- Keep the label clear of the pipe: reserve the pipe's width on the left edge -->
       <When TabStripPlacement="Right" Element="PART_ContentPresenter">
-        <Properties Margin="Edges(Left=Size.SpacingSm)" />
+        <Properties Margin="Edges(Left: @Size.SpacingSm)" />
       </When>
     </Skin.Styles>
   </Template>

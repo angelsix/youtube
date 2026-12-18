@@ -2,22 +2,22 @@
   <!-- No design preview: decorations attach to a real window's frame (drag areas, caption actions). -->
 
   <theme:PreviewExcluded x:Key="WindowDrawnDecorationsPreviewExcluded"
-                         Reason="string(The decorations attach to a real window's frame.)" />
+                         Reason="The decorations attach to a real window's frame." />
 
   <Skin Target="Button" Key="DefaultDrawnCaptionButton">
-    <Properties Background="Color.BackgroundDefault"
-                Foreground="Color.TextDefault"
-                BorderBrush="Color.BorderDefault" />
+    <Properties Background="@Color.BackgroundDefault"
+                Foreground="@Color.TextDefault"
+                BorderBrush="@Color.BorderDefault" />
     <!-- A floor, not a size: the button always holds its icon, which sits dead centre as a Button's content does -->
-    <Properties MinWidth="Size.ControlHeightLg"
-                MinHeight="Size.ControlHeightMd"
-                HorizontalContentAlignment="@ButtonAlignmentHorizontal"
-                VerticalContentAlignment="@ButtonAlignmentVertical" />
-    <Property Name="(WindowDecorationProperties.ElementRole)" Value="string(DecorationsElement)" />
-    <Properties ClipToBounds="@ControlClipToBounds" />
+    <Properties MinWidth="@Size.ControlHeightLg"
+                MinHeight="@Size.ControlHeightMd"
+                HorizontalContentAlignment="@Theme.ButtonAlignmentHorizontal"
+                VerticalContentAlignment="@Theme.ButtonAlignmentVertical" />
+    <Property Name="(WindowDecorationProperties.ElementRole)" Value="DecorationsElement" />
+    <Properties ClipToBounds="@Theme.ControlClipToBounds" />
     <Template>
       <ContentPresenter Name="PART_ContentPresenter"
-                        Background="string(Transparent)"
+                        Background="Transparent"
                         HorizontalContentAlignment="Template.HorizontalContentAlignment"
                         VerticalContentAlignment="Template.VerticalContentAlignment"
                         Content="Template.Content"/>
@@ -37,7 +37,7 @@
   <Skin Target="WindowDrawnDecorations">
     <!-- No token names a title bar's height or a window shadow's reach, so both are BaseSize multiples -->
     <Properties DefaultTitleBarHeight="Scaled(30)"
-                DefaultFrameThickness="Size.ThicknessSm"
+                DefaultFrameThickness="@Size.ThicknessSm"
                 DefaultShadowThickness="Edges(Scaled(8))" />
     <Property Name="Template">
       <WindowDrawnDecorationsTemplate>
@@ -59,10 +59,10 @@
                         BorderThickness="Template.FrameThickness"
                         IsHitTestVisible="False" />
                 <!-- Title bar strip and its drag area -->
-                <Panel Name="PART_TitleBar" VerticalAlignment="string(Top)"
+                <Panel Name="PART_TitleBar" VerticalAlignment="Top"
                        Height="Template.TitleBarHeight"
                        IsVisible="Template.HasTitleBar"
-                       WindowDecorationProperties.ElementRole="string(TitleBar)" />
+                       WindowDecorationProperties.ElementRole="TitleBar" />
               </Panel>
             </Panel>
           </WindowDrawnDecorationsContent.Underlay>
@@ -71,64 +71,64 @@
             <!-- Overlay: only interactive caption buttons -->
             <Panel Name="PART_OverlayWrapper">
               <!-- Title text lives in overlay so it renders above client content -->
-              <Panel Name="PART_TitleTextPanel" VerticalAlignment="string(Top)"
+              <Panel Name="PART_TitleTextPanel" VerticalAlignment="Top"
                      Height="Template.TitleBarHeight"
                      IsHitTestVisible="False"
                      IsVisible="Template.HasTitleBar">
                 <TextBlock Text="Template.Title"
-                           VerticalAlignment="string(Center)"
-                           Margin="Edges(Left=Size.SpacingXxl)"
-                           FontSize="Size.FontSizeSm" />
+                           VerticalAlignment="Center"
+                           Margin="Edges(Left: @Size.SpacingXxl)"
+                           FontSize="@Size.FontSizeSm" />
               </Panel>
               <StackPanel Name="PART_OverlayPanel"
-                          VerticalAlignment="string(Top)"
-                          HorizontalAlignment="string(Right)"
+                          VerticalAlignment="Top"
+                          HorizontalAlignment="Right"
                           Height="Template.TitleBarHeight"
                           IsVisible="Template.HasTitleBar"
-                          Orientation="string(Horizontal)"
-                          Spacing="Size.SpacingSm"
-                          TextElement.FontSize="Size.FontSizeSm">
+                          Orientation="Horizontal"
+                          Spacing="@Size.SpacingSm"
+                          TextElement.FontSize="@Size.FontSizeSm">
                 <Button Name="PART_FullScreenButton"
                         Theme="Resource(DefaultDrawnCaptionButton)"
-                        WindowDecorationProperties.ElementRole="string(FullScreenButton)">
-                  <Viewbox Width="Size.IconSizeMd" Margin="Edges(Size.SpacingSm)">
+                        WindowDecorationProperties.ElementRole="FullScreenButton">
+                  <Viewbox Width="@Size.IconSizeMd" Margin="Edges(@Size.SpacingSm)">
                     <Path Name="FullScreenButtonPath"
-                          Stretch="string(UniformToFill)"
-                          Fill="Color.AccentLineDefault"
-                          Data="Icons.FullScreenEnter" />
+                          Stretch="UniformToFill"
+                          Fill="@Color.AccentLineDefault"
+                          Data="@Icons.FullScreenEnter" />
                   </Viewbox>
                 </Button>
                 <Button Name="PART_MinimizeButton"
                         Theme="Resource(DefaultDrawnCaptionButton)"
-                        WindowDecorationProperties.ElementRole="string(MinimizeButton)">
-                  <Viewbox Width="Size.IconSizeMd" Margin="Edges(Size.SpacingSm)">
-                    <Path Stretch="string(UniformToFill)"
-                          Fill="Color.AccentLineDefault"
-                          Data="Icons.Minus" />
+                        WindowDecorationProperties.ElementRole="MinimizeButton">
+                  <Viewbox Width="@Size.IconSizeMd" Margin="Edges(@Size.SpacingSm)">
+                    <Path Stretch="UniformToFill"
+                          Fill="@Color.AccentLineDefault"
+                          Data="@Icons.Minus" />
                   </Viewbox>
                 </Button>
                 <Button Name="PART_MaximizeButton"
                         Theme="Resource(DefaultDrawnCaptionButton)"
-                        WindowDecorationProperties.ElementRole="string(MaximizeButton)">
-                  <Viewbox Width="Size.IconSizeMd" Margin="Edges(Size.SpacingSm)">
+                        WindowDecorationProperties.ElementRole="MaximizeButton">
+                  <Viewbox Width="@Size.IconSizeMd" Margin="Edges(@Size.SpacingSm)">
                     <Viewbox.RenderTransform>
                       <RotateTransform Angle="-90" />
                     </Viewbox.RenderTransform>
                     <Path Name="RestoreButtonPath"
-                          Stretch="string(UniformToFill)"
-                          Fill="Color.AccentLineDefault"
-                          Data="Icons.WindowMaximize"/>
+                          Stretch="UniformToFill"
+                          Fill="@Color.AccentLineDefault"
+                          Data="@Icons.WindowMaximize"/>
                   </Viewbox>
                 </Button>
                 <Button Name="PART_CloseButton"
-                        Background="Color.AccentDestructiveBrush"
-                        BorderBrush="Color.BorderDefault"
+                        Background="@Color.AccentDestructiveBrush"
+                        BorderBrush="@Color.BorderDefault"
                         Theme="Resource(DefaultDrawnCaptionButton)"
-                        WindowDecorationProperties.ElementRole="string(CloseButton)">
-                  <Viewbox Width="Size.IconSizeMd" Margin="Edges(Size.SpacingSm)">
-                    <Path Stretch="string(UniformToFill)"
-                          Fill="Color.AccentLineDefault"
-                          Data="Icons.Close" />
+                        WindowDecorationProperties.ElementRole="CloseButton">
+                  <Viewbox Width="@Size.IconSizeMd" Margin="Edges(@Size.SpacingSm)">
+                    <Path Stretch="UniformToFill"
+                          Fill="@Color.AccentLineDefault"
+                          Data="@Icons.Close" />
                   </Viewbox>
                 </Button>
               </StackPanel>
@@ -137,35 +137,35 @@
 
           <WindowDrawnDecorationsContent.FullscreenPopover>
             <Panel Height="Template.DefaultTitleBarHeight"
-                   VerticalAlignment="string(Top)"
-                   Background="Color.BackgroundDefault"
-                   WindowDecorationProperties.ElementRole="string(TitleBar)">
+                   VerticalAlignment="Top"
+                   Background="@Color.BackgroundDefault"
+                   WindowDecorationProperties.ElementRole="TitleBar">
               <TextBlock Text="Template.Title"
-                         VerticalAlignment="string(Center)"
-                         Margin="Edges(Left=Size.SpacingXxl)"
-                         FontSize="Size.FontSizeSm" />
-              <StackPanel HorizontalAlignment="string(Right)"
-                          Orientation="string(Horizontal)"
-                          Spacing="Size.SpacingSm"
-                          TextElement.FontSize="Size.FontSizeSm">
+                         VerticalAlignment="Center"
+                         Margin="Edges(Left: @Size.SpacingXxl)"
+                         FontSize="@Size.FontSizeSm" />
+              <StackPanel HorizontalAlignment="Right"
+                          Orientation="Horizontal"
+                          Spacing="@Size.SpacingSm"
+                          TextElement.FontSize="@Size.FontSizeSm">
                 <Button Name="PART_PopoverFullScreenButton"
                         Theme="Resource(DefaultDrawnCaptionButton)"
-                        WindowDecorationProperties.ElementRole="string(FullScreenButton)">
-                  <Viewbox Width="Size.IconSizeMd" Margin="Edges(Size.SpacingSm)">
-                    <Path Stretch="string(UniformToFill)"
-                          Fill="Color.AccentLineDefault"
-                          Data="Icons.WindowRestore" />
+                        WindowDecorationProperties.ElementRole="FullScreenButton">
+                  <Viewbox Width="@Size.IconSizeMd" Margin="Edges(@Size.SpacingSm)">
+                    <Path Stretch="UniformToFill"
+                          Fill="@Color.AccentLineDefault"
+                          Data="@Icons.WindowRestore" />
                   </Viewbox>
                 </Button>
                 <Button Name="PART_PopoverCloseButton"
-                        Background="Color.AccentDestructiveBrush"
-                        BorderBrush="Color.BorderDefault"
+                        Background="@Color.AccentDestructiveBrush"
+                        BorderBrush="@Color.BorderDefault"
                         Theme="Resource(DefaultDrawnCaptionButton)"
-                        WindowDecorationProperties.ElementRole="string(CloseButton)">
-                  <Viewbox Width="Size.IconSizeMd" Margin="Edges(Size.SpacingSm)">
-                    <Path Stretch="string(UniformToFill)"
-                          Fill="Color.AccentLineDefault"
-                          Data="Icons.Close" />
+                        WindowDecorationProperties.ElementRole="CloseButton">
+                  <Viewbox Width="@Size.IconSizeMd" Margin="Edges(@Size.SpacingSm)">
+                    <Path Stretch="UniformToFill"
+                          Fill="@Color.AccentLineDefault"
+                          Data="@Icons.Close" />
                   </Viewbox>
                 </Button>
               </StackPanel>
@@ -179,20 +179,20 @@
     <Styles>
       <!-- Two weak layers: the outer half of the band reads 8%, the inner half 16% -->
       <Style Selector="^ /template/ Border#PART_WindowShadow">
-        <Properties Background="Color.OverlayWeakBrush"
-                    CornerRadius="Size.RadiusMd" />
+        <Properties Background="@Color.OverlayWeakBrush"
+                    CornerRadius="@Size.RadiusMd" />
       </Style>
       <Style Selector="^ /template/ Border#WindowShadowCore">
-        <Properties Background="Color.OverlayWeakBrush"
-                    CornerRadius="Size.RadiusSm"
+        <Properties Background="@Color.OverlayWeakBrush"
+                    CornerRadius="@Size.RadiusSm"
                     Margin="Edges(Scaled(4))" />
       </Style>
       <Style Selector="^ /template/ Border#PART_WindowBorder">
-        <Properties Background="Color.BackgroundDefault"
-                    BorderBrush="Color.BorderDefault" />
+        <Properties Background="@Color.BackgroundDefault"
+                    BorderBrush="@Color.BorderDefault" />
       </Style>
       <Style Selector="^ /template/ Panel#PART_TitleBar">
-        <Properties Background="Color.BackgroundDefault" />
+        <Properties Background="@Color.BackgroundDefault" />
       </Style>
 
       <!-- Shadow: inset the frame and show the drop shadow around it -->
@@ -219,11 +219,11 @@
 
       <!-- Maximized: restore button path changes -->
       <Style Selector="^:maximized /template/ Path#RestoreButtonPath">
-        <Properties Data="Icons.WindowRestore" />
+        <Properties Data="@Icons.WindowRestore" />
       </Style>
 
       <Style Selector="^ /template/ Button:disabled">
-        <Properties Opacity="Size.DisabledOpacity" />
+        <Properties Opacity="@Size.DisabledOpacity" />
       </Style>
 
       <!-- Hide caption buttons when the platform does not support the action -->

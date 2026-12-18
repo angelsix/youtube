@@ -3,31 +3,31 @@
 
   <theme:PreviewShownIn x:Key="MenuItemPreviewShownIn"
                         ShownIn="Type(ContextMenu)"
-                        Reason="string(A menu row is met inside a real menu; the ContextMenu preview pins every row state.)" />
+                        Reason="A menu row is met inside a real menu; the ContextMenu preview pins every row state." />
 
   <conv:PlatformKeyGestureConverter x:Key="KeyGestureConverter" />
 
   <!-- The tick drawn beside a checked item; local so the:checked:toggle style always resolves it. -->
-  <PathGeometry x:Key="CheckedTickPathData" Figures="string(M 0,5 L 4,9 L 11,1)" />
+  <PathGeometry x:Key="CheckedTickPathData" Figures="M 0,5 L 4,9 L 11,1" />
 
   <Skin Target="MenuItem">
-    <Properties Background="string(Transparent)"
-                Foreground="Color.TextDefault" />
+    <Properties Background="Transparent"
+                Foreground="@Color.TextDefault" />
     <Styles>
       <!-- An accented row takes the accent text stage, not the body stage. -->
       <Style Selector="^[(Accent.Kind)=Primary], ^[(Accent.Kind)=Success], ^[(Accent.Kind)=Warning], ^[(Accent.Kind)=Info], ^[(Accent.Kind)=Error], ^[(Accent.Kind)=Destructive], ^[(Accent.Kind)=Subtle]">
-        <Properties Foreground="Color.AccentInkDefault" />
+        <Properties Foreground="@Color.AccentInkDefault" />
       </Style>
     </Styles>
-    <Properties BorderBrush="string(Transparent)"
-                BorderThickness="Size.ThicknessSm" />
+    <Properties BorderBrush="Transparent"
+                BorderThickness="@Size.ThicknessSm" />
     <!-- Concentric with the menu container. -->
-    <Properties CornerRadius="Corners(Radius=Size.RadiusMd, Thickness=Size.ThicknessSm, Inset=Edges(All=Scaled(Size.SpacingMd, 1.25)), All=True)"
-                ClipToBounds="@ControlClipToBounds" />
+    <Properties CornerRadius="Corners(Radius: @Size.RadiusMd, Thickness: @Size.ThicknessSm, Inset=Edges(All: Scaled(@Size.SpacingMd, 1.25)), All: True)"
+                ClipToBounds="@Theme.ControlClipToBounds" />
     <!-- Even vertical edges so the label sits true centre (was Top 4 / Bottom 8) -->
-    <Properties Padding="Edges(Size.SpacingLg)" />
+    <Properties Padding="Edges(@Size.SpacingLg)" />
     <!-- A menu row is a container: it fills the list's width, and so does its highlight and hit area -->
-    <Properties VerticalAlignment="@StandardAlignmentVertical" />
+    <Properties VerticalAlignment="@Theme.StandardAlignmentVertical" />
     <!-- Focus is the row's own inset border (below). -->
     <Properties FocusAdorner="Null" />
     <Template>
@@ -42,13 +42,13 @@
           <!-- Columns: one shared leading check-or-icon column, label, shortcut and chevron. -->
           <Grid>
             <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="string(Auto)"
-                                SharedSizeGroup="string(MenuItemLeading)" />
-              <ColumnDefinition Width="string(*)" />
-              <ColumnDefinition Width="string(Auto)"
-                                SharedSizeGroup="string(MenuItemIGT)" />
-              <ColumnDefinition Width="string(Auto)"
-                                SharedSizeGroup="string(MenuItemChevron)" />
+              <ColumnDefinition Width="Auto"
+                                SharedSizeGroup="MenuItemLeading" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto"
+                                SharedSizeGroup="MenuItemIGT" />
+              <ColumnDefinition Width="Auto"
+                                SharedSizeGroup="MenuItemChevron" />
             </Grid.ColumnDefinitions>
 
             <!-- The tick shown when the item is checked -->
@@ -70,29 +70,29 @@
                               Grid.Column="1">
               <Skin.Styles>
                 <Properties RecognizesAccessKey="True"
-                            VerticalAlignment="@StandardAlignmentVertical" />
+                            VerticalAlignment="@Theme.StandardAlignmentVertical" />
               </Skin.Styles>
             </ContentPresenter>
             <!-- The keyboard shortcut, shown on the right -->
             <TextBlock Name="PART_InputGestureText"
                        Grid.Column="2"
-                       Text="{Template InputGesture, Converter={StaticResource KeyGestureConverter}}"/>
+                       Text="Template(InputGesture, Converter: Resource(KeyGestureConverter))"/>
             <!-- Chevron marking an item with a submenu -->
             <Path Name="PART_ChevronPath"
-                  Stretch="string(Uniform)"
-                  Data="Icons.ChevronRight"
+                  Stretch="Uniform"
+                  Data="@Icons.ChevronRight"
                   Grid.Column="3" />
           </Grid>
         </Border>
         <Popup Name="PART_Popup"
                WindowManagerAddShadowHint="False"
-               Placement="string(RightEdgeAlignedTop)"
+               Placement="RightEdgeAlignedTop"
                IsLightDismissEnabled="False"
-               IsOpen="{Template IsSubMenuOpen, Mode=TwoWay}">
+               IsOpen="Template(IsSubMenuOpen, Mode: TwoWay)">
           <Border Name="PART_PopupBorder"
-                  Padding="Edges(Size.SpacingMd)"
+                  Padding="Edges(@Size.SpacingMd)"
                   MaxWidth="Scaled(456)"
-                  HorizontalAlignment="string(Stretch)">
+                  HorizontalAlignment="Stretch">
             <ScrollViewer Theme="Resource(DefaultMenuScrollViewer)">
               <ItemsPresenter Name="PART_PopupItemsPresenter"
                               ItemsPanel="Template.ItemsPanel"
@@ -105,37 +105,37 @@
       <Skin.Styles>
         <!-- Themed defaults for inner template elements -->
         <Style Element="PART_ToggleIconPresenter">
-          <Properties Width="Size.IconSizeMd"
-                      Height="Size.IconSizeMd"
-                      Margin="Edges(Right=Size.SpacingLg)" />
+          <Properties Width="@Size.IconSizeMd"
+                      Height="@Size.IconSizeMd"
+                      Margin="Edges(Right: @Size.SpacingLg)" />
         </Style>
         <Style Element="PART_IconPresenter">
-          <Properties Width="Size.IconSizeMd"
-                      Height="Size.IconSizeMd"
-                      Margin="Edges(Right=Size.SpacingLg)" />
+          <Properties Width="@Size.IconSizeMd"
+                      Height="@Size.IconSizeMd"
+                      Margin="Edges(Right: @Size.SpacingLg)" />
         </Style>
         <Style Element="PART_InputGestureText">
-          <Properties Margin="Edges(Left=Size.SpacingXxl)"
-                      Foreground="Color.DimTextDefault"
-                      HorizontalAlignment="@StandardAlignmentHorizontal"
-                      VerticalAlignment="@StandardAlignmentVertical" />
+          <Properties Margin="Edges(Left: @Size.SpacingXxl)"
+                      Foreground="@Color.DimTextDefault"
+                      HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+                      VerticalAlignment="@Theme.StandardAlignmentVertical" />
         </Style>
         <!-- No extra left margin: the item's own right padding spaces the chevron from the label -->
         <Style Element="PART_ChevronPath">
-          <Properties Width="Size.IconSizeMd"
-                      Height="Size.IconSizeMd"
-                      Fill="{color:AccentBrush Light1}"
-                      VerticalAlignment="@StandardAlignmentVertical" />
+          <Properties Width="@Size.IconSizeMd"
+                      Height="@Size.IconSizeMd"
+                      Fill="@Color.AccentBrush(Light1)"
+                      VerticalAlignment="@Theme.StandardAlignmentVertical" />
         </Style>
         <Style Element="PART_Popup">
-          <Properties HorizontalOffset="Scaled(Size.SpacingMd, -1)" />
+          <Properties HorizontalOffset="Scaled(@Size.SpacingMd, -1)" />
         </Style>
         <Style Element="PART_PopupBorder">
-          <Properties Background="Color.BackgroundDefault"
-                      BorderBrush="Color.BorderDefault"
-                      BorderThickness="Size.ThicknessSm"
-                      MinHeight="Size.ControlHeightSm"
-                      CornerRadius="Size.RadiusMd" />
+          <Properties Background="@Color.BackgroundDefault"
+                      BorderBrush="@Color.BorderDefault"
+                      BorderThickness="@Size.ThicknessSm"
+                      MinHeight="@Size.ControlHeightSm"
+                      CornerRadius="@Size.RadiusMd" />
         </Style>
         <Style Selector="^:icon /template/ ContentControl#PART_IconPresenter">
           <Properties IsVisible="True" />
@@ -143,59 +143,59 @@
 
         <!-- Selected: driven by the real:selected pseudo-class (IsSelected=True); no Preview.State needed -->
         <Style State="Selected" Element="PART_LayoutRoot">
-          <Properties Background="Color.SelectedBackgroundDefault"
-                      BorderBrush="string(Transparent)" />
+          <Properties Background="@Color.SelectedBackgroundDefault"
+                      BorderBrush="Transparent" />
         </Style>
         <Style Selector="^:selected:pointerover /template/ Border#PART_LayoutRoot,
                          ^:selected[(Preview.State)=Hover] /template/ Border#PART_LayoutRoot">
-          <Properties Background="Color.SelectedBackgroundHover" />
+          <Properties Background="@Color.SelectedBackgroundHover" />
         </Style>
         <Style Selector="^:selected:pressed /template/ Border#PART_LayoutRoot,
                          ^:selected[(Preview.State)=Pressed] /template/ Border#PART_LayoutRoot">
-          <Properties Background="Color.SelectedBackgroundPressed" />
+          <Properties Background="@Color.SelectedBackgroundPressed" />
         </Style>
         <Style State="Selected" Element="PART_ChevronPath">
-          <Properties Fill="Color.AccentLineDefault" />
+          <Properties Fill="@Color.AccentLineDefault" />
         </Style>
         <Style State="Selected" Element="PART_InputGestureText">
-          <Properties Foreground="Color.TextDefault" />
+          <Properties Foreground="@Color.TextDefault" />
         </Style>
 
         <!-- Hover: an opaque ramp stage, not an overlay — translucency would erase the fill -->
         <Style Selector="^:pointerover /template/ Border#PART_LayoutRoot,
                          ^[(Preview.State)=Hover] /template/ Border#PART_LayoutRoot">
-          <Properties Background="Color.HoverBackgroundDefault"
-                      BorderBrush="string(Transparent)" />
+          <Properties Background="@Color.HoverBackgroundDefault"
+                      BorderBrush="Transparent" />
         </Style>
         <Style Selector="^:pointerover /template/ Path#PART_ChevronPath,
                          ^[(Preview.State)=Hover] /template/ Path#PART_ChevronPath">
-          <Properties Fill="Color.AccentLineDefault" />
+          <Properties Fill="@Color.AccentLineDefault" />
         </Style>
 
         <Style Selector="^:pressed /template/ Border#PART_LayoutRoot,
                          ^[(Preview.State)=Pressed] /template/ Border#PART_LayoutRoot">
-          <Properties Background="Color.PressedBackgroundDefault"
-                      BorderBrush="string(Transparent)" />
+          <Properties Background="@Color.PressedBackgroundDefault"
+                      BorderBrush="Transparent" />
         </Style>
         <Style Selector="^:pressed /template/ Path#PART_ChevronPath,
                          ^[(Preview.State)=Pressed] /template/ Path#PART_ChevronPath">
-          <Properties Fill="Color.AccentLineDefault" />
+          <Properties Fill="@Color.AccentLineDefault" />
         </Style>
 
         <!-- Disabled: the whole row fades, selected or not, so a chosen-but-unavailable item still reads as chosen -->
         <Style State="Disabled">
-          <Properties Opacity="Size.DisabledOpacity" />
+          <Properties Opacity="@Size.DisabledOpacity" />
         </Style>
 
         <!-- Focus: the row's own inset border. -->
         <Style Selector="^:focus-visible /template/ Border#PART_LayoutRoot,
                          ^[(Preview.State)=Focused] /template/ Border#PART_LayoutRoot">
-          <Properties BorderBrush="Color.AccentFocusBorder"
-                      BorderThickness="Size.ThicknessSm" />
+          <Properties BorderBrush="@Color.AccentFocusBorder"
+                      BorderThickness="@Size.ThicknessSm" />
         </Style>
 
         <Style State="Open" Element="PART_ChevronPath">
-          <Properties Fill="Color.AccentLineDefault" />
+          <Properties Fill="@Color.AccentLineDefault" />
         </Style>
 
         <Style Selector="^:empty /template/ Path#PART_ChevronPath">
@@ -220,9 +220,9 @@
             <Template>
               <!-- Stroked, not filled: the tick is an open polyline -->
               <Path Stroke="Parent.Foreground"
-                    StrokeThickness="Size.ThicknessSmDouble"
-                    Stretch="string(Uniform)"
-                    Width="Size.IconSizeMd" Height="Size.IconSizeMd"
+                    StrokeThickness="@Size.ThicknessSmDouble"
+                    Stretch="Uniform"
+                    Width="@Size.IconSizeMd" Height="@Size.IconSizeMd"
                     Data="Resource(CheckedTickPathData)" />
             </Template>
           </Property>
@@ -232,7 +232,7 @@
           <Property Name="Content">
             <Template>
               <Ellipse Fill="Parent.Foreground"
-                       Margin="Edges(Size.SpacingMd)" Width="Size.IconSizeMd" Height="Size.IconSizeMd" />
+                       Margin="Edges(@Size.SpacingMd)" Width="@Size.IconSizeMd" Height="@Size.IconSizeMd" />
             </Template>
           </Property>
         </Style>
@@ -240,23 +240,23 @@
     </Template>
   </Skin>
   <Skin Target="MenuItem" Key="HorizontalMenuItem" BasedOn="Resource(DefaultTopLevelMenuItem)">
-    <Properties Padding="Edges(Left=Size.SpacingXl, Top=Size.SpacingMd, Right=Size.SpacingXl, Bottom=Size.SpacingLg)"
-                Margin="Edges(Horizontal=Size.SpacingSm)"
-                HorizontalAlignment="@StandardAlignmentHorizontal"
-                VerticalAlignment="@StandardAlignmentVertical" />
+    <Properties Padding="Edges(Left: @Size.SpacingXl, Top: @Size.SpacingMd, Right: @Size.SpacingXl, Bottom: @Size.SpacingLg)"
+                Margin="Edges(Horizontal: @Size.SpacingSm)"
+                HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+                VerticalAlignment="@Theme.StandardAlignmentVertical" />
   </Skin>
 
   <Skin Target="ContentControl" Key="DefaultMenuItemIconTheme">
-    <Properties Width="Size.IconSizeMd"
-                Height="Size.IconSizeMd" />
+    <Properties Width="@Size.IconSizeMd"
+                Height="@Size.IconSizeMd" />
     <!-- Centres the glyph in its shared leading cell. -->
-    <Properties HorizontalAlignment="@ButtonAlignmentHorizontal"
-                VerticalAlignment="@StandardAlignmentVertical"
-                ClipToBounds="@ControlClipToBounds" />
+    <Properties HorizontalAlignment="@Theme.ButtonAlignmentHorizontal"
+                VerticalAlignment="@Theme.StandardAlignmentVertical"
+                ClipToBounds="@Theme.ControlClipToBounds" />
     <Template>
       <!-- Scales the icon to fit its column -->
       <Viewbox
-        StretchDirection="string(DownOnly)"
+        StretchDirection="DownOnly"
         HorizontalAlignment="Template.HorizontalAlignment"
         VerticalAlignment="Template.VerticalAlignment">
         <ContentPresenter Name="PART_ContentPresenter" Content="Template.Content" />

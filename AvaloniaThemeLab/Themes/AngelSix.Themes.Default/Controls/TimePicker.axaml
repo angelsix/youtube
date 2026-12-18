@@ -1,20 +1,20 @@
 <ResourceDictionary BindingFirst="true">
   <!-- Design preview: one box per nameable state, ordered so the column reads (default, empty, hover, focused, Warning, disabled, error). -->
   <DataTemplate x:Key="TimePickerPreview">
-    <StackPanel Spacing="Size.SpacingXl">
+    <StackPanel Spacing="@Size.SpacingXl">
       <!-- A chosen time: the resting face -->
-      <TimePicker Width="Scaled(240)" SelectedTime="string(14:30)" />
+      <TimePicker Width="Scaled(240)" SelectedTime="14:30" />
       <!-- Nothing chosen: the prompt dims to the placeholder strength -->
       <TimePicker Width="Scaled(240)" />
-      <TimePicker Width="Scaled(240)" SelectedTime="string(14:30)" Preview.State="Hover" />
+      <TimePicker Width="Scaled(240)" SelectedTime="14:30" Preview.State="Hover" />
       <!-- Keyboard focus rings the frame -->
-      <TimePicker Width="Scaled(240)" SelectedTime="string(14:30)" Preview.State="Focused" />
+      <TimePicker Width="Scaled(240)" SelectedTime="14:30" Preview.State="Focused" />
       <!-- The Warning hue tints the face and keeps its own hue on focus -->
-      <TimePicker Width="Scaled(240)" SelectedTime="string(14:30)" Accent.Kind="string(Warning)" />
+      <TimePicker Width="Scaled(240)" SelectedTime="14:30" Accent.Kind="Warning" />
       <!-- Unusable: faded to the disabled strength -->
-      <TimePicker Width="Scaled(240)" SelectedTime="string(14:30)" IsEnabled="False" />
+      <TimePicker Width="Scaled(240)" SelectedTime="14:30" IsEnabled="False" />
       <!-- Failed validation lights the error border and keeps the box's height -->
-      <TimePicker Width="Scaled(240)" SelectedTime="string(14:30)">
+      <TimePicker Width="Scaled(240)" SelectedTime="14:30">
         <DataValidationErrors.Error>
           <sys:Exception>
             <x:Arguments>
@@ -33,7 +33,7 @@
         <DefaultTheme />
       </Border.Styles>
 
-      <controls:LightDarkPreview Title="string(TimePicker)" Orientation="string(Horizontal)" ContentTemplate="Resource(TimePickerPreview)" />
+      <controls:LightDarkPreview Title="TimePicker" Orientation="Horizontal" ContentTemplate="Resource(TimePickerPreview)" />
 
     </Border>
   </Design.PreviewWith>
@@ -42,18 +42,18 @@
 
   <theme:PreviewShownIn x:Key="TimePickerPresenterPreviewShownIn"
                         ShownIn="Type(TimePicker)"
-                        Reason="string(The pop-up presenter is met inside the picker that opens it.)" />
+                        Reason="The pop-up presenter is met inside the picker that opens it." />
 
   <Skin Target="Button" Key="DefaultTimePickerFlyoutButton">
-    <Properties RenderTransform="string(none)" />
+    <Properties RenderTransform="none" />
     <Property Name="Transitions">
       <Transitions>
-        <TransformOperationsTransition Property="RenderTransform" Duration="@AnimationFastMs" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="@Theme.AnimationFastMs" />
       </Transitions>
     </Property>
-    <Properties HorizontalContentAlignment="string(Stretch)"
-                VerticalContentAlignment="@StandardAlignmentVertical"
-                ClipToBounds="@ControlClipToBounds" />
+    <Properties HorizontalContentAlignment="Stretch"
+                VerticalContentAlignment="@Theme.StandardAlignmentVertical"
+                ClipToBounds="@Theme.ControlClipToBounds" />
     <Template>
       <!-- The button's label; carries the face inset from the control's padding -->
       <ContentPresenter Name="PART_ContentPresenter"
@@ -68,32 +68,32 @@
                         CornerRadius="Template.CornerRadius" />
 
       <States>
-        <Pressed Preview="false" RenderTransform="Scale(Size.PressedScale)" />
+        <Pressed Preview="false" RenderTransform="Scale(@Size.PressedScale)" />
 
-        <Pressed Preview="false" Element="PART_ContentPresenter" Background="Color.PressedBackgroundDefault" />
+        <Pressed Preview="false" Element="PART_ContentPresenter" Background="@Color.PressedBackgroundDefault" />
 
         <!-- An opaque stage, never an overlay: the frame has its own fill, so a translucent state background shows whatever sits behind through it -->
         <Disabled Element="PART_ContentPresenter"
-                  BorderBrush="Color.BorderDefault"
-                  Background="Color.SurfaceBorderless"
-                  Foreground="Color.DimTextDefault" />
+                  BorderBrush="@Color.BorderDefault"
+                  Background="@Color.SurfaceBorderless"
+                  Foreground="@Color.DimTextDefault" />
       </States>
     </Template>
   </Skin>
 
   <Skin Target="TimePicker">
 
-    <Properties Background="Color.BackgroundDefault"
-                Foreground="Color.TextDefault"
-                BorderBrush="Color.BorderDefault"
-                BorderThickness="Size.ThicknessSm"
-                CornerRadius="Size.RadiusSm"
-                Padding="Edges(Size.SpacingLg)"
-                MinHeight="Size.ControlHeightSm"
-                MinWidth="Size.ControlMinWidth"
-                HorizontalAlignment="@StandardAlignmentHorizontal"
-                VerticalAlignment="@StandardAlignmentVertical"
-                ClipToBounds="@ControlClipToBounds" />
+    <Properties Background="@Color.BackgroundDefault"
+                Foreground="@Color.TextDefault"
+                BorderBrush="@Color.BorderDefault"
+                BorderThickness="@Size.ThicknessSm"
+                CornerRadius="@Size.RadiusSm"
+                Padding="Edges(@Size.SpacingLg)"
+                MinHeight="@Size.ControlHeightSm"
+                MinWidth="@Size.ControlMinWidth"
+                HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+                VerticalAlignment="@Theme.StandardAlignmentVertical"
+                ClipToBounds="@Theme.ControlClipToBounds" />
 
     <Template>
       <!-- Validation error message for the whole control -->
@@ -111,64 +111,64 @@
                   IsEnabled="Template.IsEnabled"
                   MinWidth="Template.MinWidth"
                   MaxWidth="Template.MaxWidth"
-                  HorizontalAlignment="string(Stretch)"
-                  VerticalAlignment="string(Stretch)"
+                  HorizontalAlignment="Stretch"
+                  VerticalAlignment="Stretch"
                   TemplatedControl.IsTemplateFocusTarget="True">
             <!-- Splits the button into hour, minute, second and period; column weights set in code -->
             <Grid Name="PART_FlyoutButtonContentGrid">
               <Border Name="PART_FirstPickerHost"
                       Grid.Column="0"
-                      HorizontalAlignment="string(Stretch)"
-                      VerticalAlignment="string(Stretch)">
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Stretch">
                 <TextBlock Name="PART_HourTextBlock"
-                           Text="string(hour)"
-                           HorizontalAlignment="string(Center)"
-                           VerticalAlignment="@StandardAlignmentVertical" />
+                           Text="hour"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="@Theme.StandardAlignmentVertical" />
               </Border>
 
               <Rectangle Name="PART_FirstColumnDivider"
                          Grid.Column="1"
-                         HorizontalAlignment="string(Center)"
-                         VerticalAlignment="string(Stretch)" />
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Stretch" />
 
               <Border Name="PART_SecondPickerHost"
                       Grid.Column="2"
-                      HorizontalAlignment="string(Stretch)"
-                      VerticalAlignment="string(Stretch)">
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Stretch">
                 <TextBlock Name="PART_MinuteTextBlock"
-                           Text="string(minute)"
-                           HorizontalAlignment="string(Center)"
-                           VerticalAlignment="@StandardAlignmentVertical" />
+                           Text="minute"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="@Theme.StandardAlignmentVertical" />
               </Border>
 
               <Rectangle Name="PART_SecondColumnDivider"
                          Grid.Column="3"
-                         HorizontalAlignment="string(Center)"
-                         VerticalAlignment="string(Stretch)" />
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Stretch" />
 
               <Border Name="PART_ThirdPickerHost"
                       Grid.Column="4"
-                      HorizontalAlignment="string(Stretch)"
-                      VerticalAlignment="string(Stretch)">
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Stretch">
                 <TextBlock Name="PART_SecondTextBlock"
-                           Text="string(second)"
-                           HorizontalAlignment="string(Center)"
-                           VerticalAlignment="@StandardAlignmentVertical" />
+                           Text="second"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="@Theme.StandardAlignmentVertical" />
               </Border>
 
               <!-- Divider before the AM or PM column -->
               <Rectangle Name="PART_ThirdColumnDivider"
                          Grid.Column="5"
-                         HorizontalAlignment="string(Center)"
-                         VerticalAlignment="string(Stretch)" />
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Stretch" />
 
               <Border Name="PART_FourthPickerHost"
                       Grid.Column="6"
-                      HorizontalAlignment="string(Stretch)"
-                      VerticalAlignment="string(Stretch)">
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Stretch">
                 <TextBlock Name="PART_PeriodTextBlock"
-                           HorizontalAlignment="string(Center)"
-                           VerticalAlignment="@StandardAlignmentVertical" />
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="@Theme.StandardAlignmentVertical" />
               </Border>
             </Grid>
           </Button>
@@ -176,10 +176,10 @@
           <!-- The picker shown when choosing a time. -->
           <Popup Name="PART_Popup" WindowManagerAddShadowHint="False"
                  ShouldUseOverlayLayer="True"
-                 IsLightDismissEnabled="True" PlacementTarget="{TemplateBinding}"
-                 Placement="string(Bottom)">
+                 IsLightDismissEnabled="True" PlacementTarget="Template"
+                 Placement="Bottom">
             <!-- Forwards the box's hue into the detached pop-up so the picker resolves its own accent -->
-            <Border Accent.Kind="{Binding (Accent.Kind), RelativeSource={RelativeSource TemplatedParent}}">
+            <Border Accent.Kind="Bind(Template.(Accent.Kind))">
               <!-- The spinning hour, minute, second and period columns. -->
               <TimePickerPresenter Name="PART_PickerPresenter"
                                     controls:WheelSnap.Apply="True" />
@@ -193,56 +193,56 @@
         <Style Selector="^ /template/ Rectangle#PART_FirstColumnDivider,
                          ^ /template/ Rectangle#PART_SecondColumnDivider,
                          ^ /template/ Rectangle#PART_ThirdColumnDivider">
-          <Properties Fill="Color.AccentDividerDefault"
-                      Width="Size.ThicknessSmDouble"
-                      Margin="Edges(Left=Size.SpacingLg, Right=Size.SpacingLg)" />
+          <Properties Fill="@Color.AccentDividerDefault"
+                      Width="@Size.ThicknessSmDouble"
+                      Margin="Edges(Left: @Size.SpacingLg, Right: @Size.SpacingLg)" />
         </Style>
 
         <Style Selector="^:pointerover /template/ Button#PART_FlyoutButton,
                          ^[(Preview.State)=Hover] /template/ Button#PART_FlyoutButton">
-          <Properties Background="Color.HoverBackgroundDefault"
-                      Foreground="Color.HoverTextDefault" />
+          <Properties Background="@Color.HoverBackgroundDefault"
+                      Foreground="@Color.HoverTextDefault" />
         </Style>
 
         <Style Selector="^:pressed /template/ Button#PART_FlyoutButton,
                          ^[(Preview.State)=Pressed] /template/ Button#PART_FlyoutButton">
-          <Properties Background="Color.PressedBackgroundDefault" />
+          <Properties Background="@Color.PressedBackgroundDefault" />
         </Style>
 
         <!-- Disabled state: the whole box fades to the disabled strength -->
         <Style State="Disabled">
-          <Properties Opacity="Size.DisabledOpacity" />
+          <Properties Opacity="@Size.DisabledOpacity" />
         </Style>
 
         <Style Selector="^:hasnotime /template/ Button#PART_FlyoutButton TextBlock">
-          <Properties Foreground="Color.DimTextDefault" />
+          <Properties Foreground="@Color.DimTextDefault" />
         </Style>
 
         <!-- Focus state -->
         <Style Selector="^:focus-visible /template/ Button#PART_FlyoutButton,
                          ^[(Preview.State)=Focused] /template/ Button#PART_FlyoutButton">
-          <Properties BorderBrush="Color.AccentFocusBorder"
-                      BorderThickness="Size.ThicknessSm" />
+          <Properties BorderBrush="@Color.AccentFocusBorder"
+                      BorderThickness="@Size.ThicknessSm" />
         </Style>
 
         <Style State="Error" Element="PART_FlyoutButton">
-          <Properties BorderBrush="Color.AccentErrorBrush" />
+          <Properties BorderBrush="@Color.AccentErrorBrush" />
         </Style>
       </Skin.Styles>
     </Template>
   </Skin>
 
   <Skin Target="TimePickerPresenter">
-    <Properties Background="Color.BackgroundDefault"
-                Foreground="Color.TextDefault"
-                BorderBrush="Color.BorderDefault"
-                BorderThickness="Size.ThicknessSm"
-                CornerRadius="Size.RadiusMd" />
+    <Properties Background="@Color.BackgroundDefault"
+                Foreground="@Color.TextDefault"
+                BorderBrush="@Color.BorderDefault"
+                BorderThickness="@Size.ThicknessSm"
+                CornerRadius="@Size.RadiusMd" />
     <!-- Adapts to the column count and host window; capped at the full four-column width and five spin rows plus actions -->
-    <Properties MinWidth="Scaled(Size.ControlHeightMd, 4.5)"
-                MaxWidth="Scaled(Size.ControlHeightMd, 9)"
-                MaxHeight="Scaled(Size.ControlHeightMd, 8)"
-                ClipToBounds="@ControlClipToBounds" />
+    <Properties MinWidth="Scaled(@Size.ControlHeightMd, 4.5)"
+                MaxWidth="Scaled(@Size.ControlHeightMd, 9)"
+                MaxHeight="Scaled(@Size.ControlHeightMd, 8)"
+                ClipToBounds="@Theme.ControlClipToBounds" />
 
     <Template>
       <Border Name="Background" Background="Template.Background"
@@ -250,7 +250,7 @@
               BorderThickness="Template.BorderThickness"
               CornerRadius="Template.CornerRadius">
         <!-- Splits the picker from its divider and its dismiss-and-accept row -->
-        <Grid Name="ContentRoot" RowDefinitions="string(*,Auto,Auto)">
+        <Grid Name="ContentRoot" RowDefinitions="*,Auto,Auto">
           <!-- Holds the hour, minute, second and period columns -->
           <Grid Name="PART_PickerContainer">
             <Grid.Styles>
@@ -261,73 +261,73 @@
             <!-- Column definitions set in code, ignore here -->
             <!-- Column dividers sit behind the selection band so the band reads as one unbroken stripe -->
             <Rectangle Name="PART_FirstSpacer"
-                       HorizontalAlignment="string(Center)"
+                       HorizontalAlignment="Center"
                        Grid.Column="1" />
             <!-- Divider between the second and third columns -->
             <Rectangle Name="PART_SecondSpacer"
-                       HorizontalAlignment="string(Center)"
+                       HorizontalAlignment="Center"
                        Grid.Column="3" />
             <Rectangle Name="PART_ThirdSpacer"
-                       HorizontalAlignment="string(Center)"
+                       HorizontalAlignment="Center"
                        Grid.Column="5" />
             <!-- The centre highlight: a very light rounded face with a hairline border, like a resting Button. -->
             <Border Name="HighlightRect" IsHitTestVisible="False"
-                    Grid.Column="0" Grid.ColumnSpan="7" VerticalAlignment="string(Center)" />
+                    Grid.Column="0" Grid.ColumnSpan="7" VerticalAlignment="Center" />
             <Panel Name="PART_HourHost" Grid.Column="0">
-              <ScrollViewer HorizontalScrollBarVisibility="string(Disabled)"
-                            VerticalScrollBarVisibility="string(Hidden)">
+              <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                            VerticalScrollBarVisibility="Hidden">
                 <DateTimePickerPanel Name="PART_HourSelector"
-                                     PanelType="string(Hour)"
+                                     PanelType="Hour"
                                      ShouldLoop="True" />
               </ScrollViewer>
               <!-- Scrolls the hours up; pinned to the top edge so it never meets the centred value -->
               <RepeatButton Name="PART_HourUpButton" Theme="Resource(DefaultDateTimePickerUpButton)"
-                            VerticalAlignment="string(Top)" />
+                            VerticalAlignment="Top" />
               <!-- Scrolls the hours down; pinned to the bottom edge so it never meets the centred value -->
               <RepeatButton Name="PART_HourDownButton" Theme="Resource(DefaultDateTimePickerDownButton)"
-                            VerticalAlignment="string(Bottom)" />
+                            VerticalAlignment="Bottom" />
             </Panel>
             <Panel Name="PART_MinuteHost" Grid.Column="2">
-              <ScrollViewer HorizontalScrollBarVisibility="string(Disabled)"
-                            VerticalScrollBarVisibility="string(Hidden)">
+              <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                            VerticalScrollBarVisibility="Hidden">
                 <DateTimePickerPanel Name="PART_MinuteSelector"
-                                     PanelType="string(Minute)"
+                                     PanelType="Minute"
                                      ShouldLoop="True" />
               </ScrollViewer>
               <!-- Scrolls the minutes up; pinned to the top edge so it never meets the centred value -->
               <RepeatButton Name="PART_MinuteUpButton" Theme="Resource(DefaultDateTimePickerUpButton)"
-                            VerticalAlignment="string(Top)" />
+                            VerticalAlignment="Top" />
               <!-- Scrolls the minutes down; pinned to the bottom edge so it never meets the centred value -->
               <RepeatButton Name="PART_MinuteDownButton" Theme="Resource(DefaultDateTimePickerDownButton)"
-                            VerticalAlignment="string(Bottom)" />
+                            VerticalAlignment="Bottom" />
             </Panel>
             <Panel Name="PART_SecondHost" Grid.Column="4">
-              <ScrollViewer HorizontalScrollBarVisibility="string(Disabled)"
-                            VerticalScrollBarVisibility="string(Hidden)">
+              <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                            VerticalScrollBarVisibility="Hidden">
                 <DateTimePickerPanel Name="PART_SecondSelector"
-                                     PanelType="string(Second)"
+                                     PanelType="Second"
                                      ShouldLoop="True" />
               </ScrollViewer>
               <!-- Scrolls the seconds up; pinned to the top edge so it never meets the centred value -->
               <RepeatButton Name="PART_SecondUpButton" Theme="Resource(DefaultDateTimePickerUpButton)"
-                            VerticalAlignment="string(Top)" />
+                            VerticalAlignment="Top" />
               <!-- Scrolls the seconds down; pinned to the bottom edge so it never meets the centred value -->
               <RepeatButton Name="PART_SecondDownButton" Theme="Resource(DefaultDateTimePickerDownButton)"
-                            VerticalAlignment="string(Bottom)" />
+                            VerticalAlignment="Bottom" />
             </Panel>
             <Panel Name="PART_PeriodHost" Grid.Column="6">
-              <ScrollViewer HorizontalScrollBarVisibility="string(Disabled)"
-                            VerticalScrollBarVisibility="string(Hidden)">
+              <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                            VerticalScrollBarVisibility="Hidden">
                 <DateTimePickerPanel Name="PART_PeriodSelector"
-                                     PanelType="string(TimePeriod)"
+                                     PanelType="TimePeriod"
                                      ShouldLoop="False" />
               </ScrollViewer>
               <!-- Scrolls the period up; pinned to the top edge so it never meets the centred value -->
               <RepeatButton Name="PART_PeriodUpButton" Theme="Resource(DefaultDateTimePickerUpButton)"
-                            VerticalAlignment="string(Top)" />
+                            VerticalAlignment="Top" />
               <!-- Scrolls the period down; pinned to the bottom edge so it never meets the centred value -->
               <RepeatButton Name="PART_PeriodDownButton" Theme="Resource(DefaultDateTimePickerDownButton)"
-                            VerticalAlignment="string(Bottom)" />
+                            VerticalAlignment="Bottom" />
             </Panel>
           </Grid>
 
@@ -336,38 +336,38 @@
                      Grid.Row="1" />
           <Grid Name="AcceptDismissGrid"
                 Grid.Row="2"
-                ColumnDefinitions="string(*,Auto,*)"
-                Margin="Edges(Left=Size.SpacingLg, Right=Size.SpacingLg, Top=Size.SpacingXl, Bottom=Size.SpacingLg)">
+                ColumnDefinitions="*,Auto,*"
+                Margin="Edges(Left: @Size.SpacingLg, Right: @Size.SpacingLg, Top: @Size.SpacingXl, Bottom: @Size.SpacingLg)">
             <!-- Closes the picker without choosing; a stock theme Button with the Warning accent, filling the left half -->
             <Button Name="PART_DismissButton"
-                    Accent.Kind="string(Warning)"
-                    HorizontalAlignment="string(Stretch)"
-                    VerticalAlignment="string(Stretch)">
+                    Accent.Kind="Warning"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch">
               <!-- The cross mark, a theme icon taking the button's text color -->
               <PathIcon Name="PART_DismissGlyph"
-                        Data="Icons.Close"
-                        Width="Size.IconSizeMd"
-                        Height="Size.IconSizeMd" />
+                        Data="@Icons.Close"
+                        Width="@Size.IconSizeMd"
+                        Height="@Size.IconSizeMd" />
             </Button>
             <!-- Air between the two faces: two standard spacing tokens wide -->
-            <Rectangle Grid.Column="1" Width="Size.SpacingLg" />
+            <Rectangle Grid.Column="1" Width="@Size.SpacingLg" />
             <!-- Confirms the chosen time; a stock theme Button with the Success accent, filling the right half -->
             <Button Name="PART_AcceptButton"
-                    Accent.Kind="string(Success)"
+                    Accent.Kind="Success"
                     Grid.Column="2"
-                    HorizontalAlignment="string(Stretch)"
-                    VerticalAlignment="string(Stretch)">
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch">
               <!-- The tick mark, a theme icon taking the button's text color -->
               <PathIcon Name="PART_AcceptGlyph"
-                        Data="Icons.Checkmark"
-                        Width="Size.IconSizeMd"
-                        Height="Size.IconSizeMd" />
+                        Data="@Icons.Checkmark"
+                        Width="@Size.IconSizeMd"
+                        Height="@Size.IconSizeMd" />
             </Button>
           </Grid>
         </Grid>
         <Skin.Styles>
           <!-- Card inset: the frame pads its content, the columns breathe inside it -->
-          <Properties Padding="Edges(Size.SpacingMd)" />
+          <Properties Padding="Edges(@Size.SpacingMd)" />
         </Skin.Styles>
       </Border>
 
@@ -377,7 +377,7 @@
                          ^ /template/ DateTimePickerPanel#PART_MinuteSelector,
                          ^ /template/ DateTimePickerPanel#PART_SecondSelector,
                          ^ /template/ DateTimePickerPanel#PART_PeriodSelector">
-          <Properties ItemHeight="Size.ControlHeightMd" />
+          <Properties ItemHeight="@Size.ControlHeightMd" />
         </Style>
 
         <!-- Each visible spin column claims a comfortable tap width while adapting to the column count -->
@@ -385,38 +385,38 @@
                          ^ /template/ Panel#PART_MinuteHost,
                          ^ /template/ Panel#PART_SecondHost,
                          ^ /template/ Panel#PART_PeriodHost">
-          <Properties MinWidth="Size.ControlMinWidth" />
+          <Properties MinWidth="@Size.ControlMinWidth" />
         </Style>
 
         <!-- Column scrollers: up to five rows tall, shrinking cleanly inside compact windows so the accept row stays visible. -->
         <Style Selector="^ /template/ Panel > ScrollViewer">
-          <Properties MaxHeight="Scaled(Size.ControlHeightMd, 5)"
-                      Background="string(Transparent)"
-                      Padding="Size.Edges" />
+          <Properties MaxHeight="Scaled(@Size.ControlHeightMd, 5)"
+                      Background="Transparent"
+                      Padding="@Size.Edges" />
         </Style>
 
         <!-- Centre highlight: a very light rounded face with a hairline border, like a resting Button. -->
         <Style Element="HighlightRect">
-          <Properties Background="Color.SurfaceBorderless"
-                      BorderBrush="Color.BorderDefault"
-                      BorderThickness="Size.ThicknessSm"
-                      CornerRadius="Size.RadiusSm"
-                      Height="Size.ControlHeightMd" />
+          <Properties Background="@Color.SurfaceBorderless"
+                      BorderBrush="@Color.BorderDefault"
+                      BorderThickness="@Size.ThicknessSm"
+                      CornerRadius="@Size.RadiusSm"
+                      Height="@Size.ControlHeightMd" />
         </Style>
 
         <!-- Column dividers: a hairline that blends into the selection band, so the band reads as one unbroken stripe -->
         <Style Selector="^ /template/ Rectangle#PART_FirstSpacer,
                          ^ /template/ Rectangle#PART_SecondSpacer,
                          ^ /template/ Rectangle#PART_ThirdSpacer">
-          <Properties Fill="Color.AccentDividerDefault"
-                      Width="Size.ThicknessSmDouble"
-                      Margin="Edges(Left=Size.SpacingLg, Right=Size.SpacingLg)" />
+          <Properties Fill="@Color.AccentDividerDefault"
+                      Width="@Size.ThicknessSmDouble"
+                      Margin="Edges(Left: @Size.SpacingLg, Right: @Size.SpacingLg)" />
         </Style>
 
         <!-- Hairline above the accept and dismiss row -->
         <Style Element="PART_TopDivider">
-          <Properties Height="Size.ThicknessSmDouble"
-                      Fill="Color.AccentDividerDefault" />
+          <Properties Height="@Size.ThicknessSmDouble"
+                      Fill="@Color.AccentDividerDefault" />
         </Style>
 
         <!-- Stepper reveal: hovering a column fades its up and down chevrons in (and makes them usable). -->

@@ -9,13 +9,11 @@ namespace AngelSix.Themes.Pencil;
 [Theme(FallbackHue = "Neutral")]
 public sealed partial class PencilTheme : DefaultTheme
 {
-    #region Properties
+    #region Theme Overrides
 
     public override PencilIcons Icons { get; } = new();
     public override bool AutoHideScrollBars => true;
-    public Color ScrollInk => EffectiveIsDark ? Color.Parse("#A2CFB889") : Color.Parse("#978F784C");
-
-    public override FontFamily HeadingFontFamily { get; } = new("avares://AngelSix.Themes.Pencil/Fonts#Fraunces");
+    public override FontFamily HeadingFontFamily => Fonts.Fraunces;
     public override FontStyle EmphasisStyle => FontStyle.Italic;
     public override Color SurfaceDefault => EffectiveIsDark ? SaturationRamp.Mix(AccentNeutral, Colors.Black, 0.34) : base.SurfaceDefault;
     public override Color HeadingInk => EffectiveIsDark ? SaturationRamp.Mix(AccentPrimary, AccentSurface, 0.65) : AccentPrimary;
@@ -32,13 +30,29 @@ public sealed partial class PencilTheme : DefaultTheme
     public override BoxShadows PanelShadow => PaperShadow(false);
     public override BoxShadows HoverPanelShadow => PaperShadow(true);
 
-    #endregion Properties
+    #endregion Theme Overrides
+
+    #region Pencil-Only Tokens
+
+    [ThemeFallback(nameof(PageRule))]
+    public Color ScrollInk => EffectiveIsDark ? Color.Parse("#A2CFB889") : Color.Parse("#978F784C");
+
+    [ThemeFallback(nameof(PageRule))]
+    public Color MarginRule => EffectiveIsDark ? Color.Parse("#55C85A4B") : Color.Parse("#66C85A4B");
+
+    [ThemeFallback(nameof(SectionFill))]
+    public Color PaperWash => EffectiveIsDark ? Shade(0.05) : Color.Parse("#F8F2E4");
+
+    [ThemeFallback(nameof(AccentWarning))]
+    public Color Highlighter => EffectiveIsDark ? Color.Parse("#66E8C547") : Color.Parse("#88F5DC6B");
+
+    #endregion Pencil-Only Tokens
 
     #region Constructors
 
     public PencilTheme()
     {
-        FontFamily = new FontFamily("avares://AngelSix.Themes.Pencil/Fonts#DM Sans");
+        FontFamily = Fonts.DMSans;
         AccentSurface = Color.Parse("#F5EFE3");
         AccentNeutral = Color.Parse("#242C26");
         AccentPrimary = Color.Parse("#8C3D2C");

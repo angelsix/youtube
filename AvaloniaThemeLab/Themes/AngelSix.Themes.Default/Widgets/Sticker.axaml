@@ -1,17 +1,17 @@
-<Widget xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" BindingFirst="true">
+<Widget xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Designer values leave the caller's data context and runtime properties untouched. -->
     <Design.DesignStyle>
         <Style Selector="Sticker">
-            <Properties Margin="Edges(Size.SpacingXxl)"
-                        MinWidth="Size.SurfaceWidthSm"
-                        MinHeight="Size.PreviewHeight"
-                        Caption="string(From the sketchbook)"
-                        Body="string(AngelSix)" />
+            <Properties Margin="Edges(@Size.SpacingXxl)"
+                        MinWidth="@Size.SurfaceWidthSm"
+                        MinHeight="@Size.PreviewHeight"
+                        Caption="From the sketchbook"
+                        Body="AngelSix" />
         </Style>
     </Design.DesignStyle>
     <UserControl.Content>
         <!-- A strip of tape sits over the edge of the paper print. -->
-        <Grid RenderTransformOrigin="string(50%,0%)">
+        <Grid RenderTransformOrigin="50%,0%">
             <!-- A standalone print and its enclosing card both respond to hover and focus. -->
             <Grid.RenderTransform>
                 <MultiBinding Converter="{x:Static Sticker.Lift}">
@@ -24,21 +24,21 @@
             </Grid.RenderTransform>
             <Grid.Transitions>
                 <Transitions>
-                    <TransformOperationsTransition Property="RenderTransform" Duration="@AnimationSlowMs" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="@Theme.AnimationSlowMs" />
                 </Transitions>
             </Grid.Transitions>
-            <Border Margin="Edges(Top=Size.SpacingLg)" Background="Color.CardFillBrush" BoxShadow="@PanelShadow" Padding="Edges(Size.SpacingLg)" BorderBrush="Color.PageRuleBrush" BorderThickness="Size.ThicknessSm">
-                <Grid RowDefinitions="string(*,Auto)" RowSpacing="Size.SpacingXl">
-                    <Border Background="Color.SectionFillBrush" BorderBrush="Color.PageRuleBrush" BorderThickness="Size.ThicknessSm">
-                        <ContentControl Content="{Binding $parent[Sticker].Body}" HorizontalContentAlignment="string(Stretch)" VerticalContentAlignment="string(Center)" />
+            <Border Margin="Edges(Top: @Size.SpacingLg)" Background="@Color.CardFillBrush" BoxShadow="@Theme.PanelShadow" Padding="Edges(@Size.SpacingLg)" BorderBrush="@Color.PageRuleBrush" BorderThickness="@Size.ThicknessSm">
+                <Grid RowDefinitions="*,Auto" RowSpacing="@Size.SpacingXl">
+                    <Border Background="@Color.SectionFillBrush" BorderBrush="@Color.PageRuleBrush" BorderThickness="@Size.ThicknessSm">
+                        <ContentControl Content="Parent.Body" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" />
                     </Border>
-                    <TextBlock Grid.Row="1" Text="{Binding $parent[Sticker].Caption}" FontFamily="@CaptionFontFamily" FontStyle="@EmphasisStyle"
-                               Foreground="Color.BodyInkBrush" TextAlignment="string(Center)" TextWrapping="string(Wrap)" />
+                    <TextBlock Grid.Row="1" Text="Parent.Caption" FontFamily="@Theme.CaptionFontFamily" FontStyle="@Theme.EmphasisStyle"
+                               Foreground="@Color.BodyInkBrush" TextAlignment="Center" TextWrapping="Wrap" />
                 </Grid>
             </Border>
-            <Border Width="Scaled(Size.SpacingXxl, 5)" Height="Scaled(Size.SpacingXxl, 1.75)" HorizontalAlignment="string(Center)" VerticalAlignment="string(Top)"
-                    Background="@StickerTexture" BorderBrush="@StickerEnds" BorderThickness="Edges(Left=Size.ThicknessSmDouble, Right=Size.ThicknessSmDouble)" BoxShadow="@TapeShadow" IsHitTestVisible="False">
-                <Border.RenderTransform><RotateTransform Angle="Size.StickerAngle" /></Border.RenderTransform>
+            <Border Width="Scaled(@Size.SpacingXxl, 5)" Height="Scaled(@Size.SpacingXxl, 1.75)" HorizontalAlignment="Center" VerticalAlignment="Top"
+                    Background="@Theme.StickerTexture" BorderBrush="@Theme.StickerEnds" BorderThickness="Edges(Left: @Size.ThicknessSmDouble, Right: @Size.ThicknessSmDouble)" BoxShadow="@Theme.TapeShadow" IsHitTestVisible="False">
+                <Border.RenderTransform><RotateTransform Angle="@Size.StickerAngle" /></Border.RenderTransform>
             </Border>
         </Grid>
     </UserControl.Content>

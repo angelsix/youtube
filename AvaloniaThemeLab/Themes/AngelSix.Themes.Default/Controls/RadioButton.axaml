@@ -1,70 +1,70 @@
-<Skin Target="RadioButton" BindingFirst="true">
+<Skin Target="RadioButton">
   <!-- Design preview: a switchable group plus every interaction state and accent hue. -->
-  <Preview PreviewOrientation="Horizontal" Spacing="Size.SpacingXl">
-    <StackPanel Spacing="Size.SpacingXl">
-      <RadioButton Content="string(Choice One)" />
-      <RadioButton IsChecked="True" Content="string(Choice Two)" />
-      <RadioButton Content="string(Choice Three)" />
+  <Preview PreviewOrientation="Horizontal" Spacing="@Size.SpacingXl">
+    <StackPanel Spacing="@Size.SpacingXl">
+      <RadioButton Content="Choice One" />
+      <RadioButton IsChecked="True" Content="Choice Two" />
+      <RadioButton Content="Choice Three" />
     </StackPanel>
     <!-- Each pinned example sits alone in its own parent (no GroupName), so it holds its intended state in both panes -->
     <Panel>
-      <RadioButton Content="string(Unselected)" />
+      <RadioButton Content="Unselected" />
     </Panel>
     <Panel>
-      <RadioButton Preview.State="Hover" Content="string(Hover)" />
+      <RadioButton Preview.State="Hover" Content="Hover" />
     </Panel>
     <Panel>
-      <RadioButton IsChecked="True" Content="string(Selected)" />
+      <RadioButton IsChecked="True" Content="Selected" />
     </Panel>
     <Panel>
-      <RadioButton Preview.State="Pressed" IsChecked="True" Content="string(Pressed)" />
+      <RadioButton Preview.State="Pressed" IsChecked="True" Content="Pressed" />
     </Panel>
     <Panel>
-      <RadioButton Preview.State="Focused" IsChecked="True" Content="string(Focused)" />
+      <RadioButton Preview.State="Focused" IsChecked="True" Content="Focused" />
     </Panel>
     <Panel>
-      <RadioButton IsEnabled="False" Content="string(Disabled)" />
+      <RadioButton IsEnabled="False" Content="Disabled" />
     </Panel>
     <!-- Hues tint the AccentBrush-driven ring and dot; combine them with states instead of repeating rows -->
     <Panel>
-      <RadioButton Accent.Kind="string(Warning)" Content="string(Warning)" />
+      <RadioButton Accent.Kind="Warning" Content="Warning" />
     </Panel>
     <Panel>
-      <RadioButton Accent.Kind="string(Success)" Preview.State="Focused" IsChecked="True" Content="string(Success + Focused)" />
+      <RadioButton Accent.Kind="Success" Preview.State="Focused" IsChecked="True" Content="Success + Focused" />
     </Panel>
     <Panel>
-      <RadioButton Accent.Kind="string(Warning)" IsChecked="True" IsEnabled="False" Content="string(Warning Disabled)" />
+      <RadioButton Accent.Kind="Warning" IsChecked="True" IsEnabled="False" Content="Warning Disabled" />
     </Panel>
   </Preview>
 
   <!-- Visual defaults: no background in any state, so the face wash is transparent throughout -->
-  <Properties Background="string(Transparent)"
-              Foreground="Color.TextDefault"
-              BorderBrush="Color.TextDefault"
-              BorderThickness="Size.ThicknessSm"
-              CornerRadius="Size.RadiusSm"
-              MinHeight="Size.ControlHeightSm"
-              Padding="Edges(Left=Size.SpacingLg)"
-              MinWidth="Size.ControlMinWidth"
-              HorizontalAlignment="@StandardAlignmentHorizontal"
-              VerticalAlignment="@StandardAlignmentVertical"
-              HorizontalContentAlignment="@StandardAlignmentHorizontal"
-              VerticalContentAlignment="@StandardAlignmentVertical"
-              ClipToBounds="@ControlClipToBounds" />
+  <Properties Background="Transparent"
+              Foreground="@Color.TextDefault"
+              BorderBrush="@Color.TextDefault"
+              BorderThickness="@Size.ThicknessSm"
+              CornerRadius="@Size.RadiusSm"
+              MinHeight="@Size.ControlHeightSm"
+              Padding="Edges(Left: @Size.SpacingLg)"
+              MinWidth="@Size.ControlMinWidth"
+              HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalAlignment="@Theme.StandardAlignmentVertical"
+              HorizontalContentAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalContentAlignment="@Theme.StandardAlignmentVertical"
+              ClipToBounds="@Theme.ControlClipToBounds" />
 
   <!-- Press animation: the whole control scales about its centre, ring and label together -->
-  <Properties RenderTransform="string(none)"
-              RenderTransformOrigin="string(50%,50%)" />
+  <Properties RenderTransform="none"
+              RenderTransformOrigin="50%,50%" />
   <Property Name="Transitions">
     <Transitions>
-      <TransformOperationsTransition Property="RenderTransform" Duration="@AnimationFastMs" />
+      <TransformOperationsTransition Property="RenderTransform" Duration="@Theme.AnimationFastMs" />
     </Transitions>
   </Property>
 
   <Property Name="Template">
-    <ControlTemplate TargetType="string(RadioButton)">
+    <ControlTemplate TargetType="RadioButton">
       <!-- Layout root placing the circle beside its label -->
-      <Grid Name="RootGrid" ColumnDefinitions="string(Auto,*)">
+      <Grid Name="RootGrid" ColumnDefinitions="Auto,*">
 
         <!-- Click-area wash: the button-like face that steps through the hover and pressed stages -->
         <Border Name="PART_Border"
@@ -78,7 +78,7 @@
 
           <!-- The ring: hollow, its stroke rides the control's border brush -->
           <Ellipse Name="RingEllipse"
-                   Fill="string(Transparent)"
+                   Fill="Transparent"
                    Stroke="Template.BorderBrush"
                    UseLayoutRounding="False" />
 
@@ -107,66 +107,66 @@
 
     <!-- Indicator size: pinned to the icon square so the dot inset never resizes the ring -->
     <Style Selector="^ /template/ Grid#PART_CheckBoxGrid">
-      <Properties Width="Size.IconSizeMd"
-                  Height="Size.IconSizeMd" />
+      <Properties Width="@Size.IconSizeMd"
+                  Height="@Size.IconSizeMd" />
     </Style>
 
     <!-- The ring fills the indicator square and carries its rest stroke weight -->
     <Style Selector="^ /template/ Ellipse#RingEllipse">
-      <Properties Width="Size.IconSizeMd"
-                  Height="Size.IconSizeMd"
-                  StrokeThickness="Size.ThicknessSmDouble" />
+      <Properties Width="@Size.IconSizeMd"
+                  Height="@Size.IconSizeMd"
+                  StrokeThickness="@Size.ThicknessSmDouble" />
     </Style>
 
     <!-- The dot: large enough to read, small enough to leave a clear transparent gap inside the ring -->
     <Style Selector="^ /template/ Ellipse#DotEllipse">
-      <Properties Width="Scaled(Size.IconSizeMd, 0.55)"
-                  Height="Scaled(Size.IconSizeMd, 0.55)" />
+      <Properties Width="Scaled(@Size.IconSizeMd, 0.55)"
+                  Height="Scaled(@Size.IconSizeMd, 0.55)" />
     </Style>
 
     <Style State="Hover">
-      <Properties Foreground="Color.HoverTextDefault"
-                  BorderBrush="Color.HoverTextDefault"
-                  RenderTransform="Scale(Size.HoverScale)"
-                  ZIndex="Size.HoverZIndex" />
+      <Properties Foreground="@Color.HoverTextDefault"
+                  BorderBrush="@Color.HoverTextDefault"
+                  RenderTransform="Scale(@Size.HoverScale)"
+                  ZIndex="@Size.HoverZIndex" />
     </Style>
 
     <!-- Pressed state: the whole control sinks about its centre, ring and label together -->
     <Style State="Pressed">
-      <Properties RenderTransform="Scale(Size.PressedScale, 1)"
-                  BorderBrush="Color.HoverTextDefault" />
+      <Properties RenderTransform="Scale(@Size.PressedScale, 1)"
+                  BorderBrush="@Color.HoverTextDefault" />
     </Style>
 
     <Style State="Checked">
-      <Properties BorderBrush="Color.TextDefault" />
+      <Properties BorderBrush="@Color.TextDefault" />
 
       <Style Selector="^ /template/ Ellipse#DotEllipse">
-        <Properties Fill="Color.AccentLineDefault"
+        <Properties Fill="@Color.AccentLineDefault"
                     Opacity="1" />
       </Style>
     </Style>
 
     <Style State="Disabled">
-      <Properties Opacity="Size.DisabledOpacity" />
+      <Properties Opacity="@Size.DisabledOpacity" />
     </Style>
 
     <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
-      <Properties Foreground="Color.DimTextDefault" />
+      <Properties Foreground="@Color.DimTextDefault" />
     </Style>
 
     <!-- Focus state. -->
     <Style State="Focused">
-      <Properties BorderBrush="Color.AccentFocusBorder" />
+      <Properties BorderBrush="@Color.AccentFocusBorder" />
       <!-- The focus weight is 0, the weight the pinned focus example has always drawn. -->
       <Properties BorderThickness="0" />
     </Style>
 
     <Style Selector="^:focus-visible /template/ Ellipse#RingEllipse, ^[(Preview.State)=Focused] /template/ Ellipse#RingEllipse">
-      <Properties Stroke="Color.AccentFocusBorder" />
+      <Properties Stroke="@Color.AccentFocusBorder" />
     </Style>
 
     <Style Selector="^[(Accent.Kind)=Primary], ^[(Accent.Kind)=Success], ^[(Accent.Kind)=Warning], ^[(Accent.Kind)=Info], ^[(Accent.Kind)=Error], ^[(Accent.Kind)=Destructive], ^[(Accent.Kind)=Subtle]">
-      <Properties Foreground="Color.AccentInkDefault" />
+      <Properties Foreground="@Color.AccentInkDefault" />
     </Style>
   </Styles>
 </Skin>

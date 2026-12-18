@@ -1,9 +1,9 @@
-<Skin Target="TransitioningContentControl" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" BindingFirst="true">
+<Skin Target="TransitioningContentControl" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!-- Design preview: a picker drives the content, so picking another line cross-fades the framed boxes below it. -->
-  <Preview Spacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
+  <Preview Spacing="@Size.SpacingXl" HorizontalAlignment="Left">
     <!-- Picks the shown line; the boxes below fade to it. -->
-    <TextBlock Text="string(Pick a line to cross-fade the boxes)"
-               Foreground="Color.DimTextDefault" />
+    <TextBlock Text="Pick a line to cross-fade the boxes"
+               Foreground="@Color.DimTextDefault" />
     <!-- Capped so the picker never outruns the pane (it scrolls past the cap). -->
     <ListBox Name="Pick" Width="Scaled(240)" SelectedIndex="1"
              MaxHeight="Scaled(160)">
@@ -13,30 +13,30 @@
     </ListBox>
     <!-- The framed area the picked line fades into -->
     <TransitioningContentControl Width="Scaled(240)"
-                                 Content="{Binding #Pick.SelectedItem}" />
+                                 Content="$#Pick.SelectedItem" />
     <!-- Same fade, tinted by the control's own hue -->
     <TransitioningContentControl Width="Scaled(240)"
-                                 Accent.Kind="string(Warning)"
-                                 Content="{Binding #Pick.SelectedItem}" />
+                                 Accent.Kind="Warning"
+                                 Content="$#Pick.SelectedItem" />
     <TransitioningContentControl Width="Scaled(240)"
-                                 Accent.Kind="string(Destructive)"
-                                 Content="{Binding #Pick.SelectedItem}" />
+                                 Accent.Kind="Destructive"
+                                 Content="$#Pick.SelectedItem" />
   </Preview>
 
-  <Properties Background="Color.BackgroundDefault"
-              Foreground="Color.TextDefault"
-              BorderBrush="Color.AccentLineDefault"
-              BorderThickness="Size.ThicknessSm"
-              CornerRadius="Size.RadiusSm"
-              Padding="Edges(Size.SpacingMd, Size.SpacingMd)"
-              HorizontalAlignment="@StandardAlignmentHorizontal"
-              VerticalAlignment="@StandardAlignmentVertical"
-              HorizontalContentAlignment="@StandardAlignmentHorizontal"
-              VerticalContentAlignment="@StandardAlignmentVertical"
-              ClipToBounds="@ControlClipToBounds" />
+  <Properties Background="@Color.BackgroundDefault"
+              Foreground="@Color.TextDefault"
+              BorderBrush="@Color.AccentLineDefault"
+              BorderThickness="@Size.ThicknessSm"
+              CornerRadius="@Size.RadiusSm"
+              Padding="Edges(@Size.SpacingMd, @Size.SpacingMd)"
+              HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalAlignment="@Theme.StandardAlignmentVertical"
+              HorizontalContentAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalContentAlignment="@Theme.StandardAlignmentVertical"
+              ClipToBounds="@Theme.ControlClipToBounds" />
 
   <Property Name="PageTransition">
-    <CrossFade Duration="string(0:0:0.15)" />
+    <CrossFade Duration="0:0:0.15" />
   </Property>
 
   <Template>

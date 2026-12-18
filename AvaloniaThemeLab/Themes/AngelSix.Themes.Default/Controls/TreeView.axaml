@@ -1,65 +1,65 @@
-<Skin Target="TreeView" BindingFirst="true">
+<Skin Target="TreeView">
   <!-- Design preview: the node states live inside the tree, the way a user meets them. -->
-  <Preview Type="Grid" PreviewOrientation="Horizontal" RowDefinitions="string(Auto,Auto,Auto,Auto,Auto,Auto)"
-          RowSpacing="Size.SpacingXl"
-          HorizontalAlignment="string(Left)">
-    <TextBlock Grid.Row="0" Text="string(Node states)" FontSize="Size.FontSizeSm" Foreground="Color.DimTextDefault" />
+  <Preview Type="Grid" PreviewOrientation="Horizontal" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
+          RowSpacing="@Size.SpacingXl"
+          HorizontalAlignment="Left">
+    <TextBlock Grid.Row="0" Text="Node states" FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" />
     <!-- Every state a node can be in, pinned inside one real tree. -->
-    <TreeView Grid.Row="1" Width="Scaled(240)" SelectionMode="string(Multiple)">
+    <TreeView Grid.Row="1" Width="Scaled(240)" SelectionMode="Multiple">
       <!-- Open node: the collapse chevron, and it hosts the state samples beneath -->
-      <TreeViewItem Header="string(Open - expanded)" IsExpanded="True">
+      <TreeViewItem Header="Open - expanded" IsExpanded="True">
         <!-- Closed node with a child: the expand chevron; its leaf child hits:empty (no chevron) -->
-        <TreeViewItem Header="string(Closed - has child)">
-          <TreeViewItem Header="string(Leaf - empty)" />
+        <TreeViewItem Header="Closed - has child">
+          <TreeViewItem Header="Leaf - empty" />
         </TreeViewItem>
         <!-- Rest: the node's plain state -->
-        <TreeViewItem Header="string(Default)" />
+        <TreeViewItem Header="Default" />
         <!-- Hover: the hover fill, pinned -->
-        <TreeViewItem Header="string(Hovered)" Preview.State="Hover" />
+        <TreeViewItem Header="Hovered" Preview.State="Hover" />
         <!-- Pressed: the pressed fill, pinned -->
-        <TreeViewItem Header="string(Pressed)" Preview.State="Pressed" />
+        <TreeViewItem Header="Pressed" Preview.State="Pressed" />
         <!-- Selected: the outlined column, a light fill stage of the row's own hue -->
-        <TreeViewItem Header="string(Selected)" IsSelected="True" />
+        <TreeViewItem Header="Selected" IsSelected="True" />
         <!-- The same rule under another accent kind: the fill takes that hue -->
-        <TreeViewItem Header="string(Selected · Warning)" IsSelected="True" Accent.Kind="string(Warning)" />
+        <TreeViewItem Header="Selected · Warning" IsSelected="True" Accent.Kind="Warning" />
         <!-- Selected with a child: the chevron sits on the accent fill -->
-        <TreeViewItem Header="string(Selected - has child)" IsSelected="True">
-          <TreeViewItem Header="string(Child)" />
+        <TreeViewItem Header="Selected - has child" IsSelected="True">
+          <TreeViewItem Header="Child" />
         </TreeViewItem>
         <!-- Disabled: the whole row dims -->
-        <TreeViewItem Header="string(Disabled)" IsEnabled="False" />
+        <TreeViewItem Header="Disabled" IsEnabled="False" />
         <!-- Disabled beats selection, keeping the chosen fill under the dim -->
-        <TreeViewItem Header="string(Disabled + Selected)" IsEnabled="False" IsSelected="True" />
+        <TreeViewItem Header="Disabled + Selected" IsEnabled="False" IsSelected="True" />
       </TreeViewItem>
     </TreeView>
     <!-- The caption names the hue the example below carries, so it takes that hue. -->
-    <TextBlock Grid.Row="2" Text="string(Selection follows the hue)" FontSize="Size.FontSizeSm" Accent.Kind="string(Warning)" Foreground="Color.AccentInkDefault" />
+    <TextBlock Grid.Row="2" Text="Selection follows the hue" FontSize="@Size.FontSizeSm" Accent.Kind="Warning" Foreground="@Color.AccentInkDefault" />
     <!-- A chosen node takes the tree's own hue -->
-    <TreeView Grid.Row="3" Width="Scaled(240)" SelectionMode="string(Multiple)" Accent.Kind="string(Warning)">
-      <TreeViewItem Header="string(First)" IsSelected="True" />
-      <TreeViewItem Header="string(Second)" />
-      <TreeViewItem Header="string(Third)" IsSelected="True" />
+    <TreeView Grid.Row="3" Width="Scaled(240)" SelectionMode="Multiple" Accent.Kind="Warning">
+      <TreeViewItem Header="First" IsSelected="True" />
+      <TreeViewItem Header="Second" />
+      <TreeViewItem Header="Third" IsSelected="True" />
     </TreeView>
-    <TextBlock Grid.Row="4" Text="string(Whole tree unavailable)" FontSize="Size.FontSizeSm" Foreground="Color.DimTextDefault" />
+    <TextBlock Grid.Row="4" Text="Whole tree unavailable" FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" />
     <!-- The frame and every row fade together under the disabled dim -->
     <TreeView Grid.Row="5" Width="Scaled(240)" IsEnabled="False">
-      <TreeViewItem Header="string(Unavailable)" />
-      <TreeViewItem Header="string(Unreachable)" />
+      <TreeViewItem Header="Unavailable" />
+      <TreeViewItem Header="Unreachable" />
     </TreeView>
   </Preview>
 
-  <Properties Background="Color.BackgroundDefault"
-              Foreground="Color.TextDefault"
-              BorderBrush="Color.BorderDefault"
-              BorderThickness="Size.ThicknessSm"
-              CornerRadius="Size.RadiusSm"
-              Padding="Edges(Size.SpacingMd)"
-              HorizontalAlignment="@StandardAlignmentHorizontal"
-              VerticalAlignment="@StandardAlignmentVertical"
-              ClipToBounds="@ControlClipToBounds" />
+  <Properties Background="@Color.BackgroundDefault"
+              Foreground="@Color.TextDefault"
+              BorderBrush="@Color.BorderDefault"
+              BorderThickness="@Size.ThicknessSm"
+              CornerRadius="@Size.RadiusSm"
+              Padding="Edges(@Size.SpacingMd)"
+              HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalAlignment="@Theme.StandardAlignmentVertical"
+              ClipToBounds="@Theme.ControlClipToBounds" />
 
-  <Properties ScrollViewer.HorizontalScrollBarVisibility="string(Auto)"
-              ScrollViewer.VerticalScrollBarVisibility="string(Auto)"
+  <Properties ScrollViewer.HorizontalScrollBarVisibility="Auto"
+              ScrollViewer.VerticalScrollBarVisibility="Auto"
               ScrollViewer.IsScrollChainingEnabled="True" />
 
   <Template>
@@ -81,12 +81,12 @@
     <Skin.Styles>
       <!-- Scroller: no fill of its own; the frame paints it, and a square fill inside covers the frame's corners -->
       <Style Selector="^ /template/ ScrollViewer">
-        <Properties Background="string(Transparent)" />
+        <Properties Background="Transparent" />
       </Style>
 
       <!-- Disabled state: the whole tree fades, frame and rows together, as ButtonSpinner disables -->
       <Style State="Disabled">
-        <Properties Opacity="Size.DisabledOpacity" />
+        <Properties Opacity="@Size.DisabledOpacity" />
       </Style>
     </Skin.Styles>
   </Template>

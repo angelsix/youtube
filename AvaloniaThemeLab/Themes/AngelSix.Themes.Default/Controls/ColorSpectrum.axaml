@@ -1,21 +1,21 @@
-<Skin Target="ColorSpectrum" BindingFirst="true">
+<Skin Target="ColorSpectrum">
   <!-- Design preview: the saturation and brightness square first, then the other component pairs, the ring shape and the states. -->
   <DataTemplate x:Key="ColorSpectrumPreview" x:CompileBindings="True">
     <!-- Two columns, so the squares fit the pane at the default window size -->
-    <Grid Name="Sample" controls:ColorSample.Seed="{color:AccentColor}" ColumnDefinitions="string(Auto,Auto)" ColumnSpacing="Size.SpacingXl">
-      <StackPanel Spacing="Size.SpacingXl">
-        <Label Content="string(Saturation · Brightness)" />
-        <ColorSpectrum Components="string(SaturationValue)" HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" />
-        <Label Content="string(Ring)" />
-        <ColorSpectrum Shape="string(Ring)" Components="string(HueSaturation)" HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" />
-        <Label Content="string(Disabled)" />
-        <ColorSpectrum Components="string(SaturationValue)" HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" IsEnabled="False" />
+    <Grid Name="Sample" controls:ColorSample.Seed="@Color.AccentColor" ColumnDefinitions="Auto,Auto" ColumnSpacing="@Size.SpacingXl">
+      <StackPanel Spacing="@Size.SpacingXl">
+        <Label Content="Saturation · Brightness" />
+        <ColorSpectrum Components="SaturationValue" HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" />
+        <Label Content="Ring" />
+        <ColorSpectrum Shape="Ring" Components="HueSaturation" HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" />
+        <Label Content="Disabled" />
+        <ColorSpectrum Components="SaturationValue" HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" IsEnabled="False" />
       </StackPanel>
-      <StackPanel Grid.Column="1" Spacing="Size.SpacingXl">
-        <Label Content="string(Hue · Saturation)" />
-        <ColorSpectrum Components="string(HueSaturation)" HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" />
-        <Label Content="string(Focused)" />
-        <ColorSpectrum Components="string(SaturationValue)" HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" Preview.State="Focused" />
+      <StackPanel Grid.Column="1" Spacing="@Size.SpacingXl">
+        <Label Content="Hue · Saturation" />
+        <ColorSpectrum Components="HueSaturation" HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" />
+        <Label Content="Focused" />
+        <ColorSpectrum Components="SaturationValue" HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" Preview.State="Focused" />
       </StackPanel>
     </Grid>
   </DataTemplate>
@@ -26,20 +26,20 @@
         <DefaultTheme />
       </Border.Styles>
 
-      <controls:LightDarkPreview Title="string(ColorSpectrum)" ContentTemplate="Resource(ColorSpectrumPreview)" />
+      <controls:LightDarkPreview Title="ColorSpectrum" ContentTemplate="Resource(ColorSpectrumPreview)" />
 
     </Border>
   </Design.PreviewWith>
 
   <converters:EnumToBoolConverter x:Key="DefaultColorSpectrumShapeConverter" />
-  <converters:CornerRadiusToDoubleConverter x:Key="DefaultColorSpectrumRadiusConverter" Corner="string(TopLeft)" />
+  <converters:CornerRadiusToDoubleConverter x:Key="DefaultColorSpectrumRadiusConverter" Corner="TopLeft" />
 
-  <Properties BorderBrush="Color.BorderDefault"
-              BorderThickness="Size.ThicknessSm"
-              CornerRadius="Size.RadiusSm"
-              MinWidth="Size.SurfaceWidthSm"
-              MinHeight="Size.SurfaceWidthSm"
-              ClipToBounds="@ControlClipToBounds" />
+  <Properties BorderBrush="@Color.BorderDefault"
+              BorderThickness="@Size.ThicknessSm"
+              CornerRadius="@Size.RadiusSm"
+              MinWidth="@Size.SurfaceWidthSm"
+              MinHeight="@Size.SurfaceWidthSm"
+              ClipToBounds="@Theme.ControlClipToBounds" />
 
   <Template>
     <!-- Layout root: the space the square may fill -->
@@ -48,82 +48,82 @@
       <Panel Name="PART_SizingPanel">
         <Rectangle Name="PART_SpectrumRectangle"
                    IsHitTestVisible="False"
-                   IsVisible="{Template Shape, Converter={StaticResource DefaultColorSpectrumShapeConverter}, ConverterParameter={x:Static ColorSpectrumShape.Box}}"
-                   RadiusX="{Template CornerRadius, Converter={StaticResource DefaultColorSpectrumRadiusConverter}}"
-                   RadiusY="{Template CornerRadius, Converter={StaticResource DefaultColorSpectrumRadiusConverter}}" />
+                   IsVisible="Template(Shape, Converter: Resource(DefaultColorSpectrumShapeConverter), Parameter: Static(ColorSpectrumShape.Box))"
+                   RadiusX="Template(CornerRadius, Converter: Resource(DefaultColorSpectrumRadiusConverter))"
+                   RadiusY="Template(CornerRadius, Converter: Resource(DefaultColorSpectrumRadiusConverter))" />
         <!-- The color field's second layer, painted in code -->
         <Rectangle Name="PART_SpectrumOverlayRectangle"
                    IsHitTestVisible="False"
-                   IsVisible="{Template Shape, Converter={StaticResource DefaultColorSpectrumShapeConverter}, ConverterParameter={x:Static ColorSpectrumShape.Box}}"
-                   RadiusX="{Template CornerRadius, Converter={StaticResource DefaultColorSpectrumRadiusConverter}}"
-                   RadiusY="{Template CornerRadius, Converter={StaticResource DefaultColorSpectrumRadiusConverter}}" />
+                   IsVisible="Template(Shape, Converter: Resource(DefaultColorSpectrumShapeConverter), Parameter: Static(ColorSpectrumShape.Box))"
+                   RadiusX="Template(CornerRadius, Converter: Resource(DefaultColorSpectrumRadiusConverter))"
+                   RadiusY="Template(CornerRadius, Converter: Resource(DefaultColorSpectrumRadiusConverter))" />
         <!-- The round color field, painted in code -->
         <Ellipse Name="PART_SpectrumEllipse"
                  IsHitTestVisible="False"
-                 IsVisible="{Template Shape, Converter={StaticResource DefaultColorSpectrumShapeConverter}, ConverterParameter={x:Static ColorSpectrumShape.Ring}}" />
+                 IsVisible="Template(Shape, Converter: Resource(DefaultColorSpectrumShapeConverter), Parameter: Static(ColorSpectrumShape.Ring))" />
         <!-- The round field's second layer, painted in code -->
         <Ellipse Name="PART_SpectrumOverlayEllipse"
                  IsHitTestVisible="False"
-                 IsVisible="{Template Shape, Converter={StaticResource DefaultColorSpectrumShapeConverter}, ConverterParameter={x:Static ColorSpectrumShape.Ring}}" />
+                 IsVisible="Template(Shape, Converter: Resource(DefaultColorSpectrumShapeConverter), Parameter: Static(ColorSpectrumShape.Ring))" />
         <Border Name="BorderRectangle"
                 IsHitTestVisible="False"
                 BorderBrush="Template.BorderBrush"
                 BorderThickness="Template.BorderThickness"
                 CornerRadius="Template.CornerRadius"
-                IsVisible="{Template Shape, Converter={StaticResource DefaultColorSpectrumShapeConverter}, ConverterParameter={x:Static ColorSpectrumShape.Box}}" />
+                IsVisible="Template(Shape, Converter: Resource(DefaultColorSpectrumShapeConverter), Parameter: Static(ColorSpectrumShape.Box))" />
         <Ellipse Name="BorderEllipse"
                  IsHitTestVisible="False"
                  Stroke="Template.BorderBrush"
-                 IsVisible="{Template Shape, Converter={StaticResource DefaultColorSpectrumShapeConverter}, ConverterParameter={x:Static ColorSpectrumShape.Ring}}" />
+                 IsVisible="Template(Shape, Converter: Resource(DefaultColorSpectrumShapeConverter), Parameter: Static(ColorSpectrumShape.Ring))" />
         <!-- Transparent, not empty: a Canvas with no fill takes no pointer input -->
-        <Canvas Name="PART_InputTarget" Background="string(Transparent)">
+        <Canvas Name="PART_InputTarget" Background="Transparent">
           <!-- The marker on the chosen color, placed in code -->
           <Panel Name="PART_SelectionEllipsePanel" ColorSpectrumToolTipAnchor.IsEnabled="True">
             <Ellipse Name="SelectionEllipse" IsHitTestVisible="False" />
           </Panel>
         </Canvas>
         <Styles>
-          <Properties HorizontalAlignment="@StandardAlignmentHorizontal"
-                      VerticalAlignment="@StandardAlignmentVertical" />
+          <Properties HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+                      VerticalAlignment="@Theme.StandardAlignmentVertical" />
         </Styles>
       </Panel>
     </Panel>
 
     <Skin.Styles>
       <Style Element="BorderEllipse">
-        <Properties StrokeThickness="Size.ThicknessSmDouble" />
+        <Properties StrokeThickness="@Size.ThicknessSmDouble" />
       </Style>
 
       <Style Element="PART_SelectionEllipsePanel">
-        <Properties Width="Size.IconSizeMd"
-                    Height="Size.IconSizeMd" />
+        <Properties Width="@Size.IconSizeMd"
+                    Height="@Size.IconSizeMd" />
         <!-- Anchor the color-name tooltip above the marker rather than the pointer (a fresh flyout has no pointer position yet) -->
-        <Properties ToolTip.Placement="string(Top)"
-                    ToolTip.VerticalOffset="Scaled(Size.SpacingLg, -1)" />
+        <Properties ToolTip.Placement="Top"
+                    ToolTip.VerticalOffset="Scaled(@Size.SpacingLg, -1)" />
       </Style>
       <Style Selector="^:large-selector /template/ Panel#PART_SelectionEllipsePanel">
-        <Properties Width="Size.IconSizeXl"
-                    Height="Size.IconSizeXl" />
+        <Properties Width="@Size.IconSizeXl"
+                    Height="@Size.IconSizeXl" />
       </Style>
 
       <!-- Marker ring: dark on a light color, light on a dark one, whatever the palette -->
       <Style Element="SelectionEllipse">
-        <Properties StrokeThickness="Size.ThicknessMdDouble"
-                    Stroke="Color.AccentNeutralBrush" />
+        <Properties StrokeThickness="@Size.ThicknessMdDouble"
+                    Stroke="@Color.AccentNeutralBrush" />
       </Style>
       <Style Selector="^:light-selector /template/ Ellipse#SelectionEllipse">
         <!-- Theme Exception: the palette-fixed paper seed, for the reason above -->
-        <Properties Stroke="Color.AccentSurfaceBrush" />
+        <Properties Stroke="@Color.AccentSurfaceBrush" />
       </Style>
 
       <Style State="Disabled">
-        <Properties Opacity="Size.DisabledOpacity" />
+        <Properties Opacity="@Size.DisabledOpacity" />
       </Style>
 
       <!-- Focus state. -->
       <Style State="Focused" Element="BorderRectangle">
-        <Properties BorderBrush="Color.AccentFocusBorder"
-                    BorderThickness="Size.ThicknessSm" />
+        <Properties BorderBrush="@Color.AccentFocusBorder"
+                    BorderThickness="@Size.ThicknessSm" />
       </Style>
     </Skin.Styles>
   </Template>

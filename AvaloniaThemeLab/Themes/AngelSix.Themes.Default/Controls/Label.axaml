@@ -1,40 +1,40 @@
-<Skin Target="Label" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" BindingFirst="true">
+<Skin Target="Label" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!-- Design preview: the states Button shows, plus what makes it a Label. -->
-  <Preview Spacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
-    <Label Width="Scaled(200)" Content="string(_File)" />
+  <Preview Spacing="@Size.SpacingXl" HorizontalAlignment="Left">
+    <Label Width="Scaled(200)" Content="_File" />
     <!-- The paired example: the Label names the field through Target, and the theme pulls the two together -->
-    <StackPanel Spacing="Size.SpacingMd" HorizontalAlignment="string(Left)">
-      <Label Width="Scaled(200)" Content="string(Paired with a field)" Target="string(FieldInput)" />
-      <TextBox Width="Scaled(200)" Name="FieldInput" PlaceholderText="string(Type here)" />
+    <StackPanel Spacing="@Size.SpacingMd" HorizontalAlignment="Left">
+      <Label Width="Scaled(200)" Content="Paired with a field" Target="FieldInput" />
+      <TextBox Width="Scaled(200)" Name="FieldInput" PlaceholderText="Type here" />
     </StackPanel>
     <!-- The same pairing with no Target at all. -->
-    <StackPanel Spacing="Size.SpacingMd" HorizontalAlignment="string(Left)">
-      <Label Width="Scaled(200)" Content="string(Detected without a Target)" />
-      <TextBox Width="Scaled(200)" PlaceholderText="string(Type here)" />
+    <StackPanel Spacing="@Size.SpacingMd" HorizontalAlignment="Left">
+      <Label Width="Scaled(200)" Content="Detected without a Target" />
+      <TextBox Width="Scaled(200)" PlaceholderText="Type here" />
     </StackPanel>
-    <Label Width="Scaled(200)" Accent.Kind="string(Success)" Content="string(Success)" />
-    <Label Width="Scaled(200)" Accent.Kind="string(Warning)" Content="string(Warning)" />
-    <Label Width="Scaled(200)" Accent.Kind="string(Info)" Content="string(Info)" />
-    <Label Width="Scaled(200)" Accent.Kind="string(Destructive)" Content="string(Destructive)" />
-    <Label Width="Scaled(200)" Accent.Kind="string(Subtle)" Content="string(Subtle)" />
-    <Label Width="Scaled(200)" Content="string(Disabled)" IsEnabled="False" />
+    <Label Width="Scaled(200)" Accent.Kind="Success" Content="Success" />
+    <Label Width="Scaled(200)" Accent.Kind="Warning" Content="Warning" />
+    <Label Width="Scaled(200)" Accent.Kind="Info" Content="Info" />
+    <Label Width="Scaled(200)" Accent.Kind="Destructive" Content="Destructive" />
+    <Label Width="Scaled(200)" Accent.Kind="Subtle" Content="Subtle" />
+    <Label Width="Scaled(200)" Content="Disabled" IsEnabled="False" />
   </Preview>
 
   <!-- Visual defaults: a neutral Label is body text (TextDefault, like every control's text). -->
-  <Properties Foreground="Color.TextDefault" />
+  <Properties Foreground="@Color.TextDefault" />
   <Styles>
     <Style Selector="^[(Accent.Kind)=Primary], ^[(Accent.Kind)=Success], ^[(Accent.Kind)=Warning], ^[(Accent.Kind)=Info], ^[(Accent.Kind)=Error], ^[(Accent.Kind)=Destructive], ^[(Accent.Kind)=Subtle]">
-      <Properties Foreground="Color.AccentInkDefault" />
+      <Properties Foreground="@Color.AccentInkDefault" />
     </Style>
   </Styles>
-  <Properties Padding="Edges(Size.SpacingLg)" />
+  <Properties Padding="Edges(@Size.SpacingLg)" />
   <!-- Pairing detection: the Label names the field under it, and the theme pulls the two together. -->
   <Property Name="(controls:LabelPairing.Apply)" Value="True" />
-  <Properties HorizontalAlignment="@StandardAlignmentHorizontal"
-              VerticalAlignment="@StandardAlignmentVertical"
-              HorizontalContentAlignment="@StandardAlignmentHorizontal"
-              VerticalContentAlignment="@StandardAlignmentVertical"
-              ClipToBounds="@ControlClipToBounds" />
+  <Properties HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalAlignment="@Theme.StandardAlignmentVertical"
+              HorizontalContentAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalContentAlignment="@Theme.StandardAlignmentVertical"
+              ClipToBounds="@Theme.ControlClipToBounds" />
 
   <Template>
     <ContentPresenter Name="PART_ContentPresenter"
@@ -54,9 +54,9 @@
 
     <States>
       <!-- Paired with a field: the Label names the text box directly under it, so the two read as one unit. -->
-      <Paired Padding="Edges(Top=Size.SpacingLg, Left=Size.SpacingLg, Right=Size.SpacingLg)" />
+      <Paired Padding="Edges(Top: @Size.SpacingLg, Left: @Size.SpacingLg, Right: @Size.SpacingLg)" />
 
-      <Disabled Opacity="Size.DisabledOpacity" />
+      <Disabled Opacity="@Size.DisabledOpacity" />
     </States>
   </Template>
 </Skin>

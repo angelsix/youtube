@@ -1,31 +1,31 @@
-<Skin Target="GroupBox" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" BindingFirst="true">
+<Skin Target="GroupBox" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!-- Design preview: one row per pane. -->
-  <Preview PreviewOrientation="Horizontal" Orientation="string(Vertical)" Spacing="Size.SpacingXxl" Width="Scaled(340)">
-    <GroupBox Header="string(Default)">
-      <TextBlock Text="string(Grouped content)" />
+  <Preview PreviewOrientation="Horizontal" Orientation="Vertical" Spacing="@Size.SpacingXxl" Width="Scaled(340)">
+    <GroupBox Header="Default">
+      <TextBlock Text="Grouped content" />
     </GroupBox>
     <!-- Disabled rides the Warning hue so both axes show in one instance -->
-    <GroupBox Header="string(Warning · Disabled)" Accent.Kind="string(Warning)" IsEnabled="False">
-      <TextBlock Text="string(Grouped content)" />
+    <GroupBox Header="Warning · Disabled" Accent.Kind="Warning" IsEnabled="False">
+      <TextBlock Text="Grouped content" />
     </GroupBox>
-    <GroupBox Header="string(Success)" Accent.Kind="string(Success)">
-      <TextBlock Text="string(Grouped content)" />
+    <GroupBox Header="Success" Accent.Kind="Success">
+      <TextBlock Text="Grouped content" />
     </GroupBox>
   </Preview>
 
-  <Properties Background="string(Transparent)"
-              Foreground="Color.TextDefault"
-              BorderBrush="Color.BorderDefault"
-              BorderThickness="Size.ThicknessSm"
-              Padding="Edges(Size.SpacingMd)"
-              CornerRadius="Size.RadiusSm"
-              HorizontalContentAlignment="@StandardAlignmentHorizontal"
-              VerticalContentAlignment="@StandardAlignmentVertical"
-              ClipToBounds="@ControlClipToBounds" />
+  <Properties Background="Transparent"
+              Foreground="@Color.TextDefault"
+              BorderBrush="@Color.BorderDefault"
+              BorderThickness="@Size.ThicknessSm"
+              Padding="Edges(@Size.SpacingMd)"
+              CornerRadius="@Size.RadiusSm"
+              HorizontalContentAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalContentAlignment="@Theme.StandardAlignmentVertical"
+              ClipToBounds="@Theme.ControlClipToBounds" />
 
   <Template>
     <!-- Layout root: header row over the framed content, with an inset column either side and an inset row below -->
-    <Grid Name="RootGrid" ColumnDefinitions="string(Auto,Auto,*,Auto)" RowDefinitions="string(Auto,Auto,*,Auto)">
+    <Grid Name="RootGrid" ColumnDefinitions="Auto,Auto,*,Auto" RowDefinitions="Auto,Auto,*,Auto">
       <Border Grid.Row="3" Grid.Column="0" Width="Scaled(6)" Height="Scaled(6)" />
       <Border Grid.Row="3" Grid.Column="3" Width="Scaled(6)" Height="Scaled(6)" />
       <!-- Background border, kept apart from the stroke border -->
@@ -35,7 +35,7 @@
               Grid.ColumnSpan="4"
               CornerRadius="Template.CornerRadius"
               BorderThickness="Template.BorderThickness"
-              BorderBrush="string(Transparent)"
+              BorderBrush="Transparent"
               Background="Template.Background" />
 
       <!-- Stroke border with opacity mask for the header notch; the notch starts at the header's X -->
@@ -46,14 +46,14 @@
               BorderThickness="Template.BorderThickness"
               BorderBrush="Template.BorderBrush">
         <Border.OpacityMask>
-          <MultiBinding Converter="{x:Static controls:GroupBoxNotchMaskConverter.Instance}">
+          <MultiBinding Converter="Static(controls:GroupBoxNotchMaskConverter.Instance)">
             <Binding ElementName="Header"
                      Path="Bounds.X" />
             <Binding ElementName="Header"
                      Path="Bounds.Width" />
-            <Binding RelativeSource="{RelativeSource Self}"
+            <Binding RelativeSource="Self"
                      Path="Bounds.Width" />
-            <Binding RelativeSource="{RelativeSource Self}"
+            <Binding RelativeSource="Self"
                      Path="Bounds.Height" />
           </MultiBinding>
         </Border.OpacityMask>
@@ -73,8 +73,8 @@
                           UseLayoutRounding="Template.UseLayoutRounding" />
         <Skin.Styles>
           <!-- Header padding, and an offset of one corner radius so the notch starts on the frame's straight edge, past its curve -->
-          <Properties Padding="Edges(Horizontal=Size.SpacingMd)"
-                      Margin="Edges(Left=Size.RadiusSmDouble)" />
+          <Properties Padding="Edges(Horizontal: @Size.SpacingMd)"
+                      Margin="Edges(Left: @Size.RadiusSmDouble)" />
         </Skin.Styles>
       </Border>
 
@@ -93,13 +93,13 @@
     <Skin.Styles>
       <!-- The header label takes the hue at the hover-text stage, so an accented group box reads as accented while the body stays TextDefault -->
       <Style Element="PART_HeaderPresenter">
-        <Properties Foreground="Color.HoverTextDefault"
-                    FontSize="Size.FontSizeLg" />
+        <Properties Foreground="@Color.HoverTextDefault"
+                    FontSize="@Size.FontSizeLg" />
       </Style>
 
       <!-- Disabled state: whole-control dimming, like every other control -->
       <Style State="Disabled">
-        <Properties Opacity="Size.DisabledOpacity" />
+        <Properties Opacity="@Size.DisabledOpacity" />
       </Style>
 
       <Style Element="PART_ContentPresenter">

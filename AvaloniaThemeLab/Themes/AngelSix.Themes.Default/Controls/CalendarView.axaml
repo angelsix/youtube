@@ -2,25 +2,25 @@
   <!-- Design preview: the shared state column, declared before Design.PreviewWith uses it. -->
   <DataTemplate x:Key="CalendarViewPreview">
     <!-- Standard stacked-preview spacing (the SpacingXl every other stacked preview uses) -->
-    <StackPanel Spacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
-      <controls:CalendarView HorizontalAlignment="string(Stretch)" />
+    <StackPanel Spacing="@Size.SpacingXl" HorizontalAlignment="Left">
+      <controls:CalendarView HorizontalAlignment="Stretch" />
 
       <!-- One calendar carries every dense option at once. -->
       <controls:CalendarView x:DataType="design:CalendarViewDesignModel"
-                             Accent.Kind="string(Primary)"
+                             Accent.Kind="Primary"
                              IsWeekNumberVisible="True"
-                             SelectedDate="string(2026-09-18)"
-                             RangeStart="string(2026-09-14)"
-                             RangeEnd="string(2026-09-25)"
+                             SelectedDate="2026-09-18"
+                             RangeStart="2026-09-14"
+                             RangeEnd="2026-09-25"
                              DataContext="Static(design:CalendarViewDesignData.Sample)"
-                             Events="Events" />
+                             Events="$Events" />
       <!-- Picker chrome is a distinct surface (inline root, hover/focus rings). -->
-      <controls:CalendarView DisplayAsPicker="True" Accent.Kind="string(Subtle)"
-                             SelectedDate="string(2026-09-18)" Width="Scaled(268)" />
+      <controls:CalendarView DisplayAsPicker="True" Accent.Kind="Subtle"
+                             SelectedDate="2026-09-18" Width="Scaled(268)" />
       <!-- Same picker pinned focused: the concentric focus ring on the frame, centred on its stroke. -->
-      <TextBlock Text="string(Picker · Focused)" FontSize="Size.FontSizeSm" Foreground="Color.DimTextDefault" />
-      <controls:CalendarView DisplayAsPicker="True" Accent.Kind="string(Subtle)"
-                             SelectedDate="string(2026-09-18)" Width="Scaled(268)" Preview.State="Focused" />
+      <TextBlock Text="Picker · Focused" FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" />
+      <controls:CalendarView DisplayAsPicker="True" Accent.Kind="Subtle"
+                             SelectedDate="2026-09-18" Width="Scaled(268)" Preview.State="Focused" />
     </StackPanel>
   </DataTemplate>
 
@@ -30,7 +30,7 @@
         <DefaultTheme />
       </Border.Styles>
 
-      <controls:LightDarkPreview Title="string(CalendarView)" ContentTemplate="Resource(CalendarViewPreview)" />
+      <controls:LightDarkPreview Title="CalendarView" ContentTemplate="Resource(CalendarViewPreview)" />
 
     </Border>
   </Design.PreviewWith>
@@ -39,25 +39,25 @@
 
   <theme:PreviewShownIn x:Key="CalendarViewCellPreviewShownIn"
                         ShownIn="Type(controls:CalendarView)"
-                        Reason="string(A day cell is met inside the calendar that holds it.)" />
+                        Reason="A day cell is met inside the calendar that holds it." />
 
   <Skin Target="Button" Key="DefaultCalendarViewNavButton">
 
-    <Properties Background="string(Transparent)"
-                Foreground="Color.TextDefault"
-                BorderBrush="string(Transparent)"
+    <Properties Background="Transparent"
+                Foreground="@Color.TextDefault"
+                BorderBrush="Transparent"
                 BorderThickness="0"
-                Padding="Edges(Size.SpacingLg)"
-                ClipToBounds="@ControlClipToBounds" />
+                Padding="Edges(@Size.SpacingLg)"
+                ClipToBounds="@Theme.ControlClipToBounds" />
     <!-- A chevron centred in its button, not at the theme-wide Left content alignment -->
-    <Properties HorizontalContentAlignment="string(Center)"
-                VerticalContentAlignment="@StandardAlignmentVertical" />
+    <Properties HorizontalContentAlignment="Center"
+                VerticalContentAlignment="@Theme.StandardAlignmentVertical" />
 
     <!-- Press animation: rest transform none, tweened over the fast duration (same tokens as Button) -->
-    <Properties RenderTransform="string(none)" />
+    <Properties RenderTransform="none" />
     <Property Name="Transitions">
       <Transitions>
-        <TransformOperationsTransition Property="RenderTransform" Duration="@AnimationFastMs" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="@Theme.AnimationFastMs" />
       </Transitions>
     </Property>
 
@@ -73,28 +73,28 @@
       <Skin.Styles>
         <!-- Chevron arrows only (the.navarrow class): the header label and the picker arrow keep their rest size. -->
         <Style Selector="^.navarrow:pointerover">
-          <Properties RenderTransform="Scale(Size.HoverScale)"
-                      ZIndex="Size.HoverZIndex" />
+          <Properties RenderTransform="Scale(@Size.HoverScale)"
+                      ZIndex="@Size.HoverZIndex" />
         </Style>
 
         <!-- Pressed state: the chevron shrinks (Button's press) -->
         <Style Selector="^.navarrow:pressed">
-          <Properties RenderTransform="Scale(Size.PressedScale)" />
+          <Properties RenderTransform="Scale(@Size.PressedScale)" />
         </Style>
 
         <Style State="Pressed" Preview="false" Element="PART_ContentPresenter">
-          <Properties Foreground="Color.DimTextDefault" />
+          <Properties Foreground="@Color.DimTextDefault" />
         </Style>
 
         <Style State="Disabled">
-          <Properties Opacity="Size.DisabledOpacity" />
+          <Properties Opacity="@Size.DisabledOpacity" />
         </Style>
       </Skin.Styles>
     </Template>
   </Skin>
 
   <Skin Target="ItemsControl" Key="DefaultCalendarMarkerStrip">
-    <Properties ClipToBounds="@ControlClipToBounds" />
+    <Properties ClipToBounds="@Theme.ControlClipToBounds" />
     <Template>
       <!-- The dots themselves, no chrome at all -->
       <ItemsPresenter Name="PART_ItemsPresenter"
@@ -104,23 +104,23 @@
 
   <Skin Target="controls:CalendarViewCell">
 
-    <Properties Background="string(Transparent)"
-                Foreground="Color.TextDefault"
-                CornerRadius="Size.RadiusSm"
-                MinWidth="Size.ControlHeightSm"
-                MinHeight="Size.ControlHeightSm"
-                ClipToBounds="@ControlClipToBounds" />
+    <Properties Background="Transparent"
+                Foreground="@Color.TextDefault"
+                CornerRadius="@Size.RadiusSm"
+                MinWidth="@Size.ControlHeightSm"
+                MinHeight="@Size.ControlHeightSm"
+                ClipToBounds="@Theme.ControlClipToBounds" />
     <!-- A day, month or year sits in the middle of its cell and its selection disc, whatever the theme-wide content alignment is. -->
-    <Properties HorizontalContentAlignment="string(Center)"
-                VerticalContentAlignment="@StandardAlignmentVertical"
-                FontSize="Size.FontSizeMd" />
+    <Properties HorizontalContentAlignment="Center"
+                VerticalContentAlignment="@Theme.StandardAlignmentVertical"
+                FontSize="@Size.FontSizeMd" />
     <Property Name="FontFeatures">
       <media:FontFeatureCollection>
-        <media:FontFeature Tag="string(tnum)" Value="1" />
+        <media:FontFeature Tag="tnum" Value="1" />
       </media:FontFeatureCollection>
     </Property>
     <!-- Tracking subtracts equally from both weights, so the pair keeps snapping to one shared box and the weight-stability guarantee survives. -->
-    <Properties LetterSpacing="Scaled(Size.FontSize, -0.5)" />
+    <Properties LetterSpacing="Scaled(@Size.FontSize, -0.5)" />
 
     <Template>
       <!-- Layout root: the filled cell plus a constant-footprint selection/focus ring laid over it -->
@@ -141,18 +141,18 @@
                           Theme="Resource(DefaultCalendarMarkerStrip)"
                           ItemsSource="Template.Markers"
                           IsHitTestVisible="False"
-                          HorizontalAlignment="string(Center)"
-                          VerticalAlignment="string(Bottom)">
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Bottom">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                  <StackPanel Orientation="string(Horizontal)" Spacing="Size.SpacingSm" />
+                  <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingSm" />
                 </ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
                   <!-- Small enough that a selected day's concentric ring never touches the dot -->
-                  <Ellipse Width="Size.SpacingMd"
-                           Height="Size.SpacingMd"
+                  <Ellipse Width="@Size.SpacingMd"
+                           Height="@Size.SpacingMd"
                            Fill="." />
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
@@ -160,89 +160,89 @@
           </Panel>
           <Skin.Styles>
             <!-- Fill spacing: inset by default so day cells read as separate squares -->
-            <Properties Margin="Size.ThicknessSm" />
+            <Properties Margin="@Size.ThicknessSm" />
           </Skin.Styles>
         </Border>
         <Border Name="SelectionRing"
-                Margin="Size.ThicknessSm"
+                Margin="@Size.ThicknessSm"
                 IsVisible="False"
                 IsHitTestVisible="False"
-                Background="string(Transparent)"
-                BorderThickness="Size.ThicknessMd"
-                CornerRadius="Corners(Radius=Template.CornerRadius, Stroke=Size.ThicknessMd, All=True)" />
+                Background="Transparent"
+                BorderThickness="@Size.ThicknessMd"
+                CornerRadius="Corners(Radius: Template.CornerRadius, Stroke: @Size.ThicknessMd, All: True)" />
       </Panel>
 
       <Skin.Styles>
         <Style Element="MarkerStrip">
-          <Properties Margin="Edges(Bottom=Size.SpacingMd)" />
+          <Properties Margin="Edges(Bottom: @Size.SpacingMd)" />
         </Style>
 
         <Style State="Hover" Preview="false" Element="Fill">
-          <Properties Background="Color.HoverBackgroundDefault" />
+          <Properties Background="@Color.HoverBackgroundDefault" />
         </Style>
 
         <Style State="Inactive" Element="PART_ContentPresenter">
-          <Properties Foreground="Color.DimTextDefault" />
+          <Properties Foreground="@Color.DimTextDefault" />
         </Style>
 
         <Style Selector="^:today /template/ ContentPresenter#PART_ContentPresenter">
-          <Properties Foreground="Color.AccentInkDefault"
-                      FontWeight="@FontWeightSemiBold" />
+          <Properties Foreground="@Color.AccentInkDefault"
+                      FontWeight="@Theme.FontWeightSemiBold" />
         </Style>
 
         <Style Selector="^:preview /template/ Border#Fill">
-          <Properties Background="Color.SurfaceBorderless"
-                      Margin="Edges(Vertical=Size.ThicknessSm)"
+          <Properties Background="@Color.SurfaceBorderless"
+                      Margin="Edges(Vertical: @Size.ThicknessSm)"
                       CornerRadius="0" />
         </Style>
 
         <Style Selector="^:in-range /template/ Border#Fill">
-          <Properties Background="Color.HoverBackgroundDefault"
-                      Margin="Edges(Vertical=Size.ThicknessSm)"
+          <Properties Background="@Color.HoverBackgroundDefault"
+                      Margin="Edges(Vertical: @Size.ThicknessSm)"
                       CornerRadius="0" />
         </Style>
 
         <!-- Keyboard focus state: reveal the concentric outline ring (the fill keeps its zero border) -->
         <Style Selector="^:day-focused /template/ Border#SelectionRing">
           <Properties IsVisible="True"
-                      BorderBrush="Color.AccentFocusBrush" />
+                      BorderBrush="@Color.AccentFocusBrush" />
         </Style>
 
         <!-- Selected state: tint the fill and reveal the concentric outline ring -->
         <Style State="Selected">
           <Style Element="Fill">
-            <Properties Background="Color.HoverBackgroundDefault" />
+            <Properties Background="@Color.HoverBackgroundDefault" />
           </Style>
           <Style Element="SelectionRing">
             <Properties IsVisible="True"
-                        BorderBrush="Color.DimTextDefault" />
+                        BorderBrush="@Color.DimTextDefault" />
           </Style>
           <Style Element="PART_ContentPresenter">
-            <Properties Foreground="Color.HoverTextDefault"
-                        FontWeight="@FontWeightSemiBold" />
+            <Properties Foreground="@Color.HoverTextDefault"
+                        FontWeight="@Theme.FontWeightSemiBold" />
           </Style>
         </Style>
 
         <Style State="Blackout">
-          <Properties Opacity="Size.DisabledOpacity" />
+          <Properties Opacity="@Size.DisabledOpacity" />
           <Style Element="PART_ContentPresenter">
-            <Properties Foreground="Color.DimTextDefault" />
+            <Properties Foreground="@Color.DimTextDefault" />
           </Style>
           <Style State="Hover" Preview="false" Element="Fill">
-            <Properties Background="string(Transparent)" />
+            <Properties Background="Transparent" />
           </Style>
         </Style>
 
         <Style Selector="^.title">
           <Properties IsHitTestVisible="False"
-                      FontSize="Size.FontSizeSm" />
+                      FontSize="@Size.FontSizeSm" />
           <Style Element="PART_ContentPresenter">
-            <Properties Foreground="Color.DimTextDefault" />
+            <Properties Foreground="@Color.DimTextDefault" />
           </Style>
         </Style>
 
         <Style Selector="^.zoom">
-          <Properties MinHeight="Size.ControlHeightMd" />
+          <Properties MinHeight="@Size.ControlHeightMd" />
         </Style>
       </Skin.Styles>
     </Template>
@@ -250,20 +250,20 @@
 
   <Skin Target="controls:CalendarView">
 
-    <Properties Background="Color.BackgroundDefault"
-                Foreground="Color.TextDefault"
-                BorderBrush="Color.BorderDefault"
-                BorderThickness="Size.ThicknessSm"
-                CornerRadius="Size.RadiusMd"
-                Padding="Edges(Size.SpacingLg)"
-                MinWidth="Size.ControlMinWidth"
-                HorizontalAlignment="@StandardAlignmentHorizontal"
-                VerticalAlignment="@StandardAlignmentVertical" />
+    <Properties Background="@Color.BackgroundDefault"
+                Foreground="@Color.TextDefault"
+                BorderBrush="@Color.BorderDefault"
+                BorderThickness="@Size.ThicknessSm"
+                CornerRadius="@Size.RadiusMd"
+                Padding="Edges(@Size.SpacingLg)"
+                MinWidth="@Size.ControlMinWidth"
+                HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+                VerticalAlignment="@Theme.StandardAlignmentVertical" />
     <!-- The frame already paints the header's area. -->
-    <Properties HeaderBackground="string(Transparent)"
-                MarkerBrush="Color.AccentLineDefault"
+    <Properties HeaderBackground="Transparent"
+                MarkerBrush="@Color.AccentLineDefault"
                 Focusable="True"
-                ClipToBounds="@ControlClipToBounds" />
+                ClipToBounds="@Theme.ControlClipToBounds" />
 
     <Template>
       <Panel>
@@ -274,19 +274,19 @@
                 CornerRadius="Template.CornerRadius"
                 Padding="Template.Padding">
           <!-- Rows: header, then the active presentation -->
-          <Grid RowDefinitions="string(Auto,*)">
+          <Grid RowDefinitions="Auto,*">
             <!-- Header row: month label left, arrows right -->
             <Border Background="Template.HeaderBackground"
-                    CornerRadius="Corners(Padding=Template.Padding, Top=True)">
-              <Grid ColumnDefinitions="string(*,Auto,Auto)">
+                    CornerRadius="Corners(Padding: Template.Padding, Top: True)">
+              <Grid ColumnDefinitions="*,Auto,Auto">
                 <!-- Zooms out from month to year to decade -->
                 <Button Name="PART_HeaderButton"
                         Theme="Resource(DefaultCalendarViewNavButton)"
                         Foreground="Template.Foreground"
                         Content="Template.HeaderText">
                   <Skin.Styles>
-                    <Properties FontSize="Size.FontSizeLg"
-                                FontWeight="@FontWeightSemiBold" />
+                    <Properties FontSize="@Size.FontSizeLg"
+                                FontWeight="@Theme.FontWeightSemiBold" />
                   </Skin.Styles>
                 </Button>
                 <!-- Goes to the previous month, year or decade -->
@@ -296,9 +296,9 @@
                         Theme="Resource(DefaultCalendarViewNavButton)"
                         Foreground="Template.Foreground">
                   <PathIcon Name="PreviousArrow"
-                            Data="Icons.ChevronLeft"
-                            HorizontalAlignment="@StandardAlignmentHorizontal"
-                            VerticalAlignment="@StandardAlignmentVertical" />
+                            Data="@Icons.ChevronLeft"
+                            HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+                            VerticalAlignment="@Theme.StandardAlignmentVertical" />
                 </Button>
                 <!-- Goes to the next month, year or decade -->
                 <Button Name="PART_NextButton"
@@ -307,9 +307,9 @@
                         Theme="Resource(DefaultCalendarViewNavButton)"
                         Foreground="Template.Foreground">
                   <PathIcon Name="NextArrow"
-                            Data="Icons.ChevronRight"
-                            HorizontalAlignment="@StandardAlignmentHorizontal"
-                            VerticalAlignment="@StandardAlignmentVertical" />
+                            Data="@Icons.ChevronRight"
+                            HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+                            VerticalAlignment="@Theme.StandardAlignmentVertical" />
                 </Button>
               </Grid>
             </Border>
@@ -317,13 +317,13 @@
             <Panel Grid.Row="1">
                <!-- Month grid: gutter column + seven day columns. -->
               <Grid Name="PART_MonthBody"
-                    ColumnDefinitions="string(Auto,*,*,*,*,*,*,*)"
-                    RowDefinitions="string(Auto,*,*,*,*,*,*)">
+                    ColumnDefinitions="Auto,*,*,*,*,*,*,*"
+                    RowDefinitions="Auto,*,*,*,*,*,*">
                 <!-- Holds the week-number gutter's width while the engine hides its labels outside month view. -->
                 <Border Name="GutterSpacer"
                         Grid.RowSpan="6" Grid.Row="1" Grid.Column="0"
                         IsHitTestVisible="False"
-                        Background="string(Transparent)" />
+                        Background="Transparent" />
                 <TextBlock Classes="weeknumber" Grid.Row="1" Grid.Column="0" Focusable="False" />
                 <TextBlock Classes="weeknumber" Grid.Row="2" Grid.Column="0" Focusable="False" />
                 <TextBlock Classes="weeknumber" Grid.Row="3" Grid.Column="0" Focusable="False" />
@@ -344,20 +344,20 @@
                 BorderBrush="Template.BorderBrush"
                 BorderThickness="Template.BorderThickness"
                 CornerRadius="Template.CornerRadius"
-                MinHeight="Size.ControlHeightSm"
+                MinHeight="@Size.ControlHeightSm"
                 IsVisible="False">
           <!-- Places the open button right of the text -->
-          <Grid ColumnDefinitions="string(*,Auto)">
+          <Grid ColumnDefinitions="*,Auto">
             <!-- The date, typed or filled from the calendar -->
             <!-- Frameless: the picker's own frame draws every state -->
             <TextBox Name="PART_TextBox"
                      Theme="Resource(DefaultFramelessTextBox)"
                      Foreground="Template.Foreground"
-                     VerticalAlignment="@StandardAlignmentVertical">
+                     VerticalAlignment="@Theme.StandardAlignmentVertical">
               <Skin.Styles>
                 <!-- Picker text box: MinWidth sized off the date typeface; content padding matches every other field -->
-                <Properties Padding="Edges(Size.SpacingLg, Size.SpacingMd)"
-                            MinWidth="Scaled(Size.FontSizeMd, 8)" />
+                <Properties Padding="Edges(@Size.SpacingLg, @Size.SpacingMd)"
+                            MinWidth="Scaled(@Size.FontSizeMd, 8)" />
               </Skin.Styles>
             </TextBox>
             <Button Name="PART_PickerButton"
@@ -366,9 +366,9 @@
                     Foreground="Template.Foreground"
                     Focusable="False">
               <PathIcon Name="PickerArrow"
-                          Data="Icons.ChevronDown"
-                          HorizontalAlignment="@StandardAlignmentHorizontal"
-                          VerticalAlignment="@StandardAlignmentVertical" />
+                          Data="@Icons.ChevronDown"
+                          HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+                          VerticalAlignment="@Theme.StandardAlignmentVertical" />
             </Button>
           </Grid>
         </Border>
@@ -376,23 +376,23 @@
         <Border Name="InlineFocusRing"
                 IsVisible="False"
                 IsHitTestVisible="False"
-                Background="string(Transparent)"
-                BorderBrush="Color.AccentFocusBrush"
-                BorderThickness="Size.ThicknessMd"
-                Margin="Size.ThicknessSm"
-                CornerRadius="Corners(Radius=Template.CornerRadius, Stroke=Size.ThicknessMd, All=True)" />
+                Background="Transparent"
+                BorderBrush="@Color.AccentFocusBrush"
+                BorderThickness="@Size.ThicknessMd"
+                Margin="@Size.ThicknessSm"
+                CornerRadius="Corners(Radius: Template.CornerRadius, Stroke: @Size.ThicknessMd, All: True)" />
         <!-- Focus outline for the picker frame, revealed on:picker:focus-within. -->
         <Border Name="PickerFocusRing"
                 IsVisible="False"
                 IsHitTestVisible="False"
-                Background="string(Transparent)"
-                BorderBrush="Color.AccentFocusBrush"
-                BorderThickness="Size.ThicknessMd"
-                CornerRadius="{size:ConcentricCorners Inset={ReflectionBinding Path=Margin, RelativeSource={RelativeSource Self}}, Stroke={size:ThicknessMd}, All=True}" />
+                Background="Transparent"
+                BorderBrush="@Color.AccentFocusBrush"
+                BorderThickness="@Size.ThicknessMd"
+                CornerRadius="Corners(Inset: Reflect(Self.Margin), Stroke: @Size.ThicknessMd, All: True)" />
 
         <!-- The calendar shown when picking from the text box -->
         <Popup Name="PART_Popup"
-               PlacementTarget="{TemplateBinding}"
+               PlacementTarget="Template"
                IsLightDismissEnabled="True">
           <!-- The same control, inline, driving the same selection -->
           <controls:CalendarView Name="PopupCalendar"
@@ -407,9 +407,9 @@
                                  Events="Template.Events"
                                  IsWeekNumberVisible="Template.IsWeekNumberVisible"
                                  WeekNumberRule="Template.WeekNumberRule"
-                                 SelectedDate="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=SelectedDate, Mode=TwoWay}"
-                                 RangeStart="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=RangeStart, Mode=TwoWay}"
-                                 RangeEnd="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=RangeEnd, Mode=TwoWay}" />
+                                 SelectedDate="Bind(Template.SelectedDate, Mode: TwoWay)"
+                                 RangeStart="Bind(Template.RangeStart, Mode: TwoWay)"
+                                 RangeEnd="Bind(Template.RangeEnd, Mode: TwoWay)" />
         </Popup>
       </Panel>
 
@@ -434,23 +434,23 @@
 
         <!-- Week number labels: static template parts, styled like any other themed node -->
         <Style Selector="^ /template/ TextBlock.weeknumber">
-          <Properties FontSize="Size.FontSizeSm"
-                      FontWeight="@FontWeightBold"
-                      Foreground="Color.AccentInkDefault" />
+          <Properties FontSize="@Size.FontSizeSm"
+                      FontWeight="@Theme.FontWeightBold"
+                      Foreground="@Color.AccentInkDefault" />
           <!-- Theme Exception: Centres the week number in its gutter column. -->
-          <Properties HorizontalAlignment="string(Center)"
-                      VerticalAlignment="@StandardAlignmentVertical"
-                      Margin="Edges(Left=Size.SpacingSm)" />
+          <Properties HorizontalAlignment="Center"
+                      VerticalAlignment="@Theme.StandardAlignmentVertical"
+                      Margin="Edges(Left: @Size.SpacingSm)" />
         </Style>
 
         <!-- Gutter width once week numbers switch on -->
         <Style Selector="^:hasweeknumbers /template/ TextBlock.weeknumber">
-          <Properties MinWidth="Scaled(Size.FontSizeSm, 2)" />
+          <Properties MinWidth="Scaled(@Size.FontSizeSm, 2)" />
         </Style>
 
         <Style Selector="^:hasweeknumbers /template/ Border#GutterSpacer">
-          <Properties MinWidth="Scaled(Size.FontSizeSm, 2)"
-                      Margin="Edges(Left=Size.SpacingSm)" />
+          <Properties MinWidth="Scaled(@Size.FontSizeSm, 2)"
+                      Margin="Edges(Left: @Size.SpacingSm)" />
         </Style>
 
         <Style State="Picker">
@@ -463,12 +463,12 @@
         </Style>
 
         <Style Selector="^:picker:pointerover /template/ Border#PickerRoot">
-          <Properties BorderBrush="Color.BorderDefault"
-                      Background="Color.HoverBackgroundDefault" />
+          <Properties BorderBrush="@Color.BorderDefault"
+                      Background="@Color.HoverBackgroundDefault" />
         </Style>
 
         <Style State="Disabled">
-          <Properties Opacity="Size.DisabledOpacity" />
+          <Properties Opacity="@Size.DisabledOpacity" />
         </Style>
 
         <!-- Focus state: reveal the inline card's concentric outline; the frame keeps its rest thickness -->

@@ -1,23 +1,23 @@
-<Skin Target="Carousel" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" BindingFirst="true">
-  <Preview Spacing="Size.SpacingXl" HorizontalAlignment="string(Left)">
+<Skin Target="Carousel" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Preview Spacing="@Size.SpacingXl" HorizontalAlignment="Left">
     <!-- Caption: the Carousel is an items control that shows one item at a time -->
-    <Label Content="string(Carousel · one slide at a time, paged by the PipsPager)" />
+    <Label Content="Carousel · one slide at a time, paged by the PipsPager" />
     <Carousel Name="Slides" Width="Scaled(340)" Height="Scaled(120)">
       <Carousel.PageTransition>
         <!-- Theme Exception: CrossFade.Duration is a TimeSpan on a non-AvaloniaObject, so a token resolves to a MultiBinding crash at runtime. -->
-        <CrossFade Duration="string(0:0:0.3)" />
+        <CrossFade Duration="0:0:0.3" />
       </Carousel.PageTransition>
-      <Border Margin="Edges(Size.SpacingLg)"><Label Content="string(Slide 1)" HorizontalAlignment="string(Center)" VerticalAlignment="string(Center)" /></Border>
-      <Border Margin="Edges(Size.SpacingLg)" Accent.Kind="string(Success)"><Label Content="string(Slide 2)" HorizontalAlignment="string(Center)" VerticalAlignment="string(Center)" /></Border>
-      <Border Margin="Edges(Size.SpacingLg)" Accent.Kind="string(Warning)"><Label Content="string(Slide 3)" HorizontalAlignment="string(Center)" VerticalAlignment="string(Center)" /></Border>
+      <Border Margin="Edges(@Size.SpacingLg)"><Label Content="Slide 1" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+      <Border Margin="Edges(@Size.SpacingLg)" Accent.Kind="Success"><Label Content="Slide 2" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+      <Border Margin="Edges(@Size.SpacingLg)" Accent.Kind="Warning"><Label Content="Slide 3" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
     </Carousel>
     <!-- The PipsPager: its dots and themed previous/next chevron Buttons drive the Carousel. -->
     <!-- The pips are made non-focusable so the crawler's pseudo-class state pass skips them. -->
-    <PipsPager Name="SlidesPager" HorizontalAlignment="string(Center)"
+    <PipsPager Name="SlidesPager" HorizontalAlignment="Center"
                NumberOfPages="3"
                IsPreviousButtonVisible="True"
                IsNextButtonVisible="True"
-               SelectedPageIndex="{Binding #Slides.SelectedIndex, Mode=TwoWay}">
+               SelectedPageIndex="Bind($#Slides.SelectedIndex, Mode: TwoWay)">
       <PipsPager.Styles>
         <Style Selector="ListBoxItem">
           <Properties Focusable="False" />
@@ -25,21 +25,21 @@
       </PipsPager.Styles>
     </PipsPager>
 
-    <Label Content="string(CarouselPage · a navigation Page, paged the same way)" />
+    <Label Content="CarouselPage · a navigation Page, paged the same way" />
     <CarouselPage Name="NavPages" Focusable="False" Width="Scaled(340)" Height="Scaled(150)">
-      <ContentPage Header="string(Page 1)">
-        <TextBlock Text="string(First page)" HorizontalAlignment="string(Center)" VerticalAlignment="string(Center)" />
+      <ContentPage Header="Page 1">
+        <TextBlock Text="First page" HorizontalAlignment="Center" VerticalAlignment="Center" />
       </ContentPage>
-      <ContentPage Header="string(Page 2)">
-        <TextBlock Text="string(Second page)" HorizontalAlignment="string(Center)" VerticalAlignment="string(Center)" />
+      <ContentPage Header="Page 2">
+        <TextBlock Text="Second page" HorizontalAlignment="Center" VerticalAlignment="Center" />
       </ContentPage>
     </CarouselPage>
     <!-- Non-focusable pips (see SlidesPager): the state pass skips them, avoiding AVLG030 restore-drift from the TwoWay-coupled selection. -->
-    <PipsPager Name="NavPagesPager" HorizontalAlignment="string(Center)"
+    <PipsPager Name="NavPagesPager" HorizontalAlignment="Center"
                NumberOfPages="2"
                IsPreviousButtonVisible="True"
                IsNextButtonVisible="True"
-               SelectedPageIndex="{Binding #NavPages.SelectedIndex, Mode=TwoWay}">
+               SelectedPageIndex="Bind($#NavPages.SelectedIndex, Mode: TwoWay)">
       <PipsPager.Styles>
         <Style Selector="ListBoxItem">
           <Properties Focusable="False" />
@@ -48,13 +48,13 @@
     </PipsPager>
   </Preview>
 
-  <Properties Background="Color.BackgroundDefault"
-              Foreground="Color.TextDefault"
-              BorderBrush="Color.AccentLineDefault"
-              BorderThickness="Size.ThicknessSm"
-              CornerRadius="Size.RadiusSm"
-              Padding="Edges(Size.SpacingLg, Size.SpacingMd)"
-              ClipToBounds="@ControlClipToBounds" />
+  <Properties Background="@Color.BackgroundDefault"
+              Foreground="@Color.TextDefault"
+              BorderBrush="@Color.AccentLineDefault"
+              BorderThickness="@Size.ThicknessSm"
+              CornerRadius="@Size.RadiusSm"
+              Padding="Edges(@Size.SpacingLg, @Size.SpacingMd)"
+              ClipToBounds="@Theme.ControlClipToBounds" />
 
   <Template>
     <!-- Frame: carries the fill, border and corners the ScrollViewer's own template would ignore -->
@@ -63,10 +63,10 @@
             BorderThickness="Template.BorderThickness"
             CornerRadius="Template.CornerRadius">
       <ScrollViewer Name="PART_ScrollViewer"
-                    Background="string(Transparent)"
+                    Background="Transparent"
                     BringIntoViewOnFocusChange="False"
-                    HorizontalScrollBarVisibility="string(Hidden)"
-                    VerticalScrollBarVisibility="string(Hidden)">
+                    HorizontalScrollBarVisibility="Hidden"
+                    VerticalScrollBarVisibility="Hidden">
         <ItemsPresenter Name="PART_ItemsPresenter"
                         ItemsPanel="Template.ItemsPanel"
                         Margin="Template.Padding"/>
@@ -74,7 +74,7 @@
     </Border>
 
     <States>
-      <Disabled Opacity="Size.DisabledOpacity" />
+      <Disabled Opacity="@Size.DisabledOpacity" />
     </States>
   </Template>
 </Skin>

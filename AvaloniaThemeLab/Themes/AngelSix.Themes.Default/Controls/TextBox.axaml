@@ -1,29 +1,29 @@
 <ResourceDictionary BindingFirst="true">
   <!-- Design preview: every input kind and state in one column. -->
   <DataTemplate x:Key="TextBoxPreview">
-    <StackPanel Spacing="Size.SpacingLg" HorizontalAlignment="string(Left)">
-      <TextBox Width="Size.SurfaceWidthSm" Text="string(Default)" />
-      <TextBox Width="Size.SurfaceWidthSm" Preview.State="Hover" Text="string(Hover)" />
-      <TextBox Width="Size.SurfaceWidthSm" Preview.State="Focused" Text="string(Focused)" />
+    <StackPanel Spacing="@Size.SpacingLg" HorizontalAlignment="Left">
+      <TextBox Width="@Size.SurfaceWidthSm" Text="Default" />
+      <TextBox Width="@Size.SurfaceWidthSm" Preview.State="Hover" Text="Hover" />
+      <TextBox Width="@Size.SurfaceWidthSm" Preview.State="Focused" Text="Focused" />
       <!-- Hue inherits down, so one instance proves both accent and focus together -->
-      <TextBox Width="Size.SurfaceWidthSm" Accent.Kind="string(Warning)" Preview.State="Focused" Text="string(Warning · Focused)" />
+      <TextBox Width="@Size.SurfaceWidthSm" Accent.Kind="Warning" Preview.State="Focused" Text="Warning · Focused" />
       <!-- Explicit foreground override flows past the internal ScrollViewer to the text presenter -->
-      <TextBox Width="Size.SurfaceWidthSm" Foreground="Color.AccentErrorBrush" Text="string(Custom foreground)" />
-      <TextBox Width="Size.SurfaceWidthSm" Text="string(Error)">
+      <TextBox Width="@Size.SurfaceWidthSm" Foreground="@Color.AccentErrorBrush" Text="Custom foreground" />
+      <TextBox Width="@Size.SurfaceWidthSm" Text="Error">
         <DataValidationErrors.Error>
           <sys:Exception><x:Arguments><x:String>Error</x:String></x:Arguments></sys:Exception>
         </DataValidationErrors.Error>
       </TextBox>
-      <TextBox Width="Size.SurfaceWidthSm" IsEnabled="False" Text="string(Disabled)" />
-      <TextBox Width="Size.SurfaceWidthSm" IsReadOnly="True" Text="string(Read only)" />
-      <TextBox Width="Size.SurfaceWidthSm" AcceptsReturn="True" TextWrapping="string(Wrap)" Text="string(Multiline&#x0a;second line)" />
-      <TextBox Width="Size.SurfaceWidthSm" TextAlignment="string(Center)" Text="string(Center aligned)" />
-      <TextBox Width="Size.SurfaceWidthSm" PlaceholderText="string(Empty with placeholder)" />
-      <TextBox Width="Size.SurfaceWidthSm" PlaceholderText="string(Floating placeholder)" UseFloatingPlaceholder="True" />
-      <TextBox Width="Size.SurfaceWidthSm" PlaceholderText="string(Floating placeholder)" UseFloatingPlaceholder="True" Text="string(Floated over content)" />
-      <TextBox Width="Size.SurfaceWidthSm" Classes="clearButton" Text="string(Clear button)" />
-      <TextBox Width="Size.SurfaceWidthSm" PasswordChar="string(*)" Classes="revealPasswordButton" Text="string(Hidden password)" />
-      <TextBox Width="Size.SurfaceWidthSm" PasswordChar="string(*)" Classes="revealPasswordButton" Text="string(Reveal password)" />
+      <TextBox Width="@Size.SurfaceWidthSm" IsEnabled="False" Text="Disabled" />
+      <TextBox Width="@Size.SurfaceWidthSm" IsReadOnly="True" Text="Read only" />
+      <TextBox Width="@Size.SurfaceWidthSm" AcceptsReturn="True" TextWrapping="Wrap" Text="Multiline&#x0a;second line" />
+      <TextBox Width="@Size.SurfaceWidthSm" TextAlignment="Center" Text="Center aligned" />
+      <TextBox Width="@Size.SurfaceWidthSm" PlaceholderText="Empty with placeholder" />
+      <TextBox Width="@Size.SurfaceWidthSm" PlaceholderText="Floating placeholder" UseFloatingPlaceholder="True" />
+      <TextBox Width="@Size.SurfaceWidthSm" PlaceholderText="Floating placeholder" UseFloatingPlaceholder="True" Text="Floated over content" />
+      <TextBox Width="@Size.SurfaceWidthSm" Classes="clearButton" Text="Clear button" />
+      <TextBox Width="@Size.SurfaceWidthSm" PasswordChar="*" Classes="revealPasswordButton" Text="Hidden password" />
+      <TextBox Width="@Size.SurfaceWidthSm" PasswordChar="*" Classes="revealPasswordButton" Text="Reveal password" />
     </StackPanel>
   </DataTemplate>
 
@@ -33,20 +33,20 @@
         <DefaultTheme />
       </Border.Styles>
 
-      <controls:LightDarkPreview Title="string(TextBox)" ContentTemplate="Resource(TextBoxPreview)" />
+      <controls:LightDarkPreview Title="TextBox" ContentTemplate="Resource(TextBoxPreview)" />
 
     </Border>
   </Design.PreviewWith>
 
-  <MenuFlyout x:Key="DefaultTextBoxContextFlyout" ShowMode="{OnFormFactor Desktop=Standard, Mobile=Transient}">
-    <MenuItem Header="string(Cut)" Command="{Binding $parent[TextBox].Cut}" IsEnabled="{Binding $parent[TextBox].CanCut}" InputGesture="Static(TextBox.CutGesture)" />
-    <MenuItem Header="string(Copy)" Command="{Binding $parent[TextBox].Copy}" IsEnabled="{Binding $parent[TextBox].CanCopy}" InputGesture="Static(TextBox.CopyGesture)"/>
-    <MenuItem Header="string(Paste)" Command="{Binding $parent[TextBox].Paste}" IsEnabled="{Binding $parent[TextBox].CanPaste}" InputGesture="Static(TextBox.PasteGesture)"/>
+  <MenuFlyout x:Key="DefaultTextBoxContextFlyout" ShowMode="OnFormFactor(Desktop: Standard, Mobile: Transient)">
+    <MenuItem Header="Cut" Command="$parent[TextBox].Cut" IsEnabled="$parent[TextBox].CanCut" InputGesture="Static(TextBox.CutGesture)" />
+    <MenuItem Header="Copy" Command="$parent[TextBox].Copy" IsEnabled="$parent[TextBox].CanCopy" InputGesture="Static(TextBox.CopyGesture)"/>
+    <MenuItem Header="Paste" Command="$parent[TextBox].Paste" IsEnabled="$parent[TextBox].CanPaste" InputGesture="Static(TextBox.PasteGesture)"/>
   </MenuFlyout>
-  <MenuFlyout x:Key="HorizontalTextBoxContextFlyout" ShowMode="{OnFormFactor Desktop=Standard, Mobile=Transient}" FlyoutPresenterTheme="Resource(HorizontalMenuFlyoutPresenter)" ItemContainerTheme="Resource(HorizontalMenuItem)">
-    <MenuItem Header="string(Cut)" Command="{Binding $parent[TextBox].Cut}" IsEnabled="{Binding $parent[TextBox].CanCut}" IsVisible="{Binding $parent[TextBox].CanCut}" />
-    <MenuItem Header="string(Copy)" Command="{Binding $parent[TextBox].Copy}" IsEnabled="{Binding $parent[TextBox].CanCopy}" IsVisible="{Binding $parent[TextBox].CanCopy}" />
-    <MenuItem Header="string(Paste)" Command="{Binding $parent[TextBox].Paste}" IsEnabled="{Binding $parent[TextBox].CanPaste}" />
+  <MenuFlyout x:Key="HorizontalTextBoxContextFlyout" ShowMode="OnFormFactor(Desktop: Standard, Mobile: Transient)" FlyoutPresenterTheme="Resource(HorizontalMenuFlyoutPresenter)" ItemContainerTheme="Resource(HorizontalMenuItem)">
+    <MenuItem Header="Cut" Command="$parent[TextBox].Cut" IsEnabled="$parent[TextBox].CanCut" IsVisible="$parent[TextBox].CanCut" />
+    <MenuItem Header="Copy" Command="$parent[TextBox].Copy" IsEnabled="$parent[TextBox].CanCopy" IsVisible="$parent[TextBox].CanCopy" />
+    <MenuItem Header="Paste" Command="$parent[TextBox].Paste" IsEnabled="$parent[TextBox].CanPaste" />
   </MenuFlyout>
 
   <!-- Small frameless icon button seated in the field's right edge. -->
@@ -54,37 +54,37 @@
     <Styles>
       <!-- Resting glyph transform: identity, so the hover and press states below animate from here -->
       <Style Selector="^ /template/ ContentPresenter#PART_Glyph">
-        <Properties RenderTransformOrigin="string(50%,50%)"
-                    RenderTransform="string(none)" />
+        <Properties RenderTransformOrigin="50%,50%"
+                    RenderTransform="none" />
         <Property Name="Transitions">
           <Transitions>
-            <TransformOperationsTransition Property="RenderTransform" Duration="@AnimationFastMs" />
+            <TransformOperationsTransition Property="RenderTransform" Duration="@Theme.AnimationFastMs" />
           </Transitions>
         </Property>
       </Style>
       <!-- Hover: the glyph grows ~2px over its 16px rest size. -->
       <Style Selector="^:pointerover:not(:disabled) /template/ ContentPresenter#PART_Glyph">
-        <Properties RenderTransform="Scale(Size.HoverScale, 1.07757)" />
+        <Properties RenderTransform="Scale(@Size.HoverScale, 1.07757)" />
       </Style>
       <!-- Pressed: the glyph dips ~2.5px: 0.98 x 0.84 ~= 0.82. -->
       <Style Selector="^:pressed:not(:disabled) /template/ ContentPresenter#PART_Glyph">
-        <Properties RenderTransform="Scale(Size.PressedScale, 0.84)" />
+        <Properties RenderTransform="Scale(@Size.PressedScale, 0.84)" />
       </Style>
     </Styles>
   </Skin>
 
   <Skin Target="Button" Key="DefaultTextBoxFieldIconButton" BasedOn="Resource(DefaultGlyphMotion)">
-    <Properties Background="string(Transparent)"
-                Foreground="Color.TextDefault"
-                BorderBrush="string(Transparent)"
+    <Properties Background="Transparent"
+                Foreground="@Color.TextDefault"
+                BorderBrush="Transparent"
                 BorderThickness="0"
-                Padding="Edges(Size.SpacingLg)"
-                HorizontalAlignment="@StandardAlignmentHorizontal"
-                VerticalAlignment="@StandardAlignmentVertical"
-                HorizontalContentAlignment="@ButtonAlignmentHorizontal"
-                VerticalContentAlignment="@ButtonAlignmentVertical"
+                Padding="Edges(@Size.SpacingLg)"
+                HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+                VerticalAlignment="@Theme.StandardAlignmentVertical"
+                HorizontalContentAlignment="@Theme.ButtonAlignmentHorizontal"
+                VerticalContentAlignment="@Theme.ButtonAlignmentVertical"
                 FocusAdorner="Null"
-                ClipToBounds="@ControlClipToBounds" />
+                ClipToBounds="@Theme.ControlClipToBounds" />
     <Template>
       <Border Name="PART_Face"
               Background="Template.Background"
@@ -104,16 +104,16 @@
         <!-- The glyph's grow/shrink is not declared here. -->
         <!-- Hover: the field's hover fill on the face -->
         <Style Selector="^:pointerover:not(:disabled)">
-          <Properties Background="Color.HoverBackgroundDefault"
-                      Foreground="Color.HoverTextDefault"
-                      ZIndex="Size.HoverZIndex" />
+          <Properties Background="@Color.HoverBackgroundDefault"
+                      Foreground="@Color.HoverTextDefault"
+                      ZIndex="@Size.HoverZIndex" />
         </Style>
         <!-- Pressed: the field's pressed fill on the face -->
         <Style Selector="^:pressed:not(:disabled)">
-          <Properties Background="Color.PressedBackgroundDefault" />
+          <Properties Background="@Color.PressedBackgroundDefault" />
         </Style>
         <Style State="Disabled">
-          <Properties Opacity="Size.DisabledOpacity" />
+          <Properties Opacity="@Size.DisabledOpacity" />
         </Style>
       </Skin.Styles>
     </Template>
@@ -121,55 +121,55 @@
 
   <!-- Clear button inside the field, on the field-icon-button terms above -->
   <Skin Target="Button" Key="DefaultTextBoxClearButton" BasedOn="Resource(DefaultTextBoxFieldIconButton)">
-    <Properties CornerRadius="{size:ConcentricCorners Radius={Binding $parent[TextBox].CornerRadius}, Thickness={Binding $parent[TextBox].BorderThickness}, Right=True}" />
+    <Properties CornerRadius="Corners(Radius: $parent[TextBox].CornerRadius, Thickness: $parent[TextBox].BorderThickness, Right: True)" />
   </Skin>
 
   <!-- Reveal-password toggle inside the field: the same frameless face, and revealing keeps it frameless. -->
   <Skin Target="ToggleButton" Key="DefaultTextBoxRevealButton" BasedOn="Resource(DefaultTextBoxFieldIconButton)">
-    <Properties CornerRadius="{size:ConcentricCorners Radius={Binding $parent[TextBox].CornerRadius}, Thickness={Binding $parent[TextBox].BorderThickness}, Right=True}" />
+    <Properties CornerRadius="Corners(Radius: $parent[TextBox].CornerRadius, Thickness: $parent[TextBox].BorderThickness, Right: True)" />
     <States>
-      <Checked Background="string(Transparent)" />
+      <Checked Background="Transparent" />
     </States>
   </Skin>
 
   <Skin Target="TextBox">
-    <Properties Background="string(Transparent)"
-                Foreground="Color.TextDefault"
-                CaretBrush="Color.AccentLineDefault"
-                BorderBrush="Color.BorderDefault" />
+    <Properties Background="Transparent"
+                Foreground="@Color.TextDefault"
+                CaretBrush="@Color.AccentLineDefault"
+                BorderBrush="@Color.BorderDefault" />
     <!-- Selected text: the filled column (Dark3 fill, Light10 ink), following the hue like every other state. -->
-    <Properties SelectionBrush="Color.SolidFillDefault"
-                SelectionForegroundBrush="Color.OnSolidFillInkDefault"
-                PlaceholderForeground="Color.DimTextDefault"
-                BorderThickness="Size.ThicknessSm"
-                CornerRadius="Size.RadiusSm"
-                MinHeight="Size.ControlHeightSm"
-                MinWidth="Size.ControlMinWidth"
-                Padding="Edges(Size.SpacingLg)"
-                HorizontalAlignment="@StandardAlignmentHorizontal"
-                VerticalAlignment="@StandardAlignmentVertical"
-                HorizontalContentAlignment="@StandardAlignmentHorizontal"
-                VerticalContentAlignment="@StandardAlignmentVertical"
+    <Properties SelectionBrush="@Color.SolidFillDefault"
+                SelectionForegroundBrush="@Color.OnSolidFillInkDefault"
+                PlaceholderForeground="@Color.DimTextDefault"
+                BorderThickness="@Size.ThicknessSm"
+                CornerRadius="@Size.RadiusSm"
+                MinHeight="@Size.ControlHeightSm"
+                MinWidth="@Size.ControlMinWidth"
+                Padding="Edges(@Size.SpacingLg)"
+                HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+                VerticalAlignment="@Theme.StandardAlignmentVertical"
+                HorizontalContentAlignment="@Theme.StandardAlignmentHorizontal"
+                VerticalContentAlignment="@Theme.StandardAlignmentVertical"
                 FocusAdorner="Null"
                 ScrollViewer.IsScrollChainingEnabled="True"
-                ContextFlyout="{OnFormFactor Desktop={StaticResource DefaultTextBoxContextFlyout}, Mobile={StaticResource HorizontalTextBoxContextFlyout}}"
-                ClipToBounds="@ControlClipToBounds" />
+                ContextFlyout="OnFormFactor(Desktop: Resource(DefaultTextBoxContextFlyout), Mobile: Resource(HorizontalTextBoxContextFlyout))"
+                ClipToBounds="@Theme.ControlClipToBounds" />
 
     <Template>
       <!-- Validation error message for the whole control -->
       <DataValidationErrors>
         <!-- Rows: optional floating label, then the framed field -->
-        <Grid RowDefinitions="string(Auto,*)">
+        <Grid RowDefinitions="Auto,*">
           <!-- Label that floats above the field (own row, so it never crowds the text). -->
           <TextBlock Grid.Row="0"
                      Name="PART_FloatingPlaceholder"
                      Foreground="Template.PlaceholderForeground"
-                     Margin="Edges(Size.SpacingMd)"
-                     FontSize="Size.FontSizeSm"
+                     Margin="Edges(@Size.SpacingMd)"
+                     FontSize="@Size.FontSizeSm"
                      IsVisible="False"
                      Text="Template.PlaceholderText">
             <Skin.Styles>
-              <Properties Cursor="string(IBeam)" />
+              <Properties Cursor="IBeam" />
               <When UseFloatingPlaceholder="true">
                 <Properties IsVisible="True"
                             Opacity="0"
@@ -188,7 +188,7 @@
                   MinWidth="Template.MinWidth"
                   MinHeight="Template.MinHeight">
             <!-- Columns: leading content, text, trailing content -->
-            <Grid ColumnDefinitions="string(Auto,*,Auto)">
+            <Grid ColumnDefinitions="Auto,*,Auto">
               <!-- Theme Exception: AVL021: Flush inner content sits against the field border; caller supplies its own spacing -->
               <ContentPresenter Grid.Column="0"
                                 VerticalContentAlignment="Template.VerticalContentAlignment"
@@ -197,7 +197,7 @@
               <ScrollViewer Grid.Column="1"
                             Name="PART_ScrollViewer"
                             Margin="Template.Padding"
-                            Background="string(Transparent)"
+                            Background="Transparent"
                             Foreground="Template.Foreground"
                             HorizontalScrollBarVisibility="Template.ScrollViewer.HorizontalScrollBarVisibility"
                             VerticalScrollBarVisibility="Template.ScrollViewer.VerticalScrollBarVisibility"
@@ -211,21 +211,21 @@
                              Text="Template.PlaceholderText"
                              TextAlignment="Template.TextAlignment"
                              TextWrapping="Template.TextWrapping"
-                             HorizontalAlignment="string(Stretch)"
+                             HorizontalAlignment="Stretch"
                              VerticalAlignment="Template.VerticalContentAlignment">
                     <TextBlock.IsVisible>
-                      <MultiBinding Converter="{x:Static BoolConverters.And}">
-                        <Binding ElementName="PART_TextPresenter" Path="PreeditText" Converter="{x:Static StringConverters.IsNullOrEmpty}"/>
-                        <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Text" Converter="{x:Static StringConverters.IsNullOrEmpty}"/>
+                      <MultiBinding Converter="Static(BoolConverters.And)">
+                        <Binding ElementName="PART_TextPresenter" Path="PreeditText" Converter="Static(StringConverters.IsNullOrEmpty)"/>
+                        <Binding RelativeSource="TemplatedParent" Path="Text" Converter="Static(StringConverters.IsNullOrEmpty)"/>
                       </MultiBinding>
                     </TextBlock.IsVisible>
                     <Skin.Styles>
-                      <Properties Opacity="Size.PlaceholderOpacity" />
+                      <Properties Opacity="@Size.PlaceholderOpacity" />
                     </Skin.Styles>
                   </TextBlock>
 
                   <TextPresenter Name="PART_TextPresenter"
-                                 Text="{Template Text, Mode=TwoWay}"
+                                 Text="Template(Text, Mode: TwoWay)"
                                  CaretBlinkInterval="Template.CaretBlinkInterval"
                                  CaretIndex="Template.CaretIndex"
                                  SelectionStart="Template.SelectionStart"
@@ -239,12 +239,12 @@
                                  SelectionBrush="Template.SelectionBrush"
                                  SelectionForegroundBrush="Template.SelectionForegroundBrush"
                                  CaretBrush="Template.CaretBrush"
-                                 HorizontalAlignment="string(Stretch)"
+                                 HorizontalAlignment="Stretch"
                                  VerticalAlignment="Template.VerticalContentAlignment"/>
                 </Panel>
                 <ScrollViewer.Styles>
                   <Style Selector="ScrollContentPresenter#PART_ContentPresenter">
-                    <Properties Cursor="string(IBeam)" />
+                    <Properties Cursor="IBeam" />
                   </Style>
                 </ScrollViewer.Styles>
               </ScrollViewer>
@@ -262,30 +262,30 @@
         <!-- Hover state: house outlined-field fill across the whole frame -->
         <Style State="Hover">
           <Style Element="PART_BorderElement">
-            <Properties Background="Color.HoverBackgroundDefault" />
+            <Properties Background="@Color.HoverBackgroundDefault" />
           </Style>
         </Style>
 
         <Style State="Disabled">
-          <Properties Opacity="Size.DisabledOpacity"
-                      Foreground="Color.DimTextDefault" />
+          <Properties Opacity="@Size.DisabledOpacity"
+                      Foreground="@Color.DimTextDefault" />
 
           <Style Element="PART_BorderElement">
             <!-- An opaque stage, never an overlay: the frame has its own fill, so a translucent state background shows whatever sits behind through it -->
-            <Properties Background="Color.SurfaceBorderless"
-                        BorderBrush="Color.BorderDefault" />
+            <Properties Background="@Color.SurfaceBorderless"
+                        BorderBrush="@Color.BorderDefault" />
           </Style>
         </Style>
 
         <!-- Focus state -->
         <Style Selector="^:focus, ^[(Preview.State)=Focused]">
           <Style Element="PART_BorderElement">
-            <Properties BorderBrush="Color.AccentFocusBorder" />
+            <Properties BorderBrush="@Color.AccentFocusBorder" />
           </Style>
         </Style>
 
         <Style State="Error" Element="PART_BorderElement">
-          <Properties BorderBrush="Color.AccentErrorBrush" />
+          <Properties BorderBrush="@Color.AccentErrorBrush" />
         </Style>
 
         <Style State="TouchMode">
@@ -301,15 +301,15 @@
           <Property Name="InnerRightContent">
             <Template>
               <ToggleButton Theme="Resource(DefaultTextBoxRevealButton)"
-                            IsChecked="{Parent RevealPassword, Mode=TwoWay}"
+                            IsChecked="Bind(Parent.RevealPassword, Mode: TwoWay)"
                             ClipToBounds="True">
                 <Panel>
-                  <PathIcon Data="Icons.Eye"
-                            Height="Size.IconSizeMd" Width="Size.IconSizeMd"
-                            IsVisible="{Binding !$parent[ToggleButton].IsChecked}"/>
-                  <PathIcon Data="Icons.EyeOff"
-                            Height="Size.IconSizeMd" Width="Size.IconSizeMd"
-                            IsVisible="{Binding $parent[ToggleButton].IsChecked}"/>
+                  <PathIcon Data="@Icons.Eye"
+                            Height="@Size.IconSizeMd" Width="@Size.IconSizeMd"
+                            IsVisible="$!$parent[ToggleButton].IsChecked"/>
+                  <PathIcon Data="@Icons.EyeOff"
+                            Height="@Size.IconSizeMd" Width="@Size.IconSizeMd"
+                            IsVisible="$parent[ToggleButton].IsChecked"/>
                 </Panel>
               </ToggleButton>
             </Template>
@@ -323,7 +323,7 @@
               <Button Theme="Resource(DefaultTextBoxClearButton)"
                       Command="Parent.Clear"
                       ClipToBounds="True">
-                <PathIcon Data="Icons.Close" Height="Size.IconSizeMd" Width="Size.IconSizeMd"/>
+                <PathIcon Data="@Icons.Close" Height="@Size.IconSizeMd" Width="@Size.IconSizeMd"/>
               </Button>
             </Template>
           </Property>
@@ -332,43 +332,43 @@
     </Template>
   </Skin>
 
-  <Skin Target="DataValidationErrors" Key="DefaultFramelessDataValidationErrors" BasedOn="{StaticResource {x:Type DataValidationErrors}}">
+  <Skin Target="DataValidationErrors" Key="DefaultFramelessDataValidationErrors" BasedOn="Resource(Type(DataValidationErrors))">
     <Styles>
       <Style Selector="^ /template/ ContentControl#PART_ErrorIndicator">
-        <Properties Margin="Edges(Size.SpacingMd)" />
+        <Properties Margin="Edges(@Size.SpacingMd)" />
       </Style>
     </Styles>
   </Skin>
 
   <!-- Frameless field: sits inside another control's frame, which draws every state (ComboBox, CalendarView picker) -->
-  <Skin Target="TextBox" Key="DefaultFramelessTextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+  <Skin Target="TextBox" Key="DefaultFramelessTextBox" BasedOn="Resource(Type(TextBox))">
     <Properties BorderThickness="0"
-                Background="string(Transparent)" />
+                Background="Transparent" />
     <Styles>
       <!-- One style per state the base theme paints: a comma list holding an always-true branch lost to them (measured) -->
       <Style Selector="^:pointerover /template/ Border#PART_BorderElement">
-        <Properties Background="string(Transparent)"
-                    BorderBrush="string(Transparent)" />
+        <Properties Background="Transparent"
+                    BorderBrush="Transparent" />
       </Style>
       <Style Selector="^[(Preview.State)=Hover] /template/ Border#PART_BorderElement">
-        <Properties Background="string(Transparent)"
-                    BorderBrush="string(Transparent)" />
+        <Properties Background="Transparent"
+                    BorderBrush="Transparent" />
       </Style>
       <Style Selector="^:focus /template/ Border#PART_BorderElement">
-        <Properties Background="string(Transparent)"
-                    BorderBrush="string(Transparent)" />
+        <Properties Background="Transparent"
+                    BorderBrush="Transparent" />
       </Style>
       <Style Selector="^[(Preview.State)=Focused] /template/ Border#PART_BorderElement">
-        <Properties Background="string(Transparent)"
-                    BorderBrush="string(Transparent)" />
+        <Properties Background="Transparent"
+                    BorderBrush="Transparent" />
       </Style>
       <Style Selector="^:disabled /template/ Border#PART_BorderElement">
-        <Properties Background="string(Transparent)"
-                    BorderBrush="string(Transparent)" />
+        <Properties Background="Transparent"
+                    BorderBrush="Transparent" />
       </Style>
       <Style Selector="^:error /template/ Border#PART_BorderElement">
-        <Properties Background="string(Transparent)"
-                    BorderBrush="string(Transparent)" />
+        <Properties Background="Transparent"
+                    BorderBrush="Transparent" />
       </Style>
       <Style Selector="^ /template/ DataValidationErrors">
         <Properties Theme="Resource(DefaultFramelessDataValidationErrors)" />

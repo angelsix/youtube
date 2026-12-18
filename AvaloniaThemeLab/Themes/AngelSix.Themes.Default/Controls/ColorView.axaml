@@ -1,18 +1,18 @@
-<Skin Target="ColorView" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" BindingFirst="true">
+<Skin Target="ColorView" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!-- Design preview: the editor with its opacity strip, without it, in the Warning hue, and disabled. -->
   <DataTemplate x:Key="ColorViewPreview" x:CompileBindings="True">
-    <Grid Name="Sample" controls:ColorSample.Seed="{color:AccentColor}" ColumnDefinitions="string(Auto,Auto)" ColumnSpacing="Size.SpacingXl">
-      <StackPanel Spacing="Size.SpacingXl">
-        <Label Content="string(With opacity)" />
-        <ColorView HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" />
-        <Label Content="string(Opaque only)" />
-        <ColorView HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" IsAlphaEnabled="False" />
+    <Grid Name="Sample" controls:ColorSample.Seed="@Color.AccentColor" ColumnDefinitions="Auto,Auto" ColumnSpacing="@Size.SpacingXl">
+      <StackPanel Spacing="@Size.SpacingXl">
+        <Label Content="With opacity" />
+        <ColorView HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" />
+        <Label Content="Opaque only" />
+        <ColorView HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" IsAlphaEnabled="False" />
       </StackPanel>
-      <StackPanel Grid.Column="1" Spacing="Size.SpacingXl">
-        <Label Content="string(Warning hue)" Accent.Kind="string(Warning)" Foreground="Color.AccentInkDefault" />
-        <ColorView HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" IsAlphaEnabled="False" Accent.Kind="string(Warning)" />
-        <Label Content="string(Disabled)" />
-        <ColorView HsvColor="{Binding #Sample.(controls:ColorSample.HsvColor), Mode=TwoWay}" IsAlphaEnabled="False" IsEnabled="False" />
+      <StackPanel Grid.Column="1" Spacing="@Size.SpacingXl">
+        <Label Content="Warning hue" Accent.Kind="Warning" Foreground="@Color.AccentInkDefault" />
+        <ColorView HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" IsAlphaEnabled="False" Accent.Kind="Warning" />
+        <Label Content="Disabled" />
+        <ColorView HsvColor="Bind($#Sample.(controls:ColorSample.HsvColor), Mode: TwoWay)" IsAlphaEnabled="False" IsEnabled="False" />
       </StackPanel>
     </Grid>
   </DataTemplate>
@@ -26,30 +26,30 @@
         <DefaultTheme />
       </Border.Styles>
 
-      <controls:LightDarkPreview Title="string(ColorView)" Orientation="string(Vertical)" ContentTemplate="Resource(ColorViewPreview)" />
+      <controls:LightDarkPreview Title="ColorView" Orientation="Vertical" ContentTemplate="Resource(ColorViewPreview)" />
 
     </Border>
   </Design.PreviewWith>
 
-  <Properties Foreground="Color.TextDefault"
-              HorizontalAlignment="@StandardAlignmentHorizontal"
-              VerticalAlignment="@StandardAlignmentVertical"
-              ClipToBounds="@ControlClipToBounds" />
+  <Properties Foreground="@Color.TextDefault"
+              HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalAlignment="@Theme.StandardAlignmentVertical"
+              ClipToBounds="@Theme.ControlClipToBounds" />
 
   <!-- Behaviour: a saturation and brightness square beside a hue strip; hex written as CSS writes it -->
-  <Properties ColorSpectrumComponents="string(SaturationValue)"
-              ColorSpectrumShape="string(Box)"
-              HexInputAlphaPosition="string(Trailing)" />
+  <Properties ColorSpectrumComponents="SaturationValue"
+              ColorSpectrumShape="Box"
+              HexInputAlphaPosition="Trailing" />
 
   <Template>
     <!-- Layout root: the editor's rows, top to bottom; a hidden row leaves no gap -->
     <StackPanel Name="LayoutRoot">
       <!-- The square with its strips beside it -->
-      <StackPanel Name="SpectrumRow" Orientation="string(Horizontal)">
+      <StackPanel Name="SpectrumRow" Orientation="Horizontal">
         <ColorSpectrum Name="ColorSpectrum"
                        Components="Template.ColorSpectrumComponents"
                        Shape="Template.ColorSpectrumShape"
-                       HsvColor="{Binding HsvColor, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                       HsvColor="Bind(Template.HsvColor, Mode: TwoWay)"
                        MinHue="Template.MinHue"
                        MaxHue="Template.MaxHue"
                        MinSaturation="Template.MinSaturation"
@@ -59,43 +59,43 @@
                        IsVisible="Template.IsColorSpectrumVisible" />
         <!-- The hue strip: whichever component the square leaves out -->
         <ColorSlider Name="ColorSpectrumThirdComponentSlider"
-                     Orientation="string(Vertical)"
-                     ColorModel="string(Hsva)"
+                     Orientation="Vertical"
+                     ColorModel="Hsva"
                      IsAlphaVisible="False"
                      IsPerceptive="True"
-                     ColorComponent="{Binding #ColorSpectrum.ThirdComponent}"
-                     HsvColor="{Binding HsvColor, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                     ColorComponent="$#ColorSpectrum.ThirdComponent"
+                     HsvColor="Bind(Template.HsvColor, Mode: TwoWay)"
                      IsVisible="Template.IsColorSpectrumSliderVisible" />
         <!-- The opacity strip, when opacity can be edited -->
         <ColorSlider Name="ColorSpectrumAlphaSlider"
-                     Orientation="string(Vertical)"
-                     ColorModel="string(Hsva)"
-                     ColorComponent="string(Alpha)"
-                     HsvColor="{Binding HsvColor, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                     Orientation="Vertical"
+                     ColorModel="Hsva"
+                     ColorComponent="Alpha"
+                     HsvColor="Bind(Template.HsvColor, Mode: TwoWay)">
           <ColorSlider.IsVisible>
-            <MultiBinding Converter="{x:Static BoolConverters.And}">
-              <Binding Path="IsAlphaEnabled" RelativeSource="{RelativeSource TemplatedParent}" />
-              <Binding Path="IsAlphaVisible" RelativeSource="{RelativeSource TemplatedParent}" />
+            <MultiBinding Converter="Static(BoolConverters.And)">
+              <Binding Path="IsAlphaEnabled" RelativeSource="TemplatedParent" />
+              <Binding Path="IsAlphaVisible" RelativeSource="TemplatedParent" />
             </MultiBinding>
           </ColorSlider.IsVisible>
         </ColorSlider>
       </StackPanel>
       <!-- The chosen color with shades to pick from -->
       <ColorPreviewer Name="ColorPreviewer"
-                      HsvColor="{Binding HsvColor, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                      HsvColor="Bind(Template.HsvColor, Mode: TwoWay)"
                       IsAccentColorsVisible="Template.IsAccentColorsVisible"
                       IsVisible="Template.IsColorPreviewVisible" />
       <TextBox Name="PART_HexTextBox"
                MaxLength="9"
                IsVisible="Template.IsHexInputVisible" />
       <Styles>
-        <Properties Spacing="Size.SpacingXl" />
+        <Properties Spacing="@Size.SpacingXl" />
       </Styles>
     </StackPanel>
 
     <Skin.Styles>
       <Style Element="SpectrumRow">
-        <Properties Spacing="Size.SpacingLg" />
+        <Properties Spacing="@Size.SpacingLg" />
       </Style>
 
       <!-- Hex field fills the row under the square -->
@@ -104,7 +104,7 @@
 
       <!-- Disabled state: the editor dims once, as ComboBox does. -->
       <Style State="Disabled">
-        <Properties Opacity="Size.DisabledOpacity" />
+        <Properties Opacity="@Size.DisabledOpacity" />
       </Style>
       <Style Selector="^:disabled /template/ ColorSpectrum, ^:disabled /template/ ColorSlider, ^:disabled /template/ ColorPreviewer, ^:disabled /template/ TextBox">
         <Properties Opacity="1" />

@@ -1,21 +1,21 @@
 <ResourceDictionary BindingFirst="true">
   <!-- Design preview: the picker-part themes, each shown once per pane. -->
   <DataTemplate x:Key="DateTimePickerSharedPreview">
-    <StackPanel Spacing="Size.SpacingXl" Width="Scaled(200)">
+    <StackPanel Spacing="@Size.SpacingXl" Width="Scaled(200)">
       <!-- Spin-item: a plain day, month or year row -->
-      <ListBoxItem Theme="{DynamicResource DefaultDateTimePickerItem}">Spin item · standard</ListBoxItem>
+      <ListBoxItem Theme="DynamicResource(DefaultDateTimePickerItem)">Spin item · standard</ListBoxItem>
       <!-- Spin-item: the month column left-aligns its rows -->
-      <ListBoxItem Theme="{DynamicResource DefaultDateTimePickerItem}" Classes="MonthItem">Spin item · month</ListBoxItem>
+      <ListBoxItem Theme="DynamicResource(DefaultDateTimePickerItem)" Classes="MonthItem">Spin item · month</ListBoxItem>
       <!-- Spin-item: the centred row; the pop-up's band paints behind it, the text keeps its ink -->
-      <ListBoxItem Theme="{DynamicResource DefaultDateTimePickerItem}" IsSelected="True">Spin item · selected</ListBoxItem>
+      <ListBoxItem Theme="DynamicResource(DefaultDateTimePickerItem)" IsSelected="True">Spin item · selected</ListBoxItem>
       <!-- Action button: closes the picker without choosing; the Warning-accented face on the left -->
-      <Button Accent.Kind="string(Warning)" Content="string(Action · dismiss)"/>
+      <Button Accent.Kind="Warning" Content="Action · dismiss"/>
       <!-- Action button: confirms the chosen time; the Success-accented face on the right -->
-      <Button Accent.Kind="string(Success)" Content="string(Action · accept)"/>
+      <Button Accent.Kind="Success" Content="Action · accept"/>
       <!-- Stepper: scrolls a column up. -->
-      <RepeatButton Theme="{DynamicResource DefaultDateTimePickerUpButton}" />
+      <RepeatButton Theme="DynamicResource(DefaultDateTimePickerUpButton)" />
       <!-- Stepper: scrolls a column down. -->
-      <RepeatButton Theme="{DynamicResource DefaultDateTimePickerDownButton}" />
+      <RepeatButton Theme="DynamicResource(DefaultDateTimePickerDownButton)" />
     </StackPanel>
   </DataTemplate>
 
@@ -25,7 +25,7 @@
         <DefaultTheme />
       </Border.Styles>
 
-      <controls:LightDarkPreview Title="string(DateTimePickerShared)" Orientation="string(Vertical)" ContentTemplate="Resource(DateTimePickerSharedPreview)" />
+      <controls:LightDarkPreview Title="DateTimePickerShared" Orientation="Vertical" ContentTemplate="Resource(DateTimePickerSharedPreview)" />
 
     </Border>
   </Design.PreviewWith>
@@ -35,20 +35,20 @@
 
   <Skin Target="ListBoxItem" Key="DefaultDateTimePickerItem">
     <!-- Transparent (not null). -->
-    <Properties Background="string(Transparent)"
-                Foreground="Color.TextDefault"
-                Padding="Edges(Size.SpacingMd)"
-                VerticalContentAlignment="@ButtonAlignmentVertical" />
+    <Properties Background="Transparent"
+                Foreground="@Color.TextDefault"
+                Padding="Edges(@Size.SpacingMd)"
+                VerticalContentAlignment="@Theme.ButtonAlignmentVertical" />
     <!-- Values centre in their column (equal token padding on both sides). -->
-    <Properties HorizontalContentAlignment="@ButtonAlignmentHorizontal"
-                ClipToBounds="@ControlClipToBounds" />
+    <Properties HorizontalContentAlignment="@Theme.ButtonAlignmentHorizontal"
+                ClipToBounds="@Theme.ControlClipToBounds" />
 
     <Template>
       <Panel Background="Template.Background">
         <!-- The hover tint: a lighter rounded fill, borderless, inset to the frame's edges -->
         <Border Name="HoverTint" IsHitTestVisible="False"
-                Background="string(Transparent)" CornerRadius="Size.RadiusSm"
-                Margin="Edges(Left=Size.SpacingMd, Right=Size.SpacingMd)" />
+                Background="Transparent" CornerRadius="@Size.RadiusSm"
+                Margin="Edges(Left: @Size.SpacingMd, Right: @Size.SpacingMd)" />
         <ContentPresenter Name="PART_ContentPresenter"
                           Content="Template.Content"
                           Foreground="Template.Foreground"
@@ -59,15 +59,15 @@
 
       <Skin.Styles>
         <Style Selector="^:pointerover:not(:selected) /template/ Border#HoverTint">
-          <Properties Background="Color.SurfaceBorderless" />
+          <Properties Background="@Color.SurfaceBorderless" />
         </Style>
 
         <Style Selector="^.InBand:pointerover /template/ Border#HoverTint">
-          <Properties Background="string(Transparent)" />
+          <Properties Background="Transparent" />
         </Style>
 
         <Style State="Pressed" Preview="false" Element="HoverTint">
-          <Properties Background="Color.PressedBackgroundDefault" />
+          <Properties Background="@Color.PressedBackgroundDefault" />
         </Style>
 
         <!-- Selected state: the pop-up's band carries the fill, so the row stays clear and the value never vanishes -->
@@ -76,12 +76,12 @@
         </Style>
 
         <Style State="Disabled">
-          <Properties Opacity="Size.DisabledOpacity" />
+          <Properties Opacity="@Size.DisabledOpacity" />
         </Style>
 
         <!-- The month column centres its values exactly like day and year (equal token padding on both sides). -->
         <Style Selector="^.MonthItem">
-          <Properties HorizontalContentAlignment="@ButtonAlignmentHorizontal" />
+          <Properties HorizontalContentAlignment="@Theme.ButtonAlignmentHorizontal" />
         </Style>
       </Skin.Styles>
     </Template>
@@ -89,53 +89,53 @@
 
 <!-- DateTimePicker up button theme: a chevron chip pinned to the column's top edge. -->
   <Skin Target="RepeatButton" Key="DefaultDateTimePickerUpButton">
-    <Properties VerticalAlignment="@StandardAlignmentVertical" />
+    <Properties VerticalAlignment="@Theme.StandardAlignmentVertical" />
     <!-- Stretches across the column so the scrim reaches the whole row it sits over; the glyph stays centred -->
-    <Properties HorizontalAlignment="string(Stretch)"
-                Height="Size.ControlHeightMd"
+    <Properties HorizontalAlignment="Stretch"
+                Height="@Size.ControlHeightMd"
                 Focusable="False" />
     <!-- Invisible at rest must also stop catching the wheel and clicks aimed at the rows beneath -->
     <Properties IsHitTestVisible="False" />
     <!-- The scrim: the pop-up's background color, opaque at the outer edge, grading to clear inward -->
     <!-- The scrim color: a solid theme brush (it resolves per pane on the visual), faded by the template's OpacityMask. -->
-    <Properties Background="Color.BackgroundDefault"
-                Foreground="Color.TextDefault"
-                BorderBrush="string(Transparent)"
-                BorderThickness="Size.Edges"
-                CornerRadius="Size.RadiusSm"
-                Padding="Edges(Size.SpacingMd)"
-                HorizontalContentAlignment="@ButtonAlignmentHorizontal"
-                VerticalContentAlignment="@ButtonAlignmentVertical"
-                ClipToBounds="@ControlClipToBounds" />
+    <Properties Background="@Color.BackgroundDefault"
+                Foreground="@Color.TextDefault"
+                BorderBrush="Transparent"
+                BorderThickness="@Size.Edges"
+                CornerRadius="@Size.RadiusSm"
+                Padding="Edges(@Size.SpacingMd)"
+                HorizontalContentAlignment="@Theme.ButtonAlignmentHorizontal"
+                VerticalContentAlignment="@Theme.ButtonAlignmentVertical"
+                ClipToBounds="@Theme.ControlClipToBounds" />
     <!-- Fades the chip in and out (the transition rides the base state, so leaving the column eases the scrim away instead of cutting it). -->
     <Properties Opacity="0" />
     <Property Name="Transitions">
       <Transitions>
-        <DoubleTransition Property="Opacity" Duration="@AnimationFastMs" />
-        <TransformOperationsTransition Property="RenderTransform" Duration="@AnimationFastMs" />
+        <DoubleTransition Property="Opacity" Duration="@Theme.AnimationFastMs" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="@Theme.AnimationFastMs" />
       </Transitions>
     </Property>
     <!-- The chevron's resting transform: grown on hover, pushed on press, like a Button's face -->
-    <Properties RenderTransform="string(none)" />
+    <Properties RenderTransform="none" />
     <Template>
       <Panel>
         <Border Name="PART_Scrim"
                 Background="Template.Background"
                 CornerRadius="Template.CornerRadius">
           <Border.OpacityMask>
-            <LinearGradientBrush StartPoint="string(0%,0%)" EndPoint="string(0%,100%)"><GradientStop Color="string(Black)" Offset="0" /><GradientStop Color="string(Black)" Offset="0.5" /><GradientStop Color="string(Transparent)" Offset="1" /></LinearGradientBrush>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%"><GradientStop Color="Black" Offset="0" /><GradientStop Color="Black" Offset="0.5" /><GradientStop Color="Transparent" Offset="1" /></LinearGradientBrush>
           </Border.OpacityMask>
         </Border>
         <Border Name="PART_Glow" IsHitTestVisible="False"
-                Background="Color.SurfaceBorderless"
+                Background="@Color.SurfaceBorderless"
                 CornerRadius="Template.CornerRadius">
           <Border.OpacityMask>
-            <LinearGradientBrush StartPoint="string(0%,0%)" EndPoint="string(0%,100%)"><GradientStop Color="string(Black)" Offset="0" /><GradientStop Color="string(Black)" Offset="0.5" /><GradientStop Color="string(Transparent)" Offset="1" /></LinearGradientBrush>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%"><GradientStop Color="Black" Offset="0" /><GradientStop Color="Black" Offset="0.5" /><GradientStop Color="Transparent" Offset="1" /></LinearGradientBrush>
           </Border.OpacityMask>
         </Border>
         <!-- The chevron, unmasked on top of the scrim; carries the grow/press transform -->
         <ContentPresenter Name="PART_ContentPresenter"
-                        Background="string(Transparent)"
+                        Background="Transparent"
                         BorderBrush="Template.BorderBrush"
                         BorderThickness="Template.BorderThickness"
                         CornerRadius="Template.CornerRadius"
@@ -149,71 +149,71 @@
     <!-- The upward chevron glyph, an icon-library path taking the button's text color -->
     <Property Name="Content">
       <Template>
-        <PathIcon Data="Icons.ChevronUp" Width="Size.IconSizeMd" Height="Size.IconSizeMd" />
+        <PathIcon Data="@Icons.ChevronUp" Width="@Size.IconSizeMd" Height="@Size.IconSizeMd" />
       </Template>
     </Property>
     <States>
       <!-- Hover: the scrim fades in over the row, the ink brightens one stage, and the chevron grows like a Button's face -->
       <Hover Preview="false" Opacity="1"
-                             Foreground="Color.HoverTextDefault"
-                             RenderTransform="Scale(Size.HoverScale)" />
+                             Foreground="@Color.HoverTextDefault"
+                             RenderTransform="Scale(@Size.HoverScale)" />
       <!-- Pressed: the scrim holds and the chevron pushes down like a Button's face -->
       <Pressed Preview="false" Opacity="1"
-                               RenderTransform="Scale(Size.PressedScale)" />
-      <Disabled Opacity="Size.DisabledOpacity" />
+                               RenderTransform="Scale(@Size.PressedScale)" />
+      <Disabled Opacity="@Size.DisabledOpacity" />
     </States>
   </Skin>
 
   <!-- DateTimePicker down button theme: the downward twin of the up chip, pinned to the column's bottom edge. -->
   <Skin Target="RepeatButton" Key="DefaultDateTimePickerDownButton">
-    <Properties VerticalAlignment="@StandardAlignmentVertical" />
+    <Properties VerticalAlignment="@Theme.StandardAlignmentVertical" />
     <!-- Stretches across the column so the scrim reaches the whole row it sits over; the glyph stays centred -->
-    <Properties HorizontalAlignment="string(Stretch)"
-                Height="Size.ControlHeightMd"
+    <Properties HorizontalAlignment="Stretch"
+                Height="@Size.ControlHeightMd"
                 Focusable="False" />
     <!-- Invisible at rest must also stop catching the wheel and clicks aimed at the rows beneath -->
     <Properties IsHitTestVisible="False" />
     <!-- The scrim: clear at the inner edge, grading to the pop-up's background color at the outer edge -->
     <!-- The scrim color: a solid theme brush (it resolves per pane on the visual), faded by the template's OpacityMask. -->
-    <Properties Background="Color.BackgroundDefault"
-                Foreground="Color.TextDefault"
-                BorderBrush="string(Transparent)"
-                BorderThickness="Size.Edges"
-                CornerRadius="Size.RadiusSm"
-                Padding="Edges(Size.SpacingMd)"
-                HorizontalContentAlignment="@ButtonAlignmentHorizontal"
-                VerticalContentAlignment="@ButtonAlignmentVertical"
-                ClipToBounds="@ControlClipToBounds" />
+    <Properties Background="@Color.BackgroundDefault"
+                Foreground="@Color.TextDefault"
+                BorderBrush="Transparent"
+                BorderThickness="@Size.Edges"
+                CornerRadius="@Size.RadiusSm"
+                Padding="Edges(@Size.SpacingMd)"
+                HorizontalContentAlignment="@Theme.ButtonAlignmentHorizontal"
+                VerticalContentAlignment="@Theme.ButtonAlignmentVertical"
+                ClipToBounds="@Theme.ControlClipToBounds" />
     <!-- Fades the chip in and out (the transition rides the base state, so leaving the column eases the scrim away instead of cutting it). -->
     <Properties Opacity="0" />
     <Property Name="Transitions">
       <Transitions>
-        <DoubleTransition Property="Opacity" Duration="@AnimationFastMs" />
-        <TransformOperationsTransition Property="RenderTransform" Duration="@AnimationFastMs" />
+        <DoubleTransition Property="Opacity" Duration="@Theme.AnimationFastMs" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="@Theme.AnimationFastMs" />
       </Transitions>
     </Property>
     <!-- The chevron's resting transform: grown on hover, pushed on press, like a Button's face -->
-    <Properties RenderTransform="string(none)" />
+    <Properties RenderTransform="none" />
     <Template>
       <Panel>
         <Border Name="PART_Scrim"
                 Background="Template.Background"
                 CornerRadius="Template.CornerRadius">
           <Border.OpacityMask>
-            <LinearGradientBrush StartPoint="string(0%,0%)" EndPoint="string(0%,100%)"><GradientStop Color="string(Transparent)" Offset="0" /><GradientStop Color="string(Black)" Offset="0.5" /><GradientStop Color="string(Black)" Offset="1" /></LinearGradientBrush>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%"><GradientStop Color="Transparent" Offset="0" /><GradientStop Color="Black" Offset="0.5" /><GradientStop Color="Black" Offset="1" /></LinearGradientBrush>
           </Border.OpacityMask>
         </Border>
         <!-- The accent glow, the up chip's twin mirrored. -->
         <Border Name="PART_Glow" IsHitTestVisible="False"
-                Background="Color.SurfaceBorderless"
+                Background="@Color.SurfaceBorderless"
                 CornerRadius="Template.CornerRadius">
           <Border.OpacityMask>
-            <LinearGradientBrush StartPoint="string(0%,0%)" EndPoint="string(0%,100%)"><GradientStop Color="string(Transparent)" Offset="0" /><GradientStop Color="string(Black)" Offset="0.5" /><GradientStop Color="string(Black)" Offset="1" /></LinearGradientBrush>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%"><GradientStop Color="Transparent" Offset="0" /><GradientStop Color="Black" Offset="0.5" /><GradientStop Color="Black" Offset="1" /></LinearGradientBrush>
           </Border.OpacityMask>
         </Border>
         <!-- The chevron, unmasked on top of the scrim -->
         <ContentPresenter Name="PART_ContentPresenter"
-                        Background="string(Transparent)"
+                        Background="Transparent"
                         BorderBrush="Template.BorderBrush"
                         BorderThickness="Template.BorderThickness"
                         CornerRadius="Template.CornerRadius"
@@ -227,18 +227,18 @@
     <!-- The downward chevron glyph, an icon-library path taking the button's text color -->
     <Property Name="Content">
       <Template>
-        <PathIcon Data="Icons.ChevronDown" Width="Size.IconSizeMd" Height="Size.IconSizeMd" />
+        <PathIcon Data="@Icons.ChevronDown" Width="@Size.IconSizeMd" Height="@Size.IconSizeMd" />
       </Template>
     </Property>
     <States>
       <!-- Hover: the scrim fades in, the ink brightens one stage, and the chevron grows like a Button's face -->
       <Hover Preview="false" Opacity="1"
-                             Foreground="Color.HoverTextDefault"
-                             RenderTransform="Scale(Size.HoverScale)" />
+                             Foreground="@Color.HoverTextDefault"
+                             RenderTransform="Scale(@Size.HoverScale)" />
       <!-- Pressed: the scrim holds and the chevron pushes down like a Button's face -->
       <Pressed Preview="false" Opacity="1"
-                               RenderTransform="Scale(Size.PressedScale)" />
-      <Disabled Opacity="Size.DisabledOpacity" />
+                               RenderTransform="Scale(@Size.PressedScale)" />
+      <Disabled Opacity="@Size.DisabledOpacity" />
     </States>
   </Skin>
 </ResourceDictionary>

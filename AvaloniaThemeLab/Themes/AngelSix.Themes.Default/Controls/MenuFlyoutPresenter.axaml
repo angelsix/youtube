@@ -3,26 +3,26 @@
 
   <theme:PreviewShownIn x:Key="MenuFlyoutPresenterPreviewShownIn"
                         ShownIn="Type(ContextMenu)"
-                        Reason="string(The flyout surface is met inside the menus that open it.)" />
+                        Reason="The flyout surface is met inside the menus that open it." />
 
   <Skin Target="MenuFlyoutPresenter">
-    <Properties Background="Color.BackgroundDefault"
-                Foreground="Color.TextDefault"
-                BorderBrush="Color.BorderDefault"
-                BorderThickness="Size.ThicknessSm" />
+    <Properties Background="@Color.BackgroundDefault"
+                Foreground="@Color.TextDefault"
+                BorderBrush="@Color.BorderDefault"
+                BorderThickness="@Size.ThicknessSm" />
     <!-- Even inset all round (matches ComboBox's popup); the list's own rows carry their padding -->
-    <Properties Padding="Edges(Size.SpacingMd)"
+    <Properties Padding="Edges(@Size.SpacingMd)"
                 MaxWidth="Scaled(456)"
-                MinHeight="Size.ControlHeightSm" />
+                MinHeight="@Size.ControlHeightSm" />
     <!-- Disable horizontal scrolling so the scroller hands the list a finite width and every row stretches to it (as ComboBox's popup does) -->
-    <Properties ScrollViewer.HorizontalScrollBarVisibility="string(Disabled)"
-                ScrollViewer.VerticalScrollBarVisibility="string(Auto)"
-                CornerRadius="Size.RadiusMd" />
+    <Properties ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                ScrollViewer.VerticalScrollBarVisibility="Auto"
+                CornerRadius="@Size.RadiusMd" />
     <!-- A flyout surface fills its allotted width (as ComboBox's popup does). -->
-    <Properties VerticalAlignment="@StandardAlignmentVertical"
-                ClipToBounds="@ControlClipToBounds" />
+    <Properties VerticalAlignment="@Theme.StandardAlignmentVertical"
+                ClipToBounds="@Theme.ControlClipToBounds" />
     <!-- A button's drop-down opens at the button's own width, not at its content's width. -->
-    <Properties MinWidth="{Binding $parent[Popup].PlacementTarget, Converter={x:Static controls:FlyoutPlacementTargetWidthConverter.Instance}}" />
+    <Properties MinWidth="Bind($parent[Popup].PlacementTarget, Converter: Static(controls:FlyoutPlacementTargetWidthConverter.Instance))" />
     <Template>
       <Border Name="LayoutRoot"
               Background="Template.Background"
@@ -35,7 +35,7 @@
                       VerticalScrollBarVisibility="Template.ScrollViewer.VerticalScrollBarVisibility">
           <ItemsPresenter Name="PART_ItemsPresenter"
                           ItemsPanel="Template.ItemsPanel"
-                          KeyboardNavigation.TabNavigation="string(Continue)"
+                          KeyboardNavigation.TabNavigation="Continue"
                           Grid.IsSharedSizeScope="True" />
         </ScrollViewer>
       </Border>
@@ -47,13 +47,13 @@
       </Skin.Styles>
     </Template>
   </Skin>
-  <Skin Target="MenuFlyoutPresenter" Key="HorizontalMenuFlyoutPresenter" BasedOn="{StaticResource {x:Type MenuFlyoutPresenter}}">
-    <Properties MinWidth="Size.ControlHeightSm"
-                HorizontalAlignment="@StandardAlignmentHorizontal"
-                VerticalAlignment="@StandardAlignmentVertical" />
+  <Skin Target="MenuFlyoutPresenter" Key="HorizontalMenuFlyoutPresenter" BasedOn="Resource(Type(MenuFlyoutPresenter))">
+    <Properties MinWidth="@Size.ControlHeightSm"
+                HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+                VerticalAlignment="@Theme.StandardAlignmentVertical" />
     <Property Name="ItemsPanel">
       <ItemsPanelTemplate>
-        <StackPanel Orientation="string(Horizontal)"/>
+        <StackPanel Orientation="Horizontal"/>
       </ItemsPanelTemplate>
     </Property>
   </Skin>

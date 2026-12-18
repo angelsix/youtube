@@ -1,6 +1,6 @@
-<Skin Target="CheckBox" BindingFirst="true">
+<Skin Target="CheckBox">
   <!-- Design preview: interaction states riding on a checked box so the tick shows alongside each effect, plus accent hues. -->
-  <Preview PreviewOrientation="Horizontal" Spacing="Size.SpacingXl">
+  <Preview PreviewOrientation="Horizontal" Spacing="@Size.SpacingXl">
     <CheckBox>Unchecked</CheckBox>
     <CheckBox IsChecked="True">Checked</CheckBox>
     <CheckBox Preview.State="Hover" IsChecked="True">Hover</CheckBox>
@@ -9,42 +9,42 @@
     <CheckBox IsChecked="True" IsEnabled="False">Disabled</CheckBox>
     <!-- Hues tint the AccentBrush-driven fill and the tick follows the hue, so combine hues with states instead of repeating rows -->
     <CheckBox IsThreeState="True" IsChecked="Null">Indeterminate</CheckBox>
-    <CheckBox Accent.Kind="string(Warning)" IsChecked="True">Warning Checked</CheckBox>
-    <CheckBox Accent.Kind="string(Success)" Preview.State="Focused" IsChecked="True">Success + Focused</CheckBox>
-    <CheckBox Accent.Kind="string(Warning)" IsChecked="True" IsEnabled="False">Warning Disabled</CheckBox>
+    <CheckBox Accent.Kind="Warning" IsChecked="True">Warning Checked</CheckBox>
+    <CheckBox Accent.Kind="Success" Preview.State="Focused" IsChecked="True">Success + Focused</CheckBox>
+    <CheckBox Accent.Kind="Warning" IsChecked="True" IsEnabled="False">Warning Disabled</CheckBox>
   </Preview>
 
-  <Properties Background="Color.BackgroundDefault"
-              Foreground="Color.TextDefault" />
+  <Properties Background="@Color.BackgroundDefault"
+              Foreground="@Color.TextDefault" />
   <!-- The unchecked ring: the outlined-control border stage default, never an overlay -->
-  <Properties BorderBrush="Color.BorderDefault"
-              BorderThickness="Size.ThicknessSm"
-              CornerRadius="Size.RadiusMd"
-              Padding="Edges(Left=Size.SpacingLg)"
-              MinHeight="Size.ControlHeightSm"
-              MinWidth="Size.ControlMinWidth"
-              HorizontalAlignment="@StandardAlignmentHorizontal"
-              VerticalAlignment="@StandardAlignmentVertical"
-              HorizontalContentAlignment="@StandardAlignmentHorizontal"
-              VerticalContentAlignment="@StandardAlignmentVertical"
-              ClipToBounds="@ControlClipToBounds" />
+  <Properties BorderBrush="@Color.BorderDefault"
+              BorderThickness="@Size.ThicknessSm"
+              CornerRadius="@Size.RadiusMd"
+              Padding="Edges(Left: @Size.SpacingLg)"
+              MinHeight="@Size.ControlHeightSm"
+              MinWidth="@Size.ControlMinWidth"
+              HorizontalAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalAlignment="@Theme.StandardAlignmentVertical"
+              HorizontalContentAlignment="@Theme.StandardAlignmentHorizontal"
+              VerticalContentAlignment="@Theme.StandardAlignmentVertical"
+              ClipToBounds="@Theme.ControlClipToBounds" />
 
   <!-- Press animation: the whole control shrinks about its centre, box and label together -->
-  <Properties RenderTransform="string(none)"
-              RenderTransformOrigin="string(50%,50%)" />
+  <Properties RenderTransform="none"
+              RenderTransformOrigin="50%,50%" />
   <Property Name="Transitions">
     <Transitions>
-      <TransformOperationsTransition Property="RenderTransform" Duration="@AnimationFastMs" />
+      <TransformOperationsTransition Property="RenderTransform" Duration="@Theme.AnimationFastMs" />
     </Transitions>
   </Property>
 
   <Template>
     <!-- Layout root placing the box beside its label -->
-    <Grid Name="RootGrid" ColumnDefinitions="string(Auto,*)">
+    <Grid Name="RootGrid" ColumnDefinitions="Auto,*">
 
       <Border Name="PART_Border"
               Grid.ColumnSpan="2"
-              Background="string(Transparent)"
+              Background="Transparent"
               BorderBrush="Template.BorderBrush"
               CornerRadius="Template.CornerRadius" />
 
@@ -63,13 +63,13 @@
           <Panel>
             <!-- Keep the checkmark glyph in natural LTR orientation even when the CheckBox flows right-to-left -->
             <Viewbox Name="TickViewbox"
-                     FlowDirection="string(LeftToRight)"
+                     FlowDirection="LeftToRight"
                      UseLayoutRounding="False"
-                     Height="{Binding Width, RelativeSource={RelativeSource Self}}">
+                     Height="Self.Width">
               <Path Name="CheckGlyph"
                     Opacity="0"
-                    Stretch="string(Uniform)"
-                    Data="Icons.Checkmark" />
+                    Stretch="Uniform"
+                    Data="@Icons.Checkmark" />
             </Viewbox>
 
             <Border Name="IndeterminateBox"
@@ -85,7 +85,7 @@
                         Foreground="Template.Foreground"
                         HorizontalAlignment="Template.HorizontalContentAlignment"
                         VerticalAlignment="Template.VerticalContentAlignment"
-                        TextWrapping="string(Wrap)"
+                        TextWrapping="Wrap"
                         Grid.Column="1">
         <Skin.Styles>
           <Properties RecognizesAccessKey="True" />
@@ -96,95 +96,95 @@
     <Skin.Styles>
       <!-- Box face: pinned to the large-icon square so the tick inset never resizes the box -->
       <Style Element="NormalRectangle">
-        <Properties Width="Size.IconSizeLg"
-                    Height="Size.IconSizeLg" />
+        <Properties Width="@Size.IconSizeLg"
+                    Height="@Size.IconSizeLg" />
       </Style>
 
       <!-- Tick visuals: smaller than the icon size so the tick keeps clear air inside the box edge -->
       <Style Element="TickViewbox">
-        <Properties Width="Scaled(Size.IconSizeMd, 0.75)" />
+        <Properties Width="Scaled(@Size.IconSizeMd, 0.75)" />
       </Style>
 
       <Style Element="TickBorder">
-        <Properties Padding="Edges(Size.SpacingMd)" />
+        <Properties Padding="Edges(@Size.SpacingMd)" />
       </Style>
 
       <!-- Bold tick: filled outline stroked in the same hue-neutral ink. -->
       <Style Element="CheckGlyph">
-        <Properties Fill="Color.OnSolidFillInkDefault"
-                    Stroke="Color.OnSolidFillInkDefault"
-                    StrokeThickness="Size.ThicknessSmDouble" />
+        <Properties Fill="@Color.OnSolidFillInkDefault"
+                    Stroke="@Color.OnSolidFillInkDefault"
+                    StrokeThickness="@Size.ThicknessSmDouble" />
       </Style>
 
       <Style Element="IndeterminateBox">
-        <Properties Width="Scaled(Size.IconSizeMd, 0.625)"
-                    Height="Scaled(Size.IconSizeMd, 0.625)"
-                    CornerRadius="Size.RadiusSm"
-                    Background="Color.BackgroundDefault" />
+        <Properties Width="Scaled(@Size.IconSizeMd, 0.625)"
+                    Height="Scaled(@Size.IconSizeMd, 0.625)"
+                    CornerRadius="@Size.RadiusSm"
+                    Background="@Color.BackgroundDefault" />
       </Style>
 
       <!-- Hover state: the box grows slightly and its fill steps to the lighter hover stage, a clear step above the pressed stage below -->
       <Style State="Hover">
-        <Properties Background="Color.HoverBackgroundDefault"
-                    Foreground="Color.HoverTextDefault"
-                    RenderTransform="Scale(Size.HoverScale)"
-                    ZIndex="Size.HoverZIndex" />
+        <Properties Background="@Color.HoverBackgroundDefault"
+                    Foreground="@Color.HoverTextDefault"
+                    RenderTransform="Scale(@Size.HoverScale)"
+                    ZIndex="@Size.HoverZIndex" />
       </Style>
 
       <!-- Pressed state: the whole control sinks about its centre, box and label together -->
       <Style State="Pressed">
-        <Properties RenderTransform="Scale(Size.PressedScale)"
-                    Background="Color.PressedBackgroundDefault" />
+        <Properties RenderTransform="Scale(@Size.PressedScale)"
+                    Background="@Color.PressedBackgroundDefault" />
       </Style>
 
       <Style Selector="^:disabled, ^[(Preview.State)=Disabled]">
-        <Properties Opacity="Size.DisabledOpacity" />
+        <Properties Opacity="@Size.DisabledOpacity" />
       </Style>
 
       <!-- Focus state. -->
       <Style State="Focused" Element="NormalRectangle">
-        <Properties BorderBrush="Color.AccentFocusBorder"
-                    BorderThickness="Size.ThicknessSm" />
+        <Properties BorderBrush="@Color.AccentFocusBorder"
+                    BorderThickness="@Size.ThicknessSm" />
       </Style>
 
       <Style State="Checked">
-        <Properties Background="Color.SolidFillDefault"
-                    BorderBrush="Color.SolidFillDefault" />
+        <Properties Background="@Color.SolidFillDefault"
+                    BorderBrush="@Color.SolidFillDefault" />
 
         <Style Element="CheckGlyph">
           <Properties Opacity="1" />
           <!-- The tick rides the solid fill, so it takes the on-solid ink. -->
-          <Properties Fill="Color.OnSolidFillInkDefault"
-                      Stroke="Color.OnSolidFillInkDefault" />
+          <Properties Fill="@Color.OnSolidFillInkDefault"
+                      Stroke="@Color.OnSolidFillInkDefault" />
         </Style>
       </Style>
 
       <!-- Checked and hovering: the solid face steps one stage deeper ({color:SolidFillHover}). -->
       <Style Selector="^:checked:pointerover, ^:checked[(Preview.State)=Hover]">
-        <Properties Background="Color.SolidFillHover"
-                    BorderBrush="Color.SolidFillHover" />
+        <Properties Background="@Color.SolidFillHover"
+                    BorderBrush="@Color.SolidFillHover" />
 
         <Style Element="CheckGlyph">
-          <Properties Fill="Color.OnSolidFillInkDefault"
-                      Stroke="Color.OnSolidFillInkDefault" />
+          <Properties Fill="@Color.OnSolidFillInkDefault"
+                      Stroke="@Color.OnSolidFillInkDefault" />
         </Style>
       </Style>
 
       <!-- Checked and pressed: the solid face steps two stages deeper ({color:SolidFillPressed}). -->
       <Style Selector="^:checked:pressed, ^:checked[(Preview.State)=Pressed]">
-        <Properties Background="Color.SolidFillPressed"
-                    BorderBrush="Color.SolidFillPressed" />
+        <Properties Background="@Color.SolidFillPressed"
+                    BorderBrush="@Color.SolidFillPressed" />
 
         <Style Element="CheckGlyph">
-          <Properties Fill="Color.OnSolidFillInkDefault"
-                      Stroke="Color.OnSolidFillInkDefault" />
+          <Properties Fill="@Color.OnSolidFillInkDefault"
+                      Stroke="@Color.OnSolidFillInkDefault" />
         </Style>
       </Style>
 
       <!-- Indeterminate state: the solid-fill face carries the dash -->
       <Style State="Indeterminate">
-        <Properties Background="Color.SolidFillDefault"
-                    BorderBrush="Color.SolidFillDefault" />
+        <Properties Background="@Color.SolidFillDefault"
+                    BorderBrush="@Color.SolidFillDefault" />
 
         <Style Element="IndeterminateBox">
           <Properties Opacity="1" />
@@ -193,14 +193,14 @@
 
       <!-- Indeterminate and hovering: the solid face steps one stage deeper ({color:SolidFillHover}) -->
       <Style Selector="^:indeterminate:pointerover, ^:indeterminate[(Preview.State)=Hover]">
-        <Properties Background="Color.SolidFillHover"
-                    BorderBrush="Color.SolidFillHover" />
+        <Properties Background="@Color.SolidFillHover"
+                    BorderBrush="@Color.SolidFillHover" />
       </Style>
 
       <!-- Indeterminate and pressed: the solid face steps two stages deeper ({color:SolidFillPressed}) -->
       <Style Selector="^:indeterminate:pressed, ^:indeterminate[(Preview.State)=Pressed]">
-        <Properties Background="Color.SolidFillPressed"
-                    BorderBrush="Color.SolidFillPressed" />
+        <Properties Background="@Color.SolidFillPressed"
+                    BorderBrush="@Color.SolidFillPressed" />
       </Style>
     </Skin.Styles>
   </Template>
