@@ -26,7 +26,65 @@
     --radius: 14px;
     --sans: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
     --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    --zoom: 1;
   }
+  html[data-theme="dark"] {
+    --paper: oklch(0.17 0.015 260);
+    --paper-deep: oklch(0.21 0.018 260);
+    --card: oklch(0.23 0.018 260);
+    --ink: oklch(0.93 0.01 90);
+    --ink-soft: oklch(0.72 0.018 255);
+    --rule: oklch(0.93 0.01 90 / 16%);
+    --teal: oklch(0.74 0.12 180);
+    --teal-wash: oklch(0.3 0.055 185);
+    --moss: oklch(0.74 0.13 145);
+    --amber: oklch(0.36 0.075 85);
+    --vermilion: oklch(0.72 0.17 25);
+    --code: oklch(0.15 0.015 260);
+    --shadow: 3px 3px 0 0 oklch(0.05 0.01 260 / 90%);
+    --shadow-lift: 5px 5px 0 0 oklch(0.05 0.01 260 / 95%);
+  }
+  html[data-theme="dark"] body {
+    background-image:
+      radial-gradient(circle at 12% 8%, oklch(0.24 0.04 260 / 60%) 0, transparent 38vw),
+      radial-gradient(circle at 88% 30%, oklch(0.23 0.04 195 / 45%) 0, transparent 42vw),
+      radial-gradient(circle at 40% 92%, oklch(0.22 0.035 285 / 45%) 0, transparent 45vw);
+  }
+  html[data-theme="dark"] .k { color: oklch(0.78 0.14 305); }
+  html[data-theme="dark"] .s { color: oklch(0.78 0.13 145); }
+  html[data-theme="dark"] .t { color: oklch(0.78 0.12 195); }
+  html[data-theme="dark"] .note.warn { background: oklch(0.29 0.05 65); }
+  html[data-theme="dark"] .cx-pane-standard .cx-chunk.is-lit { background: oklch(0.35 0.07 85 / 80%); border-left-color: oklch(0.76 0.14 85); }
+  html[data-theme="dark"] table.compare td.yes { background: oklch(0.28 0.06 145 / 55%); }
+  html[data-theme="dark"] table.compare td.no .mk { background: oklch(0.32 0.08 25); }
+  html[data-theme="dark"] table.compare td.yes .mk { background: oklch(0.32 0.08 145); color: oklch(0.84 0.12 145); }
+  html[data-theme="dark"] .pair .bad { background: oklch(0.26 0.05 25); }
+  html[data-theme="dark"] .pair .good { background: oklch(0.26 0.05 145); }
+
+  /* Sticky top bar */
+  .topbar { position: sticky; top: 0; z-index: 900; background: color-mix(in oklch, var(--card) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1.5px solid var(--ink); }
+  .topbar-inner { max-width: var(--shell-max, 1840px); margin: 0 auto; padding: 8px 24px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .topbar-docs { display: inline-flex; gap: 6px; flex-shrink: 0; }
+  .topbar-docs a { font: 600 12.5px var(--sans); color: var(--ink); text-decoration: none; border: 1.5px solid var(--ink); border-radius: 999px; padding: 3px 11px; background: var(--card); box-shadow: 2px 2px 0 0 var(--ink); }
+  .topbar-docs a.here { background: var(--ink); color: var(--paper); }
+  .topbar-sec { font: 600 13px var(--sans); color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 10px; border-left: 1.5px dashed var(--rule); }
+  .topbar-sec strong { color: var(--ink); }
+  .topbar-tools { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tb-group { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 9px; overflow: hidden; background: var(--card); box-shadow: 2px 2px 0 0 var(--ink); }
+  .tb-btn { font: 600 12px var(--sans); color: var(--ink); background: transparent; border: 0; border-right: 1.5px solid var(--ink); padding: 4px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .tb-btn:last-child { border-right: 0; }
+  .tb-btn:hover { background: var(--paper-deep); }
+  .tb-btn.active { background: var(--teal-wash); }
+  .tb-zoom-val { font: 600 11.5px var(--mono); min-width: 44px; justify-content: center; }
+
+  html[data-width="fixed"] { --shell-max: 1240px; }
+  html[data-width="expanded"] { --shell-max: min(1920px, 98vw); }
+  html[data-width="expanded"] p, html[data-width="expanded"] li { max-width: 96ch; }
+  html[data-toc="collapsed"] .shell { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  html[data-toc="collapsed"] nav.toc { display: none; }
+  main { font-size: calc(16px * var(--zoom)); }
+  main pre code, main .cx-code { font-size: calc(13px * var(--zoom)); }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; scroll-padding-top: 24px; scrollbar-width: thin; scrollbar-color: var(--ink-soft) transparent; }
   /* scrollbars */
@@ -55,8 +113,8 @@
   .k { color: oklch(0.45 0.12 300); } .s { color: oklch(0.5 0.12 145); } .c { color: var(--ink-soft); font-style: italic; } .t { color: var(--teal); }
 
   /* layout */
-  .shell { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 40px; max-width: 1240px; margin: 0 auto; padding: 32px 24px 96px; }
-  nav.toc { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow-y: auto;
+  .shell { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 40px; max-width: var(--shell-max, min(1920px, 98vw)); margin: 0 auto; padding: 20px 24px 96px; transition: max-width .2s ease; }
+  nav.toc { position: sticky; top: 68px; align-self: start; max-height: calc(100vh - 88px); overflow-y: auto;
             background: var(--card); border: 1.5px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 14px; }
   nav.toc .brand { font-weight: 700; font-size: 17px; letter-spacing: -.01em; padding: 0 8px 12px; border-bottom: 1.5px dashed var(--rule); margin-bottom: 10px; }
   nav.toc .brand small { display: block; font-weight: 400; color: var(--ink-soft); font-size: 13px; }
@@ -67,7 +125,7 @@
   main { min-width: 0; }
 
   /* masthead */
-  header.mast { grid-column: 1 / -1; padding: 28px 4px 6px; border-bottom: 1.5px solid var(--ink); margin-bottom: 4px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  header.mast { grid-column: 1 / -1; padding: 20px 4px 12px; margin-bottom: 4px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
   header.mast .mark { font: 600 13px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--teal); margin: 0 0 6px; }
   header.mast h1 { font-size: clamp(48px, 7vw, 92px); line-height: .95; letter-spacing: -.035em; margin: 0; }
   header.mast h1 span { color: var(--teal); }
@@ -252,9 +310,80 @@
     :is(#widgets, #discovery) table { table-layout: fixed; }
     :is(#widgets, #discovery) td code { white-space: normal; }
   }
+  /* Compact XAML interactive explorer */
+  .cx-demo { border: 1.5px solid var(--ink); border-radius: 12px; background: var(--card); box-shadow: var(--shadow); margin: 20px 0 26px; overflow: hidden; }
+  .cx-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 14px; background: var(--paper-deep); border-bottom: 1.5px solid var(--ink); }
+  .cx-bar .cx-title { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14.5px; }
+  .cx-bar .cx-badge { font: 600 11.5px var(--mono); background: var(--amber); border: 1.5px solid var(--ink); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+  .cx-tabs { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 9px; overflow: hidden; background: var(--card); box-shadow: 2px 2px 0 0 var(--ink); }
+  .cx-tabs button { font: 600 12.5px var(--sans); color: var(--ink); background: transparent; border: 0; border-right: 1.5px solid var(--ink); padding: 5px 12px; cursor: pointer; transition: background .12s; }
+  .cx-tabs button:last-child { border-right: 0; }
+  .cx-tabs button:hover { background: var(--paper-deep); }
+  .cx-tabs button.active { background: var(--ink); color: var(--paper); }
+  .cx-hint { font-size: 12.5px; color: var(--ink-soft); padding: 6px 14px; background: var(--card); border-bottom: 1px dashed var(--rule); display: flex; align-items: center; gap: 8px; }
+  .cx-hint .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); display: inline-block; flex-shrink: 0; }
+  .cx-panes { display: grid; grid-template-columns: 1fr; }
+  .cx-demo[data-mode="compact"] .cx-pane-standard { display: none; }
+  .cx-demo[data-mode="standard"] .cx-pane-compact { display: none; }
+  .cx-demo[data-mode="split"] .cx-panes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .cx-demo[data-mode="split"] .cx-pane-compact { border-right: 1.5px solid var(--ink); }
+  .cx-pane { min-width: 0; display: flex; flex-direction: column; }
+  .cx-pane-head { display: none; font: 700 11px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); padding: 6px 14px; background: var(--paper); border-bottom: 1px solid var(--rule); }
+  .cx-demo[data-mode="split"] .cx-pane-head { display: flex; justify-content: space-between; align-items: center; }
+  .cx-code { margin: 0; padding: 12px 0; background: var(--code); font: 12.5px/1.6 var(--mono); overflow-x: auto; flex: 1; }
+  .cx-chunk { display: block; padding: 1px 14px; border-left: 3px solid transparent; transition: background .12s, border-color .12s; white-space: pre; }
+  .cx-chunk[data-map] { cursor: pointer; }
+  .cx-demo[data-mode="compact"] .cx-pane-compact .cx-chunk[data-map]:hover,
+  .cx-chunk.is-lit { background: var(--teal-wash); border-left-color: var(--teal); }
+  .cx-pane-standard .cx-chunk.is-lit { background: oklch(0.92 0.065 95 / 75%); border-left-color: oklch(0.55 0.14 75); }
+  .cx-pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0 22px; }
+  .cx-pillar { border: 1.5px solid var(--ink); border-radius: 12px; padding: 14px 16px; background: var(--paper-deep); box-shadow: 2px 2px 0 0 var(--ink); }
+  .cx-pillar .sigil { display: inline-grid; place-items: center; min-width: 34px; height: 34px; padding: 0 10px; border: 1.5px solid var(--ink); border-radius: 9px; background: var(--amber); font: 700 17px var(--mono); margin-bottom: 8px; }
+  .cx-pillar.teal .sigil { background: var(--teal-wash); }
+  .cx-pillar h4 { margin: 0 0 4px; font-size: 16px; }
+  .cx-pillar p { margin: 0; font-size: 14px; color: var(--ink-soft); }
+  .cx-tip { position: fixed; z-index: 9999; pointer-events: none; max-width: min(640px, calc(100vw - 32px)); background: var(--card); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 11px; box-shadow: var(--shadow-lift); overflow: hidden; opacity: 0; transform: translateY(4px); transition: opacity .12s ease, transform .12s ease; }
+  .cx-tip.show { opacity: 1; transform: translateY(0); }
+  .cx-tip-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 12px; background: var(--ink); color: var(--paper); font: 600 11.5px var(--sans); letter-spacing: .04em; }
+  .cx-tip-head .cx-tip-tag { font: 600 10.5px var(--mono); background: var(--teal); color: #fff; border-radius: 999px; padding: 1px 8px; text-transform: uppercase; }
+  .cx-tip pre { margin: 0; padding: 10px 12px; border: 0; border-radius: 0; background: var(--code); max-height: 280px; overflow: hidden; }
+  .cx-tip pre code { font-size: 12px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+  @media (max-width: 900px) {
+    .cx-demo[data-mode="split"] .cx-panes { grid-template-columns: 1fr; }
+    .cx-demo[data-mode="split"] .cx-pane-compact { border-right: 0; border-bottom: 1.5px solid var(--ink); }
+    .cx-pillars { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
-<body>
+<body data-ready>
+<div class="topbar" role="region" aria-label="Page controls">
+  <div class="topbar-inner">
+    <div class="topbar-left">
+      <div class="tb-group" role="group" aria-label="Toggle contents sidebar">
+        <button type="button" class="tb-btn" id="tb-toc-toggle" aria-expanded="true" title="Collapse or expand the contents sidebar">☰</button>
+      </div>
+      <div class="topbar-docs">
+        <a href="ThemeEngine.html" class="here">Guide</a>
+        <a href="ThemePhilosophy.html">Philosophy</a>
+        <a href="ThemeRules.html">Rules</a>
+      </div>
+      <div class="topbar-sec">Section: <strong id="tb-section">Introduction</strong></div>
+    </div>
+    <div class="topbar-tools">
+      <div class="tb-group" role="group" aria-label="Text zoom">
+        <button type="button" class="tb-btn" id="tb-zoom-out" title="Zoom out">A−</button>
+        <button type="button" class="tb-btn tb-zoom-val" id="tb-zoom-reset" title="Reset zoom">100%</button>
+        <button type="button" class="tb-btn" id="tb-zoom-in" title="Zoom in">A+</button>
+      </div>
+      <div class="tb-group" role="group" aria-label="Page width">
+        <button type="button" class="tb-btn" id="tb-width-toggle" title="Toggle between expanded and fixed width">⇄ Expanded</button>
+      </div>
+      <div class="tb-group" role="group" aria-label="Color theme">
+        <button type="button" class="tb-btn" id="tb-theme-toggle" title="Switch light or dark theme">☀ Light</button>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="shell">
 
 <header class="mast">
@@ -262,7 +391,6 @@
     <p class="mark">Documentation · Avalonia 12</p>
     <h1>AngelSix <span>Theme Engine</span></h1>
     <p>Typed tokens, generated XAML and automatic loading. A whole Avalonia theme in one C# class.</p>
-    <div class="docs"><a href="ThemeEngine.html" class="here">Guide</a><a href="ThemePhilosophy.html">Philosophy</a><a href="ThemeRules.html">Rules</a></div>
   </div>
   <div class="tags">
     <span class="tag">AngelSix.ThemeEngine</span>
@@ -283,6 +411,13 @@
   <a class="sub" href="#styled">Styled properties</a>
   <a class="sub" href="#ui-snippets">UI shortcuts</a>
   <a class="sub" href="#snippet-options">Custom templates</a>
+  <a href="#compact-xaml">Compact XAML</a>
+  <a class="sub" href="#cx-mental-model">Mental model</a>
+  <a class="sub" href="#cx-skin">Button skin</a>
+  <a class="sub" href="#cx-template">Templates &amp; predicates</a>
+  <a class="sub" href="#cx-states">States &amp; helpers</a>
+  <a class="sub" href="#cx-widget">Data-bound widget</a>
+  <a class="sub" href="#cx-reference">Syntax reference</a>
   <a href="#how">How it works</a>
   <a class="sub" href="#how-load">Loading the theme</a>
   <a class="sub" href="#how-tokens">Tokens become XAML</a>
@@ -298,6 +433,8 @@
   <a class="sub" href="#skin-styles">Skin styles</a>
   <a class="sub" href="#how-snippets">Editor snippets</a>
   <a class="sub" href="#how-attached">Attached properties</a>
+  <a class="sub" href="#how-fallbacks">Theme fallbacks</a>
+  <a class="sub" href="#how-fonts">Strongly-typed fonts</a>
   <a href="#knowledge">Avalonia knowledge</a>
   <a class="sub" href="#know-precedence">Style precedence</a>
   <a class="sub" href="#know-theme">ControlTheme limits</a>
@@ -579,6 +716,256 @@ services.AddSingleton&lt;PageViewModel&gt;();</code></pre>
   <p>Rider reads the solution’s <code>.DotSettings</code>. VS Code reads <code>.vscode/angelsix-ui.code-snippets</code>. Visual Studio uses XAML snippets on Windows. Rebuild after renaming or removing a widget. If Rider still lists the old shortcut, reload the solution. Keep personal templates under their own shortcuts.</p>
 </section>
 
+<!-- ============================== COMPACT XAML ============================== -->
+<section class="page" id="compact-xaml">
+  <p class="eyebrow">Compact XAML</p>
+  <h2>Write intent, not XAML boilerplate.</h2>
+  <p class="lede">Compact XAML strips out XML namespace headers, curly-brace noise, converter ceremony and nested <code>Setter</code>/<code>Style</code> scaffolding. Everything expands to standard Avalonia XAML during MSBuild — <a href="ThemeRules.html#plugin-free-builds">no editor plugin is ever required</a> to build, run, or publish.</p>
+
+  <h3 id="cx-mental-model"><span class="n">1</span>The mental model</h3>
+  <p><code>&lt;Skin&gt;</code> and <code>&lt;Widget&gt;</code> files use Compact XAML by default (use <code>BindingFirst="false"</code> to opt out, or <code>BindingFirst="true"</code> to opt in on any other root). Plain text, numbers, currency (<code>$19.99</code>), booleans and enum values need no wrapper at all; everything else falls into three clean buckets:</p>
+  <div class="cx-pillars">
+    <div class="cx-pillar">
+      <div class="sigil">$</div>
+      <h4>Data &amp; ViewModel bindings</h4>
+      <p>Start with <code>$</code> to bind to the DataContext: <code>Text="$Title"</code>, <code>Command="$SaveCommand"</code>, <code>Content="$."</code>, <code>Tag="$self"</code>. Currency like <code>$19.99</code> stays literal.</p>
+    </div>
+    <div class="cx-pillar teal">
+      <div class="sigil">@</div>
+      <h4>Theme tokens</h4>
+      <p>All theme access lives under <code>@</code>: <code>@Color.</code>, <code>@Size.</code>, <code>@Icons.</code> and <code>@Theme.</code> — typing <code>@</code> reveals all four buckets with zero curly braces.</p>
+    </div>
+    <div class="cx-pillar">
+      <div class="sigil">Template.</div>
+      <h4>Control templates &amp; states</h4>
+      <p><code>Template.</code>, <code>Parent.</code>, <code>Has()</code>/<code>Missing()</code>/<code>Not()</code>, C#-style helpers (<code>Edges(Horizontal: @Size.SpacingMd)</code>) and flat <code>&lt;States&gt;</code>.</p>
+    </div>
+  </div>
+  <div class="note why">
+    <b>How to use the interactive examples below</b>
+    Switch any example between <strong>Compact XAML</strong>, <strong>Standard XAML</strong>, and <strong>Side by side</strong>. In <em>Side by side</em> mode, hover any line to highlight the exact block it expands into. In <em>Compact XAML</em> mode, hover any line for a live tooltip showing its standard Avalonia XAML expansion.
+  </div>
+
+  <!-- Example 1: Skin root & defaults -->
+  <h3 id="cx-skin"><span class="n">2</span>Control skins: zero headers, flat defaults</h3>
+  <p>One <code>&lt;Skin Target="Button"&gt;</code> tag replaces the entire <code>ResourceDictionary</code>, eight <code>xmlns</code> declarations, and the <code>ControlTheme</code> wrapper. One <code>&lt;Properties&gt;</code> block replaces a dozen repeated <code>&lt;Setter Property="..." Value="..." /&gt;</code> tags.</p>
+
+  <div class="cx-demo" data-mode="split">
+    <div class="cx-bar">
+      <div class="cx-title">Button skin root &amp; defaults <span class="cx-badge">11 lines → 26 lines · 58% smaller</span></div>
+      <div class="cx-tabs" role="tablist" aria-label="View mode">
+        <button type="button" data-view="compact">Compact XAML</button>
+        <button type="button" data-view="standard">Standard XAML</button>
+        <button type="button" data-view="split" class="active">Side by side</button>
+      </div>
+    </div>
+    <div class="cx-hint"><span class="dot"></span><span class="cx-hint-text">Hover any line in either pane to see the exact 1-to-1 mapping.</span></div>
+    <div class="cx-panes">
+      <div class="cx-pane cx-pane-compact">
+        <div class="cx-pane-head"><span>Compact XAML</span><span>Button.axaml</span></div>
+        <div class="cx-code"><span class="cx-chunk" data-map="skin-root" data-label="ResourceDictionary + 8 XML namespaces + ControlTheme">&lt;<span class="k">Skin</span> <span class="t">Target</span>=<span class="s">"Button"</span>&gt;</span><span class="cx-chunk" data-map="skin-props" data-label="Default property Setters on ControlTheme">  &lt;<span class="k">Properties</span> <span class="t">Background</span>=<span class="s">"@Color.BackgroundDefault"</span>
+              <span class="t">Foreground</span>=<span class="s">"@Color.TextDefault"</span>
+              <span class="t">BorderBrush</span>=<span class="s">"@Color.BorderDefault"</span>
+              <span class="t">BorderThickness</span>=<span class="s">"@Size.ThicknessSm"</span>
+              <span class="t">CornerRadius</span>=<span class="s">"@Size.RadiusSm"</span>
+              <span class="t">Padding</span>=<span class="s">"@Size.ButtonPadding"</span>
+              <span class="t">HorizontalAlignment</span>=<span class="s">"@Theme.StandardAlignmentHorizontal"</span>
+              <span class="t">ClipToBounds</span>=<span class="s">"@Theme.ControlClipToBounds"</span> /&gt;</span><span class="cx-chunk" data-map="skin-transform" data-label="Setter for RenderTransform">  &lt;<span class="k">Properties</span> <span class="t">RenderTransform</span>=<span class="s">"none"</span> /&gt;</span><span class="cx-chunk" data-map="skin-root" data-label="Closes ControlTheme and ResourceDictionary">&lt;/<span class="k">Skin</span>&gt;</span></div>
+      </div>
+      <div class="cx-pane cx-pane-standard">
+        <div class="cx-pane-head"><span>Standard Avalonia XAML</span><span>Generated at build time</span></div>
+        <div class="cx-code"><span class="cx-chunk" data-map="skin-root">&lt;<span class="k">ResourceDictionary</span>
+    <span class="t">xmlns</span>=<span class="s">"https://github.com/avaloniaui"</span>
+    <span class="t">xmlns:x</span>=<span class="s">"http://schemas.microsoft.com/winfx/2006/xaml"</span>
+    <span class="t">xmlns:controls</span>=<span class="s">"using:AngelSix.ThemeEngine.Controls"</span>
+    <span class="t">xmlns:color</span>=<span class="s">"using:AngelSix.ThemeEngine.Colors"</span>
+    <span class="t">xmlns:size</span>=<span class="s">"using:AngelSix.ThemeEngine.Sizes"</span>
+    <span class="t">xmlns:icons</span>=<span class="s">"using:AngelSix.ThemeEngine.Icons"</span>
+    <span class="t">xmlns:theme</span>=<span class="s">"using:AngelSix.ThemeEngine.Generated"</span>
+    <span class="t">xmlns:sys</span>=<span class="s">"using:System"</span>&gt;
+  &lt;<span class="k">ControlTheme</span> <span class="t">x:Key</span>=<span class="s">"{x:Type Button}"</span> <span class="t">TargetType</span>=<span class="s">"Button"</span>&gt;</span><span class="cx-chunk" data-map="skin-props">    &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"Background"</span> <span class="t">Value</span>=<span class="s">"{color:BackgroundDefault}"</span> /&gt;
+    &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"Foreground"</span> <span class="t">Value</span>=<span class="s">"{color:TextDefault}"</span> /&gt;
+    &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"BorderBrush"</span> <span class="t">Value</span>=<span class="s">"{color:BorderDefault}"</span> /&gt;
+    &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"BorderThickness"</span> <span class="t">Value</span>=<span class="s">"{size:ThicknessSm}"</span> /&gt;
+    &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"CornerRadius"</span> <span class="t">Value</span>=<span class="s">"{size:RadiusSm}"</span> /&gt;
+    &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"Padding"</span> <span class="t">Value</span>=<span class="s">"{size:ButtonPadding}"</span> /&gt;
+    &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"HorizontalAlignment"</span> <span class="t">Value</span>=<span class="s">"{theme:StandardAlignmentHorizontal}"</span> /&gt;
+    &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"ClipToBounds"</span> <span class="t">Value</span>=<span class="s">"{theme:ControlClipToBounds}"</span> /&gt;</span><span class="cx-chunk" data-map="skin-transform">    &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"RenderTransform"</span> <span class="t">Value</span>=<span class="s">"none"</span> /&gt;</span><span class="cx-chunk" data-map="skin-root">  &lt;/<span class="k">ControlTheme</span>&gt;
+&lt;/<span class="k">ResourceDictionary</span>&gt;</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Example 2: Template bindings, predicates, Parent.* -->
+  <h3 id="cx-template"><span class="n">3</span>Templates, attached properties &amp; predicates</h3>
+  <p>Inside <code>&lt;Template&gt;</code>, <code>Has(Content)</code> replaces <code>ObjectConverters.IsNotNull</code>, attached properties drop their parentheses (<code>Template.Icon.Placement</code>), and <code>Parent.Padding.Right</code> binds directly to the owning skin’s target type.</p>
+
+  <div class="cx-demo" data-mode="split">
+    <div class="cx-bar">
+      <div class="cx-title">Template bindings, predicates &amp; part styles <span class="cx-badge">16 lines → 34 lines</span></div>
+      <div class="cx-tabs" role="tablist" aria-label="View mode">
+        <button type="button" data-view="compact">Compact XAML</button>
+        <button type="button" data-view="standard">Standard XAML</button>
+        <button type="button" data-view="split" class="active">Side by side</button>
+      </div>
+    </div>
+    <div class="cx-hint"><span class="dot"></span><span class="cx-hint-text">Hover any line in either pane to see the exact 1-to-1 mapping.</span></div>
+    <div class="cx-panes">
+      <div class="cx-pane cx-pane-compact">
+        <div class="cx-pane-head"><span>Compact XAML</span><span>Inside &lt;Template&gt;</span></div>
+        <div class="cx-code"><span class="cx-chunk" data-map="tpl-dock" data-label="Has(Content) → ObjectConverters.IsNotNull">&lt;<span class="k">DockPanel</span> <span class="t">Name</span>=<span class="s">"PART_IconLayout"</span>
+           <span class="t">LastChildFill</span>=<span class="s">"Has(Content)"</span>&gt;</span><span class="cx-chunk" data-map="tpl-styles" data-label="Part-scoped ControlTheme styles + Parent.Padding">&lt;<span class="k">Styles</span>&gt;
+    &lt;<span class="k">Properties</span> <span class="t">HorizontalSpacing</span>=<span class="s">"Parent.Padding.Left"</span> /&gt;
+    &lt;<span class="k">When</span> <span class="t">Icon.Placement</span>=<span class="s">"Right"</span>&gt;
+      &lt;<span class="k">Properties</span> <span class="t">HorizontalSpacing</span>=<span class="s">"Parent.Padding.Right"</span> /&gt;
+    &lt;/<span class="k">When</span>&gt;
+  &lt;/<span class="k">Styles</span>&gt;</span><span class="cx-chunk" data-map="tpl-icon" data-label="Attached property TemplateBinding without parentheses + Has()">  &lt;<span class="k">PathIcon</span> <span class="t">Name</span>=<span class="s">"PART_Icon"</span>
+            <span class="t">DockPanel.Dock</span>=<span class="s">"Template.Icon.Placement"</span>
+            <span class="t">Data</span>=<span class="s">"Template.Icon.Data"</span>
+            <span class="t">IsVisible</span>=<span class="s">"Has(Icon.Data)"</span> /&gt;</span><span class="cx-chunk" data-map="tpl-content" data-label="ContentPresenter TemplateBinding + Has(Content)">  &lt;<span class="k">ContentPresenter</span> <span class="t">Name</span>=<span class="s">"PART_ContentPresenter"</span>
+                    <span class="t">Content</span>=<span class="s">"Template.Content"</span>
+                    <span class="t">IsVisible</span>=<span class="s">"Has(Content)"</span> /&gt;</span><span class="cx-chunk" data-map="tpl-dock">&lt;/<span class="k">DockPanel</span>&gt;</span></div>
+      </div>
+      <div class="cx-pane cx-pane-standard">
+        <div class="cx-pane-head"><span>Standard Avalonia XAML</span><span>Generated at build time</span></div>
+        <div class="cx-code"><span class="cx-chunk" data-map="tpl-dock">&lt;<span class="k">DockPanel</span> <span class="t">Name</span>=<span class="s">"PART_IconLayout"</span>
+           <span class="t">LastChildFill</span>=<span class="s">"{TemplateBinding Content,
+             Converter={x:Static ObjectConverters.IsNotNull}}"</span>&gt;</span><span class="cx-chunk" data-map="tpl-icon">  &lt;<span class="k">PathIcon</span> <span class="t">Name</span>=<span class="s">"PART_Icon"</span>
+            <span class="t">DockPanel.Dock</span>=<span class="s">"{TemplateBinding (theme:Icon.Placement)}"</span>
+            <span class="t">Data</span>=<span class="s">"{TemplateBinding (theme:Icon.Data)}"</span>
+            <span class="t">IsVisible</span>=<span class="s">"{TemplateBinding (theme:Icon.Data),
+              Converter={x:Static ObjectConverters.IsNotNull}}"</span> /&gt;</span><span class="cx-chunk" data-map="tpl-content">  &lt;<span class="k">ContentPresenter</span> <span class="t">Name</span>=<span class="s">"PART_ContentPresenter"</span>
+                    <span class="t">Content</span>=<span class="s">"{TemplateBinding Content}"</span>
+                    <span class="t">IsVisible</span>=<span class="s">"{TemplateBinding Content,
+                      Converter={x:Static ObjectConverters.IsNotNull}}"</span> /&gt;</span><span class="cx-chunk" data-map="tpl-dock">&lt;/<span class="k">DockPanel</span>&gt;</span><span class="cx-chunk" data-map="tpl-styles"><span class="c">&lt;!-- Emitted on ControlTheme in exact precedence order --&gt;</span>
+&lt;<span class="k">Style</span> <span class="t">Selector</span>=<span class="s">"^ /template/ DockPanel#PART_IconLayout"</span>&gt;
+  &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"HorizontalSpacing"</span>
+          <span class="t">Value</span>=<span class="s">"{Binding $parent[Button].Padding.Left}"</span> /&gt;
+&lt;/<span class="k">Style</span>&gt;
+&lt;<span class="k">Style</span> <span class="t">Selector</span>=<span class="s">"^[(theme|Icon.Placement)=Right] /template/ DockPanel#PART_IconLayout"</span>&gt;
+  &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"HorizontalSpacing"</span>
+          <span class="t">Value</span>=<span class="s">"{Binding $parent[Button].Padding.Right}"</span> /&gt;
+&lt;/<span class="k">Style</span>&gt;</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Example 3: Flat States -->
+  <h3 id="cx-states"><span class="n">4</span>Flat <code>&lt;States&gt;</code> &amp; transform helpers</h3>
+  <p>Each visual state becomes its own tag inside <code>&lt;States&gt;</code>. Preview classes (<code>.preview-hover</code>, <code>.preview-pressed</code>, <code>.preview-focused</code>) are wired automatically so the design preview stays in sync with live states.</p>
+
+  <div class="cx-demo" data-mode="split">
+    <div class="cx-bar">
+      <div class="cx-title">Hover, Pressed, Disabled &amp; Focused states <span class="cx-badge">11 lines → 29 lines · 62% smaller</span></div>
+      <div class="cx-tabs" role="tablist" aria-label="View mode">
+        <button type="button" data-view="compact">Compact XAML</button>
+        <button type="button" data-view="standard">Standard XAML</button>
+        <button type="button" data-view="split" class="active">Side by side</button>
+      </div>
+    </div>
+    <div class="cx-hint"><span class="dot"></span><span class="cx-hint-text">Hover any state line to see the selectors and setters it generates.</span></div>
+    <div class="cx-panes">
+      <div class="cx-pane cx-pane-compact">
+        <div class="cx-pane-head"><span>Compact XAML</span><span>Flat &lt;States&gt;</span></div>
+        <div class="cx-code"><span class="cx-chunk">&lt;<span class="k">States</span>&gt;</span><span class="cx-chunk" data-map="st-hover" data-label="Hover + preview-hover selector with 3 Setters">  &lt;<span class="k">Hover</span> <span class="t">Background</span>=<span class="s">"@Color.HoverBackgroundDefault"</span>
+         <span class="t">Foreground</span>=<span class="s">"@Color.HoverTextDefault"</span>
+         <span class="t">RenderTransform</span>=<span class="s">"Scale(@Size.HoverScale)"</span> /&gt;</span><span class="cx-chunk" data-map="st-pressed" data-label="Pressed + preview-pressed selector + TransformScale">  &lt;<span class="k">Pressed</span> <span class="t">Background</span>=<span class="s">"@Color.PressedBackgroundDefault"</span>
+           <span class="t">RenderTransform</span>=<span class="s">"Scale(@Size.PressedScale)"</span> /&gt;</span><span class="cx-chunk" data-map="st-disabled" data-label="Disabled selector">  &lt;<span class="k">Disabled</span> <span class="t">Opacity</span>=<span class="s">"@Size.DisabledOpacity"</span> /&gt;</span><span class="cx-chunk" data-map="st-focused" data-label="Focused state targeting named template part PART_Border">  &lt;<span class="k">Focused</span> <span class="t">Element</span>=<span class="s">"PART_Border"</span>
+           <span class="t">BorderBrush</span>=<span class="s">"@Color.AccentFocusBorder"</span>
+           <span class="t">BorderThickness</span>=<span class="s">"@Size.ThicknessSm"</span> /&gt;</span><span class="cx-chunk">&lt;/<span class="k">States</span>&gt;</span></div>
+      </div>
+      <div class="cx-pane cx-pane-standard">
+        <div class="cx-pane-head"><span>Standard Avalonia XAML</span><span>Generated at build time</span></div>
+        <div class="cx-code"><span class="cx-chunk" data-map="st-hover">&lt;<span class="k">Style</span> <span class="t">Selector</span>=<span class="s">"^:pointerover, ^.preview-hover"</span>&gt;
+  &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"Background"</span> <span class="t">Value</span>=<span class="s">"{color:HoverBackgroundDefault}"</span> /&gt;
+  &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"Foreground"</span> <span class="t">Value</span>=<span class="s">"{color:HoverTextDefault}"</span> /&gt;
+  &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"RenderTransform"</span> <span class="t">Value</span>=<span class="s">"{theme:TransformScale {size:HoverScale}}"</span> /&gt;
+&lt;/<span class="k">Style</span>&gt;</span><span class="cx-chunk" data-map="st-pressed">&lt;<span class="k">Style</span> <span class="t">Selector</span>=<span class="s">"^:pressed, ^.preview-pressed"</span>&gt;
+  &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"Background"</span> <span class="t">Value</span>=<span class="s">"{color:PressedBackgroundDefault}"</span> /&gt;
+  &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"RenderTransform"</span> <span class="t">Value</span>=<span class="s">"{theme:TransformScale {size:PressedScale}}"</span> /&gt;
+&lt;/<span class="k">Style</span>&gt;</span><span class="cx-chunk" data-map="st-disabled">&lt;<span class="k">Style</span> <span class="t">Selector</span>=<span class="s">"^:disabled"</span>&gt;
+  &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"Opacity"</span> <span class="t">Value</span>=<span class="s">"{size:DisabledOpacity}"</span> /&gt;
+&lt;/<span class="k">Style</span>&gt;</span><span class="cx-chunk" data-map="st-focused">&lt;<span class="k">Style</span> <span class="t">Selector</span>=<span class="s">"^:focus-visible /template/ Border#PART_Border, ^.preview-focused /template/ Border#PART_Border"</span>&gt;
+  &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"BorderBrush"</span> <span class="t">Value</span>=<span class="s">"{color:AccentFocusBorder}"</span> /&gt;
+  &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"BorderThickness"</span> <span class="t">Value</span>=<span class="s">"{size:ThicknessSm}"</span> /&gt;
+&lt;/<span class="k">Style</span>&gt;</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Example 4: Data-bound Widget -->
+  <h3 id="cx-widget"><span class="n">5</span>Data-bound widgets: <code>$Path</code>, plain text &amp; C#-style helpers</h3>
+  <p>In a <code>&lt;Widget&gt;</code>, plain text like <code>Content="Read the guide"</code> and currency like <code>$19.99</code> need zero wrappers, ViewModel bindings start with <code>$</code>, theme tokens start with <code>@</code>, and <code>string(...)</code> is only ever needed as an escape hatch if your literal text starts with syntax.</p>
+
+  <div class="cx-demo" data-mode="split">
+    <div class="cx-bar">
+      <div class="cx-title">FeatureCard widget with bindings &amp; helpers <span class="cx-badge">14 lines → 30 lines · 53% smaller</span></div>
+      <div class="cx-tabs" role="tablist" aria-label="View mode">
+        <button type="button" data-view="compact">Compact XAML</button>
+        <button type="button" data-view="standard">Standard XAML</button>
+        <button type="button" data-view="split" class="active">Side by side</button>
+      </div>
+    </div>
+    <div class="cx-hint"><span class="dot"></span><span class="cx-hint-text">Hover any line to see how Widget, Edges, $Bindings, @Icons and Icon() expand.</span></div>
+    <div class="cx-panes">
+      <div class="cx-pane cx-pane-compact">
+        <div class="cx-pane-head"><span>Compact XAML</span><span>FeatureCard.axaml</span></div>
+        <div class="cx-code"><span class="cx-chunk" data-map="w-root" data-label="UserControl + XML namespaces + x:Class + x:DataType">&lt;<span class="k">Widget</span> <span class="t">x:DataType</span>=<span class="s">"FeatureCardData"</span>&gt;</span><span class="cx-chunk" data-map="w-border" data-label="C#-style Edges() and Corners() layout helpers">  &lt;<span class="k">Border</span> <span class="t">Background</span>=<span class="s">"@Color.SurfaceDefault"</span>
+          <span class="t">Padding</span>=<span class="s">"Edges(Horizontal: @Size.SpacingLg, Vertical: @Size.SpacingMd)"</span>
+          <span class="t">CornerRadius</span>=<span class="s">"Corners(Radius: @Size.RadiusMd)"</span>&gt;</span><span class="cx-chunk" data-map="w-title" data-label="$Title ViewModel binding + @Theme.HeadingFontFamily + Scaled()">    &lt;<span class="k">StackPanel</span> <span class="t">Spacing</span>=<span class="s">"@Size.SpacingSm"</span>&gt;
+      &lt;<span class="k">TextBlock</span> <span class="t">Text</span>=<span class="s">"$Title"</span>
+                 <span class="t">FontFamily</span>=<span class="s">"@Theme.HeadingFontFamily"</span>
+                 <span class="t">FontSize</span>=<span class="s">"Scaled(@Size.FontSizeMd, 1.25)"</span> /&gt;</span><span class="cx-chunk" data-map="w-btn" data-label="Plain text Content + static @Icons.ArrowRight + $Command binding">      &lt;<span class="k">Button</span> <span class="t">Content</span>=<span class="s">"Read the guide"</span>
+              <span class="t">Icon.Data</span>=<span class="s">"@Icons.ArrowRight"</span>
+              <span class="t">Command</span>=<span class="s">"$OpenGuideCommand"</span> /&gt;</span><span class="cx-chunk" data-map="w-escape" data-label="Dynamic Icon($SelectedIcon) + literal currency $19.99">      &lt;<span class="k">Button</span> <span class="t">Icon.Data</span>=<span class="s">"Icon($SelectedIcon)"</span> <span class="t">Content</span>=<span class="s">"$19.99"</span> /&gt;
+    &lt;/<span class="k">StackPanel</span>&gt;
+  &lt;/<span class="k">Border</span>&gt;</span><span class="cx-chunk" data-map="w-root">&lt;/<span class="k">Widget</span>&gt;</span></div>
+      </div>
+      <div class="cx-pane cx-pane-standard">
+        <div class="cx-pane-head"><span>Standard Avalonia XAML</span><span>Generated at build time</span></div>
+        <div class="cx-code"><span class="cx-chunk" data-map="w-root">&lt;<span class="k">UserControl</span>
+    <span class="t">xmlns</span>=<span class="s">"https://github.com/avaloniaui"</span>
+    <span class="t">xmlns:x</span>=<span class="s">"http://schemas.microsoft.com/winfx/2006/xaml"</span>
+    <span class="t">xmlns:color</span>=<span class="s">"using:AngelSix.ThemeEngine.Colors"</span>
+    <span class="t">xmlns:size</span>=<span class="s">"using:AngelSix.ThemeEngine.Sizes"</span>
+    <span class="t">xmlns:icons</span>=<span class="s">"using:AngelSix.ThemeEngine.Icons"</span>
+    <span class="t">xmlns:theme</span>=<span class="s">"using:AngelSix.ThemeEngine.Generated"</span>
+    <span class="t">x:Class</span>=<span class="s">"MyApp.Widgets.FeatureCard"</span>
+    <span class="t">x:DataType</span>=<span class="s">"FeatureCardData"</span>&gt;</span><span class="cx-chunk" data-map="w-border">  &lt;<span class="k">Border</span> <span class="t">Background</span>=<span class="s">"{color:SurfaceDefault}"</span>
+          <span class="t">Padding</span>=<span class="s">"{size:Edges Horizontal={size:SpacingLg}, Vertical={size:SpacingMd}}"</span>
+          <span class="t">CornerRadius</span>=<span class="s">"{size:ConcentricCorners Radius={size:RadiusMd}}"</span>&gt;</span><span class="cx-chunk" data-map="w-title">    &lt;<span class="k">StackPanel</span> <span class="t">Spacing</span>=<span class="s">"{size:SpacingSm}"</span>&gt;
+      &lt;<span class="k">TextBlock</span> <span class="t">Text</span>=<span class="s">"{Binding Title}"</span>
+                 <span class="t">FontFamily</span>=<span class="s">"{theme:HeadingFontFamily}"</span>
+                 <span class="t">FontSize</span>=<span class="s">"{size:Scaled {size:FontSizeMd}, 1.25}"</span> /&gt;</span><span class="cx-chunk" data-map="w-btn">      &lt;<span class="k">Button</span> <span class="t">Content</span>=<span class="s">"Read the guide"</span>
+              <span class="t">theme:Icon.Data</span>=<span class="s">"{icons:ArrowRight}"</span>
+              <span class="t">Command</span>=<span class="s">"{Binding OpenGuideCommand}"</span> /&gt;</span><span class="cx-chunk" data-map="w-escape">      &lt;<span class="k">Button</span> <span class="t">theme:Icon.Data</span>=<span class="s">"{icons:Lookup {Binding SelectedIcon}}"</span> <span class="t">Content</span>=<span class="s">"$19.99"</span> /&gt;
+    &lt;/<span class="k">StackPanel</span>&gt;
+  &lt;/<span class="k">Border</span>&gt;</span><span class="cx-chunk" data-map="w-root">&lt;/<span class="k">UserControl</span>&gt;</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Syntax Reference -->
+  <h3 id="cx-reference"><span class="n">6</span>Complete syntax reference</h3>
+  <table>
+    <thead>
+      <tr><th>Category</th><th>Compact XAML</th><th>Expands to</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Plain literals</strong></td><td><code>Content="Save"</code>, <code>Content="$19.99"</code>, <code>IsEnabled="False"</code>, <code>Spacing="8"</code></td><td>Passed through unchanged</td></tr>
+      <tr><td><strong>ViewModel binding</strong></td><td><code>$Title</code>, <code>$SaveCommand</code>, <code>$.</code>, <code>$self</code></td><td><code>{Binding Title}</code>, <code>{Binding SaveCommand}</code>, <code>{Binding}</code>, <code>{Binding $self}</code></td></tr>
+      <tr><td><strong>Theme tokens</strong></td><td><code>@Color.BackgroundDefault</code>, <code>@Size.ButtonPadding</code>, <code>@Icons.ArrowDown</code>, <code>@Theme.FontFamily</code></td><td><code>{color:BackgroundDefault}</code>, <code>{size:ButtonPadding}</code>, <code>{icons:ArrowDown}</code>, <code>{theme:FontFamily}</code></td></tr>
+      <tr><td><strong>Template &amp; Parent</strong></td><td><code>Template.Content</code>, <code>Template(CaretIndex, Mode: TwoWay)</code>, <code>Parent.Header</code>, <code>Self.Width</code></td><td><code>{Template Content}</code>, <code>{Template CaretIndex, Mode=TwoWay}</code>, <code>{Binding $parent[Card].Header}</code>, <code>{Binding Width, RelativeSource={RelativeSource Self}}</code></td></tr>
+      <tr><td><strong>Advanced bindings</strong></td><td><code>Bind(Template.Bounds.Width)</code>, <code>Bind($#Slides.SelectedIndex, Mode: TwoWay)</code>, <code>$#PART_Track.Thumb.Bounds</code></td><td><code>{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}</code>, <code>{Binding #Slides.SelectedIndex, Mode=TwoWay}</code>, <code>{Binding #PART_Track.Thumb.Bounds}</code></td></tr>
+      <tr><td><strong>Predicates</strong></td><td><code>Has(Content)</code>, <code>Missing(Icon.Data)</code>, <code>Not(IsReadOnly)</code></td><td><code>ObjectConverters.IsNotNull</code> / <code>IsNull</code> / <code>BoolConverters.Not</code></td></tr>
+      <tr><td><strong>Layout &amp; helpers</strong></td><td><code>Edges(Horizontal: @Size.SpacingMd)</code>, <code>Corners(Radius: Parent.CornerRadius)</code>, <code>Scaled(@Size.FontSizeMd, 1.2)</code>, <code>Scale(@Size.PressedScale)</code>, <code>@Color.AccentBrush(Light10)</code>, <code>Icon($SelectedIcon)</code></td><td><code>{size:Edges}</code>, <code>{size:ConcentricCorners}</code>, <code>{size:Scaled}</code>, <code>{theme:TransformScale}</code>, <code>{color:AccentBrush Light10}</code>, <code>{icons:Lookup}</code></td></tr>
+      <tr><td><strong>XAML primitives</strong></td><td><code>Null</code>, <code>Resource(Key)</code>, <code>DynamicResource(Key)</code>, <code>Static(T.Prop)</code>, <code>Type(Button)</code>, <code>OnFormFactor(Desktop: Standard, Mobile: Transient)</code></td><td><code>{x:Null}</code>, <code>{StaticResource Key}</code>, <code>{DynamicResource Key}</code>, <code>{x:Static T.Prop}</code>, <code>{x:Type Button}</code>, <code>{OnFormFactor ...}</code></td></tr>
+      <tr><td><strong>Literal escape</strong></td><td><code>string($Title)</code>, <code>string(@Color.Foo)</code></td><td><code>$Title</code>, <code>@Color.Foo</code> (only needed when literal text collides with syntax)</td></tr>
+    </tbody>
+  </table>
+  <p>To bypass Compact XAML processing on a native file, start the file with <code>&lt;!-- compact:off --&gt;</code> and include standard XML namespace declarations. Traditional <code>{...}</code> markup expressions continue to work everywhere.</p>
+</section>
+
 <!-- ============================== HOW IT WORKS ============================== -->
 <section class="page" id="how">
   <p class="eyebrow">How it works</p>
@@ -776,6 +1163,11 @@ public partial class AppTheme : DefaultTheme
   <ul>
     <li><code>[Property]</code> on a primary constructor parameter generates <code>public T Name { get; } = param;</code> with zero double-storage.</li>
     <li><code>[Observable]</code> works on both <code>partial</code> properties and primary constructor parameters, and supports <code>IgnoreNull = true</code> (ideal when multiple <code>ListBox</code> groups bind to one shared <code>ActiveItem</code>).</li>
+    <li><code>[Observable(ObserveChildren = true)]</code> on an <code>ObservableCollection&lt;T&gt;</code> automatically tracks <code>CollectionChanged</code> and every item’s <code>PropertyChanged</code> (unsubscribing removed items to avoid leaks) and raises property change on the parent — stack <code>[NotifyPropertyChangedFor(nameof(HasChanges))]</code> or <code>[NotifyCanExecuteChangedFor(nameof(SaveCommand))]</code> to refresh dependent properties and commands automatically:
+      <pre><code>[Observable(ObserveChildren = <span class="k">true</span>)]
+[NotifyPropertyChangedFor(<span class="k">nameof</span>(CanRun))]
+<span class="k">public partial</span> ObservableCollection&lt;JobItemViewModel&gt; Jobs { <span class="k">get</span>; <span class="k">set</span>; } = [];</code></pre>
+    </li>
     <li><code>[NotifyPropertyChanged]</code> gives change notification to a class that already has a base. <code>ThemeBase</code> uses it.</li>
     <li><code>Design.DataContext="{DesignContext}"</code> gives the designer the view model named by the view's <code>x:DataType</code>, from the app's services. The <code>App</code> class implements <code>IServiceHost</code>.</li>
   </ul>
@@ -795,22 +1187,7 @@ public partial class AppTheme : DefaultTheme
   <p>The compiler generates the <code>{Name}Preview</code> template for the gallery and <code>Design.PreviewWith</code> for side-by-side light and dark previews. Use <code>Preview.State="Hover"</code> to pin a sample in its hover state.</p>
 
   <h3 id="binding-first">Binding-first values</h3>
-  <p>Put <code>BindingFirst="true"</code> on the root to opt in for that file. A bare path reads the data context. Wrap literal text in <code>string(...)</code>. Numbers and booleans stay literal. Names, types, selectors and property names keep their structural meaning. Traditional brace expressions still work.</p>
-  <pre><code>&lt;Widget x:DataType="FeatureCardData" BindingFirst="true"&gt;
-    &lt;StackPanel Spacing="Size.SpacingLg"&gt;
-        &lt;TextBlock Text="Title" FontFamily="@HeadingFontFamily" /&gt;
-        &lt;Button Content="string(Read the guide)" Command="Guide" /&gt;
-    &lt;/StackPanel&gt;
-&lt;/Widget&gt;</code></pre>
-  <p><code>Text="Title"</code> tracks the model. <code>Text="string(Title)"</code> always prints Title. Use <code>.</code> for the whole data item and <code>$self</code> for the control. <code>Color.</code>, <code>Size.</code>, <code>Icons.</code> and <code>@</code> select colour, size, icon and general theme tokens. Use <code>Edges(Top=Size.SpacingLg)</code> or <code>Scaled(Size.FontSizeMd, 1.5)</code> for compound sizes.</p>
-  <pre><code>&lt;States&gt;
-    &lt;Hover Background="Color.HoverBackgroundDefault" /&gt;
-    &lt;Pressed RenderTransform="Scale(Size.PressedScale)" /&gt;
-    &lt;Disabled Opacity="Size.DisabledOpacity" /&gt;
-&lt;/States&gt;</code></pre>
-  <p>In a skin template, <code>Template.Content</code> reads the templated property and <code>Template.Icon.Data</code> reads an attached property. <code>Parent.Padding.Left</code> follows the skin target. <code>Has(Content)</code> means non-null, including empty text. <code>Missing(Content)</code> tests for null and <code>Not(IsEnabled)</code> negates a boolean. In views and widgets those predicates read the model. In classic skin syntax the equivalent is <code>{Has Content}</code>.</p>
-  <p>Put styles before visual children. In binding-first files the compiler emits nested part rules before the surrounding states, preserving order within each group. See Button and FeatureCard for complete examples. Other files retain classic value handling. To bypass compact processing for a native file, start with <code>&lt;!-- compact:off --&gt;</code> and include the standard XAML declarations.</p>
-  <p><a href="ThemeRules.html#plugin-free-builds">No editor plugin is needed</a> to build, run or publish. The local prerelease packages must be available to restore.</p>
+  <p>Compact XAML and <code>BindingFirst="true"</code> now have their own dedicated interactive guide above — see <a href="#compact-xaml">Compact XAML</a> for side-by-side examples, hover mappings, and the full syntax reference.</p>
 
   <h3 id="skin-styles">Skin styles</h3>
   <p>A skin declares its target once. Inside its template, <code>{Parent Padding.Left}</code> reads the left padding of that target. In a Button skin this expands to <code>{Binding $parent[Button].Padding.Left}</code>. The longer <code>{Binding Parent.Padding.Left}</code> also works. Keep the explicit ancestor syntax when you need a different control.</p>
@@ -864,6 +1241,50 @@ public partial class AppTheme : DefaultTheme
     <span class="k">public static readonly</span> AttachedProperty&lt;<span class="k">object</span>?&gt; ContentProperty;
 }</code></pre>
   <p>Supports <code>Default</code>, <code>Inherits = true</code>, and <code>DefaultBindingMode</code>, and automatically wires an <code>On{Name}Changed</code> class handler if you declare one.</p>
+
+  <!-- ---------- theme fallbacks ---------- -->
+  <h3 id="how-fallbacks"><span class="n">13</span>Custom theme tokens &amp; <code>[ThemeFallback]</code></h3>
+  <p>When you derive a custom theme from <code>DefaultTheme</code> (like <code>PencilTheme</code>), separate restyled base tokens from brand-new tokens unique to your theme, and mark each custom token with <code>[ThemeFallback(nameof(...))]</code> so switching back to <code>DefaultTheme</code> at runtime never leaves a control blank:</p>
+  <pre><code>[Theme(FallbackHue = <span class="s">"Neutral"</span>)]
+<span class="k">public sealed partial class</span> PencilTheme : DefaultTheme
+{
+    <span class="c">#region Theme Overrides</span>
+    <span class="k">public override</span> FontFamily HeadingFontFamily =&gt; Fonts.Fraunces;
+    <span class="k">public override</span> Color PageRule =&gt; EffectiveIsDark ? Shade(0.29) : Color.Parse(<span class="s">"#CFC1A8"</span>);
+    <span class="c">#endregion Theme Overrides</span>
+
+    <span class="c">#region Pencil-Only Tokens</span>
+    [ThemeFallback(<span class="k">nameof</span>(PageRule))]
+    <span class="k">public</span> Color ScrollInk =&gt; EffectiveIsDark ? Color.Parse(<span class="s">"#A2CFB889"</span>) : Color.Parse(<span class="s">"#978F784C"</span>);
+
+    [ThemeFallback(<span class="k">nameof</span>(AccentWarning))]
+    <span class="k">public</span> Color Highlighter =&gt; EffectiveIsDark ? Color.Parse(<span class="s">"#66E8C547"</span>) : Color.Parse(<span class="s">"#88F5DC6B"</span>);
+    <span class="c">#endregion Pencil-Only Tokens</span>
+}</code></pre>
+  <ul>
+    <li><strong>Compile-time verified:</strong> the source generator fails the build if the fallback target does not exist (<code>ASTE050</code>), has an incompatible type such as falling back a <code>Color</code> to a <code>double</code> (<code>ASTE051</code>), or points to itself (<code>ASTE052</code>).</li>
+    <li><strong>Automatic brush pairing:</strong> a <code>Color</code> property with <code>[ThemeFallback(nameof(PageRule))]</code> automatically wires <code>@Color.ScrollInkBrush</code> to fall back to <code>PageRuleBrush</code> when a different theme is active.</li>
+    <li><strong>Runtime theme switching:</strong> if a view uses <code>@Color.ScrollInk</code> while <code>PencilTheme</code> is active, it renders <code>ScrollInk</code>; switch to <code>DefaultTheme</code> and it seamlessly resolves <code>PageRule</code>.</li>
+  </ul>
+
+  <!-- ---------- strongly-typed fonts ---------- -->
+  <h3 id="how-fonts"><span class="n">14</span>Strongly-typed bundled <code>Fonts</code></h3>
+  <p>Drop <code>.ttf</code> or <code>.otf</code> files into your theme or app project (for example under <code>Fonts/</code>) and include them as <code>AvaloniaResource</code>. At build time, MSBuild reads each font’s real OpenType/TrueType <code>name</code> table family name and the source generator emits a strongly-typed <code>Fonts</code> class in your project’s root namespace — zero magic <code>avares://</code> strings:</p>
+  <div class="pair">
+    <div class="bad">
+      <h4>Before — fragile magic string</h4>
+      <pre><code><span class="k">public override</span> FontFamily HeadingFontFamily { <span class="k">get</span>; }
+    = <span class="k">new</span>(<span class="s">"avares://AngelSix.Themes.Pencil/Fonts#Fraunces"</span>);</code></pre>
+      <p>Silent runtime fallback if the assembly name, folder, or embedded family name has a typo.</p>
+    </div>
+    <div class="good">
+      <h4>After — generated <code>Fonts</code> class</h4>
+      <pre><code><span class="k">public override</span> FontFamily HeadingFontFamily =&gt; Fonts.Fraunces;
+FontFamily = Fonts.DMSans;</code></pre>
+      <p>Full IntelliSense, exact family name extracted from the font binary, and controls still bind via <code>@Theme.HeadingFontFamily</code> so theme switching swaps fonts automatically.</p>
+    </div>
+  </div>
+  <p>Set <code>&lt;IncludeThemeFontFiles&gt;false&lt;/IncludeThemeFontFiles&gt;</code> in your <code>.csproj</code> to disable font discovery, or override <code>&lt;ThemeFontGlob&gt;</code> to narrow which folders are scanned.</p>
 </section>
 
 <!-- ============================== AVALONIA KNOWLEDGE ============================== -->
@@ -1088,6 +1509,18 @@ Height=<span class="s">"{size:Scaled {size:IconSizeMd}, 2}"</span>   <span class
     <details class="term" data-kind="build"><summary><code>GenerateStyleClassDeclarations</code><span class="kind">Build</span><span class="short">Declares a theme's style classes so the editor knows them.</span></summary>
       <div class="body">Off by default. Writes <code>StyleClasses.axaml</code> from the theme's own <code>ControlTheme</code>s.</div></details>
 
+    <details class="term" data-kind="mvvm"><summary><code>[Observable(ObserveChildren = true)]</code><span class="kind">MVVM</span><span class="short">Bubbles collection and item property changes to the parent view model.</span></summary>
+      <div class="body">Place on an <code>ObservableCollection&lt;T&gt;</code> property to automatically subscribe/unsubscribe item <code>PropertyChanged</code> and collection changes without leaks. Stacks with <code>[NotifyPropertyChangedFor]</code> and <code>[NotifyCanExecuteChangedFor]</code>.</div></details>
+
+    <details class="term" data-kind="theme"><summary><code>[ThemeFallback(nameof(BaseToken))]</code><span class="kind">Theme</span><span class="short">Compile-time type-checked fallback for custom theme-only tokens.</span></summary>
+      <div class="body">Validated by the source generator (<code>ASTE050</code> missing target, <code>ASTE051</code> incompatible type, <code>ASTE052</code> self-reference). When switching at runtime to a theme that does not define the custom token, the generated extension resolves the fallback token instead.</div></details>
+
+    <details class="term" data-kind="theme"><summary><code>Fonts.&lt;Family&gt;</code><span class="kind">Theme</span><span class="short">Source-generated strongly-typed <code>FontFamily</code> references from bundled <code>.ttf</code>/<code>.otf</code> files.</span></summary>
+      <div class="body">MSBuild reads each font file’s SFNT <code>name</code> table at build time and emits <code>public static partial class Fonts</code> in your root namespace (e.g. <code>Fonts.Fraunces</code>, <code>Fonts.DMSans</code>), eliminating hand-typed <code>avares://</code> font URIs.</div></details>
+
+    <details class="term" data-kind="xaml"><summary><code>Compact XAML</code> · <code>@</code> &amp; <code>$</code><span class="kind">XAML</span><span class="short">Brace-free theme tokens (<code>@Color.</code>, <code>@Size.</code>, <code>@Icons.</code>, <code>@Theme.</code>) and ViewModel bindings (<code>$Path</code>).</span></summary>
+      <div class="body">Enabled by default on <code>&lt;Skin&gt;</code> and <code>&lt;Widget&gt;</code> files (opt out with <code>BindingFirst="false"</code>). Expands to standard Avalonia XAML at build time — no editor plugin required. See <a href="#compact-xaml">Compact XAML</a>.</div></details>
+
     <p class="empty" id="empty">Nothing matches.</p>
   </div>
 </section>
@@ -1219,11 +1652,75 @@ Height=<span class="s">"{size:Scaled {size:IconSizeMd}, 2}"</span>   <span class
     const full = heading.textContent.trim();
     a.title = lead ? `${lead.textContent.trim()} — ${full.slice(lead.textContent.trim().length).trim()}` : full;
   });
+  const tbSection = document.getElementById('tb-section');
   const mark = () => {
     let current = targets[0];
-    for (const t of targets) if (t.getBoundingClientRect().top < 120) current = t;
+    for (const t of targets) if (t && t.getBoundingClientRect().top < 140) current = t;
     links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current.id));
+    if (tbSection && current) {
+      const activeLink = links.find(a => a.getAttribute('href') === '#' + current.id);
+      if (activeLink) tbSection.textContent = activeLink.textContent.trim();
+    }
   };
+
+  // Sticky toolbar controls (persisted in localStorage): toc, width (default expanded), theme (light/dark), zoom
+  const rootEl = document.documentElement;
+  const tocBtn = document.getElementById('tb-toc-toggle');
+  const widthBtn = document.getElementById('tb-width-toggle');
+  const themeBtn = document.getElementById('tb-theme-toggle');
+  const zoomOutBtn = document.getElementById('tb-zoom-out');
+  const zoomResetBtn = document.getElementById('tb-zoom-reset');
+  const zoomInBtn = document.getElementById('tb-zoom-in');
+
+  const applyToc = state => {
+    const collapsed = state === 'collapsed';
+    rootEl.dataset.toc = collapsed ? 'collapsed' : 'open';
+    try { localStorage.setItem('te.toc', rootEl.dataset.toc); } catch {}
+    if (tocBtn) {
+      tocBtn.setAttribute('aria-expanded', String(!collapsed));
+      tocBtn.classList.toggle('active', !collapsed);
+      tocBtn.title = collapsed ? 'Show contents sidebar' : 'Hide contents sidebar';
+    }
+  };
+  const applyWidth = w => {
+    const mode = w === 'fixed' ? 'fixed' : 'expanded';
+    rootEl.dataset.width = mode;
+    try { localStorage.setItem('te.width', mode); } catch {}
+    if (widthBtn) {
+      widthBtn.textContent = mode === 'expanded' ? '⇄ Expanded' : '⇥ Fixed';
+      widthBtn.classList.toggle('active', mode === 'expanded');
+    }
+  };
+  const applyTheme = t => {
+    const mode = t === 'dark' ? 'dark' : 'light';
+    rootEl.dataset.theme = mode;
+    try { localStorage.setItem('te.theme', mode); } catch {}
+    if (themeBtn) {
+      themeBtn.textContent = mode === 'dark' ? '☾ Dark' : '☀ Light';
+      themeBtn.classList.toggle('active', mode === 'dark');
+    }
+  };
+  let zoomVal = 1;
+  const applyZoom = z => {
+    zoomVal = Math.max(0.8, Math.min(1.4, Math.round(z * 10) / 10));
+    rootEl.style.setProperty('--zoom', String(zoomVal));
+    try { localStorage.setItem('te.zoom', String(zoomVal)); } catch {}
+    if (zoomResetBtn) zoomResetBtn.textContent = Math.round(zoomVal * 100) + '%';
+  };
+  try {
+    applyToc(localStorage.getItem('te.toc') || 'open');
+    applyWidth(localStorage.getItem('te.width') || 'expanded');
+    applyTheme(localStorage.getItem('te.theme') || 'light');
+    applyZoom(parseFloat(localStorage.getItem('te.zoom') || '1') || 1);
+  } catch {
+    applyToc('open'); applyWidth('expanded'); applyTheme('light'); applyZoom(1);
+  }
+  tocBtn?.addEventListener('click', () => applyToc(rootEl.dataset.toc === 'collapsed' ? 'open' : 'collapsed'));
+  widthBtn?.addEventListener('click', () => applyWidth(rootEl.dataset.width === 'expanded' ? 'fixed' : 'expanded'));
+  themeBtn?.addEventListener('click', () => applyTheme(rootEl.dataset.theme === 'dark' ? 'light' : 'dark'));
+  zoomOutBtn?.addEventListener('click', () => applyZoom(zoomVal - 0.1));
+  zoomResetBtn?.addEventListener('click', () => applyZoom(1));
+  zoomInBtn?.addEventListener('click', () => applyZoom(zoomVal + 0.1));
   document.addEventListener('scroll', mark, { passive: true });
   mark();
   // A jump near the end of the page can stop short of the threshold, so a clicked link is marked straight away
@@ -1252,6 +1749,69 @@ Height=<span class="s">"{size:Scaled {size:IconSizeMd}, 2}"</span>   <span class
     kind = chip.dataset.kind;
     document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === chip));
     filter();
+  });
+
+  // Compact XAML interactive tabs, side-by-side sync highlight, and single-view tooltips
+  const cxTip = document.createElement('div');
+  cxTip.className = 'cx-tip';
+  cxTip.innerHTML = '<div class="cx-tip-head"><span class="cx-tip-label"></span><span class="cx-tip-tag">Standard XAML</span></div><pre><code></code></pre>';
+  document.body.appendChild(cxTip);
+  const cxTipLabel = cxTip.querySelector('.cx-tip-label');
+  const cxTipCode = cxTip.querySelector('code');
+
+  const positionTip = (e) => {
+    const pad = 16;
+    const rect = cxTip.getBoundingClientRect();
+    let x = e.clientX + 18;
+    let y = e.clientY + 18;
+    if (x + rect.width > innerWidth - pad) x = Math.max(pad, innerWidth - rect.width - pad);
+    if (y + rect.height > innerHeight - pad) y = Math.max(pad, e.clientY - rect.height - 16);
+    cxTip.style.left = x + 'px';
+    cxTip.style.top = y + 'px';
+  };
+
+  document.querySelectorAll('.cx-demo').forEach(demo => {
+    const hintText = demo.querySelector('.cx-hint-text');
+    const setMode = mode => {
+      demo.dataset.mode = mode;
+      demo.querySelectorAll('.cx-tabs button').forEach(b => b.classList.toggle('active', b.dataset.view === mode));
+      cxTip.classList.remove('show');
+      if (hintText) {
+        hintText.textContent = mode === 'split'
+          ? 'Hover any line in either pane to highlight its exact counterpart.'
+          : mode === 'compact'
+            ? 'Hover any line to preview the standard Avalonia XAML it expands into.'
+            : 'Showing the generated standard Avalonia XAML emitted at build time.';
+      }
+    };
+    demo.querySelectorAll('.cx-tabs button').forEach(btn => {
+      btn.addEventListener('click', () => setMode(btn.dataset.view));
+    });
+
+    demo.querySelectorAll('.cx-chunk[data-map]').forEach(chunk => {
+      const key = chunk.dataset.map;
+      chunk.addEventListener('mouseenter', e => {
+        const mode = demo.dataset.mode;
+        if (mode === 'split') {
+          demo.querySelectorAll(`.cx-chunk[data-map="${key}"]`).forEach(el => el.classList.add('is-lit'));
+        } else if (mode === 'compact' && chunk.closest('.cx-pane-compact')) {
+          const stdChunks = [...demo.querySelectorAll(`.cx-pane-standard .cx-chunk[data-map="${key}"]`)];
+          if (stdChunks.length) {
+            cxTipLabel.textContent = chunk.dataset.label || 'Expanded XAML';
+            cxTipCode.innerHTML = stdChunks.map(el => el.innerHTML).join('\n');
+            cxTip.classList.add('show');
+            positionTip(e);
+          }
+        }
+      });
+      chunk.addEventListener('mousemove', e => {
+        if (cxTip.classList.contains('show')) positionTip(e);
+      });
+      chunk.addEventListener('mouseleave', () => {
+        demo.querySelectorAll('.cx-chunk.is-lit').forEach(el => el.classList.remove('is-lit'));
+        cxTip.classList.remove('show');
+      });
+    });
   });
 </script>
 </body>
