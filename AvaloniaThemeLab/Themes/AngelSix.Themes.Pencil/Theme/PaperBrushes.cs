@@ -4,7 +4,7 @@ using Avalonia.Media;
 
 namespace AngelSix.Themes.Pencil;
 
-public sealed partial class PencilTheme
+public partial class PencilTheme
 {
     #region Properties
 

@@ -7,7 +7,7 @@ namespace AngelSix.Themes.Pencil;
 
 /// <summary>Paper, ink and display type for the AngelSix homepage.</summary>
 [Theme(FallbackHue = "Neutral")]
-public sealed partial class PencilTheme : DefaultTheme
+public partial class PencilTheme : DefaultTheme
 {
     #region Theme Overrides
 
