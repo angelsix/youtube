@@ -963,7 +963,7 @@ services.AddSingleton&lt;PageViewModel&gt;();</code></pre>
       <tr><td><strong>Literal escape</strong></td><td><code>string($Title)</code>, <code>string(@Color.Foo)</code></td><td><code>$Title</code>, <code>@Color.Foo</code> (only needed when literal text collides with syntax)</td></tr>
     </tbody>
   </table>
-  <p>To bypass Compact XAML processing on a native file, start the file with <code>&lt;!-- compact:off --&gt;</code> and include standard XML namespace declarations. Traditional <code>{...}</code> markup expressions continue to work everywhere.</p>
+  <p><code>&lt;Skin&gt;</code> and <code>&lt;Widget&gt;</code> enable <code>BindingFirst</code> by default. Use <code>BindingFirst="false"</code> on any element to opt a subtree out of binding-first translation (and <code>BindingFirst="true"</code> on a descendant to opt back in). To bypass Compact XAML processing on a native file entirely, start the file with <code>&lt;!-- compact:off --&gt;</code> and include standard XML namespace declarations. Traditional <code>{...}</code> markup expressions continue to work everywhere.</p>
 </section>
 
 <!-- ============================== HOW IT WORKS ============================== -->
@@ -1228,7 +1228,7 @@ public partial class AppTheme : DefaultTheme
     <tr><td><code>aaxmlns</code> namespaces<br /><code>aacontrol</code> a control file<br /><code>aapreview</code> a preview<br /><code>aastyle</code> a state style<br /><code>aaicon</code> an Icon · <code>aathemeregion</code> a region<br /><code>aadesign</code> design context</td>
         <td><code>aatheme</code> a theme · <code>aaaccent</code> a hue<br /><code>aasurface</code> canvas · <code>aastage</code> stage default<br /><code>aaladder</code> ladder · <code>aatoken</code> live token<br /><code>aaalign</code> alignment · <code>aafont</code> font &amp; weights<br /><code>aagallery</code> · <code>aaicons</code> · <code>aaattached</code> / <code>aaattachedclass</code></td></tr>
   </table>
-  <p>The <a href="#discovery">3.1 local preview</a> adds <code>aastyled</code> and generates <a href="#ui-snippets"><code>aaui</code> templates</a> from your controls.</p>
+  <p>ThemeEngine 3.1 adds <code>aastyled</code> and generates <a href="#ui-snippets"><code>aaui</code> templates</a> from your controls (skipped automatically during <code>Pack</code> and CI builds, with additive merging across projects in a solution).</p>
   <p>Turn it off with <code>&lt;GenerateThemeSnippets&gt;false&lt;/GenerateThemeSnippets&gt;</code>.</p>
   <p><strong>AngelSix.Mvvm writes its own</strong> under the same <code>aa</code> prefix for the view-model side: <code>aavm</code> / <code>aavmtheme</code> a <code>ViewModelBase</code> class (at namespace level) · then, inside it, type <code>aa</code> again and the member snippets appear: <code>aaprop</code> an <code>[Observable]</code> property · <code>aapropnotnull</code> an <code>IgnoreNull = true</code> selection property · <code>aanotifyfor</code> <code>[NotifyPropertyChangedFor]</code> · <code>aacmd</code> / <code>aacmdparam</code> / <code>aaasynccmd</code> inline cached <code>Command(...)</code> / <code>AsyncCommand(...)</code> properties · <code>aachanged</code> the change hook · <code>aanotify</code> for a class that already has a base · <code>aadesign</code> on a view's root. Turn it off with <code>&lt;GenerateMvvmSnippets&gt;false&lt;/GenerateMvvmSnippets&gt;</code>.</p>
 
@@ -1330,6 +1330,19 @@ FontFamily = Fonts.DMSans;</code></pre>
   <h3 id="know-transition"><span class="n">3</span>Transitions that never stop</h3>
   <p>A transition starts when its property's value changes, and Avalonia compares brushes and transforms <em>by object, not by value</em>. If a binding builds a new brush every time it's read, the transition re-reads it as it starts, sees a "new" value, and starts again, until the stack overflows. Nothing reports it; the app just dies.</p>
   <p><strong>The fix:</strong> hand back the same object for the same value. The engine does this for every brush and scale transform it produces, so tokens are safe; a converter of your own that feeds a transitioned property needs the same care.</p>
+</section>
+
+<!-- ============================== WHAT'S NEW IN 3.1 ============================== -->
+<section class="page" id="whats-new-31">
+  <p class="eyebrow">Changelog</p>
+  <h2>What's new in 3.1</h2>
+  <ul>
+    <li><b>Compact XAML &amp; <code>BindingFirst</code>.</b> Write <code>&lt;Skin&gt;</code> and <code>&lt;Widget&gt;</code> files without XML namespace boilerplate, using <code>$Path</code> bindings, <code>@Color</code>/<code>@Size</code>/<code>@Icons</code>/<code>@Theme</code> tokens, flat <code>&lt;States&gt;</code>, and C#-style helpers (<code>Edges</code>, <code>Corners</code>, <code>Scaled</code>, <code>Scale</code>, <code>Has</code>/<code>Missing</code>/<code>Not</code>, <code>Bind</code>, <code>Template</code>). Opt any subtree out with <code>BindingFirst="false"</code> (and back in with <code>BindingFirst="true"</code>), or bypass a whole file with <code>&lt;!-- compact:off --&gt;</code>.</li>
+    <li><b><code>[Styled]</code> partial properties &amp; <code>aaui</code> snippets.</b> Source-generate Avalonia <code>StyledProperty</code> boilerplate (with <code>[Content]</code>, <code>Affects*</code>, and <code>On*Changed</code>) and auto-discover public widgets and visual layers into additive editor snippets (automatically skipped on <code>Pack</code> and CI).</li>
+    <li><b><code>[ThemeFallback]</code> &amp; strongly-typed <code>Fonts</code>.</b> Resolve custom theme tokens safely with two-way fallback support, and generate strongly-typed font accessors for bundled fonts automatically.</li>
+    <li><b><code>BaseSize</code>-scaled <code>TransformScale</code> cap.</b> Hover and press scale transforms cap their per-side pixel offset (default 2 DIPs) scaled by the active theme or region <code>BaseSize</code>, so large controls zoom cleanly without overhanging.</li>
+    <li><b>Avalonia 12 design-time integration &amp; deterministic packaging.</b> Compact XAML targets hook both Avalonia 12 (<code>_InjectAdditionalFiles</code>) and Avalonia 11 (<code>_InjectAvaloniaAdditionalFiles</code>) design-time pipelines cleanly, and Release packages build deterministically with no local machine paths.</li>
+  </ul>
 </section>
 
 <!-- ============================== WHAT'S NEW IN 2.0 ============================== -->
