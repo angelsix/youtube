@@ -45,14 +45,7 @@
   <!-- The resting border weight the track draws at. -->
   <Properties BorderThickness="@Size.ThicknessSm"
               ClipToBounds="@Theme.ControlClipToBounds" />
-  <Property Name="KnobTransitions">
-    <Transitions>
-      <DoubleTransition
-          Easing="CubicEaseOut"
-          Property="Canvas.Left"
-          Duration="@Theme.AnimationNormalMs" />
-    </Transitions>
-  </Property>
+  <Properties KnobTransitions="Canvas.Left(@Theme.AnimationNormalMs, CubicEaseOut)" />
 
   <Template>
     <!-- Frame carrying the control's padding; the canvas shows through -->
@@ -199,12 +192,7 @@
                     BorderBrush="@Color.BorderDefault"
                     BorderThickness="@Size.ThicknessSm"
                     CornerRadius="@Size.RadiusMd" />
-        <Property Name="Transitions">
-          <Transitions>
-            <BrushTransition Property="Background" Duration="@Theme.AnimationNormalMs" />
-            <BrushTransition Property="BorderBrush" Duration="@Theme.AnimationNormalMs" />
-          </Transitions>
-        </Property>
+        <Properties Transitions="Background(@Theme.AnimationNormalMs), BorderBrush(@Theme.AnimationNormalMs)" />
       </Style>
 
       <!-- The track covers the outline exactly: concentric with its drawn outer edge, from the outline's own tokens. -->
@@ -212,11 +200,7 @@
         <Properties Background="@Color.BackgroundDefault"
                     BorderThickness="@Size.Edges"
                     CornerRadius="Corners(Radius: @Size.RadiusMd, Thickness: @Size.Edges, Inset: Reflect(Self.Margin), All: True)" />
-        <Property Name="Transitions">
-          <Transitions>
-            <BrushTransition Property="Background" Duration="@Theme.AnimationNormalMs" />
-          </Transitions>
-        </Property>
+        <Properties Transitions="Background(@Theme.AnimationNormalMs)" />
       </Style>
 
       <!-- The knob that rides the on track sits on the solid fill, so it takes the on-solid ink. -->

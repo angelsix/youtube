@@ -752,7 +752,7 @@ services.AddSingleton&lt;PageViewModel&gt;();</code></pre>
 
   <div class="cx-demo" data-mode="split">
     <div class="cx-bar">
-      <div class="cx-title">Button skin root &amp; defaults <span class="cx-badge">11 lines → 26 lines · 58% smaller</span></div>
+      <div class="cx-title">Button skin root &amp; defaults <span class="cx-badge">12 lines → 31 lines · 61% smaller</span></div>
       <div class="cx-tabs" role="tablist" aria-label="View mode">
         <button type="button" data-view="compact">Compact XAML</button>
         <button type="button" data-view="standard">Standard XAML</button>
@@ -770,7 +770,8 @@ services.AddSingleton&lt;PageViewModel&gt;();</code></pre>
               <span class="t">CornerRadius</span>=<span class="s">"@Size.RadiusSm"</span>
               <span class="t">Padding</span>=<span class="s">"@Size.ButtonPadding"</span>
               <span class="t">HorizontalAlignment</span>=<span class="s">"@Theme.StandardAlignmentHorizontal"</span>
-              <span class="t">ClipToBounds</span>=<span class="s">"@Theme.ControlClipToBounds"</span> /&gt;</span><span class="cx-chunk" data-map="skin-transform" data-label="Setter for RenderTransform">  &lt;<span class="k">Properties</span> <span class="t">RenderTransform</span>=<span class="s">"none"</span> /&gt;</span><span class="cx-chunk" data-map="skin-root" data-label="Closes ControlTheme and ResourceDictionary">&lt;/<span class="k">Skin</span>&gt;</span></div>
+              <span class="t">ClipToBounds</span>=<span class="s">"@Theme.ControlClipToBounds"</span> /&gt;</span><span class="cx-chunk" data-map="skin-transform" data-label="Setter for RenderTransform + inferred TransformOperationsTransition">  &lt;<span class="k">Properties</span> <span class="t">RenderTransform</span>=<span class="s">"none"</span>
+              <span class="t">Transitions</span>=<span class="s">"RenderTransform(@Theme.AnimationFastMs)"</span> /&gt;</span><span class="cx-chunk" data-map="skin-root" data-label="Closes ControlTheme and ResourceDictionary">&lt;/<span class="k">Skin</span>&gt;</span></div>
       </div>
       <div class="cx-pane cx-pane-standard">
         <div class="cx-pane-head"><span>Standard Avalonia XAML</span><span>Generated at build time</span></div>
@@ -790,7 +791,12 @@ services.AddSingleton&lt;PageViewModel&gt;();</code></pre>
     &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"CornerRadius"</span> <span class="t">Value</span>=<span class="s">"{size:RadiusSm}"</span> /&gt;
     &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"Padding"</span> <span class="t">Value</span>=<span class="s">"{size:ButtonPadding}"</span> /&gt;
     &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"HorizontalAlignment"</span> <span class="t">Value</span>=<span class="s">"{theme:StandardAlignmentHorizontal}"</span> /&gt;
-    &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"ClipToBounds"</span> <span class="t">Value</span>=<span class="s">"{theme:ControlClipToBounds}"</span> /&gt;</span><span class="cx-chunk" data-map="skin-transform">    &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"RenderTransform"</span> <span class="t">Value</span>=<span class="s">"none"</span> /&gt;</span><span class="cx-chunk" data-map="skin-root">  &lt;/<span class="k">ControlTheme</span>&gt;
+    &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"ClipToBounds"</span> <span class="t">Value</span>=<span class="s">"{theme:ControlClipToBounds}"</span> /&gt;</span><span class="cx-chunk" data-map="skin-transform">    &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"RenderTransform"</span> <span class="t">Value</span>=<span class="s">"none"</span> /&gt;
+    &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"Transitions"</span>&gt;
+      &lt;<span class="k">Transitions</span>&gt;
+        &lt;<span class="k">TransformOperationsTransition</span> <span class="t">Property</span>=<span class="s">"RenderTransform"</span> <span class="t">Duration</span>=<span class="s">"{theme:AnimationFastMs}"</span> /&gt;
+      &lt;/<span class="k">Transitions</span>&gt;
+    &lt;/<span class="k">Setter</span>&gt;</span><span class="cx-chunk" data-map="skin-root">  &lt;/<span class="k">ControlTheme</span>&gt;
 &lt;/<span class="k">ResourceDictionary</span>&gt;</span></div>
       </div>
     </div>
@@ -893,8 +899,75 @@ services.AddSingleton&lt;PageViewModel&gt;();</code></pre>
     </div>
   </div>
 
-  <!-- Example 4: Data-bound Widget -->
-  <h3 id="cx-widget"><span class="n">5</span>Data-bound widgets: <code>$Path</code>, plain text &amp; C#-style helpers</h3>
+  <!-- Example 4: Transitions, Validation Errors & Inner-Part States -->
+  <h3 id="cx-cleanups"><span class="n">5</span>Transitions, validation errors &amp; inner-part states</h3>
+  <p>Transitions infer the Avalonia <code>*Transition</code> subclass from the property name using the same <code>Name(args)</code> grammar as every other helper. <code>Preview.Error</code> and <code>Error('...')</code> replace the 9-line <code>sys:Exception</code> ceremony, and <code>On="Self"</code> / <code>Element="Parent"</code> target inner template parts directly.</p>
+
+  <div class="cx-demo" data-mode="split">
+    <div class="cx-bar">
+      <div class="cx-title">Transitions, Preview.Error &amp; inner-part &lt;States&gt; <span class="cx-badge">14 lines → 37 lines · 62% smaller</span></div>
+      <div class="cx-tabs" role="tablist" aria-label="View mode">
+        <button type="button" data-view="compact">Compact XAML</button>
+        <button type="button" data-view="standard">Standard XAML</button>
+        <button type="button" data-view="split" class="active">Side by side</button>
+      </div>
+    </div>
+    <div class="cx-hint"><span class="dot"></span><span class="cx-hint-text">Hover any line in either pane to see the exact 1-to-1 mapping.</span></div>
+    <div class="cx-panes">
+      <div class="cx-pane cx-pane-compact">
+        <div class="cx-pane-head"><span>Compact XAML</span><span>3.1.2 cleanups</span></div>
+        <div class="cx-code"><span class="cx-chunk" data-map="cl-trans" data-label="Inferred TransformOperationsTransition + BrushTransition with easing &amp; ms shorthand">&lt;<span class="k">Properties</span> <span class="t">Transitions</span>=<span class="s">"RenderTransform(@Theme.AnimationFastMs),
+                         Background(150ms, CubicEaseOut)"</span> /&gt;</span><span class="cx-chunk" data-map="cl-knob" data-label="Attached Canvas.Left transition on KnobTransitions">&lt;<span class="k">Properties</span> <span class="t">KnobTransitions</span>=<span class="s">"Canvas.Left(@Theme.AnimationNormalMs, CubicEaseOut)"</span> /&gt;</span><span class="cx-chunk" data-map="cl-err" data-label="One-line validation error replacing 9 lines of sys:Exception + x:Arguments">&lt;<span class="k">Button</span> <span class="t">Content</span>=<span class="s">"Error"</span> <span class="t">Preview.Error</span>=<span class="s">"Required field"</span> /&gt;</span><span class="cx-chunk" data-map="cl-inner" data-label="Inner part hover styling itself + FocusWithin styling enclosing parent">&lt;<span class="k">Border</span> <span class="t">Name</span>=<span class="s">"PART_Outer"</span>&gt;
+  &lt;<span class="k">Panel</span> <span class="t">Name</span>=<span class="s">"PART_Box"</span> <span class="t">Transitions</span>=<span class="s">"Opacity(150ms)"</span>&gt;
+    &lt;<span class="k">States</span> <span class="t">On</span>=<span class="s">"Self"</span>&gt;
+      &lt;<span class="k">Hover</span> <span class="t">Background</span>=<span class="s">"@Color.HoverBackgroundDefault"</span> /&gt;
+    &lt;/<span class="k">States</span>&gt;
+    &lt;<span class="k">States</span>&gt;
+      &lt;<span class="k">FocusWithin</span> <span class="t">Element</span>=<span class="s">"Parent"</span> <span class="t">BorderBrush</span>=<span class="s">"@Color.AccentFocusBorder"</span> /&gt;
+    &lt;/<span class="k">States</span>&gt;
+  &lt;/<span class="k">Panel</span>&gt;
+&lt;/<span class="k">Border</span>&gt;</span></div>
+      </div>
+      <div class="cx-pane cx-pane-standard">
+        <div class="cx-pane-head"><span>Standard Avalonia XAML</span><span>Generated at build time</span></div>
+        <div class="cx-code"><span class="cx-chunk" data-map="cl-trans">&lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"Transitions"</span>&gt;
+  &lt;<span class="k">Transitions</span>&gt;
+    &lt;<span class="k">TransformOperationsTransition</span> <span class="t">Property</span>=<span class="s">"RenderTransform"</span> <span class="t">Duration</span>=<span class="s">"{theme:AnimationFastMs}"</span> /&gt;
+    &lt;<span class="k">BrushTransition</span> <span class="t">Property</span>=<span class="s">"Background"</span> <span class="t">Duration</span>=<span class="s">"0:0:0.15"</span> <span class="t">Easing</span>=<span class="s">"CubicEaseOut"</span> /&gt;
+  &lt;/<span class="k">Transitions</span>&gt;
+&lt;/<span class="k">Setter</span>&gt;</span><span class="cx-chunk" data-map="cl-knob">&lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"KnobTransitions"</span>&gt;
+  &lt;<span class="k">Transitions</span>&gt;
+    &lt;<span class="k">DoubleTransition</span> <span class="t">Property</span>=<span class="s">"Canvas.Left"</span> <span class="t">Duration</span>=<span class="s">"{theme:AnimationNormalMs}"</span> <span class="t">Easing</span>=<span class="s">"CubicEaseOut"</span> /&gt;
+  &lt;/<span class="k">Transitions</span>&gt;
+&lt;/<span class="k">Setter</span>&gt;</span><span class="cx-chunk" data-map="cl-err">&lt;<span class="k">Button</span> <span class="t">Content</span>=<span class="s">"Error"</span>&gt;
+  &lt;<span class="k">DataValidationErrors.Error</span>&gt;
+    &lt;<span class="k">sys:Exception</span>&gt;
+      &lt;<span class="k">x:Arguments</span>&gt;
+        &lt;<span class="k">x:String</span>&gt;Required field&lt;/<span class="k">x:String</span>&gt;
+      &lt;/<span class="k">x:Arguments</span>&gt;
+    &lt;/<span class="k">sys:Exception</span>&gt;
+  &lt;/<span class="k">DataValidationErrors.Error</span>&gt;
+&lt;/<span class="k">Button</span>&gt;</span><span class="cx-chunk" data-map="cl-inner">&lt;<span class="k">Border</span> <span class="t">Name</span>=<span class="s">"PART_Outer"</span>&gt;
+  &lt;<span class="k">Panel</span> <span class="t">Name</span>=<span class="s">"PART_Box"</span>&gt;
+    &lt;<span class="k">Panel.Transitions</span>&gt;
+      &lt;<span class="k">Transitions</span>&gt;
+        &lt;<span class="k">DoubleTransition</span> <span class="t">Property</span>=<span class="s">"Opacity"</span> <span class="t">Duration</span>=<span class="s">"0:0:0.15"</span> /&gt;
+      &lt;/<span class="k">Transitions</span>&gt;
+    &lt;/<span class="k">Panel.Transitions</span>&gt;
+  &lt;/<span class="k">Panel</span>&gt;
+&lt;/<span class="k">Border</span>&gt;
+&lt;<span class="k">Style</span> <span class="t">Selector</span>=<span class="s">"^ /template/ Panel#PART_Box:pointerover"</span>&gt;
+  &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"Background"</span> <span class="t">Value</span>=<span class="s">"{color:HoverBackgroundDefault}"</span> /&gt;
+&lt;/<span class="k">Style</span>&gt;
+&lt;<span class="k">Style</span> <span class="t">Selector</span>=<span class="s">"^:focus-within /template/ Border#PART_Outer"</span>&gt;
+  &lt;<span class="k">Setter</span> <span class="t">Property</span>=<span class="s">"BorderBrush"</span> <span class="t">Value</span>=<span class="s">"{color:AccentFocusBorder}"</span> /&gt;
+&lt;/<span class="k">Style</span>&gt;</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Example 5: Data-bound Widget -->
+  <h3 id="cx-widget"><span class="n">6</span>Data-bound widgets: <code>$Path</code>, plain text &amp; C#-style helpers</h3>
   <p>In a <code>&lt;Widget&gt;</code>, plain text like <code>Content="Read the guide"</code> and currency like <code>$19.99</code> need zero wrappers, ViewModel bindings start with <code>$</code>, theme tokens start with <code>@</code>, and <code>string(...)</code> is only ever needed as an escape hatch if your literal text starts with syntax.</p>
 
   <div class="cx-demo" data-mode="split">
@@ -946,7 +1019,7 @@ services.AddSingleton&lt;PageViewModel&gt;();</code></pre>
   </div>
 
   <!-- Syntax Reference -->
-  <h3 id="cx-reference"><span class="n">6</span>Complete syntax reference</h3>
+  <h3 id="cx-reference"><span class="n">7</span>Complete syntax reference</h3>
   <table>
     <thead>
       <tr><th>Category</th><th>Compact XAML</th><th>Expands to</th></tr>

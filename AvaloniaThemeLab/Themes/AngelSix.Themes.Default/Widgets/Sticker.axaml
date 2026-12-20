@@ -11,7 +11,7 @@
     </Design.DesignStyle>
     <UserControl.Content>
         <!-- A strip of tape sits over the edge of the paper print. -->
-        <Grid RenderTransformOrigin="50%,0%">
+        <Grid RenderTransformOrigin="50%,0%" Transitions="RenderTransform(@Theme.AnimationSlowMs)">
             <!-- A standalone print and its enclosing card both respond to hover and focus. -->
             <Grid.RenderTransform>
                 <MultiBinding Converter="{x:Static Sticker.Lift}">
@@ -22,11 +22,6 @@
                     <Binding Path="$parent[Card].IsKeyboardFocusWithin" FallbackValue="False" />
                 </MultiBinding>
             </Grid.RenderTransform>
-            <Grid.Transitions>
-                <Transitions>
-                    <TransformOperationsTransition Property="RenderTransform" Duration="@Theme.AnimationSlowMs" />
-                </Transitions>
-            </Grid.Transitions>
             <Border Margin="Edges(Top: @Size.SpacingLg)" Background="@Color.CardFillBrush" BoxShadow="@Theme.PanelShadow" Padding="Edges(@Size.SpacingLg)" BorderBrush="@Color.PageRuleBrush" BorderThickness="@Size.ThicknessSm">
                 <Grid RowDefinitions="*,Auto" RowSpacing="@Size.SpacingXl">
                     <Border Background="@Color.SectionFillBrush" BorderBrush="@Color.PageRuleBrush" BorderThickness="@Size.ThicknessSm">

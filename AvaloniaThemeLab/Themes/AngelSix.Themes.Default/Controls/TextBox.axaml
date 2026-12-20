@@ -9,11 +9,7 @@
       <TextBox Width="@Size.SurfaceWidthSm" Accent.Kind="Warning" Preview.State="Focused" Text="Warning · Focused" />
       <!-- Explicit foreground override flows past the internal ScrollViewer to the text presenter -->
       <TextBox Width="@Size.SurfaceWidthSm" Foreground="@Color.AccentErrorBrush" Text="Custom foreground" />
-      <TextBox Width="@Size.SurfaceWidthSm" Text="Error">
-        <DataValidationErrors.Error>
-          <sys:Exception><x:Arguments><x:String>Error</x:String></x:Arguments></sys:Exception>
-        </DataValidationErrors.Error>
-      </TextBox>
+      <TextBox Width="@Size.SurfaceWidthSm" Text="Error" Preview.Error="Error" />
       <TextBox Width="@Size.SurfaceWidthSm" IsEnabled="False" Text="Disabled" />
       <TextBox Width="@Size.SurfaceWidthSm" IsReadOnly="True" Text="Read only" />
       <TextBox Width="@Size.SurfaceWidthSm" AcceptsReturn="True" TextWrapping="Wrap" Text="Multiline&#x0a;second line" />
@@ -56,11 +52,7 @@
       <Style Selector="^ /template/ ContentPresenter#PART_Glyph">
         <Properties RenderTransformOrigin="50%,50%"
                     RenderTransform="none" />
-        <Property Name="Transitions">
-          <Transitions>
-            <TransformOperationsTransition Property="RenderTransform" Duration="@Theme.AnimationFastMs" />
-          </Transitions>
-        </Property>
+        <Properties Transitions="RenderTransform(@Theme.AnimationFastMs)" />
       </Style>
       <!-- Hover: the glyph grows ~2px over its 16px rest size. -->
       <Style Selector="^:pointerover:not(:disabled) /template/ ContentPresenter#PART_Glyph">

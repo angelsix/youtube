@@ -92,11 +92,7 @@
                 VerticalContentAlignment="@Theme.StandardAlignmentVertical"
                 ClipToBounds="@Theme.ControlClipToBounds" />
 
-    <Property Name="Transitions">
-      <Transitions>
-        <TransformOperationsTransition Property="RenderTransform" Duration="@Theme.AnimationFastMs" />
-      </Transitions>
-    </Property>
+    <Properties Transitions="RenderTransform(@Theme.AnimationFastMs)" />
 
     <Template>
       <Border Name="ToggleButtonBackground"
@@ -144,11 +140,7 @@
           <Properties Width="Scaled(@Size.IconSizeMd, 0.75)"
                       Height="Scaled(@Size.IconSizeMd, 0.75)" />
           <!-- Grow/shrink glide: the hover grow and pressed shrink unwind as well as play -->
-          <Property Name="Transitions">
-            <Transitions>
-              <TransformOperationsTransition Property="RenderTransform" Duration="@Theme.AnimationFastMs" />
-            </Transitions>
-          </Property>
+          <Properties Transitions="RenderTransform(@Theme.AnimationFastMs)" />
         </Style>
 
         <!-- Chevron spin, expanding: rotates 0 -> 180 over the fast beat. -->
@@ -320,12 +312,7 @@
         <!-- Reveal extents per direction: vertical expanders animate height only; horizontal expanders animate width only. -->
         <Style Selector="^:down /template/ Border#ExpanderContent, ^:up /template/ Border#ExpanderContent">
           <Properties MaxWidth="Infinity" />
-          <Property Name="Transitions">
-            <Transitions>
-              <DoubleTransition Property="MaxHeight" Duration="@Theme.AnimationFastMs" Easing="0.42,0,0.2,1" />
-              <DoubleTransition Property="Opacity" Duration="@Theme.AnimationFastMs" Easing="0.42,0,0.2,1" />
-            </Transitions>
-          </Property>
+          <Properties Transitions="MaxHeight(@Theme.AnimationFastMs, '0.42,0,0.2,1'), Opacity(@Theme.AnimationFastMs, '0.42,0,0.2,1')" />
         </Style>
         <Style Selector="^:down:expanded /template/ Border#ExpanderContent, ^:up:expanded /template/ Border#ExpanderContent">
           <Properties MinHeight="0"
@@ -342,12 +329,7 @@
 
         <Style Selector="^:left /template/ Border#ExpanderContent, ^:right /template/ Border#ExpanderContent">
           <Properties MaxHeight="Infinity" />
-          <Property Name="Transitions">
-            <Transitions>
-              <DoubleTransition Property="MaxWidth" Duration="@Theme.AnimationFastMs" Easing="0.42,0,0.2,1" />
-              <DoubleTransition Property="Opacity" Duration="@Theme.AnimationFastMs" Easing="0.42,0,0.2,1" />
-            </Transitions>
-          </Property>
+          <Properties Transitions="MaxWidth(@Theme.AnimationFastMs, '0.42,0,0.2,1'), Opacity(@Theme.AnimationFastMs, '0.42,0,0.2,1')" />
         </Style>
         <Style Selector="^:left:expanded /template/ Border#ExpanderContent, ^:right:expanded /template/ Border#ExpanderContent">
           <Properties MinWidth="0"
