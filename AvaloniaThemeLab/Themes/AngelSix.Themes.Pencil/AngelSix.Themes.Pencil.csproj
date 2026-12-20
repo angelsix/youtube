@@ -1,11 +1,38 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
+    <RootNamespace>AngelSix.Themes.Pencil</RootNamespace>
   </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <!-- Reproducible release builds that ship no debug symbols, so the packed assembly carries no build-machine file paths. -->
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=/_/</PathMap>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageId>AngelSix.Themes.Pencil</PackageId>
+    <Version>$(AngelSixThemesPencilVersion)</Version>
+    <Authors>AngelSix</Authors>
+    <Company>AngelSix</Company>
+    <Description>A paper-and-ink Avalonia 12 theme derived from AngelSix.Themes.Default, bundling DM Sans and Fraunces fonts and hand-drawn icons. Replace &lt;DefaultTheme /&gt; with &lt;PencilTheme /&gt; in App.axaml, or subclass PencilTheme to customise any token.</Description>
+    <PackageTags>avalonia;theme;themes;styles;design-tokens;dark-mode;pencil</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/angelsix/youtube</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/angelsix/youtube</PackageProjectUrl>
+  </PropertyGroup>
+
   <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
     <AvaloniaResource Include="Fonts/*.ttf" />
-    <None Update="Fonts/*-license.txt" Pack="true" PackagePath="Fonts" CopyToOutputDirectory="PreserveNewest" />
-    <ProjectReference Include="../AngelSix.Themes.Default/AngelSix.Themes.Default.csproj" />
+    <None Update="Fonts/*-license.txt" Pack="true" PackagePath="Fonts/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="../AngelSix.Themes.Default/AngelSix.Themes.Default.csproj" PrivateAssets="none" />
   </ItemGroup>
+
 </Project>
