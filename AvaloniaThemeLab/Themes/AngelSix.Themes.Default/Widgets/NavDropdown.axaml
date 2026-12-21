@@ -1,7 +1,7 @@
 <Widget xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Content>
         <!-- AngelSix.com-style hover + click navigation dropdown with compact rotating chevron and paper card popup. -->
-        <Panel Name="PART_Root" Background="Transparent">
+        <Panel Background="Transparent">
             <Button Name="PART_Trigger"
                     ButtonFace.Kind="Parent.TriggerRole"
                     Padding="Edges(@Size.SpacingLg)">
@@ -12,7 +12,7 @@
                           Size="@Size.IconSizeSm"
                           VerticalAlignment="Center"
                           RenderTransformOrigin="50%,50%"
-                          Transitions="RenderTransform(@Theme.AnimationFastMs)" />
+                          Transitions="RenderTransform(@Theme.AnimationNormalMs, CubicEaseOut)" />
                 </StackPanel>
             </Button>
 
@@ -20,8 +20,7 @@
                    PlacementTarget="Bind(#PART_Trigger)"
                    Placement="BottomEdgeAlignedLeft"
                    VerticalOffset="@Size.SpacingMd"
-                   IsLightDismissEnabled="True"
-                   IsOpen="Bind(Parent.IsOpen, Mode: TwoWay)">
+                   IsLightDismissEnabled="True">
                 <Border Name="PART_MenuCard"
                         Background="@Color.CardFillBrush"
                         BorderBrush="@Color.PageRuleBrush"
@@ -29,7 +28,9 @@
                         CornerRadius="@Size.RadiusMd"
                         BoxShadow="@Theme.PanelShadow"
                         Padding="Edges(@Size.SpacingMd)"
-                        MinWidth="@Size.SurfaceWidthSm">
+                        MinWidth="@Size.SurfaceWidthSm"
+                        Opacity="0" RenderTransformOrigin="10%,0%"
+                        Transitions="Opacity(@Theme.AnimationNormalMs, CubicEaseOut), RenderTransform(@Theme.AnimationNormalMs, CubicEaseOut)">
                     <ItemsControl ItemsSource="Parent.ItemsSource"
                                   ItemTemplate="Parent.ItemTemplate"
                                   Background="Transparent"

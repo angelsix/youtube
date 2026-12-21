@@ -27,7 +27,7 @@
 
     <!-- Both chapter and gallery cards use the same edges, shadows and hover feedback. -->
     <Style Selector="Border[(CardSurface.Kind)=Raised], Border[(CardSurface.Kind)=Inset]">
-        <Properties BorderThickness="@Size.ThicknessSm"
+        <Properties BorderThickness="@Size.ThicknessSm" CornerRadius="@Size.RadiusMd"
                     BorderBrush="@Color.PageRuleBrush" />
         <Properties Transitions="BoxShadow(@Theme.AnimationNormalMs), BorderBrush(@Theme.AnimationNormalMs), Background(@Theme.AnimationNormalMs)" />
     </Style>
@@ -48,7 +48,7 @@
     </Style>
     <!-- The inset and header respond together across the entire preview. -->
     <Style Selector="Border[(CardSurface.Kind)=Window]">
-        <Properties BorderThickness="@Size.ThicknessSm"
+        <Properties BorderThickness="@Size.ThicknessSm" CornerRadius="@Size.RadiusMd"
                     BorderBrush="@Color.PageRuleBrush"
                     Background="@Color.PreviewHeaderBrush" />
         <Properties Transitions="Background(@Theme.AnimationNormalMs), BorderBrush(@Theme.AnimationNormalMs), BoxShadow(@Theme.AnimationNormalMs)" />
@@ -57,5 +57,24 @@
         <Properties BorderBrush="@Color.ButtonLineBrush"
                     Background="@Color.PreviewHeaderHoverBrush"
                     BoxShadow="@Theme.PreviewEdge" />
+    </Style>
+    <!-- An accent wash changes paint only, leaving the layout slot fixed. -->
+    <Style Selector="Border[(CardSurface.Kind)=Accent]">
+        <Properties BorderThickness="@Size.ThicknessSm" BorderBrush="@Color.PageRuleBrush"
+                    Background="@Color.CardFillBrush" CornerRadius="@Size.RadiusMd"
+                    BoxShadow="@Theme.PanelShadow" RenderTransform="none"
+                    Transitions="Background(@Theme.AnimationNormalMs), BorderBrush(@Theme.AnimationNormalMs), RenderTransform(@Theme.AnimationFastMs), BoxShadow(@Theme.AnimationNormalMs)" />
+    </Style>
+    <Style Selector="Border[(CardSurface.Kind)=Accent]:pointerover">
+        <Properties Background="@Color.AccentBrush(Light9)" BorderBrush="@Color.AccentLineDefault"
+                    RenderTransform="Scale(@Size.HoverScale)" BoxShadow="@Theme.HoverPanelShadow" />
+    </Style>
+    <!-- A constant stroke width prevents a hover from changing ramp geometry. -->
+    <Style Selector="RampStop">
+        <Properties BorderBrush="Transparent" BorderThickness="@Size.ThicknessMd"
+                    Transitions="BorderBrush(@Theme.AnimationFastMs)" />
+    </Style>
+    <Style Selector="RampStop:pointerover">
+        <Properties BorderBrush="@Color.TitleInkBrush" />
     </Style>
 </Styles>

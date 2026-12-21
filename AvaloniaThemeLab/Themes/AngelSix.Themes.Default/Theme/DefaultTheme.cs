@@ -116,7 +116,7 @@ public partial class DefaultTheme : ThemeBase
     public virtual double ControlHeight => BaseSize;
 
     [SizeScale(Multipliers = [6, 12, 24, 32], Types = [typeof(CornerRadius), typeof(double)], TypeSuffixes = ["", "Double"], Scalable = true)]
-    public virtual double Radius => BaseSize;
+    public virtual double Radius => BaseSize * 1.25;
 
     /// <summary>Border thickness ladder. Never below one pixel.</summary>
     [SizeScale(Multipliers = [1, 2, 3, 4, 6], Types = [typeof(Thickness), typeof(double)], TypeSuffixes = ["", "Double"], Floor = 1, Scalable = true)]

@@ -26,7 +26,7 @@
                                     </Border>
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{size:SpacingSm}">
                                         <TextBlock Text="{Binding Name}" FontWeight="{theme:FontWeightBold}" Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding Summary}" FontSize="{size:FontSizeSm}" Foreground="{color:BodyInkBrush}" TextWrapping="Wrap" />
+                                        <ui:InlineCodeText Palette="{theme:Syntax}" CodeFont="{theme:CodeFont}" Source="{Binding Summary}" FontSize="{size:FontSizeSm}" Foreground="{color:BodyInkBrush}" TextWrapping="Wrap" />
                                     </StackPanel>
                                     <ui:SyntaxHighlighter Language="XAML" Palette="{theme:Syntax}" Grid.Column="2" Text="{Binding Example}" FontFamily="{theme:CodeFont}"
                                                FontSize="{size:FontSizeSm}" Foreground="{color:BodyInkBrush}"
@@ -38,7 +38,7 @@
                 </ItemsControl>
 
                 <ui:Callout Title="THE WRAPPED TEMPLATEBINDING TRAP" Accent.Kind="Warning">
-                    <TextBlock Text="Priority comes from the outermost binding. Wrapping a TemplateBinding inside another markup extension on an element makes it LocalValue (0), so :pointerover (1) can never override it. Move the default into a plain Style (3) instead."
+                    <ui:InlineCodeText Palette="{theme:Syntax}" CodeFont="{theme:CodeFont}" Source="Priority comes from the outermost binding. Wrapping a TemplateBinding inside another markup extension on an element makes it LocalValue (0), so :pointerover (1) can never override it. Move the default into a plain Style (3) instead."
                                Foreground="{color:BodyInkBrush}" TextWrapping="Wrap" LineHeight="{size:FontSizeXl}" />
                 </ui:Callout>
                 <ui:CodePreview Language="XAML" Code="{Binding WrappedTemplateFixCode}" />
@@ -48,11 +48,11 @@
             <ui:AdaptiveGrid MinItemWidth="{size:SurfaceWidthLg}" MaxColumns="2"
                              ColumnSpacing="{size:Scaled {size:SpacingXxl}, 1.5}" RowSpacing="{size:Scaled {size:SpacingXxl}, 1.5}">
                 <ui:Callout Title="2. CONTROLTHEME LIMITS" Accent.Kind="Info">
-                    <TextBlock Text="A ControlTheme styles one control and its template; it cannot hold a child or descendant selector. Put cross-control rules in a plain Styles file in the theme project and the engine loads it automatically."
+                    <ui:InlineCodeText Palette="{theme:Syntax}" CodeFont="{theme:CodeFont}" Source="A ControlTheme styles one control and its template; it cannot hold a child or descendant selector. Put cross-control rules in a plain Styles file in the theme project and the engine loads it automatically."
                                Foreground="{color:BodyInkBrush}" TextWrapping="Wrap" LineHeight="{size:FontSizeXl}" />
                 </ui:Callout>
                 <ui:Callout Title="3. TRANSITIONS THAT NEVER STOP" Accent.Kind="Error">
-                    <TextBlock Text="Avalonia compares brushes and transforms by object reference. If a binding creates a fresh brush on every read, a BrushTransition restarts recursively until stack overflow. The theme engine caches shared brush and transform instances automatically."
+                    <ui:InlineCodeText Palette="{theme:Syntax}" CodeFont="{theme:CodeFont}" Source="Avalonia compares brushes and transforms by object reference. If a binding creates a fresh brush on every read, a BrushTransition restarts recursively until stack overflow. The theme engine caches shared brush and transform instances automatically."
                                Foreground="{color:BodyInkBrush}" TextWrapping="Wrap" LineHeight="{size:FontSizeXl}" />
                 </ui:Callout>
             </ui:AdaptiveGrid>

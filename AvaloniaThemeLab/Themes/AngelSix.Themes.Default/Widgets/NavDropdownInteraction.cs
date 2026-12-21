@@ -13,6 +13,7 @@ public partial class NavDropdown
     #region Fields
 
     private readonly DispatcherTimer _closeTimer = new() { Interval = TimeSpan.FromMilliseconds(160) };
+    private readonly DispatcherTimer _dismissTimer = new();
     private bool _connected;
     private bool _openedByHover;
     private bool _pointerInTrigger;
@@ -28,6 +29,9 @@ public partial class NavDropdown
         _pointerInTrigger = false;
         _pointerInPopup = false;
         IsOpen = false;
+        _dismissTimer.Stop();
+        if (this.FindControl<Popup>("PART_Popup") is { } popup)
+            popup.IsOpen = false;
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -38,6 +42,12 @@ public partial class NavDropdown
             return;
 
         _connected = true;
+        _dismissTimer.Tick += (_, _) =>
+        {
+            _dismissTimer.Stop();
+            if (!IsOpen && this.FindControl<Popup>("PART_Popup") is { } popup)
+                popup.IsOpen = false;
+        };
         OnIsOpenChanged(false, IsOpen);
         _closeTimer.Tick += (_, _) =>
         {
@@ -116,6 +126,7 @@ public partial class NavDropdown
         {
             popup.Closed += (_, _) =>
             {
+                _dismissTimer.Stop();
                 _pointerInPopup = false;
                 if (IsOpen)
                     IsOpen = false;
@@ -133,6 +144,35 @@ public partial class NavDropdown
 
         if (this.FindControl<Control>("PART_Chevron") is { } chevron)
             chevron.RenderTransform = TransformOperations.Parse(current ? "rotate(180deg)" : "rotate(0deg)");
+
+        if (this.FindControl<Popup>("PART_Popup") is not { } popup ||
+            this.FindControl<Border>("PART_MenuCard") is not { } card)
+            return;
+
+        _dismissTimer.Stop();
+        card.IsHitTestVisible = current;
+        if (current)
+        {
+            popup.IsOpen = true;
+            card.Opacity = 1;
+            card.RenderTransform = TransformOperations.Parse("translateY(0px) scale(1)");
+        }
+        else
+        {
+            card.Opacity = 0;
+            card.RenderTransform = TransformOperations.Parse(FormattableString.Invariant($"translateY({-popup.VerticalOffset}px) scale(0.975)"));
+            if (!popup.IsOpen)
+                return;
+
+            var duration = card.Transitions?.OfType<Avalonia.Animation.DoubleTransition>().FirstOrDefault()?.Duration;
+            if (duration is { } delay && delay > TimeSpan.Zero)
+            {
+                _dismissTimer.Interval = delay;
+                _dismissTimer.Start();
+            }
+            else
+                popup.IsOpen = false;
+        }
     }
 
     private void ScheduleClose()

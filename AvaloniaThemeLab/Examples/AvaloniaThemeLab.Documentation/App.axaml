@@ -1,5 +1,245 @@
 <Application xmlns:local="using:AvaloniaThemeLab.Documentation"
              xmlns:pencil="using:AngelSix.Themes.Pencil">
+    <Application.Resources>
+        <!-- Live Counter specimen. -->
+        <DataTemplate x:Key="Counter" x:DataType="vm:ExamplesViewModel">
+            <Border CardSurface.Kind="Raised" Padding="{size:CardPadding}" Accent.Kind="{Binding SelectedAccent}">
+                <StackPanel Spacing="{size:SpacingXxl}">
+                    <TextBlock Text="Button accent" FontWeight="{theme:FontWeightBold}" />
+                    <ComboBox ItemsSource="{Binding Accents}" SelectedItem="{Binding SelectedAccent, Mode=TwoWay}"
+                              AutomationProperties.Name="Button accent" HorizontalAlignment="Stretch" />
+                    <!-- One persistent caption keeps the switch label stationary. -->
+                    <StackPanel Orientation="Horizontal" Spacing="{size:SpacingLg}">
+                        <ToggleSwitch IsChecked="{Binding Enabled, Mode=TwoWay}" AutomationProperties.Name="Enable button"
+                                      OnContent="{x:Null}" OffContent="{x:Null}" />
+                        <TextBlock Text="Enable button" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <WrapPanel ItemSpacing="{size:SpacingLg}" LineSpacing="{size:SpacingLg}">
+                        <Button Content="Count a click" IsEnabled="{Binding Enabled}" Command="{Binding CountCommand}" />
+                        <Button Content="Reset" Command="{Binding ResetCommand}" Accent.Kind="Neutral" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding Clicks, StringFormat='Clicks: {0}'}" Foreground="{color:AccentInkDefault}" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+        <!-- Live Region specimen. -->
+        <DataTemplate x:Key="Region" x:DataType="vm:ExamplesViewModel">
+            <WrapPanel ItemSpacing="{size:SpacingXl}" LineSpacing="{size:SpacingXl}">
+                <Border ThemeRegion.IsDark="False" Background="{color:CardFillBrush}" Padding="{size:CardPadding}" CornerRadius="{size:RadiusMd}">
+                    <Button Content="Local light" Command="{Binding CountCommand}" />
+                </Border>
+                <Border ThemeRegion.IsDark="True" Background="{color:CardFillBrush}" Padding="{size:CardPadding}" CornerRadius="{size:RadiusMd}">
+                    <Button Content="Local dark" Command="{Binding CountCommand}" />
+                </Border>
+                <TextBlock Text="{Binding Clicks, StringFormat='Clicks: {0}'}" VerticalAlignment="Center" />
+            </WrapPanel>
+        </DataTemplate>
+        <!-- Live Sizing specimen. -->
+        <DataTemplate x:Key="Sizing" x:DataType="vm:ExamplesViewModel">
+            <StackPanel Spacing="{size:SpacingXl}">
+                <TextBlock Text="Reading room" FontFamily="{theme:HeadingFontFamily}" FontSize="{size:FontSizeXxl}" TextWrapping="Wrap" />
+                <TextBlock Text="A paragraph of body text." FontSize="{size:FontSizeMd}" TextWrapping="Wrap" />
+                <TextBlock Text="SpacingXl" FontFamily="{theme:CodeFont}" FontSize="{size:FontSizeSm}" />
+            </StackPanel>
+        </DataTemplate>
+        <!-- Live Ramp specimen. -->
+        <DataTemplate x:Key="Ramp" x:DataType="vm:ExamplesViewModel">
+            <StackPanel Spacing="{size:SpacingXl}" Accent.Kind="{Binding SelectedAccent}">
+                <ComboBox ItemsSource="{Binding Accents}" SelectedItem="{Binding SelectedAccent, Mode=TwoWay}" AutomationProperties.Name="Accent seed" />
+                <UniformGrid Columns="11" Height="{size:ControlHeightLg}">
+                    <ui:RampStop Background="{color:AccentBrush Light10}" />
+                    <ui:RampStop Background="{color:AccentBrush Light8}" />
+                    <ui:RampStop Background="{color:AccentBrush Light6}" />
+                    <ui:RampStop Background="{color:AccentBrush Light4}" />
+                    <ui:RampStop Background="{color:AccentBrush Light2}" />
+                    <ui:RampStop Background="{color:AccentBrush}" />
+                    <ui:RampStop Background="{color:AccentBrush Dark2}" />
+                    <ui:RampStop Background="{color:AccentBrush Dark4}" />
+                    <ui:RampStop Background="{color:AccentBrush Dark6}" />
+                    <ui:RampStop Background="{color:AccentBrush Dark8}" />
+                    <ui:RampStop Background="{color:AccentBrush Dark10}" />
+                </UniformGrid>
+                <Button Content="{Binding SelectedAccent}" Command="{Binding CountCommand}" />
+                <TextBlock Text="{Binding Clicks, StringFormat='Clicks: {0}'}" />
+            </StackPanel>
+        </DataTemplate>
+        <!-- Live Choices specimen. -->
+        <DataTemplate x:Key="Choices" x:DataType="vm:ExamplesViewModel">
+            <StackPanel Spacing="{size:SpacingXxl}">
+                <ui:ButtonPalette Choices="{Binding Choices}" Command="{Binding ChooseCommand}" />
+                <TextBlock Text="{Binding SelectedAccent, StringFormat='Selected: {0}'}" />
+            </StackPanel>
+        </DataTemplate>
+        <!-- Live CardDemo specimen. -->
+        <DataTemplate x:Key="CardDemo" x:DataType="vm:ExamplesViewModel">
+            <ui:Card>
+                <ui:Card.Header>
+                    <TextBlock Text="Preview window" FontFamily="{theme:HeadingFontFamily}" FontSize="{size:FontSizeXl}" TextWrapping="Wrap" />
+                </ui:Card.Header>
+                <ui:PreviewWindow Title="Archive">
+                    <TextBlock Text="{Binding ArchiveStatus}" TextWrapping="Wrap" />
+                </ui:PreviewWindow>
+                <ui:Card.Footer>
+                    <Button Content="{Binding ArchiveAction}" Command="{Binding ToggleArchiveCommand}" Accent.Kind="Primary" />
+                </ui:Card.Footer>
+            </ui:Card>
+        </DataTemplate>
+        <!-- Live AccentDemo specimen. -->
+        <DataTemplate x:Key="AccentDemo" x:DataType="vm:ExamplesViewModel">
+            <StackPanel Spacing="{size:SpacingXxl}">
+                <ComboBox ItemsSource="{Binding Accents}" SelectedItem="{Binding SelectedAccent, Mode=TwoWay}" AutomationProperties.Name="Accent" />
+                <ui:AccentCard Accent.Kind="{Binding SelectedAccent}">
+                    <TextBlock Text="Ready to publish" FontWeight="{theme:FontWeightBold}" TextWrapping="Wrap" />
+                </ui:AccentCard>
+            </StackPanel>
+        </DataTemplate>
+        <!-- Live Swatches specimen. -->
+        <DataTemplate x:Key="Swatches" x:DataType="vm:ExamplesViewModel">
+            <ui:AccentSwatchGrid ItemsSource="{Binding Swatches}" />
+        </DataTemplate>
+        <!-- Live CalloutDemo specimen. -->
+        <DataTemplate x:Key="CalloutDemo" x:DataType="vm:ExamplesViewModel">
+            <ui:Callout Title="Before you publish" Accent.Kind="Warning">
+                <TextBlock Text="Save a draft first." TextWrapping="Wrap" />
+            </ui:Callout>
+        </DataTemplate>
+        <!-- Live CodeDemo specimen. -->
+        <DataTemplate x:Key="CodeDemo" x:DataType="vm:ExamplesViewModel">
+            <ui:CodePreview Language="C#" Code="{Binding SampleCSharp}" />
+        </DataTemplate>
+        <!-- Live DocumentDemo specimen. -->
+        <DataTemplate x:Key="DocumentDemo" x:DataType="vm:ExamplesViewModel">
+            <ui:DocumentPreview DataContext="{Binding Document}" />
+        </DataTemplate>
+        <!-- Live FeatureDemo specimen. -->
+        <DataTemplate x:Key="FeatureDemo" x:DataType="vm:ExamplesViewModel">
+            <ui:FeatureCard DataContext="{Binding Feature}" />
+        </DataTemplate>
+        <!-- Live GuideDemo specimen. -->
+        <DataTemplate x:Key="GuideDemo" x:DataType="vm:ExamplesViewModel">
+            <ui:GuideCard Title="Next lesson" Description="Continue the workshop" Icon="{Binding GuideIcon}" ActionText="Continue" Command="{Binding NextCommand}" />
+        </DataTemplate>
+        <!-- Live HeadingDemo specimen. -->
+        <DataTemplate x:Key="HeadingDemo" x:DataType="vm:ExamplesViewModel">
+            <ui:HeadingBlock Eyebrow="CHAPTER 1" Title="First draft" Description="Build the reading surface." />
+        </DataTemplate>
+        <!-- Live TableDemo specimen. -->
+        <DataTemplate x:Key="TableDemo" x:DataType="vm:ExamplesViewModel">
+            <ui:KeyValueTable KeyHeader="LAYER" ValueHeader="BEHAVIOUR" ItemsSource="{Binding Layers}" />
+        </DataTemplate>
+        <!-- Live MenuDemo specimen. -->
+        <DataTemplate x:Key="MenuDemo" x:DataType="vm:ExamplesViewModel">
+            <ui:NavDropdown Label="Browse" ItemsSource="{Binding Sections}" HorizontalAlignment="Left">
+                <ui:NavDropdown.ItemTemplate>
+                    <!-- Navigate to a chapter from a real popup row. -->
+                    <DataTemplate x:DataType="x:String">
+                        <Button Content="{Binding}" ButtonFace.Kind="MenuItem" Command="{Binding $parent[controls:TourPreview].((vm:ExamplesViewModel)Content).ChapterCommand}" CommandParameter="{Binding}" />
+                    </DataTemplate>
+                </ui:NavDropdown.ItemTemplate>
+            </ui:NavDropdown>
+        </DataTemplate>
+        <!-- Live ShellDemo specimen. -->
+        <DataTemplate x:Key="ShellDemo" x:DataType="vm:ExamplesViewModel">
+            <ui:NavigationShell Height="{size:SurfaceWidthLg}" IsDrawerOpen="{Binding DrawerOpen, Mode=TwoWay}">
+                <ui:NavigationShell.Header>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Notebook" VerticalAlignment="Center" FontWeight="{theme:FontWeightBold}" />
+                        <Button Grid.Column="1" Content="{Binding DraftCount}" Command="{Binding DraftsCommand}" />
+                    </Grid>
+                </ui:NavigationShell.Header>
+                <ui:NavigationShell.Drawer>
+                    <StackPanel Spacing="{size:SpacingLg}">
+                        <Button Content="New draft" Command="{Binding ReadingCommand}" />
+                        <Button Content="Saved drafts" Command="{Binding DraftsCommand}" />
+                    </StackPanel>
+                </ui:NavigationShell.Drawer>
+                <!-- A small working site shares its drafts between the two routes. -->
+                <ScrollViewer Background="Transparent" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="{size:SpacingXl}" Margin="{size:CardPadding}">
+                        <TextBlock Text="{Binding SiteTitle}" FontSize="{size:FontSizeXxl}" FontFamily="{theme:HeadingFontFamily}" TextWrapping="Wrap" />
+                        <Border CardSurface.Kind="Raised" Padding="{size:CardPadding}" Accent.Kind="{Binding SelectedAccent}" IsVisible="{Binding Editing}">
+                            <StackPanel Spacing="{size:SpacingXl}">
+                                <TextBlock Text="Draft title" FontWeight="{theme:FontWeightBold}" />
+                                <TextBox Text="{Binding DraftTitle, Mode=TwoWay}" HorizontalAlignment="Stretch" PlaceholderText="Name your draft" />
+                                <WrapPanel ItemSpacing="{size:SpacingLg}" LineSpacing="{size:SpacingLg}">
+                                    <ComboBox ItemsSource="{Binding Accents}" SelectedItem="{Binding SelectedAccent, Mode=TwoWay}" AutomationProperties.Name="Draft accent" />
+                                    <Button Content="Save draft" IsEnabled="{Binding CanSave}" Command="{Binding SaveDraftCommand}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                        <StackPanel Spacing="{size:SpacingLg}" IsVisible="{Binding !Editing}">
+                            <ListBox ItemsSource="{Binding Drafts}" MaxHeight="{size:PreviewHeight}" HorizontalAlignment="Stretch" />
+                            <Button Content="New draft" Command="{Binding ReadingCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </ui:NavigationShell>
+        </DataTemplate>
+        <!-- Live NoticeDemo specimen. -->
+        <DataTemplate x:Key="NoticeDemo" x:DataType="vm:ExamplesViewModel">
+            <ui:NoticePreview DataContext="{Binding Notice}" />
+        </DataTemplate>
+        <!-- Live WindowDemo specimen. -->
+        <DataTemplate x:Key="WindowDemo" x:DataType="vm:ExamplesViewModel">
+            <ui:PreviewWindow Title="Notebook">
+                <Button Content="{Binding Clicks, StringFormat='Count a click ({0})'}" Command="{Binding CountCommand}" />
+            </ui:PreviewWindow>
+        </DataTemplate>
+        <!-- Live ProjectDemo specimen. -->
+        <DataTemplate x:Key="ProjectDemo" x:DataType="vm:ExamplesViewModel">
+            <ui:ProjectPreview DataContext="{Binding Project}" />
+        </DataTemplate>
+        <!-- Live StickerDemo specimen. -->
+        <DataTemplate x:Key="StickerDemo" x:DataType="vm:ExamplesViewModel">
+            <ui:Sticker Caption="Field notes"><Icon Content="{icons:Book}" Size="{size:IconSizeXl}" /></ui:Sticker>
+        </DataTemplate>
+        <!-- Live InlineDemo specimen. -->
+        <DataTemplate x:Key="InlineDemo" x:DataType="vm:ExamplesViewModel">
+            <ui:InlineCodeText Source="[ColorRamp] builds AccentPrimary when HueAware is true." CodeFont="{theme:CodeFont}" Palette="{theme:Syntax}" TextWrapping="Wrap" />
+        </DataTemplate>
+        <!-- Live IndicatorDemo specimen. -->
+        <DataTemplate x:Key="IndicatorDemo" x:DataType="vm:ExamplesViewModel">
+            <Grid HorizontalAlignment="Left">
+                <StackPanel Name="Links" Orientation="Horizontal" Spacing="{size:SpacingXl}">
+                    <Button Content="Read" ButtonFace.Kind="Navigation" Command="{Binding ReadingCommand}" />
+                    <Button Content="Drafts" ButtonFace.Kind="Navigation" Command="{Binding DraftsCommand}" />
+                </StackPanel>
+                <ui:NavIndicator Links="{Binding #Links}" ActiveIndex="{Binding Tab}" Ink="{color:HeadingInkBrush}" LineThickness="{size:ThicknessMdDouble}" Duration="{theme:AnimationNormalMs}" IsHitTestVisible="False" />
+            </Grid>
+        </DataTemplate>
+        <!-- Live HoverDemo specimen. -->
+        <DataTemplate x:Key="HoverDemo" x:DataType="vm:ExamplesViewModel">
+            <Border Background="{color:SectionFillBrush}" Padding="{size:CardPadding}" ui:HoverAction.Command="{Binding EnterCommand}" ui:HoverAction.ExitCommand="{Binding LeaveCommand}">
+                <TextBlock Text="{Binding HoverCaption}" TextWrapping="Wrap" />
+            </Border>
+        </DataTemplate>
+        <!-- Live Paper specimen. -->
+        <DataTemplate x:Key="Paper" x:DataType="vm:ExamplesViewModel">
+            <StackPanel Spacing="{size:SpacingLg}">
+                <CheckBox Content="Show grid" IsChecked="{Binding GridVisible, Mode=TwoWay}" />
+                <Panel Background="Transparent" Height="{size:PreviewHeight}">
+                    <ui:Layers.Underlay><ui:PaperGrid IsVisible="{Binding GridVisible}" Palette="{theme:Illustration}" /></ui:Layers.Underlay>
+                    <TextBlock Text="Draw here" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <ui:Layers.Overlay><ui:PencilTrail Palette="{theme:Illustration}" /></ui:Layers.Overlay>
+                </Panel>
+            </StackPanel>
+        </DataTemplate>
+        <!-- Live FoldDemo specimen. -->
+        <DataTemplate x:Key="FoldDemo" x:DataType="vm:ExamplesViewModel">
+            <Panel Height="{size:PreviewHeight}">
+                <ui:Layers.Underlay><ui:PaperFold Palette="{theme:Illustration}" /></ui:Layers.Underlay>
+                <TextBlock Text="Field notes" Margin="{size:CardPadding}" />
+            </Panel>
+        </DataTemplate>
+        <!-- Live SheetsDemo specimen. -->
+        <DataTemplate x:Key="SheetsDemo" x:DataType="vm:ExamplesViewModel">
+            <Panel Height="{size:PreviewHeight}">
+                <ui:Layers.Underlay><ui:PaperSheets Palette="{theme:Illustration}" /></ui:Layers.Underlay>
+                <TextBlock Text="Field notes" Margin="{size:CardPadding}" />
+            </Panel>
+        </DataTemplate>
+    </Application.Resources>
+
     <!-- Standard Avalonia ViewLocator maps PageViewModels to their page views. -->
     <Application.DataTemplates>
         <local:ViewLocator />

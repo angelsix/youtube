@@ -173,16 +173,15 @@ public sealed class CornerRadiusTests
             {
                 TestTheme.With(t => { t.RadiusScale = scale; });
                 Settle(window);
-                // RadiusMd 12 on the 24px strip, RadiusSm 6 on the 256px spectrum, both times the scale
                 var strip = getStrip();
                 var frame = getSpectrumFrame();
-                if (strip.CornerRadius != new CornerRadius(12 * scale))
-                    report.Add($"RadiusScale {scale}: strip radius {strip.CornerRadius}, theme says {12 * scale}");
-                if (frame.CornerRadius != new CornerRadius(6 * scale))
-                    report.Add($"RadiusScale {scale}: spectrum frame radius {frame.CornerRadius}, theme says {6 * scale}");
+                if (strip.CornerRadius != new CornerRadius(15 * scale))
+                    report.Add($"RadiusScale {scale}: strip radius {strip.CornerRadius}, theme says {15 * scale}");
+                if (frame.CornerRadius != new CornerRadius(7.5 * scale))
+                    report.Add($"RadiusScale {scale}: spectrum frame radius {frame.CornerRadius}, theme says {7.5 * scale}");
                 var outline = view.GetVisualDescendants().OfType<ColorSlider>().First().GetVisualDescendants().OfType<Border>().Single(b => b.Name == "Outline");
-                if (outline.CornerRadius != new CornerRadius(12 * scale))
-                    report.Add($"RadiusScale {scale}: strip outline radius {outline.CornerRadius}, theme says {12 * scale}");
+                if (outline.CornerRadius != new CornerRadius(15 * scale))
+                    report.Add($"RadiusScale {scale}: strip outline radius {outline.CornerRadius}, theme says {15 * scale}");
             }
 
             Assert.True(report.Count == 0, string.Join("; ", report));

@@ -25,7 +25,7 @@ public partial class PencilTheme : DefaultTheme
     public override double ActionHeight => (ControlHeightMd + ControlHeightLg) / 2;
     public override Thickness ButtonPadding => new(SpacingXxl, SpacingLg + SpacingSm);
     public override Color BannerInk => Color.Parse("#FFF8E9");
-    public override double Radius => BaseSize / 3;
+    public override double Radius => BaseSize * 0.75;
     public override Color BannerAccent => SaturationRamp.Mix(AccentPrimary, AccentSurface, 0.71);
     public override BoxShadows PanelShadow => PaperShadow(false);
     public override BoxShadows HoverPanelShadow => PaperShadow(true);
