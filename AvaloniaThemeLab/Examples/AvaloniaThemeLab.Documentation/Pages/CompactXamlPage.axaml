@@ -2,10 +2,10 @@
       xmlns:pages="using:AvaloniaThemeLab.Documentation.Pages"
       x:DataType="vm:CompactXamlViewModel"
       Design.DataContext="{DesignContext}">
-    <!-- Compact XAML page: linked side-by-side chunk explorer with hover/selection highlights and syntax reference. -->
+    <!-- Compact XAML page: hover-linked side-by-side chunk explorer and syntax-highlighted reference. -->
     <controls:DocPageShell Eyebrow="{Binding Eyebrow}" Title="{Binding Title}" Summary="{Binding Summary}">
         <StackPanel Spacing="{size:Scaled {size:SpacingXxl}, 2.5}">
-            <!-- Interactive linked Compact vs Standard explorer card. -->
+            <!-- Interactive hover-linked Compact vs Standard explorer card. -->
             <ui:Card>
                 <ui:Card.Header>
                     <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="{size:SpacingXl}" RowSpacing="{size:SpacingLg}">
@@ -39,7 +39,7 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <!-- Side-by-side linked code chunks with interactive hover and synced highlight. -->
+                    <!-- Side-by-side hover-linked code chunks with synced highlight on both panes. -->
                     <UniformGrid Columns="{Binding PaneColumns}" ColumnSpacing="{size:SpacingXl}" RowSpacing="{size:SpacingXl}">
                         <!-- Compact XAML pane. -->
                         <Border BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:ThicknessSm}"
@@ -47,7 +47,7 @@
                             <StackPanel>
                                 <Border Background="{color:PreviewHeaderBrush}" Padding="{size:TableCellPadding}"
                                         BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:Edges Bottom={size:ThicknessSmDouble}}">
-                                    <TextBlock Text="COMPACT XAML (CLICK ANY BLOCK)" FontWeight="{theme:FontWeightBold}"
+                                    <TextBlock Text="COMPACT XAML (HOVER ANY BLOCK)" FontWeight="{theme:FontWeightBold}"
                                                FontSize="{size:FontSizeSm}" Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
                                 </Border>
                                 <ItemsControl ItemsSource="{Binding SelectedSample.Chunks}" Background="{color:SurfaceDefaultBrush}"
@@ -59,22 +59,22 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="models:CompactXamlChunk">
-                                            <Button ButtonFace.Kind="Bare" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                                                    Padding="{size:Edges}" Accent.Kind="Primary"
-                                                    Command="{Binding $parent[pages:CompactXamlPage].DataContext.SelectChunkCommand}"
-                                                    CommandParameter="{Binding}">
+                                            <Border Background="Transparent" CornerRadius="{size:RadiusSm}"
+                                                    ui:HoverAction.Command="{Binding $parent[pages:CompactXamlPage].DataContext.HighlightChunkCommand}"
+                                                    ui:HoverAction.CommandParameter="{Binding}">
                                                 <Panel>
-                                                    <Border Background="{color:BackgroundDefault}" BorderBrush="{color:AccentLineDefault}"
+                                                    <Border Background="{color:SectionFillBrush}" BorderBrush="{color:HeadingInkBrush}"
                                                             BorderThickness="{size:Edges Left={size:ThicknessLgDouble}}"
                                                             CornerRadius="{size:RadiusSm}"
                                                             IsVisible="{Binding IsHighlighted}" />
                                                     <Border Padding="{size:Edges {size:SpacingXl}, {size:SpacingLg}}">
                                                         <ui:SyntaxHighlighter Text="{Binding CompactCode}" Language="XAML" Palette="{theme:Syntax}"
                                                                               FontFamily="{theme:CodeFont}" FontSize="{size:FontSizeSm}"
-                                                                              Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
+                                                                              Foreground="{color:TitleInkBrush}" TextWrapping="Wrap"
+                                                                              IsHitTestVisible="False" />
                                                     </Border>
                                                 </Panel>
-                                            </Button>
+                                            </Border>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
@@ -87,7 +87,7 @@
                             <StackPanel>
                                 <Border Background="{color:PreviewHeaderBrush}" Padding="{size:TableCellPadding}"
                                         BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:Edges Bottom={size:ThicknessSmDouble}}">
-                                    <TextBlock Text="GENERATED STANDARD AVALONIA XAML" FontWeight="{theme:FontWeightBold}"
+                                    <TextBlock Text="GENERATED STANDARD AVALONIA XAML (HOVER ANY BLOCK)" FontWeight="{theme:FontWeightBold}"
                                                FontSize="{size:FontSizeSm}" Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
                                 </Border>
                                 <ItemsControl ItemsSource="{Binding SelectedSample.Chunks}" Background="{color:SurfaceDefaultBrush}"
@@ -99,22 +99,22 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="models:CompactXamlChunk">
-                                            <Button ButtonFace.Kind="Bare" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                                                    Padding="{size:Edges}" Accent.Kind="Warning"
-                                                    Command="{Binding $parent[pages:CompactXamlPage].DataContext.SelectChunkCommand}"
-                                                    CommandParameter="{Binding}">
+                                            <Border Background="Transparent" CornerRadius="{size:RadiusSm}"
+                                                    ui:HoverAction.Command="{Binding $parent[pages:CompactXamlPage].DataContext.HighlightChunkCommand}"
+                                                    ui:HoverAction.CommandParameter="{Binding}">
                                                 <Panel>
-                                                    <Border Background="{color:BackgroundDefault}" BorderBrush="{color:AccentLineDefault}"
+                                                    <Border Background="{color:SectionFillBrush}" BorderBrush="{color:HeadingInkBrush}"
                                                             BorderThickness="{size:Edges Left={size:ThicknessLgDouble}}"
                                                             CornerRadius="{size:RadiusSm}"
                                                             IsVisible="{Binding IsHighlighted}" />
                                                     <Border Padding="{size:Edges {size:SpacingXl}, {size:SpacingLg}}">
                                                         <ui:SyntaxHighlighter Text="{Binding StandardCode}" Language="XAML" Palette="{theme:Syntax}"
                                                                               FontFamily="{theme:CodeFont}" FontSize="{size:FontSizeSm}"
-                                                                              Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
+                                                                              Foreground="{color:TitleInkBrush}" TextWrapping="Wrap"
+                                                                              IsHitTestVisible="False" />
                                                     </Border>
                                                 </Panel>
-                                            </Button>
+                                            </Border>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
@@ -131,11 +131,64 @@
                 </ui:Card.Footer>
             </ui:Card>
 
-            <!-- Complete syntax reference table. -->
+            <!-- Complete syntax-highlighted reference cards. -->
             <StackPanel Spacing="{size:SpacingXl}">
                 <TextBlock Text="Syntax reference" FontFamily="{theme:HeadingFontFamily}"
                            Foreground="{color:TitleInkBrush}" FontSize="{size:FontSizeXxl}" TextWrapping="Wrap" />
-                <ui:KeyValueTable KeyHeader="CONSTRUCT" ValueHeader="EXPANSION &amp; EXAMPLES" ItemsSource="{Binding SyntaxReference}" />
+                <ItemsControl ItemsSource="{Binding SyntaxReference}" Background="Transparent" BorderThickness="0" Padding="0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="{size:SpacingXl}" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:SyntaxReferenceItem">
+                            <ui:AccentCard Accent.Kind="Primary">
+                                <StackPanel Spacing="{size:SpacingLg}">
+                                    <StackPanel Spacing="{size:SpacingSm}">
+                                        <TextBlock Text="{Binding Construct}" FontFamily="{theme:CodeFont}"
+                                                   FontWeight="{theme:FontWeightBold}" FontSize="{size:FontSizeMd}"
+                                                   Foreground="{color:HeadingInkBrush}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Summary}" Foreground="{color:BodyInkBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ui:AdaptiveGrid MinItemWidth="{size:SurfaceWidthSm}" MaxColumns="2"
+                                                     ColumnSpacing="{size:SpacingLg}" RowSpacing="{size:SpacingLg}">
+                                        <Border Background="{color:SurfaceDefaultBrush}" BorderBrush="{color:PageRuleBrush}"
+                                                BorderThickness="{size:ThicknessSm}" CornerRadius="{size:RadiusSm}">
+                                            <StackPanel>
+                                                <Border Background="{color:PreviewHeaderBrush}" Padding="{size:Edges {size:SpacingLg}, {size:SpacingSm}}"
+                                                        BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:Edges Bottom={size:ThicknessSm}}">
+                                                    <TextBlock Text="COMPACT XAML" FontSize="{size:FontSizeSm}"
+                                                               FontWeight="{theme:FontWeightBold}" Foreground="{color:HeadingInkBrush}" />
+                                                </Border>
+                                                <Border Padding="{size:TableCellPadding}">
+                                                    <ui:SyntaxHighlighter Text="{Binding CompactSnippet}" Language="XAML" Palette="{theme:Syntax}"
+                                                                          FontFamily="{theme:CodeFont}" FontSize="{size:FontSizeSm}"
+                                                                          Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
+                                                </Border>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="{color:SurfaceDefaultBrush}" BorderBrush="{color:PageRuleBrush}"
+                                                BorderThickness="{size:ThicknessSm}" CornerRadius="{size:RadiusSm}">
+                                            <StackPanel>
+                                                <Border Background="{color:PreviewHeaderBrush}" Padding="{size:Edges {size:SpacingLg}, {size:SpacingSm}}"
+                                                        BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:Edges Bottom={size:ThicknessSm}}">
+                                                    <TextBlock Text="GENERATED STANDARD XAML" FontSize="{size:FontSizeSm}"
+                                                               FontWeight="{theme:FontWeightBold}" Foreground="{color:DimTextDefault}" />
+                                                </Border>
+                                                <Border Padding="{size:TableCellPadding}">
+                                                    <ui:SyntaxHighlighter Text="{Binding StandardSnippet}" Language="XAML" Palette="{theme:Syntax}"
+                                                                          FontFamily="{theme:CodeFont}" FontSize="{size:FontSizeSm}"
+                                                                          Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
+                                                </Border>
+                                            </StackPanel>
+                                        </Border>
+                                    </ui:AdaptiveGrid>
+                                </StackPanel>
+                            </ui:AccentCard>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
             </StackPanel>
         </StackPanel>
     </controls:DocPageShell>

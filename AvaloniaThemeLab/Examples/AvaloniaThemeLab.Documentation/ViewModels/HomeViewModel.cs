@@ -49,12 +49,12 @@ public sealed partial class HomeViewModel(INavigationService navigation) : PageV
 
     public IReadOnlyList<IButtonChoice> HeroChoices { get; } =
     [
-        new HeroChoice("Primary", AccentKind.Primary),
-        new HeroChoice("Success", AccentKind.Success),
-        new HeroChoice("Info", AccentKind.Info),
-        new HeroChoice("Warning", AccentKind.Warning),
-        new HeroChoice("Destructive", AccentKind.Destructive),
-        new HeroChoice("Subtle", AccentKind.Subtle)
+        new AccentChoice("Primary", AccentKind.Primary),
+        new AccentChoice("Success", AccentKind.Success),
+        new AccentChoice("Info", AccentKind.Info),
+        new AccentChoice("Warning", AccentKind.Warning),
+        new AccentChoice("Destructive", AccentKind.Destructive),
+        new AccentChoice("Subtle", AccentKind.Subtle)
     ];
 
     #endregion Properties
@@ -70,6 +70,4 @@ public sealed partial class HomeViewModel(INavigationService navigation) : PageV
     public IRelayCommand OpenAccentsCommand => Command(() => navigation.Navigate("accents"));
 
     #endregion Commands
-
-    private sealed record HeroChoice(string Action, AccentKind Accent) : IButtonChoice;
 }

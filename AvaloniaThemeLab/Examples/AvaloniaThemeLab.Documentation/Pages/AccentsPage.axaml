@@ -11,8 +11,7 @@
                            Foreground="{color:TitleInkBrush}" FontSize="{size:FontSizeXxl}" TextWrapping="Wrap" />
                 <TextBlock Text="Most interfaces already think in a handful of colour meanings: neutral controls, primary actions, information, success, warnings, errors, and destructive actions. Each meaning is one seed colour on the theme class marked with [AccentHue]. Toggle Default / Pencil or Light / Dark in the header to watch every swatch below update live."
                            Foreground="{color:BodyInkBrush}" FontSize="{size:FontSizeMd}" TextWrapping="Wrap" LineHeight="{size:FontSizeXxl}" />
-                <ui:AccentSwatchGrid ItemsSource="{Binding Swatches}"
-                                     Columns="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.SwatchColumns}}" />
+                <ui:AccentSwatchGrid ItemsSource="{Binding Swatches}" />
             </StackPanel>
 
             <!-- Interactive live ramp preview for any accent. -->
@@ -89,11 +88,11 @@
             <StackPanel Spacing="{size:SpacingXl}">
                 <TextBlock Text="3. Using accents in code and XAML" FontFamily="{theme:HeadingFontFamily}"
                            Foreground="{color:TitleInkBrush}" FontSize="{size:FontSizeXxl}" TextWrapping="Wrap" />
-                <UniformGrid Columns="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.TwoColumns}}"
-                             ColumnSpacing="{size:SpacingXl}" RowSpacing="{size:SpacingXl}">
+                <ui:AdaptiveGrid MinItemWidth="{size:SurfaceWidthLg}" MaxColumns="2"
+                                 ColumnSpacing="{size:SpacingXl}" RowSpacing="{size:SpacingXl}">
                     <ui:CodePreview Language="XAML" Code="{Binding XamlUsageCode}" />
                     <ui:CodePreview Language="C#" Code="{Binding CSharpUsageCode}" />
-                </UniformGrid>
+                </ui:AdaptiveGrid>
             </StackPanel>
         </StackPanel>
     </controls:DocPageShell>

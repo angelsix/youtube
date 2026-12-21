@@ -1,153 +1,66 @@
 <View xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:pages="using:AvaloniaThemeLab.Documentation.Pages"
       x:DataType="vm:MainViewModel"
       Design.DataContext="{DesignContext}">
-    <!-- Track available viewport width in theme-scaled units for both Desktop and Browser. -->
-    <layout:PageLayout.AvailableWidth>
-        <MultiBinding Converter="{x:Static layout:PageLayout.Normalize}">
-            <Binding Path="$self.Bounds.Width" />
-            <size:BaseSizeExtension />
-        </MultiBinding>
-    </layout:PageLayout.AvailableWidth>
-
-    <!-- Map each flat page ViewModel to its own dedicated page view. -->
-    <UserControl.DataTemplates>
-        <DataTemplate x:DataType="vm:HomeViewModel" DataType="vm:HomeViewModel">
-            <pages:HomePage />
-        </DataTemplate>
-        <DataTemplate x:DataType="vm:AccentsViewModel" DataType="vm:AccentsViewModel">
-            <pages:AccentsPage />
-        </DataTemplate>
-        <DataTemplate x:DataType="vm:HowItWorksViewModel" DataType="vm:HowItWorksViewModel">
-            <pages:HowItWorksPage />
-        </DataTemplate>
-        <DataTemplate x:DataType="vm:CompactXamlViewModel" DataType="vm:CompactXamlViewModel">
-            <pages:CompactXamlPage />
-        </DataTemplate>
-        <DataTemplate x:DataType="vm:SnippetsViewModel" DataType="vm:SnippetsViewModel">
-            <pages:SnippetsPage />
-        </DataTemplate>
-        <DataTemplate x:DataType="vm:ExamplesViewModel" DataType="vm:ExamplesViewModel">
-            <pages:ExamplesPage />
-        </DataTemplate>
-        <DataTemplate x:DataType="vm:KnowledgeViewModel" DataType="vm:KnowledgeViewModel">
-            <pages:KnowledgePage />
-        </DataTemplate>
-        <DataTemplate x:DataType="vm:GlossaryViewModel" DataType="vm:GlossaryViewModel">
-            <pages:GlossaryPage />
-        </DataTemplate>
-        <DataTemplate x:DataType="vm:ChangelogViewModel" DataType="vm:ChangelogViewModel">
-            <pages:ChangelogPage />
-        </DataTemplate>
-    </UserControl.DataTemplates>
-
     <!-- Reusable NavigationShell supplies the sticky header, borderless left hamburger toggle, and slide-over SplitView drawer. -->
-    <ui:NavigationShell IsDrawerOpen="{Binding IsDrawerOpen, Mode=TwoWay}"
-                        ShowDrawerToggle="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.Compact}}">
+    <ui:NavigationShell x:Name="Shell" IsDrawerOpen="{Binding IsDrawerOpen, Mode=TwoWay}">
         <!-- Top website header bar content. -->
         <ui:NavigationShell.Header>
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{size:SpacingLg}">
-                <!-- Brand button returns to the homepage; wordmark hides below 440px to prevent narrow-width crowding. -->
+                <!-- Clean brand lockup matching AngelSix.com; wordmark follows NavigationShell.ShowWordmark. -->
                 <Button ButtonFace.Kind="Bare" Padding="{size:Edges}"
                         Command="{Binding NavigateCommand}" CommandParameter="home"
                         AutomationProperties.Name="AngelSix Theme Engine Home">
-                    <StackPanel Orientation="Horizontal" Spacing="{size:SpacingLg}" VerticalAlignment="Center">
-                        <Border Background="{color:BackgroundDefault}" BorderBrush="{color:AccentLineDefault}"
-                                Accent.Kind="Primary" BorderThickness="{size:ThicknessSm}" CornerRadius="{size:RadiusSm}"
-                                Padding="{size:Edges {size:SpacingMd}}" VerticalAlignment="Center">
-                            <Icon Content="{icons:Book}" Size="{size:IconSizeMd}" Foreground="{color:AccentInkDefault}" />
-                        </Border>
+                    <StackPanel Orientation="Horizontal" Spacing="{size:SpacingMd}" VerticalAlignment="Center">
+                        <Icon Content="{icons:Book}" Size="{size:IconSizeMd}" Foreground="{color:HeadingInkBrush}"
+                              VerticalAlignment="Center" />
                         <TextBlock Text="AngelSix" Foreground="{color:TitleInkBrush}"
                                    FontFamily="{theme:HeadingFontFamily}" FontSize="{size:FontSizeXxl}"
                                    VerticalAlignment="Center"
-                                   IsVisible="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.ShowWordmark}}" />
+                                   IsVisible="{Binding #Shell.ShowWordmark}" />
                     </StackPanel>
                 </Button>
 
-                <!-- Wide desktop navigation bar with grouped dropdown flyouts and active rust underline. -->
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{size:SpacingXl}"
-                            HorizontalAlignment="Center" VerticalAlignment="Center"
-                            IsVisible="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.Wide}}">
-                    <!-- Overview link. -->
-                    <StackPanel>
-                        <Button ButtonFace.Kind="{Binding IsHomeActive, Converter={x:Static layout:PageLayout.ActiveNavRole}}"
+                <!-- Wide desktop navigation bar with AngelSix.com hover dropdowns and smooth traveling underline. -->
+                <Grid Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                      IsVisible="{Binding #Shell.IsWide}">
+                    <StackPanel Name="NavLinks" Orientation="Horizontal" Spacing="{size:SpacingXl}">
+                        <Button ButtonFace.Kind="{Binding HomeNavRole}"
                                 Content="Overview" Command="{Binding NavigateCommand}" CommandParameter="home" />
-                        <Border Height="{size:ThicknessMdDouble}" Background="{color:HeadingInkBrush}"
-                                Margin="{size:Edges {size:SpacingLg}, 0}" IsVisible="{Binding IsHomeActive}" />
-                    </StackPanel>
 
-                    <!-- Accents link. -->
-                    <StackPanel>
-                        <Button ButtonFace.Kind="{Binding IsAccentsActive, Converter={x:Static layout:PageLayout.ActiveNavRole}}"
+                        <Button ButtonFace.Kind="{Binding AccentsNavRole}"
                                 Content="Accents" Command="{Binding NavigateCommand}" CommandParameter="accents" />
-                        <Border Height="{size:ThicknessMdDouble}" Background="{color:HeadingInkBrush}"
-                                Margin="{size:Edges {size:SpacingLg}, 0}" IsVisible="{Binding IsAccentsActive}" />
-                    </StackPanel>
 
-                    <!-- Guide dropdown flyout driven by MainViewModel.GuideLinks. -->
-                    <StackPanel>
-                        <Button ButtonFace.Kind="{Binding IsGuideActive, Converter={x:Static layout:PageLayout.ActiveNavRole}}"
-                                Content="Guide" Icon.Data="{icons:ChevronDown}" Icon.Placement="Right">
-                            <Button.Flyout>
-                                <Flyout Placement="BottomEdgeAlignedLeft">
-                                    <ItemsControl ItemsSource="{Binding GuideLinks}" Background="Transparent" BorderThickness="0" Padding="0">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <StackPanel Spacing="{size:SpacingSm}" />
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="models:NavigationLink">
-                                                <Button ButtonFace.Kind="Navigation" Content="{Binding Label}"
-                                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                                                        Command="{Binding $parent[views:MainView].DataContext.NavigateCommand}"
-                                                        CommandParameter="{Binding PageId}" />
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </Flyout>
-                            </Button.Flyout>
-                        </Button>
-                        <Border Height="{size:ThicknessMdDouble}" Background="{color:HeadingInkBrush}"
-                                Margin="{size:Edges {size:SpacingLg}, 0}" IsVisible="{Binding IsGuideActive}" />
-                    </StackPanel>
+                        <ui:NavDropdown Label="Guide" IsActive="{Binding IsGuideActive}" ItemsSource="{Binding GuideLinks}">
+                            <ui:NavDropdown.ItemTemplate>
+                                <DataTemplate x:DataType="models:NavigationLink">
+                                    <Button ButtonFace.Kind="MenuItem" Content="{Binding Label}"
+                                            Command="{Binding $parent[views:MainView].DataContext.NavigateCommand}"
+                                            CommandParameter="{Binding PageId}" />
+                                </DataTemplate>
+                            </ui:NavDropdown.ItemTemplate>
+                        </ui:NavDropdown>
 
-                    <!-- Examples link. -->
-                    <StackPanel>
-                        <Button ButtonFace.Kind="{Binding IsExamplesActive, Converter={x:Static layout:PageLayout.ActiveNavRole}}"
+                        <Button ButtonFace.Kind="{Binding ExamplesNavRole}"
                                 Content="Examples" Command="{Binding NavigateCommand}" CommandParameter="examples" />
-                        <Border Height="{size:ThicknessMdDouble}" Background="{color:HeadingInkBrush}"
-                                Margin="{size:Edges {size:SpacingLg}, 0}" IsVisible="{Binding IsExamplesActive}" />
+
+                        <ui:NavDropdown Label="Reference" IsActive="{Binding IsReferenceActive}" ItemsSource="{Binding ReferenceLinks}">
+                            <ui:NavDropdown.ItemTemplate>
+                                <DataTemplate x:DataType="models:NavigationLink">
+                                    <Button ButtonFace.Kind="MenuItem" Content="{Binding Label}"
+                                            Command="{Binding $parent[views:MainView].DataContext.NavigateCommand}"
+                                            CommandParameter="{Binding PageId}" />
+                                </DataTemplate>
+                            </ui:NavDropdown.ItemTemplate>
+                        </ui:NavDropdown>
                     </StackPanel>
 
-                    <!-- Reference dropdown flyout driven by MainViewModel.ReferenceLinks. -->
-                    <StackPanel>
-                        <Button ButtonFace.Kind="{Binding IsReferenceActive, Converter={x:Static layout:PageLayout.ActiveNavRole}}"
-                                Content="Reference" Icon.Data="{icons:ChevronDown}" Icon.Placement="Right">
-                            <Button.Flyout>
-                                <Flyout Placement="BottomEdgeAlignedLeft">
-                                    <ItemsControl ItemsSource="{Binding ReferenceLinks}" Background="Transparent" BorderThickness="0" Padding="0">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <StackPanel Spacing="{size:SpacingSm}" />
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="models:NavigationLink">
-                                                <Button ButtonFace.Kind="Navigation" Content="{Binding Label}"
-                                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                                                        Command="{Binding $parent[views:MainView].DataContext.NavigateCommand}"
-                                                        CommandParameter="{Binding PageId}" />
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </Flyout>
-                            </Button.Flyout>
-                        </Button>
-                        <Border Height="{size:ThicknessMdDouble}" Background="{color:HeadingInkBrush}"
-                                Margin="{size:Edges {size:SpacingLg}, 0}" IsVisible="{Binding IsReferenceActive}" />
-                    </StackPanel>
-                </StackPanel>
+                    <ui:NavIndicator Links="{Binding #NavLinks}"
+                                     ActiveIndex="{Binding ActiveNavIndex}"
+                                     LineThickness="{size:ThicknessMdDouble}"
+                                     Ink="{color:HeadingInkBrush}"
+                                     Duration="{theme:AnimationNormalMs}"
+                                     IsHitTestVisible="False" />
+                </Grid>
 
                 <!-- Right utility controls: round light/dark toggle and Default/Pencil theme switch. -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="{size:SpacingMd}" VerticalAlignment="Center">
@@ -172,8 +85,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="models:NavigationLink">
-                            <Button ButtonFace.Kind="Navigation" Content="{Binding Label}"
-                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                            <Button ButtonFace.Kind="MenuItem" Content="{Binding Label}"
                                     Command="{Binding $parent[views:MainView].DataContext.NavigateCommand}"
                                     CommandParameter="{Binding PageId}" />
                         </DataTemplate>
@@ -182,36 +94,35 @@
             </StackPanel>
         </ui:NavigationShell.Drawer>
 
-        <!-- Main scrollable document area with Pencil paper grid underlay and responsive footer. -->
+        <!-- Main scrollable document area with Pencil paper grid underlay, preloaded animated pages, and responsive footer. -->
         <Panel>
             <ui:Layers.Underlay>
                 <ui:PaperGrid IsVisible="{Binding !ShowingDefault}" Palette="{theme:Illustration}" />
             </ui:Layers.Underlay>
-            <ScrollViewer Background="Transparent" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <ScrollViewer Name="PageScroll" Background="Transparent" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                    <!-- Active page content rendered from the selected page ViewModel. -->
-                    <ContentControl Content="{Binding CurrentPage}" HorizontalContentAlignment="Stretch" />
+                    <!-- Preloaded pages with instant switching and smooth fade + rise entrance animation. -->
+                    <controls:PageTransitionHost ActivePage="{Binding CurrentPage}"
+                                                 PreloadPages="{Binding AllPages}"
+                                                 ScrollContainer="{Binding #PageScroll}"
+                                                 Duration="{theme:AnimationNormalMs}" />
 
-                    <!-- Shared responsive website footer: stacks and wraps cleanly at narrow widths and high scale. -->
+                    <!-- Shared responsive website footer laid out by AdaptiveGrid (2 columns on desktop, stacked on mobile). -->
                     <Border Background="{color:SectionFillBrush}"
                             BorderBrush="{color:PageRuleBrush}"
                             BorderThickness="{size:Edges Top={size:ThicknessSmDouble}}"
                             Padding="{size:Edges {size:SpacingXxl}, {size:Scaled {size:SpacingXxl}, 1.5}}">
-                        <Grid MaxWidth="{size:PageWidth}" RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto"
-                              ColumnSpacing="{size:SpacingXl}" RowSpacing="{size:SpacingXl}">
-                            <StackPanel Grid.Row="0" Grid.Column="0"
-                                        Grid.ColumnSpan="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.FooterSpan}}"
-                                        Spacing="{size:SpacingSm}" VerticalAlignment="Center">
+                        <ui:AdaptiveGrid MaxWidth="{size:PageWidth}" MinItemWidth="{size:SurfaceWidthMd}" MaxColumns="2"
+                                         ColumnSpacing="{size:SpacingXl}" RowSpacing="{size:SpacingXl}">
+                            <StackPanel Spacing="{size:SpacingSm}" VerticalAlignment="Center">
                                 <TextBlock Text="AngelSix Theme Engine · Avalonia 12"
                                            FontFamily="{theme:HeadingFontFamily}" FontSize="{size:FontSizeLg}"
                                            Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
                                 <TextBlock Text="Built with AngelSix.ThemeEngine, AngelSix.Themes.Default, AngelSix.Themes.Pencil, and AngelSix.Mvvm."
                                            FontSize="{size:FontSizeSm}" Foreground="{color:BodyInkBrush}" TextWrapping="Wrap" />
                             </StackPanel>
-                            <WrapPanel Grid.Row="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.FooterActionsRow}}"
-                                       Grid.Column="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.FooterActionsColumn}}"
-                                       Grid.ColumnSpan="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.FooterSpan}}"
-                                       ItemSpacing="{size:SpacingMd}" LineSpacing="{size:SpacingMd}" VerticalAlignment="Center">
+                            <WrapPanel ItemSpacing="{size:SpacingMd}" LineSpacing="{size:SpacingMd}"
+                                       VerticalAlignment="Center" HorizontalAlignment="Left">
                                 <Button ButtonFace.Kind="Secondary" Content="A-" Command="{Binding ShrinkScaleCommand}"
                                         AutomationProperties.Name="Decrease scale" />
                                 <Button ButtonFace.Kind="Secondary" Content="{Binding ScaleLabel}" Command="{Binding ResetScaleCommand}"
@@ -221,7 +132,7 @@
                                 <Button ButtonFace.Kind="Secondary" Content="{Binding ActiveThemeName, StringFormat='Theme: {0}'}"
                                         Command="{Binding ToggleThemeCommand}" />
                             </WrapPanel>
-                        </Grid>
+                        </ui:AdaptiveGrid>
                     </Border>
                 </StackPanel>
             </ScrollViewer>

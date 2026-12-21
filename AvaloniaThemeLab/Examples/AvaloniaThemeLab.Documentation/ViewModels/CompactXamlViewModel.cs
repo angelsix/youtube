@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using AngelSix.Mvvm;
-using AngelSix.Themes.Default;
 using AvaloniaThemeLab.Documentation.Models;
 
 namespace AvaloniaThemeLab.Documentation.ViewModels;
@@ -12,14 +11,14 @@ public sealed partial class CompactXamlViewModel : PageViewModel
     public override string PageId => "compact-xaml";
     public override string Eyebrow => "COMPACT XAML";
     public override string Title => "Write intent, not XAML boilerplate.";
-    public override string Summary => "Compact XAML strips out XML namespace headers, curly-brace noise, converter ceremony, and nested Setter/Style scaffolding. Select any block below to highlight its exact expansion side by side.";
+    public override string Summary => "Compact XAML strips out XML namespace headers, curly-brace noise, converter ceremony, and nested Setter/Style scaffolding. Hover over any block below to highlight its exact expansion side by side.";
 
     public IReadOnlyList<CompactXamlExample> Samples { get; } =
     [
         new(
             "skin",
             "Control skin & states",
-            "Click any Compact XAML block to highlight its generated Standard Avalonia XAML counterpart.",
+            "Hover over any Compact XAML or Standard Avalonia XAML block to highlight its matching counterpart.",
             [
                 new("root", "Skin root → ResourceDictionary + ControlTheme + namespaces",
                     "<Skin Target=\"Button\">",
@@ -37,7 +36,7 @@ public sealed partial class CompactXamlViewModel : PageViewModel
         new(
             "widget",
             "Data-bound widget",
-            "Click any block to see how $Path, Parent.*, and Edges(...) expand at build time.",
+            "Hover over any block to see how $Path, Parent.*, and Edges(...) expand at build time.",
             [
                 new("wroot", "<Widget> → <UserControl> with auto-injected theme namespaces",
                     "<Widget x:DataType=\"IButtonChoice\">",
@@ -54,14 +53,38 @@ public sealed partial class CompactXamlViewModel : PageViewModel
             ])
     ];
 
-    public IReadOnlyList<KeyValueRow> SyntaxReference { get; } =
+    public IReadOnlyList<SyntaxReferenceItem> SyntaxReference { get; } =
     [
-        new("$Path / $self", "DataContext binding: $Title -> {Binding Title}, $self -> {Binding}, $#Root.Caption -> {Binding #Root.Caption}."),
-        new("@Color / @Size / @Theme / @Icons", "Theme token extensions: @Color.BackgroundDefault, @Size.SpacingXl, @Theme.FontFamily, @Icons.ArrowRight."),
-        new("Template.X / Parent.X / Self.X", "TemplateBinding, ancestor binding to the owning Widget/Skin, and RelativeSource Self."),
-        new("Has / Missing / Not", "Null and boolean predicates: Has(Content), Missing(Icon.Data), Not(IsReadOnly)."),
-        new("Edges / Corners / Scaled / Scale", "Layout helpers: Edges(@Size.SpacingMd, @Size.SpacingXl), Scaled(@Size.FontSizeXxl, 1.5), Scale(@Size.HoverScale)."),
-        new("Transitions & <States>", "Inline Transitions=\"RenderTransform(@Theme.AnimationFastMs)\" and flat <Hover>, <Pressed>, <Focused>, <Disabled>, <Error> blocks.")
+        new(
+            "$Path / $self / $#Element",
+            "DataContext and named-element compiled bindings without curly-brace ceremony.",
+            "<TextBlock Text=\"$Title\" />\n<Button CommandParameter=\"$self\" />\n<TextBlock Text=\"$#Root.Caption\" />",
+            "<TextBlock Text=\"{Binding Title}\" />\n<Button CommandParameter=\"{Binding}\" />\n<TextBlock Text=\"{Binding #Root.Caption}\" />"),
+        new(
+            "@Color / @Size / @Theme / @Icons",
+            "Theme token extensions bound live to the active theme, palette, and scale.",
+            "<Border Background=\"@Color.CardFillBrush\"\n        Padding=\"@Size.CardPadding\"\n        BoxShadow=\"@Theme.PanelShadow\" />\n<Icon Content=\"@Icons.ArrowRight\" />",
+            "<Border Background=\"{color:CardFillBrush}\"\n        Padding=\"{size:CardPadding}\"\n        BoxShadow=\"{theme:PanelShadow}\" />\n<Icon Content=\"{icons:ArrowRight}\" />"),
+        new(
+            "Template.X / Parent.X / Self.X",
+            "TemplateBinding, ancestor binding to the owning Widget/Skin, and RelativeSource Self.",
+            "<Border Background=\"Template.Background\" />\n<Button Command=\"Parent.Command\" />\n<TextBlock IsVisible=\"Self.IsEnabled\" />",
+            "<Border Background=\"{TemplateBinding Background}\" />\n<Button Command=\"{Binding $parent[MyWidget].Command}\" />\n<TextBlock IsVisible=\"{Binding $self.IsEnabled}\" />"),
+        new(
+            "Has / Missing / Not",
+            "Null and boolean predicates that generate converters automatically.",
+            "<PathIcon IsVisible=\"Has(Icon.Data)\" />\n<TextBlock IsVisible=\"Missing(Subtitle)\" />\n<Panel IsVisible=\"Not(IsReadOnly)\" />",
+            "<PathIcon IsVisible=\"{Binding Icon.Data, Converter={x:Static ObjectConverters.IsNotNull}}\" />\n<TextBlock IsVisible=\"{Binding Subtitle, Converter={x:Static ObjectConverters.IsNull}}\" />\n<Panel IsVisible=\"{Binding !IsReadOnly}\" />"),
+        new(
+            "Edges / Corners / Scaled / Scale",
+            "Layout and transform helpers so Thickness, CornerRadius, and scale math stay token-driven.",
+            "<Border Padding=\"Edges(@Size.SpacingMd, @Size.SpacingXl)\"\n        CornerRadius=\"Corners(Top: @Size.RadiusMd)\" />\n<TextBlock FontSize=\"Scaled(@Size.FontSizeXxl, 1.5)\" />",
+            "<Border Padding=\"{size:Edges {size:SpacingMd}, {size:SpacingXl}}\"\n        CornerRadius=\"{size:Corners Top={size:RadiusMd}}\" />\n<TextBlock FontSize=\"{size:Scaled {size:FontSizeXxl}, 1.5}\" />"),
+        new(
+            "Transitions & <States>",
+            "Inline transition lists and flat state blocks instead of nested Style + Setter boilerplate.",
+            "<Properties Transitions=\"Foreground(@Theme.AnimationNormalMs)\" />\n<States>\n  <Hover Background=\"@Color.HoverBackgroundDefault\"\n         RenderTransform=\"Scale(@Size.HoverScale)\" />\n</States>",
+            "<Setter Property=\"Transitions\">\n  <Transitions>\n    <BrushTransition Property=\"Foreground\" Duration=\"{theme:AnimationNormalMs}\" />\n  </Transitions>\n</Setter>\n<Style Selector=\"^:pointerover\">...</Style>")
     ];
 
     public bool ShowCompact => ViewMode is "compact" or "split";
@@ -76,7 +99,7 @@ public sealed partial class CompactXamlViewModel : PageViewModel
     public partial CompactXamlExample SelectedSample { get; set; }
 
     [Observable]
-    public partial string ActiveMappingLabel { get; set; } = "Select any code block below to highlight its exact expansion in both panes.";
+    public partial string ActiveMappingLabel { get; set; } = "Hover over any code block below to highlight its exact expansion in both panes.";
 
     [Observable, NotifyPropertyChangedFor(nameof(ShowCompact)), NotifyPropertyChangedFor(nameof(ShowStandard)), NotifyPropertyChangedFor(nameof(PaneColumns))]
     public partial string ViewMode { get; set; } = "split";
@@ -91,14 +114,10 @@ public sealed partial class CompactXamlViewModel : PageViewModel
             return;
 
         SelectedSample = sample;
-        SelectChunk(sample.Chunks[0]);
+        HighlightChunk(sample.Chunks[0]);
     });
 
-    public IRelayCommand<CompactXamlChunk?> SelectChunkCommand => Command<CompactXamlChunk?>(chunk =>
-    {
-        if (chunk is not null)
-            SelectChunk(chunk);
-    });
+    public IRelayCommand<CompactXamlChunk?> HighlightChunkCommand => Command<CompactXamlChunk?>(HighlightChunk);
 
     public IRelayCommand<string?> SetViewModeCommand => Command<string?>(mode =>
     {
@@ -113,15 +132,18 @@ public sealed partial class CompactXamlViewModel : PageViewModel
     public CompactXamlViewModel()
     {
         SelectedSample = Samples[0];
-        SelectChunk(SelectedSample.Chunks[0]);
+        HighlightChunk(SelectedSample.Chunks[0]);
     }
 
     #endregion Constructors
 
     #region Methods
 
-    private void SelectChunk(CompactXamlChunk target)
+    public void HighlightChunk(CompactXamlChunk? target)
     {
+        if (target is null)
+            return;
+
         foreach (var chunk in SelectedSample.Chunks)
             chunk.IsHighlighted = ReferenceEquals(chunk, target);
 

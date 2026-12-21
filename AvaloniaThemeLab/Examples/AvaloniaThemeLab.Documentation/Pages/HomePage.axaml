@@ -5,13 +5,10 @@
     <StackPanel>
         <!-- Opening hero spread with live interactive accent palette preview. -->
         <Border Padding="{size:Edges {size:SpacingXxl}, {size:Scaled {size:SpacingXxl}, 3}}">
-            <Grid MaxWidth="{size:PageWidth}"
-                  RowDefinitions="Auto,Auto" ColumnDefinitions="3*,2*"
-                  ColumnSpacing="{size:Scaled {size:SpacingXxl}, 3}" RowSpacing="{size:SpacingXxl}">
+            <ui:AdaptiveGrid MaxWidth="{size:PageWidth}" MinItemWidth="{size:SurfaceWidthLg}" MaxColumns="2"
+                             ColumnSpacing="{size:Scaled {size:SpacingXxl}, 3}" RowSpacing="{size:SpacingXxl}">
                 <!-- Editorial headline, summary, and call to action. -->
-                <StackPanel Grid.Row="0" Grid.Column="0"
-                            Grid.ColumnSpan="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.HeroSpan}}"
-                            Spacing="{size:Scaled {size:SpacingXxl}, 1.25}" VerticalAlignment="Center">
+                <StackPanel Spacing="{size:Scaled {size:SpacingXxl}, 1.25}" VerticalAlignment="Center">
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{size:SpacingLg}">
                         <Border Width="{size:Scaled {size:SpacingMd}, 7}" Height="{size:ThicknessSmDouble}"
                                 VerticalAlignment="Center" Background="{color:HeadingInkBrush}" />
@@ -34,10 +31,7 @@
                 </StackPanel>
 
                 <!-- Live interactive theme preview framed in paper sheets and pencil trail. -->
-                <Grid Grid.Row="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.HeroArtRow}}"
-                      Grid.Column="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.HeroArtColumn}}"
-                      Grid.ColumnSpan="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.HeroSpan}}"
-                      VerticalAlignment="Center">
+                <Grid VerticalAlignment="Center">
                     <ui:PaperSheets Palette="{theme:Illustration}" IsHitTestVisible="False" />
                     <Border Background="Transparent"
                             Margin="{size:Edges Right={size:SpacingMd}, Bottom={size:SpacingMd}}"
@@ -55,7 +49,7 @@
                     </Border>
                     <ui:PaperFold Palette="{theme:Illustration}" IsHitTestVisible="False" />
                 </Grid>
-            </Grid>
+            </ui:AdaptiveGrid>
         </Border>
 
         <!-- Explore the guide: 8 reusable GuideCard widgets on an alternating section band. -->
@@ -68,8 +62,8 @@
                 <ItemsControl ItemsSource="{Binding Topics}" Background="Transparent" BorderThickness="0" Padding="0">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <UniformGrid Columns="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.GuideColumns}}"
-                                         ColumnSpacing="{size:SpacingXl}" RowSpacing="{size:SpacingXl}" />
+                            <ui:AdaptiveGrid MinItemWidth="{size:SurfaceWidthSm}" MaxColumns="4"
+                                             ColumnSpacing="{size:SpacingXl}" RowSpacing="{size:SpacingXl}" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>

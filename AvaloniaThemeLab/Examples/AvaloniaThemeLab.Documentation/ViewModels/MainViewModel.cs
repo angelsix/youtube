@@ -37,6 +37,7 @@ public sealed partial class MainViewModel : ViewModelBase
     ];
 
     public IReadOnlyList<NavigationLink> AllLinks { get; }
+    public IReadOnlyList<PageViewModel> AllPages { get; }
 
     public string ThemeToggleLabel => ShowingDefault ? "Use Pencil" : "Use Default";
     public string ActiveThemeName => ShowingDefault ? "Default" : "Pencil";
@@ -48,16 +49,32 @@ public sealed partial class MainViewModel : ViewModelBase
     public bool IsExamplesActive => CurrentPage.PageId == "examples";
     public bool IsReferenceActive => CurrentPage.PageId is "glossary" or "changelog";
 
+    public int ActiveNavIndex => CurrentPage.PageId switch
+    {
+        "home" => 0,
+        "accents" => 1,
+        "how" or "compact-xaml" or "snippets" or "knowledge" => 2,
+        "examples" => 3,
+        _ => 4
+    };
+
+    public ButtonRole HomeNavRole => IsHomeActive ? ButtonRole.Current : ButtonRole.Navigation;
+    public ButtonRole AccentsNavRole => IsAccentsActive ? ButtonRole.Current : ButtonRole.Navigation;
+    public ButtonRole GuideNavRole => IsGuideActive ? ButtonRole.Current : ButtonRole.Navigation;
+    public ButtonRole ExamplesNavRole => IsExamplesActive ? ButtonRole.Current : ButtonRole.Navigation;
+    public ButtonRole ReferenceNavRole => IsReferenceActive ? ButtonRole.Current : ButtonRole.Navigation;
+
     #endregion Properties
 
     #region Observable Properties
 
     [Observable]
-    [NotifyPropertyChangedFor(nameof(IsHomeActive))]
-    [NotifyPropertyChangedFor(nameof(IsAccentsActive))]
-    [NotifyPropertyChangedFor(nameof(IsGuideActive))]
-    [NotifyPropertyChangedFor(nameof(IsExamplesActive))]
-    [NotifyPropertyChangedFor(nameof(IsReferenceActive))]
+    [NotifyPropertyChangedFor(nameof(ActiveNavIndex))]
+    [NotifyPropertyChangedFor(nameof(IsHomeActive), nameof(HomeNavRole))]
+    [NotifyPropertyChangedFor(nameof(IsAccentsActive), nameof(AccentsNavRole))]
+    [NotifyPropertyChangedFor(nameof(IsGuideActive), nameof(GuideNavRole))]
+    [NotifyPropertyChangedFor(nameof(IsExamplesActive), nameof(ExamplesNavRole))]
+    [NotifyPropertyChangedFor(nameof(IsReferenceActive), nameof(ReferenceNavRole))]
     public partial PageViewModel CurrentPage { get; private set; }
 
     [Observable]
@@ -148,6 +165,8 @@ public sealed partial class MainViewModel : ViewModelBase
             [glossary.PageId] = glossary,
             [changelog.PageId] = changelog
         };
+
+        AllPages = [home, accents, howItWorks, compactXaml, snippets, examples, knowledge, glossary, changelog];
 
         CurrentPage = home;
         navigation.Navigated += id => NavigateCommand.Execute(id);
