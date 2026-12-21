@@ -21,7 +21,6 @@ public sealed partial class InlineCodeText : TextBlock
     [Styled]
     public partial FontFamily? CodeFont { get; set; }
 
-    protected override Type StyleKeyOverride => typeof(TextBlock);
 
     #endregion Properties
 

@@ -138,6 +138,7 @@ public sealed partial class ExamplesViewModel(ThemeSettingsViewModel settings, H
     public IRelayCommand CountCommand => Command(() => Clicks++);
     public IRelayCommand ResetCommand => Command(() => Clicks = 0);
 
+    public IRelayCommand ClearDraftCommand => Command(() => DraftTitle = "");
     public IRelayCommand SaveDraftCommand => Command(() =>
     {
         if (!CanSave)

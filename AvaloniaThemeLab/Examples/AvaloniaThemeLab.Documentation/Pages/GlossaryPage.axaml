@@ -1,70 +1,60 @@
-<View xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:pages="using:AvaloniaThemeLab.Documentation.Pages"
-      x:DataType="vm:GlossaryViewModel">
+<View>
     <!-- Search and category filters narrow the same alphabetised catalogue. -->
-    <Border Padding="{size:Edges {size:SpacingXxl}, {size:Scaled {size:SpacingXxl}, 2}}">
-        <StackPanel Spacing="{size:SpacingXxl}" MaxWidth="{size:PageWidth}">
-            <ui:HeadingBlock Title="{Binding Title}" Description="{Binding Summary}" Eyebrow="{Binding Eyebrow}" />
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{size:SpacingLg}">
-                <TextBox Text="{Binding SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Search names, definitions or code"
-                         HorizontalAlignment="Stretch" AutomationProperties.Name="Search the glossary" />
-                <Button Grid.Column="1" Content="Clear" Command="{Binding ClearCommand}" />
-            </Grid>
+    <Border Padding="Edges(@Size.SpacingXxl, Scaled(@Size.SpacingXxl, 2))">
+        <StackPanel Spacing="@Size.SpacingXxl" MaxWidth="@Size.PageWidth">
+            <HeadingBlock Title="$Title" Description="$Summary" Eyebrow="$Eyebrow" />
+            <SearchField Text="Bind(SearchQuery, Mode: TwoWay)" Placeholder="Search names, definitions or code" ClearCommand="$ClearCommand" />
             <!-- A few common entry points are available without typing. -->
-            <WrapPanel ItemSpacing="{size:SpacingLg}" LineSpacing="{size:SpacingLg}">
-                <ComboBox ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind, Mode=TwoWay}" AutomationProperties.Name="Filter by topic" />
-                <ItemsControl ItemsSource="{Binding Suggestions}" Background="Transparent" BorderThickness="0" Padding="0">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate><WrapPanel ItemSpacing="{size:SpacingLg}" LineSpacing="{size:SpacingLg}" /></ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="x:String">
-                            <Button Content="{Binding}" Command="{Binding $parent[pages:GlossaryPage].DataContext.SearchCommand}"
-                                    CommandParameter="{Binding}" ButtonFace.Kind="Secondary" />
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <TextBlock Text="{Binding MatchCount}" VerticalAlignment="Center" Foreground="{color:HeadingInkBrush}" FontWeight="{theme:FontWeightBold}" />
+            <WrapPanel Spacing="@Size.SpacingLg">
+                <ComboBox ItemsSource="$Kinds" SelectedItem="Bind(SelectedKind, Mode: TwoWay)" AutomationProperties.Name="Filter by topic" />
+                <Repeat Items="$Suggestions">
+                    <ItemsPanel>
+                        <WrapPanel Spacing="@Size.SpacingLg" />
+                    </ItemsPanel>
+                    <Button Content="." Command="Root.SearchCommand"
+                        CommandParameter="." ButtonFace.Kind="Secondary" />
+                </Repeat>
+                <TextBlock Text="$MatchCount" VerticalAlignment="Center" Foreground="@Color.HeadingInkBrush" FontWeight="@Theme.FontWeightBold" />
             </WrapPanel>
             <!-- A compact results list leaves room below for the live entry on phones. -->
-            <ui:AdaptiveGrid MinItemWidth="{size:SurfaceWidthLg}" MaxColumns="2" IsVisible="{Binding HasResults}"
-                             ColumnSpacing="{size:Scaled {size:SpacingXxl}, 1.5}" RowSpacing="{size:SpacingXxl}">
-                <ListBox ItemsSource="{Binding FilteredEntries}" SelectedItem="{Binding Selected, Mode=TwoWay}" HorizontalAlignment="Stretch"
-                         Height="{size:SurfaceWidthMd}" VerticalAlignment="Top" AutomationProperties.Name="Glossary matches">
+            <AdaptiveGrid MinItemWidth="@Size.SurfaceWidthLg" MaxColumns="2" IsVisible="$HasResults"
+                ColumnSpacing="Scaled(@Size.SpacingXxl, 1.5)" RowSpacing="@Size.SpacingXxl">
+                <ListBox ItemsSource="$FilteredEntries" SelectedItem="Bind(Selected, Mode: TwoWay)" HorizontalAlignment="Stretch"
+                    Height="@Size.SurfaceWidthMd" VerticalAlignment="Top" AutomationProperties.Name="Glossary matches">
                     <ListBox.ItemTemplate>
                         <!-- Terms, categories and definitions remain readable at narrow widths. -->
                         <DataTemplate x:DataType="models:GlossaryTerm">
-                            <StackPanel Spacing="{size:SpacingMd}" Margin="{size:Edges {size:SpacingLg}}">
-                                <WrapPanel ItemSpacing="{size:SpacingLg}" LineSpacing="{size:SpacingMd}">
-                                    <TextBlock Text="{Binding Term}" TextWrapping="Wrap" FontFamily="{theme:CodeFont}" FontWeight="{theme:FontWeightBold}" Foreground="{color:TitleInkBrush}" />
-                                    <TextBlock Text="{Binding Kind}" TextWrapping="Wrap" FontSize="{size:FontSizeSm}" Foreground="{color:HeadingInkBrush}" />
+                            <StackPanel Spacing="@Size.SpacingMd" Margin="Edges(@Size.SpacingLg)">
+                                <WrapPanel ItemSpacing="@Size.SpacingLg" LineSpacing="@Size.SpacingMd">
+                                    <TextBlock Text="$Term" TextWrapping="Wrap" FontFamily="@Theme.CodeFont" FontWeight="@Theme.FontWeightBold" Foreground="@Color.TitleInkBrush" />
+                                    <TextBlock Text="$Kind" TextWrapping="Wrap" FontSize="@Size.FontSizeSm" Foreground="@Color.HeadingInkBrush" />
                                 </WrapPanel>
-                                <ui:InlineCodeText Source="{Binding ShortDescription}" Palette="{theme:Syntax}" CodeFont="{theme:CodeFont}" TextWrapping="Wrap" />
+                                <InlineCodeText Source="$ShortDescription" TextWrapping="Wrap" />
                             </StackPanel>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
                 <!-- The selected term has one definition, a working specimen and selectable source. -->
-                <StackPanel Spacing="{size:SpacingXxl}">
-                    <ui:AccentCard Accent.Kind="Info">
-                        <StackPanel Spacing="{size:SpacingXl}">
-                            <ui:HeadingBlock Eyebrow="{Binding Selected.Kind}" Title="{Binding Selected.Term}" Description="{Binding Selected.ShortDescription}" />
-                            <ui:InlineCodeText Source="{Binding Selected.Details}" Palette="{theme:Syntax}" CodeFont="{theme:CodeFont}" TextWrapping="Wrap" LineHeight="{size:FontSizeXl}" />
-                            <Button Content="Open guided lesson →" Command="{Binding OpenLessonCommand}" ButtonFace.Kind="Primary" />
+                <StackPanel Spacing="@Size.SpacingXxl">
+                    <AccentCard Accent.Kind="Info">
+                        <StackPanel Spacing="@Size.SpacingXl">
+                            <HeadingBlock Eyebrow="$Selected.Kind" Title="$Selected.Term" Description="$Selected.ShortDescription" />
+                            <InlineCodeText Source="$Selected.Details" TextWrapping="Wrap" LineHeight="@Size.FontSizeXl" />
+                            <Button Content="Open guided lesson →" Command="$OpenLessonCommand" ButtonFace.Kind="Primary" />
                         </StackPanel>
-                    </ui:AccentCard>
-                    <TextBlock Text="{Binding Selected.Lesson.Name, StringFormat='Live example · {0}'}" FontWeight="{theme:FontWeightBold}" TextWrapping="Wrap" />
-                    <ScrollViewer MaxHeight="{size:SurfaceWidthMd}" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="Transparent">
-                        <controls:TourPreview Content="{Binding Examples}" PreviewKey="{Binding Selected.Lesson.Preview}" HorizontalContentAlignment="Stretch" />
+                    </AccentCard>
+                    <TextBlock Text="Bind(Selected.Lesson.Name, StringFormat: 'Live example · {0}')" FontWeight="@Theme.FontWeightBold" TextWrapping="Wrap" />
+                    <ScrollViewer MaxHeight="@Size.SurfaceWidthMd" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="Transparent">
+                        <controls:TourPreview Content="$Examples" PreviewKey="$Selected.Lesson.Preview" HorizontalContentAlignment="Stretch" />
                     </ScrollViewer>
-                    <ScrollViewer MaxHeight="{size:SurfaceWidthMd}" HorizontalScrollBarVisibility="Disabled" Background="Transparent">
-                        <ui:CodePreview Language="{Binding Selected.CodeLanguage}" Code="{Binding Selected.Code}" />
+                    <ScrollViewer MaxHeight="@Size.SurfaceWidthMd" HorizontalScrollBarVisibility="Disabled" Background="Transparent">
+                        <CodePreview Language="$Selected.CodeLanguage" Code="$Selected.Code" />
                     </ScrollViewer>
                 </StackPanel>
-            </ui:AdaptiveGrid>
-            <ui:Callout Title="No matching entries" Accent.Kind="Warning" IsVisible="{Binding !HasResults}">
-                <Button Content="Show all terms" Command="{Binding ClearCommand}" />
-            </ui:Callout>
+            </AdaptiveGrid>
+            <Callout Title="No matching entries" Accent.Kind="Warning" IsVisible="$!HasResults">
+                <Button Content="Show all terms" Command="$ClearCommand" />
+            </Callout>
         </StackPanel>
     </Border>
 </View>

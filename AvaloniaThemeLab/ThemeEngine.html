@@ -453,7 +453,7 @@
   <a class="sub" href="#cx-cleanups">Transitions &amp; errors</a>
   <a class="sub" href="#cx-widget">Data-bound widget</a>
   <a class="sub" href="#cx-reference">Syntax reference</a>
-  <a class="sub" href="#cx-doc-page">DocPage proposal</a>
+  <a class="sub" href="#cx-doc-page">Compact pages</a>
   <a href="#discovery">Styled properties &amp; snippets</a>
   <a class="sub" href="#styled">Styled properties</a>
   <a class="sub" href="#ui-snippets">UI shortcuts</a>
@@ -469,6 +469,7 @@
   <a class="sub" href="#know-transition">Transitions that never stop</a>
   <a href="#glossary">Glossary</a>
   <a href="#changelog">Changelog</a>
+  <a class="sub" href="#whats-new-32">What's new in 3.2</a>
   <a class="sub" href="#whats-new-31">What's new in 3.1</a>
   <a class="sub" href="#whats-new">What's new in 2.0</a>
 </nav>
@@ -681,7 +682,7 @@
       <div class="guide-art" aria-hidden="true">
         <svg viewBox="0 0 240 120" fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect x="18" y="20" width="44" height="24" rx="12" fill="var(--teal-wash)" stroke="currentColor" stroke-width="2"/>
-          <text x="31" y="36" fill="currentColor" font-family="var(--mono)" font-size="11" font-weight="700">3.1</text>
+          <text x="31" y="36" fill="currentColor" font-family="var(--mono)" font-size="11" font-weight="700">3.2</text>
           <rect x="74" y="25" width="144" height="6" rx="3" fill="currentColor" opacity="0.35"/>
           <rect x="74" y="36" width="108" height="6" rx="3" fill="currentColor" opacity="0.2"/>
           <line x1="18" y1="58" x2="222" y2="58" stroke="currentColor" stroke-dasharray="4 4" opacity="0.25"/>
@@ -693,7 +694,7 @@
       </div>
       <div class="guide-body">
         <h4>Changelog</h4>
-        <p>What changed in Theme Engine 3.1 and 2.0, side by side in one place.</p>
+        <p>What changed in Theme Engine 3.2, 3.1 and 2.0, side by side in one place.</p>
         <span class="guide-go">Read section →</span>
       </div>
     </a>
@@ -1021,7 +1022,7 @@ public partial class AppTheme : DefaultTheme
   <p>For one control, use <code>&lt;Preview Type="Button" Content="Save" /&gt;</code>. Custom types can use a declared namespace prefix. The selected type determines which properties and children are valid. When switching from a StackPanel to a Grid, for example, replace <code>Spacing</code> with <code>RowSpacing</code> or <code>ColumnSpacing</code>. Older previews using <code>Panel</code> still work. Specify only one of <code>Panel</code> and <code>Type</code>.</p>
   <p>The compiler generates the <code>{Name}Preview</code> template for the gallery and <code>Design.PreviewWith</code> for side-by-side light and dark previews. Use <code>Preview.State="Hover"</code> to pin a sample in its hover state.</p>
 
-  <div class="note" id="binding-first"><b>Binding-first values</b>Compact XAML and <code>BindingFirst="true"</code> have their own dedicated interactive guide — see <a href="#compact-xaml">Compact XAML</a> for side-by-side examples, hover mappings, and the full syntax reference.</div>
+  <div class="note" id="binding-first"><b>Binding-first values</b>Compact XAML and binding-first values have their own dedicated interactive guide — see <a href="#compact-xaml">Compact XAML</a> for side-by-side examples, hover mappings, and the full syntax reference.</div>
 
   <h3 id="skin-styles"><span class="n">11</span>Skin styles</h3>
   <p>A skin declares its target once. Inside its template, <code>{Parent Padding.Left}</code> reads the left padding of that target. In a Button skin this expands to <code>{Binding $parent[Button].Padding.Left}</code>. The longer <code>{Binding Parent.Padding.Left}</code> also works. Keep the explicit ancestor syntax when you need a different control.</p>
@@ -1127,9 +1128,9 @@ FontFamily = Fonts.DMSans;</code></pre>
   <h2>Write intent, not XAML boilerplate.</h2>
   <p class="lede">Compact XAML strips out XML namespace headers, curly-brace noise, converter ceremony and nested <code>Setter</code>/<code>Style</code> scaffolding. Everything expands to standard Avalonia XAML during MSBuild — <a href="ThemeRules.html#plugin-free-builds">no editor plugin is ever required</a> to build, run, or publish.</p>
 
-  <p><a href="#cx-doc-page">See the proposed page syntax with a changelog before and after →</a></p>
+  <p><a href="#cx-doc-page">See the 3.2 page syntax with a changelog before and after →</a></p>
   <h3 id="cx-mental-model"><span class="n">1</span>The mental model</h3>
-  <p><code>&lt;Skin&gt;</code> and <code>&lt;Widget&gt;</code> files use Compact XAML by default (use <code>BindingFirst="false"</code> to opt out, or <code>BindingFirst="true"</code> to opt in on any other root). Plain text, numbers, currency (<code>$19.99</code>), booleans and enum values need no wrapper at all; everything else falls into three clean buckets:</p>
+  <p><code>&lt;Skin&gt;</code> and <code>&lt;Widget&gt;</code> files and compact pages without a default XML namespace use binding-first values by default (use <code>BindingFirst="false"</code> to opt out, or <code>BindingFirst="true"</code> to opt in on any other root). Plain text, numbers, currency (<code>$19.99</code>), booleans and enum values need no wrapper at all; everything else falls into three clean buckets:</p>
   <div class="cx-pillars">
     <div class="cx-pillar">
       <div class="sigil">$</div>
@@ -1444,10 +1445,10 @@ FontFamily = Fonts.DMSans;</code></pre>
       <tr><td><strong>Literal escape</strong></td><td><code>string($Title)</code>, <code>string(@Color.Foo)</code></td><td><code>$Title</code>, <code>@Color.Foo</code> (only needed when literal text collides with syntax)</td></tr>
     </tbody>
   </table>
-  <p><code>&lt;Skin&gt;</code> and <code>&lt;Widget&gt;</code> enable <code>BindingFirst</code> by default. Use <code>BindingFirst="false"</code> on any element to opt a subtree out of binding-first translation (and <code>BindingFirst="true"</code> on a descendant to opt back in). To bypass Compact XAML processing on a native file entirely, start the file with <code>&lt;!-- compact:off --&gt;</code> and include standard XML namespace declarations. Traditional <code>{...}</code> markup expressions continue to work everywhere.</p>
+  <p><code>&lt;Skin&gt;</code> and <code>&lt;Widget&gt;</code> enable <code>BindingFirst</code> by default, as do compact pages without a default XML namespace. Use <code>BindingFirst="false"</code> on any element to opt a subtree out of binding-first translation (and <code>BindingFirst="true"</code> on a descendant to opt back in). To bypass Compact XAML processing on a native file entirely, start the file with <code>&lt;!-- compact:off --&gt;</code> and include standard XML namespace declarations. Traditional <code>{...}</code> markup expressions continue to work everywhere.</p>
 
   <h3 id="cx-doc-page"><span class="n">8</span>One page, one root</h3>
-  <div class="note why"><b>Proposed Compact XAML features</b>The examples below show the intended authoring experience. Version 3.1.3 does not implement the new page and collection syntax. Use the <a href="#cx-reference">current syntax reference</a> for code you can build today.</div>
+  <div class="note why"><b>ThemeEngine 3.2 · Default 2.2 · Pencil 1.1</b>The documentation sample defines <code>DocPage</code>. In your own app, start with <code>&lt;View&gt;</code> or your own page base. The compiler expands both during the build.</div>
   <p>The changelog lists releases in accent cards. Both examples show the same slice of the page, with only the heading inside each card. The spacing still comes from the theme.</p>
   <details>
     <summary><strong>Before · View, page shell and collection templates</strong></summary>
@@ -1475,7 +1476,7 @@ FontFamily = Fonts.DMSans;</code></pre>
     <span class="k">&lt;/controls:DocPageShell</span>&gt;
 <span class="k">&lt;/View</span>&gt;</code></pre>
   </details>
-  <h4>After · the proposed page</h4>
+  <h4>After · one typed page</h4>
   <pre><code><span class="k">&lt;DocPage</span>&gt;
     <span class="k">&lt;Repeat</span> <span class="t">Items</span>=<span class="s">"$Releases"</span> <span class="t">Spacing</span>=<span class="s">"Scaled(@Size.SpacingXxl, 2)"</span>&gt;
         <span class="k">&lt;AccentCard</span> <span class="t">Accent.Kind</span>=<span class="s">"$Accent"</span>&gt;
@@ -1483,19 +1484,19 @@ FontFamily = Fonts.DMSans;</code></pre>
         <span class="k">&lt;/AccentCard</span>&gt;
     <span class="k">&lt;/Repeat</span>&gt;
 <span class="k">&lt;/DocPage</span>&gt;</code></pre>
-  <p><strong>Why <code>DocPage</code>?</strong> It is the page itself. The documentation app would use it as the base of <code>ChangelogPage</code>. It would supply the reading width, padding and heading from <code>PageViewModel</code>. The body goes straight inside it. Pages with a different layout can keep their own root.</p>
-  <p><code>controls:</code> currently maps to the project’s <code>Controls</code> namespace. An alias saves a namespace declaration but still needs a prefix. To write <code>&lt;DocPage&gt;</code>, the compiler would resolve an unambiguous project type and emit its qualified name. If two types match, require an explicit prefix. The Default theme already registers its own controls in Avalonia’s XML namespace.</p>
+  <p><strong>Why <code>DocPage</code>?</strong> It is the page itself. The documentation app uses it as the base of <code>ChangelogPage</code>. It supplies the reading width, padding and heading from <code>PageViewModel</code>. The body goes straight inside it. Pages with a different layout can keep their own root.</p>
+  <p><code>controls:</code> currently maps to the project’s <code>Controls</code> namespace. An alias saves a namespace declaration but still needs a prefix. To write <code>&lt;DocPage&gt;</code>, the compiler resolves an unambiguous project root and emits its qualified name. If two types match, require an explicit prefix. The Default theme already registers its own controls in Avalonia’s XML namespace.</p>
 
-  <h4>What the compiler can infer</h4>
+  <h4>How the compiler expands the page</h4>
   <ul>
-    <li><strong>Page defaults.</strong> Enable binding-first values implicitly in compact files, retaining <code>BindingFirst="false"</code> as an override. Infer <code>ChangelogViewModel</code> from <code>ChangelogPage</code> using the page, view, window and dialog naming conventions. Honour an explicit type or view contract first. Supply the design context when the model resolves, unless the view specifies its own. Runtime DI and <code>ViewLocator</code> stay in charge of the running app.</li>
-    <li><strong>Collections.</strong> Expand <code>Repeat</code> to a bare <code>ItemsControl</code>, a vertical panel and a compiled item template. Infer <code>ReleaseNote</code> from <code>Releases</code>, then <code>ReleaseHighlight</code> from its <code>Highlights</code>. Allow explicit <code>ItemsPanel</code> and <code>ItemTemplate</code> elements for custom layouts and an explicit item type when inference fails. Preserve the existing panels of virtualised lists.</li>
+    <li><strong>Page defaults.</strong> Without a default XML namespace, compact files use binding-first values implicitly. Set <code>BindingFirst="false"</code> to opt out. Explicit <code>DataType</code> or a view contract takes precedence. The compiler checks the exact view name plus <code>ViewModel</code>, then tries removing <code>Page</code>, <code>View</code>, <code>Window</code> or <code>Dialog</code>. In an app implementing <code>IServiceHost</code>, a resolved <code>vm:</code> model supplies the design context unless you override it. Runtime DI and <code>ViewLocator</code> still supply the running view.</li>
+    <li><strong>Collections.</strong> Expand <code>Repeat</code> to a bare <code>ItemsControl</code>, a vertical panel and a compiled item template. Infer <code>ReleaseNote</code> from <code>Releases</code>, then <code>ReleaseHighlight</code> from its <code>Highlights</code>. Use <code>ItemsPanel</code> and <code>ItemTemplate</code> for custom layouts. For an external or ambiguous item type, add <code>DataType="models:ReleaseNote"</code> to <code>Repeat</code>. Keep a virtualising list for large data sets.</li>
     <li><strong>Spacing and slots.</strong> Map <code>Spacing</code> to row and column spacing on grids, or item and line spacing on wrap panels. An explicit axis wins. Resolve <code>Header</code>, <code>Footer</code> and <code>Drawer</code> against the owning control’s content properties where unambiguous.</li>
-    <li><strong>Binding scope.</strong> Inside a template, <code>$Title</code> reads the item and <code>Root.OpenTopicCommand</code> would read the owning view’s model. Keep <code>Parent.</code> for widget properties. Extend predicates with <code>HasText</code>, <code>HasItems</code>, <code>Empty</code>, <code>Equals</code> for value equality and <code>Same</code> for reference identity.</li>
-    <li><strong>Editor support.</strong> Resolve the same types in completion and navigation as in the build. Report missing members and ambiguous names at their original compact source locations.</li>
+    <li><strong>Binding scope.</strong> Inside a template, <code>$Title</code> reads the item and <code>Root.OpenTopicCommand</code> reads the owning view’s model. Keep <code>Parent.</code> for widget properties. Use <code>HasText</code>, <code>HasItems</code>, <code>Empty</code>, <code>Equals</code> for value equality and <code>Same</code> for reference identity.</li>
+    <li><strong>Editor support.</strong> Rider 0.2.0 and VS Code 0.6.0 add page syntax and collection completions. Both are optional. The compiler checks your project at build time, including types that are absent from an editor’s catalogue.</li>
   </ul>
 
-  <h4>Inside a release · proposed nested template</h4>
+  <h4>Inside a release · nested item template</h4>
   <p>Put this collection below the heading in a <code>StackPanel</code> inside the card. Its bindings now refer to one highlight. The two spacing values illustrate a shared default and a line-specific override.</p>
   <pre><code><span class="k">&lt;Repeat</span> <span class="t">Items</span>=<span class="s">"$Highlights"</span> <span class="t">Spacing</span>=<span class="s">"@Size.SpacingXl"</span>&gt;
     <span class="k">&lt;Section</span> <span class="t">Divider</span>=<span class="s">"Top"</span> <span class="t">Spacing</span>=<span class="s">"@Size.SpacingMd"</span>&gt;
@@ -1507,14 +1508,14 @@ FontFamily = Fonts.DMSans;</code></pre>
         <span class="k">&lt;CodePreview</span> <span class="t">Language</span>=<span class="s">"$CodeLanguage"</span> <span class="t">Code</span>=<span class="s">"$CodeSnippet"</span> /&gt;
     <span class="k">&lt;/Section</span>&gt;
 <span class="k">&lt;/Repeat</span>&gt;</code></pre>
-  <p><strong>What the theme supplies.</strong> Typography roles, badges, code badges, section dividers and the bare collection face belong in the theme. <code>InlineCodeText</code> would inherit its syntax palette, code font and wrapping. <code>CodePreview</code> would collapse for empty source by default, with an explicit override. Today, <code>IsVisible="Has(CodeSnippet)"</code> tests for null in a binding-first view.</p>
-  <p><strong>What the sample can reuse.</strong> Compose the accent ramp, linked code comparison, feature cards with source, and search and filter bar as reusable widgets. Keep the tour’s preview templates in dedicated resource dictionaries so <code>App.axaml</code> stays focused on application setup.</p>
+  <p><strong>Theme defaults.</strong> Use <code>Typography.Kind</code> on text, <code>CodeBadge</code> for a short token, <code>Section</code> for a group below a rule and <code>ItemsFace.Kind="Bare"</code> to remove collection chrome. <code>InlineCodeText</code> inherits the syntax palette and code font. <code>CodePreview</code> hides blank source unless you set its visibility explicitly.</p>
+  <p><strong>Try it in the sample.</strong> The Accents page uses <code>AccentRamp</code>. The glossary binds a <code>SearchField</code> to its query and clear command. The syntax reference uses <code>CodeComparison</code> and the Snippets page uses <code>CodeFeature</code>. The tour’s live previews are in <code>TourTemplates.axaml</code>.</p>
 </section>
 
 <section class="page" id="discovery">
   <p class="eyebrow">Styled properties &amp; UI snippets</p>
   <h2>From a property to an editor shortcut</h2>
-  <div class="note warn"><b>Local preview</b>The local review build pairs AngelSix.ThemeEngine 3.1.0 with AngelSix.Mvvm 3.0.1 for generator and editor integration. The public lab still uses the published engine. The Widget Library examples work in both.</div>
+  <div class="note"><b>Sample versions</b>The documentation app uses AngelSix.ThemeEngine 3.2.0 with AngelSix.Mvvm 3.0.2. The editor extensions are optional.</div>
   <h3 id="styled"><span class="n">1</span>Declare a styled property</h3>
   <p>Type <code>aastyled</code> inside a partial Avalonia control. Give the property a name and a type. The generator writes the registered property and its <code>GetValue</code> and <code>SetValue</code> accessors.</p>
   <pre><code><span class="k">using</span> AngelSix.ThemeEngine;
@@ -1941,8 +1942,10 @@ Height=<span class="s">"{size:Scaled {size:IconSizeMd}, 2}"</span>   <span class
       <div class="body">MSBuild reads each font file’s SFNT <code>name</code> table at build time and emits <code>public static partial class Fonts</code> in your root namespace (e.g. <code>Fonts.Fraunces</code>, <code>Fonts.DMSans</code>), eliminating hand-typed <code>avares://</code> font URIs.</div></details>
 
     <details class="term" data-kind="xaml"><summary><code>Compact XAML</code> · <code>@</code> &amp; <code>$</code><span class="kind">XAML</span><span class="short">Brace-free theme tokens (<code>@Color.</code>, <code>@Size.</code>, <code>@Icons.</code>, <code>@Theme.</code>) and ViewModel bindings (<code>$Path</code>).</span></summary>
-      <div class="body">Enabled by default on <code>&lt;Skin&gt;</code> and <code>&lt;Widget&gt;</code> files (opt out with <code>BindingFirst="false"</code>). Expands to standard Avalonia XAML at build time — no editor plugin required. See <a href="#compact-xaml">Compact XAML</a>.</div></details>
+      <div class="body">Enabled by default on <code>&lt;Skin&gt;</code> and <code>&lt;Widget&gt;</code> files and compact pages without a default XML namespace (opt out with <code>BindingFirst="false"</code>). Expands to standard Avalonia XAML at build time — no editor plugin required. See <a href="#compact-xaml">Compact XAML</a>.</div></details>
 
+    <details class="term" data-kind="xaml"><summary><code>Repeat</code> · <code>Root.</code><span class="kind">XAML</span><span class="short">Repeat a typed template and call a command on the owning page.</span></summary>
+      <div class="body">Inside a repeat, <code>.</code> passes the current item, <code>$Heading</code> reads an item property and <code>Root.OpenCommand</code> reads the page model. See <a href="#cx-doc-page">Compact pages</a>.</div></details>
     <p class="empty" id="empty">Nothing matches.</p>
   </div>
 </section>
@@ -1951,8 +1954,14 @@ Height=<span class="s">"{size:Scaled {size:IconSizeMd}, 2}"</span>   <span class
 <section class="page" id="changelog">
   <p class="eyebrow">Changelog</p>
   <h2>What's new</h2>
-  <p class="lede">Release highlights for Theme Engine 3.1 and 2.0.</p>
+  <p class="lede">Release highlights for Theme Engine 3.2, 3.1 and 2.0.</p>
 
+  <h3 id="whats-new-32"><span class="n">3.2</span>Compact pages and collections</h3>
+  <p>Write a single page root, bind a collection with <code>Repeat</code> and reach commands with <code>Root.</code>. The <a href="#cx-doc-page">changelog walkthrough</a> shows the markup used on this page’s Avalonia counterpart.</p>
+  <ul>
+    <li><a href="https://www.nuget.org/packages/AngelSix.ThemeEngine/3.2.0">ThemeEngine 3.2.0</a> adds page and item type inference, panel spacing, named slots and predicates.</li>
+    <li><a href="https://www.nuget.org/packages/AngelSix.Themes.Default/2.2.0">Default 2.2.0</a> adds reusable documentation widgets, and <a href="https://www.nuget.org/packages/AngelSix.Themes.Pencil/1.1.0">Pencil 1.1.0</a> uses the same widgets with its paper palette.</li>
+  </ul>
   <h3 id="whats-new-31"><span class="n">3.1</span>What's new in 3.1</h3>
   <ul>
     <li><b>Compact XAML &amp; <code>BindingFirst</code>.</b> Write <code>&lt;Skin&gt;</code> and <code>&lt;Widget&gt;</code> files without XML namespace boilerplate, using <code>$Path</code> bindings, <code>@Color</code>/<code>@Size</code>/<code>@Icons</code>/<code>@Theme</code> tokens, flat <code>&lt;States&gt;</code>, and C#-style helpers (<code>Edges</code>, <code>Corners</code>, <code>Scaled</code>, <code>Scale</code>, <code>Has</code>/<code>Missing</code>/<code>Not</code>, <code>Bind</code>, <code>Template</code>). Opt any subtree out with <code>BindingFirst="false"</code> (and back in with <code>BindingFirst="true"</code>), or bypass a whole file with <code>&lt;!-- compact:off --&gt;</code>.</li>

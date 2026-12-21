@@ -1,8 +1,8 @@
-using Avalonia.Controls;
+using AvaloniaThemeLab.Documentation.Controls;
 
 namespace AvaloniaThemeLab.Documentation.Pages;
 
-public partial class SnippetsPage : UserControl
+public partial class SnippetsPage : DocPage
 {
     #region Constructors
 

@@ -1,8 +1,8 @@
-using Avalonia.Controls;
+using AvaloniaThemeLab.Documentation.Controls;
 
 namespace AvaloniaThemeLab.Documentation.Pages;
 
-public partial class CompactXamlPage : UserControl
+public partial class CompactXamlPage : DocPage
 {
     #region Constructors
 

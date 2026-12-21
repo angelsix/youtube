@@ -25,7 +25,7 @@ public sealed partial class HomeViewModel(INavigationService navigation) : PageV
         new("examples", "Guided examples", "Six runnable apps in Examples/, plus the live Widget Library showcase.", nameof(ThemeIconGallery.DemoMark), AccentKind.Primary),
         new("knowledge", "Avalonia knowledge", "Style precedence, ControlTheme limits, and transition gotchas that bite in practice.", nameof(ThemeIconGallery.MedalMark), AccentKind.Destructive),
         new("glossary", "Glossary", "Searchable reference for every core class, attribute, XAML extension, and build switch.", nameof(ThemeIconGallery.Book), AccentKind.Info),
-        new("changelog", "Changelog", "What changed in Theme Engine 3.1 and 2.0, side by side in one place.", nameof(ThemeIconGallery.Star), AccentKind.Favourite)
+        new("changelog", "Changelog", "What changed in Theme Engine 3.2, 3.1 and 2.0, side by side in one place.", nameof(ThemeIconGallery.Star), AccentKind.Favourite)
     ];
 
     public IReadOnlyList<ComparisonRow> Comparisons { get; } =

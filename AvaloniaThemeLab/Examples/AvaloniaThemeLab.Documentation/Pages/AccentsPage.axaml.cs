@@ -1,8 +1,8 @@
-using Avalonia.Controls;
+using AvaloniaThemeLab.Documentation.Controls;
 
 namespace AvaloniaThemeLab.Documentation.Pages;
 
-public partial class AccentsPage : UserControl
+public partial class AccentsPage : DocPage
 {
     #region Constructors
 

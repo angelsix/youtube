@@ -1,195 +1,123 @@
-<View xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:pages="using:AvaloniaThemeLab.Documentation.Pages"
-      x:DataType="vm:CompactXamlViewModel"
-      Design.DataContext="{DesignContext}">
-    <!-- Compact XAML page: hover-linked side-by-side chunk explorer and syntax-highlighted reference. -->
-    <controls:DocPageShell Eyebrow="{Binding Eyebrow}" Title="{Binding Title}" Summary="{Binding Summary}">
-        <StackPanel Spacing="{size:Scaled {size:SpacingXxl}, 3}">
-            <!-- Interactive hover-linked Compact vs Standard explorer card. -->
-            <ui:Card>
-                <ui:Card.Header>
-                    <ui:AdaptiveGrid MinItemWidth="{size:SurfaceWidthMd}" MaxColumns="2" ColumnSpacing="{size:Scaled {size:SpacingXxl}, 1.5}" RowSpacing="{size:Scaled {size:SpacingXxl}, 1.5}">
-                        <ui:HeadingBlock Eyebrow="INTERACTIVE EXPLORER" Title="{Binding SelectedSample.Title}"
-                                         Description="{Binding SelectedSample.Summary}" />
-                        <WrapPanel ItemSpacing="{size:SpacingMd}" LineSpacing="{size:SpacingMd}" VerticalAlignment="Top">
-                            <Button ButtonFace.Kind="Secondary" Content="Compact"
-                                    Command="{Binding SetViewModeCommand}" CommandParameter="compact" />
-                            <Button ButtonFace.Kind="Secondary" Content="Both"
-                                    Command="{Binding SetViewModeCommand}" CommandParameter="split" />
-                            <Button ButtonFace.Kind="Secondary" Content="Standard"
-                                    Command="{Binding SetViewModeCommand}" CommandParameter="standard" />
-                        </WrapPanel>
-                    </ui:AdaptiveGrid>
-                </ui:Card.Header>
+<DocPage>
+    <StackPanel Spacing="Scaled(@Size.SpacingXxl, 3)">
+        <!-- Interactive hover-linked Compact vs Standard explorer card. -->
+        <Card>
+            <Header>
+                <AdaptiveGrid MinItemWidth="@Size.SurfaceWidthMd" MaxColumns="2" Spacing="Scaled(@Size.SpacingXxl, 1.5)">
+                    <HeadingBlock Eyebrow="INTERACTIVE EXPLORER" Title="$SelectedSample.Title"
+                        Description="$SelectedSample.Summary" />
+                    <WrapPanel Spacing="@Size.SpacingMd" VerticalAlignment="Top">
+                        <Button ButtonFace.Kind="Secondary" Content="Compact"
+                            Command="$SetViewModeCommand" CommandParameter="compact" />
+                        <Button ButtonFace.Kind="Secondary" Content="Both"
+                            Command="$SetViewModeCommand" CommandParameter="split" />
+                        <Button ButtonFace.Kind="Secondary" Content="Standard"
+                            Command="$SetViewModeCommand" CommandParameter="standard" />
+                    </WrapPanel>
+                </AdaptiveGrid>
+            </Header>
 
-                <StackPanel Spacing="{size:SpacingXxl}">
-                    <!-- Sample selector pills. -->
-                    <ItemsControl ItemsSource="{Binding Samples}" Background="Transparent" BorderThickness="0" Padding="0">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel ItemSpacing="{size:SpacingMd}" LineSpacing="{size:SpacingMd}" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="models:CompactXamlExample">
-                                <Button Content="{Binding Title}" Accent.Kind="Primary"
-                                        Command="{Binding $parent[pages:CompactXamlPage].DataContext.SelectSampleCommand}"
-                                        CommandParameter="{Binding}" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+            <StackPanel Spacing="@Size.SpacingXxl">
+                <!-- Sample selector pills. -->
+                <Repeat Items="$Samples">
+                    <ItemsPanel>
+                        <WrapPanel Spacing="@Size.SpacingMd" />
+                    </ItemsPanel>
+                    <Button Content="$Title" Accent.Kind="Primary"
+                        Command="Root.SelectSampleCommand"
+                        CommandParameter="." />
+                </Repeat>
 
-                    <!-- Side-by-side hover-linked code chunks with synced highlight on both panes. -->
-                    <ui:AdaptiveGrid MinItemWidth="{size:SurfaceWidthMd}" MaxColumns="2" ColumnSpacing="{size:Scaled {size:SpacingXxl}, 1.5}" RowSpacing="{size:Scaled {size:SpacingXxl}, 1.5}">
-                        <!-- Compact XAML pane. -->
-                        <Border BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:ThicknessSm}"
-                                CornerRadius="{size:RadiusSm}" IsVisible="{Binding ShowCompact}">
-                            <StackPanel>
-                                <Border Background="{color:PreviewHeaderBrush}" Padding="{size:TableCellPadding}"
-                                        BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:Edges Bottom={size:ThicknessSmDouble}}">
-                                    <TextBlock Text="COMPACT XAML (HOVER ANY BLOCK)" FontWeight="{theme:FontWeightBold}"
-                                               FontSize="{size:FontSizeSm}" Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
-                                </Border>
-                                <ItemsControl ItemsSource="{Binding SelectedSample.Chunks}" Background="{color:SurfaceDefaultBrush}"
-                                              BorderThickness="0" Padding="{size:Edges {size:SpacingLg}}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <StackPanel Spacing="{size:SpacingMd}" />
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="models:CompactXamlChunk">
-                                            <Border Background="Transparent" CornerRadius="{size:RadiusSm}"
-                                                    ui:HoverAction.Command="{Binding $parent[pages:CompactXamlPage].DataContext.HighlightChunkCommand}"
-                                                    ui:HoverAction.ExitCommand="{Binding $parent[pages:CompactXamlPage].DataContext.ResetHighlightCommand}"
-                                                    ui:HoverAction.CommandParameter="{Binding}">
-                                                <Panel>
-                                                    <Border Background="{color:SectionFillBrush}" BorderBrush="{color:HeadingInkBrush}"
-                                                            BorderThickness="{size:Edges Left={size:ThicknessLgDouble}}"
-                                                            CornerRadius="{size:RadiusSm}"
-                                                            IsVisible="{Binding IsHighlighted}" />
-                                                    <Border Padding="{size:Edges {size:SpacingXl}, {size:SpacingLg}}">
-                                                        <ui:SyntaxHighlighter Text="{Binding CompactCode}" Language="XAML" Palette="{theme:Syntax}"
-                                                                              FontFamily="{theme:CodeFont}" FontSize="{size:FontSizeSm}"
-                                                                              Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
-                                                    </Border>
-                                                </Panel>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Expanded Standard Avalonia XAML pane. -->
-                        <Border BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:ThicknessSm}"
-                                CornerRadius="{size:RadiusSm}" IsVisible="{Binding ShowStandard}">
-                            <StackPanel>
-                                <Border Background="{color:PreviewHeaderBrush}" Padding="{size:TableCellPadding}"
-                                        BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:Edges Bottom={size:ThicknessSmDouble}}">
-                                    <TextBlock Text="GENERATED STANDARD AVALONIA XAML (HOVER ANY BLOCK)" FontWeight="{theme:FontWeightBold}"
-                                               FontSize="{size:FontSizeSm}" Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
-                                </Border>
-                                <ItemsControl ItemsSource="{Binding SelectedSample.Chunks}" Background="{color:SurfaceDefaultBrush}"
-                                              BorderThickness="0" Padding="{size:Edges {size:SpacingLg}}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <StackPanel Spacing="{size:SpacingMd}" />
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="models:CompactXamlChunk">
-                                            <Border Background="Transparent" CornerRadius="{size:RadiusSm}"
-                                                    ui:HoverAction.Command="{Binding $parent[pages:CompactXamlPage].DataContext.HighlightChunkCommand}"
-                                                    ui:HoverAction.ExitCommand="{Binding $parent[pages:CompactXamlPage].DataContext.ResetHighlightCommand}"
-                                                    ui:HoverAction.CommandParameter="{Binding}">
-                                                <Panel>
-                                                    <Border Background="{color:SectionFillBrush}" BorderBrush="{color:HeadingInkBrush}"
-                                                            BorderThickness="{size:Edges Left={size:ThicknessLgDouble}}"
-                                                            CornerRadius="{size:RadiusSm}"
-                                                            IsVisible="{Binding IsHighlighted}" />
-                                                    <Border Padding="{size:Edges {size:SpacingXl}, {size:SpacingLg}}">
-                                                        <ui:SyntaxHighlighter Text="{Binding StandardCode}" Language="XAML" Palette="{theme:Syntax}"
-                                                                              FontFamily="{theme:CodeFont}" FontSize="{size:FontSizeSm}"
-                                                                              Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
-                                                    </Border>
-                                                </Panel>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </StackPanel>
-                        </Border>
-                    </ui:AdaptiveGrid>
-                </StackPanel>
-                <ui:Card.Footer>
-                    <!-- Active mapping explanation bar. -->
-                    <ui:Callout Title="ACTIVE MAPPING" Accent.Kind="Primary">
-                        <TextBlock Text="{Binding ActiveMappingLabel}" Foreground="{color:TitleInkBrush}"
-                                   FontWeight="{theme:FontWeightSemiBold}" TextWrapping="Wrap" />
-                    </ui:Callout>
-                </ui:Card.Footer>
-            </ui:Card>
-
-            <!-- Complete syntax-highlighted reference cards. -->
-            <StackPanel Spacing="{size:SpacingXxl}">
-                <TextBlock Text="Syntax reference" FontFamily="{theme:HeadingFontFamily}"
-                           Foreground="{color:TitleInkBrush}" FontSize="{size:FontSizeXxl}" TextWrapping="Wrap" />
-                <ItemsControl ItemsSource="{Binding SyntaxReference}" Background="Transparent" BorderThickness="0" Padding="0">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <StackPanel Spacing="{size:SpacingXl}" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="models:SyntaxReferenceItem">
-                            <ui:AccentCard Accent.Kind="Primary">
-                                <StackPanel Spacing="{size:SpacingLg}">
-                                    <StackPanel Spacing="{size:SpacingSm}">
-                                        <TextBlock Text="{Binding Construct}"
-                                                   FontWeight="{theme:FontWeightBold}" FontSize="{size:FontSizeMd}"
-                                                   Foreground="{color:HeadingInkBrush}" TextWrapping="Wrap" />
-                                        <ui:InlineCodeText Palette="{theme:Syntax}" CodeFont="{theme:CodeFont}" Source="{Binding Summary}" Foreground="{color:BodyInkBrush}" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                    <ui:AdaptiveGrid MinItemWidth="{size:SurfaceWidthSm}" MaxColumns="2"
-                                                     ColumnSpacing="{size:Scaled {size:SpacingXxl}, 1.5}" RowSpacing="{size:Scaled {size:SpacingXxl}, 1.5}">
-                                        <Border Background="{color:SurfaceDefaultBrush}" BorderBrush="{color:PageRuleBrush}"
-                                                BorderThickness="{size:ThicknessSm}" CornerRadius="{size:RadiusSm}">
-                                            <StackPanel>
-                                                <Border Background="{color:PreviewHeaderBrush}" Padding="{size:Edges {size:SpacingLg}, {size:SpacingSm}}"
-                                                        BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:Edges Bottom={size:ThicknessSm}}">
-                                                    <TextBlock Text="COMPACT XAML" FontSize="{size:FontSizeSm}"
-                                                               FontWeight="{theme:FontWeightBold}" Foreground="{color:HeadingInkBrush}" />
-                                                </Border>
-                                                <Border Padding="{size:TableCellPadding}">
-                                                    <ui:SyntaxHighlighter Text="{Binding CompactSnippet}" Language="XAML" Palette="{theme:Syntax}"
-                                                                          FontFamily="{theme:CodeFont}" FontSize="{size:FontSizeSm}"
-                                                                          Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
-                                                </Border>
-                                            </StackPanel>
+                <!-- Side-by-side hover-linked code chunks with synced highlight on both panes. -->
+                <AdaptiveGrid MinItemWidth="@Size.SurfaceWidthMd" MaxColumns="2" Spacing="Scaled(@Size.SpacingXxl, 1.5)">
+                    <!-- Compact XAML pane. -->
+                    <Border BorderBrush="@Color.PageRuleBrush" BorderThickness="@Size.ThicknessSm"
+                        CornerRadius="@Size.RadiusSm" IsVisible="$ShowCompact">
+                        <StackPanel>
+                            <Border Background="@Color.PreviewHeaderBrush" Padding="@Size.TableCellPadding"
+                                BorderBrush="@Color.PageRuleBrush" BorderThickness="Edges(Bottom: @Size.ThicknessSmDouble)">
+                                <TextBlock Text="COMPACT XAML (HOVER ANY BLOCK)" FontWeight="@Theme.FontWeightBold"
+                                    FontSize="@Size.FontSizeSm" Foreground="@Color.TitleInkBrush" TextWrapping="Wrap" />
+                            </Border>
+                            <Repeat Items="$SelectedSample.Chunks" Background="@Color.SurfaceDefaultBrush"
+                                BorderThickness="0" Padding="Edges(@Size.SpacingLg)" Spacing="@Size.SpacingMd">
+                                <Border Background="Transparent" CornerRadius="@Size.RadiusSm"
+                                    HoverAction.Command="Root.HighlightChunkCommand"
+                                    HoverAction.ExitCommand="Root.ResetHighlightCommand"
+                                    HoverAction.CommandParameter=".">
+                                    <Panel>
+                                        <Border Background="@Color.SectionFillBrush" BorderBrush="@Color.HeadingInkBrush"
+                                            BorderThickness="Edges(Left: @Size.ThicknessLgDouble)"
+                                            CornerRadius="@Size.RadiusSm"
+                                            IsVisible="$IsHighlighted" />
+                                        <Border Padding="Edges(@Size.SpacingXl, @Size.SpacingLg)">
+                                            <SyntaxHighlighter Text="$CompactCode" Language="XAML" Palette="@Theme.Syntax"
+                                                FontFamily="@Theme.CodeFont" FontSize="@Size.FontSizeSm"
+                                                Foreground="@Color.TitleInkBrush" TextWrapping="Wrap" />
                                         </Border>
-                                        <Border Background="{color:SurfaceDefaultBrush}" BorderBrush="{color:PageRuleBrush}"
-                                                BorderThickness="{size:ThicknessSm}" CornerRadius="{size:RadiusSm}">
-                                            <StackPanel>
-                                                <Border Background="{color:PreviewHeaderBrush}" Padding="{size:Edges {size:SpacingLg}, {size:SpacingSm}}"
-                                                        BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:Edges Bottom={size:ThicknessSm}}">
-                                                    <TextBlock Text="GENERATED STANDARD XAML" FontSize="{size:FontSizeSm}"
-                                                               FontWeight="{theme:FontWeightBold}" Foreground="{color:DimTextDefault}" />
-                                                </Border>
-                                                <Border Padding="{size:TableCellPadding}">
-                                                    <ui:SyntaxHighlighter Text="{Binding StandardSnippet}" Language="XAML" Palette="{theme:Syntax}"
-                                                                          FontFamily="{theme:CodeFont}" FontSize="{size:FontSizeSm}"
-                                                                          Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
-                                                </Border>
-                                            </StackPanel>
+                                    </Panel>
+                                </Border>
+                            </Repeat>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Expanded Standard Avalonia XAML pane. -->
+                    <Border BorderBrush="@Color.PageRuleBrush" BorderThickness="@Size.ThicknessSm"
+                        CornerRadius="@Size.RadiusSm" IsVisible="$ShowStandard">
+                        <StackPanel>
+                            <Border Background="@Color.PreviewHeaderBrush" Padding="@Size.TableCellPadding"
+                                BorderBrush="@Color.PageRuleBrush" BorderThickness="Edges(Bottom: @Size.ThicknessSmDouble)">
+                                <TextBlock Text="GENERATED STANDARD AVALONIA XAML (HOVER ANY BLOCK)" FontWeight="@Theme.FontWeightBold"
+                                    FontSize="@Size.FontSizeSm" Foreground="@Color.TitleInkBrush" TextWrapping="Wrap" />
+                            </Border>
+                            <Repeat Items="$SelectedSample.Chunks" Background="@Color.SurfaceDefaultBrush"
+                                BorderThickness="0" Padding="Edges(@Size.SpacingLg)" Spacing="@Size.SpacingMd">
+                                <Border Background="Transparent" CornerRadius="@Size.RadiusSm"
+                                    HoverAction.Command="Root.HighlightChunkCommand"
+                                    HoverAction.ExitCommand="Root.ResetHighlightCommand"
+                                    HoverAction.CommandParameter=".">
+                                    <Panel>
+                                        <Border Background="@Color.SectionFillBrush" BorderBrush="@Color.HeadingInkBrush"
+                                            BorderThickness="Edges(Left: @Size.ThicknessLgDouble)"
+                                            CornerRadius="@Size.RadiusSm"
+                                            IsVisible="$IsHighlighted" />
+                                        <Border Padding="Edges(@Size.SpacingXl, @Size.SpacingLg)">
+                                            <SyntaxHighlighter Text="$StandardCode" Language="XAML" Palette="@Theme.Syntax"
+                                                FontFamily="@Theme.CodeFont" FontSize="@Size.FontSizeSm"
+                                                Foreground="@Color.TitleInkBrush" TextWrapping="Wrap" />
                                         </Border>
-                                    </ui:AdaptiveGrid>
-                                </StackPanel>
-                            </ui:AccentCard>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                                    </Panel>
+                                </Border>
+                            </Repeat>
+                        </StackPanel>
+                    </Border>
+                </AdaptiveGrid>
             </StackPanel>
+            <Footer>
+                <!-- Active mapping explanation bar. -->
+                <Callout Title="ACTIVE MAPPING" Accent.Kind="Primary">
+                    <TextBlock Text="$ActiveMappingLabel" Foreground="@Color.TitleInkBrush"
+                        FontWeight="@Theme.FontWeightSemiBold" TextWrapping="Wrap" />
+                </Callout>
+            </Footer>
+        </Card>
+
+        <!-- Complete syntax-highlighted reference cards. -->
+        <StackPanel Spacing="@Size.SpacingXxl">
+            <TextBlock Typography.Kind="Heading" Text="Syntax reference" />
+            <Repeat Items="$SyntaxReference" Spacing="@Size.SpacingXl">
+                <AccentCard Accent.Kind="Primary">
+                    <StackPanel Spacing="@Size.SpacingLg">
+                        <StackPanel Spacing="@Size.SpacingSm">
+                            <TextBlock Text="$Construct"
+                                FontWeight="@Theme.FontWeightBold" FontSize="@Size.FontSizeMd"
+                                Foreground="@Color.HeadingInkBrush" TextWrapping="Wrap" />
+                            <InlineCodeText Source="$Summary" Foreground="@Color.BodyInkBrush" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <CodeComparison Left="$CompactSnippet" Right="$StandardSnippet" Language="XAML" />
+                    </StackPanel>
+                </AccentCard>
+            </Repeat>
         </StackPanel>
-    </controls:DocPageShell>
-</View>
+    </StackPanel>
+</DocPage>

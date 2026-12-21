@@ -1,140 +1,129 @@
-<View xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      x:DataType="vm:MainViewModel"
-      Design.DataContext="{DesignContext}">
+<View>
     <!-- Reusable NavigationShell supplies the sticky header, borderless left hamburger toggle, and slide-over SplitView drawer. -->
-    <ui:NavigationShell x:Name="Shell" IsDrawerOpen="{Binding IsDrawerOpen, Mode=TwoWay}">
+    <NavigationShell x:Name="Shell" IsDrawerOpen="Bind(IsDrawerOpen, Mode: TwoWay)">
         <!-- Top website header bar content. -->
-        <ui:NavigationShell.Header>
-            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{size:SpacingLg}">
+        <Header>
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="@Size.SpacingLg">
                 <!-- Clean brand lockup matching AngelSix.com; wordmark follows NavigationShell.ShowWordmark. -->
-                <Button ButtonFace.Kind="Bare" Padding="{size:Edges}"
-                        Command="{Binding NavigateCommand}" CommandParameter="home"
+                <Button ButtonFace.Kind="Bare" Padding="Edges()"
+                        Command="$NavigateCommand" CommandParameter="home"
                         AutomationProperties.Name="AngelSix Theme Engine Home">
-                    <StackPanel Orientation="Horizontal" Spacing="{size:SpacingMd}" VerticalAlignment="Center">
-                        <Icon Content="{icons:Book}" Size="{size:IconSizeMd}" Foreground="{color:HeadingInkBrush}"
+                    <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingMd" VerticalAlignment="Center">
+                        <Icon Content="@Icons.Book" Size="@Size.IconSizeMd" Foreground="@Color.HeadingInkBrush"
                               VerticalAlignment="Center" />
-                        <TextBlock Text="AngelSix" Foreground="{color:TitleInkBrush}"
-                                   FontFamily="{theme:HeadingFontFamily}" FontSize="{size:FontSizeXxl}"
+                        <TextBlock Text="AngelSix" Foreground="@Color.TitleInkBrush"
+                                   FontFamily="@Theme.HeadingFontFamily" FontSize="@Size.FontSizeXxl"
                                    VerticalAlignment="Center"
-                                   IsVisible="{Binding #Shell.ShowWordmark}" />
+                                   IsVisible="$#Shell.ShowWordmark" />
                     </StackPanel>
                 </Button>
 
                 <!-- Wide desktop navigation bar with AngelSix.com hover dropdowns and smooth traveling underline. -->
                 <Grid Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
-                      IsVisible="{Binding #Shell.IsWide}">
-                    <StackPanel Name="NavLinks" Orientation="Horizontal" Spacing="{size:SpacingXl}">
-                        <Button ButtonFace.Kind="{Binding HomeNavRole}"
-                                Content="Overview" Command="{Binding NavigateCommand}" CommandParameter="home" />
+                      IsVisible="$#Shell.IsWide">
+                    <StackPanel Name="NavLinks" Orientation="Horizontal" Spacing="@Size.SpacingXl">
+                        <Button ButtonFace.Kind="$HomeNavRole"
+                                Content="Overview" Command="$NavigateCommand" CommandParameter="home" />
 
-                        <Button ButtonFace.Kind="{Binding AccentsNavRole}"
-                                Content="Accents" Command="{Binding NavigateCommand}" CommandParameter="accents" />
+                        <Button ButtonFace.Kind="$AccentsNavRole"
+                                Content="Accents" Command="$NavigateCommand" CommandParameter="accents" />
 
-                        <ui:NavDropdown Label="Guide" IsActive="{Binding IsGuideActive}" ItemsSource="{Binding GuideLinks}">
-                            <ui:NavDropdown.ItemTemplate>
+                        <NavDropdown Label="Guide" IsActive="$IsGuideActive" ItemsSource="$GuideLinks">
+                            <NavDropdown.ItemTemplate>
                                 <DataTemplate x:DataType="models:NavigationLink">
-                                    <Button ButtonFace.Kind="MenuItem" Content="{Binding Label}"
-                                            Command="{Binding $parent[views:MainView].DataContext.NavigateCommand}"
-                                            CommandParameter="{Binding PageId}" />
+                                    <Button ButtonFace.Kind="MenuItem" Content="$Label"
+                                            Command="Root.NavigateCommand"
+                                            CommandParameter="$PageId" />
                                 </DataTemplate>
-                            </ui:NavDropdown.ItemTemplate>
-                        </ui:NavDropdown>
+                            </NavDropdown.ItemTemplate>
+                        </NavDropdown>
 
-                        <Button ButtonFace.Kind="{Binding ExamplesNavRole}"
-                                Content="Examples" Command="{Binding NavigateCommand}" CommandParameter="examples" />
+                        <Button ButtonFace.Kind="$ExamplesNavRole"
+                                Content="Examples" Command="$NavigateCommand" CommandParameter="examples" />
 
-                        <ui:NavDropdown Label="Reference" IsActive="{Binding IsReferenceActive}" ItemsSource="{Binding ReferenceLinks}">
-                            <ui:NavDropdown.ItemTemplate>
+                        <NavDropdown Label="Reference" IsActive="$IsReferenceActive" ItemsSource="$ReferenceLinks">
+                            <NavDropdown.ItemTemplate>
                                 <DataTemplate x:DataType="models:NavigationLink">
-                                    <Button ButtonFace.Kind="MenuItem" Content="{Binding Label}"
-                                            Command="{Binding $parent[views:MainView].DataContext.NavigateCommand}"
-                                            CommandParameter="{Binding PageId}" />
+                                    <Button ButtonFace.Kind="MenuItem" Content="$Label"
+                                            Command="Root.NavigateCommand"
+                                            CommandParameter="$PageId" />
                                 </DataTemplate>
-                            </ui:NavDropdown.ItemTemplate>
-                        </ui:NavDropdown>
+                            </NavDropdown.ItemTemplate>
+                        </NavDropdown>
                     </StackPanel>
 
-                    <ui:NavIndicator Links="{Binding #NavLinks}"
-                                     ActiveIndex="{Binding ActiveNavIndex}"
-                                     LineThickness="{size:ThicknessMdDouble}"
-                                     Ink="{color:HeadingInkBrush}"
-                                     Duration="{theme:AnimationFastMs}"
+                    <NavIndicator Links="$#NavLinks"
+                                     ActiveIndex="$ActiveNavIndex"
+                                     LineThickness="@Size.ThicknessMdDouble"
+                                     Ink="@Color.HeadingInkBrush"
+                                     Duration="@Theme.AnimationFastMs"
                                      IsHitTestVisible="False" />
                 </Grid>
 
                 <!-- Right utility controls: round light/dark toggle and Default/Pencil theme switch. -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="{size:SpacingMd}" VerticalAlignment="Center">
-                    <Button ButtonFace.Kind="Round" Command="{Binding Settings.TogglePaletteCommand}"
-                            Icon.Data="{icons:Contrast}" AutomationProperties.Name="Switch light and dark mode" />
-                    <Button ButtonFace.Kind="Primary" Content="{Binding Settings.ThemeToggleLabel}"
-                            Command="{Binding Settings.ToggleThemeCommand}" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="@Size.SpacingMd" VerticalAlignment="Center">
+                    <Button ButtonFace.Kind="Round" Command="$Settings.TogglePaletteCommand"
+                            Icon.Data="@Icons.Contrast" AutomationProperties.Name="Switch light and dark mode" />
+                    <Button ButtonFace.Kind="Primary" Content="$Settings.ThemeToggleLabel"
+                            Command="$Settings.ToggleThemeCommand" />
                 </StackPanel>
             </Grid>
-        </ui:NavigationShell.Header>
+        </Header>
 
         <!-- Slide-over left navigation drawer driven from the single AllLinks navigation model. -->
-        <ui:NavigationShell.Drawer>
-            <StackPanel Spacing="{size:SpacingXl}">
-                <TextBlock Text="DOCUMENTATION" Foreground="{color:HeadingInkBrush}"
-                           FontWeight="{theme:FontWeightBold}" FontSize="{size:FontSizeSm}" />
-                <ItemsControl ItemsSource="{Binding AllLinks}" Background="Transparent" BorderThickness="0" Padding="0">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <StackPanel Spacing="{size:SpacingSm}" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="models:NavigationLink">
-                            <Button ButtonFace.Kind="MenuItem" Content="{Binding Label}"
-                                    Command="{Binding $parent[views:MainView].DataContext.NavigateCommand}"
-                                    CommandParameter="{Binding PageId}" />
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+        <Drawer>
+            <StackPanel Spacing="@Size.SpacingXl">
+                <TextBlock Text="DOCUMENTATION" Foreground="@Color.HeadingInkBrush"
+                           FontWeight="@Theme.FontWeightBold" FontSize="@Size.FontSizeSm" />
+                <Repeat Items="$AllLinks" Spacing="@Size.SpacingSm">
+                    <Button ButtonFace.Kind="MenuItem" Content="$Label"
+                        Command="Root.NavigateCommand"
+                        CommandParameter="$PageId" />
+                </Repeat>
             </StackPanel>
-        </ui:NavigationShell.Drawer>
+        </Drawer>
 
         <!-- Main scrollable document area with Pencil paper grid underlay, preloaded animated pages, and responsive footer. -->
         <Panel>
-            <ui:Layers.Underlay>
-                <ui:PaperGrid IsVisible="{Binding !Settings.ShowingDefault}" Palette="{theme:Illustration}" />
-            </ui:Layers.Underlay>
+            <Layers.Underlay>
+                <PaperGrid IsVisible="$!Settings.ShowingDefault" Palette="@Theme.Illustration" />
+            </Layers.Underlay>
             <ScrollViewer Name="PageScroll" Background="Transparent" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <StackPanel>
                     <!-- Keep the header fixed while switching cached pages. -->
-                    <controls:PageTransitionHost ActivePage="{Binding CurrentPage}"
-                                                 PreloadPages="{Binding AllPages}"
-                                                 ScrollContainer="{Binding #PageScroll}" />
+                    <controls:PageTransitionHost ActivePage="$CurrentPage"
+                                                 PreloadPages="$AllPages"
+                                                 ScrollContainer="$#PageScroll" />
 
                     <!-- Shared responsive website footer laid out by AdaptiveGrid (2 columns on desktop, stacked on mobile). -->
-                    <Border Background="{color:SectionFillBrush}"
-                            BorderBrush="{color:PageRuleBrush}"
-                            BorderThickness="{size:Edges Top={size:ThicknessSmDouble}}"
-                            Padding="{size:Edges {size:SpacingXxl}, {size:Scaled {size:SpacingXxl}, 1.5}}">
-                        <ui:AdaptiveGrid MaxWidth="{size:PageWidth}" MinItemWidth="{size:SurfaceWidthMd}" MaxColumns="2"
-                                         ColumnSpacing="{size:SpacingXl}" RowSpacing="{size:SpacingXl}">
-                            <StackPanel Spacing="{size:SpacingSm}" VerticalAlignment="Center">
+                    <Border Background="@Color.SectionFillBrush"
+                            BorderBrush="@Color.PageRuleBrush"
+                            BorderThickness="Edges(Top: @Size.ThicknessSmDouble)"
+                            Padding="Edges(@Size.SpacingXxl, Scaled(@Size.SpacingXxl, 1.5))">
+                        <AdaptiveGrid MaxWidth="@Size.PageWidth" MinItemWidth="@Size.SurfaceWidthMd" MaxColumns="2"
+                                         ColumnSpacing="@Size.SpacingXl" RowSpacing="@Size.SpacingXl">
+                            <StackPanel Spacing="@Size.SpacingSm" VerticalAlignment="Center">
                                 <TextBlock Text="AngelSix Theme Engine · Avalonia 12"
-                                           FontFamily="{theme:HeadingFontFamily}" FontSize="{size:FontSizeLg}"
-                                           Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
-                                <ui:SyntaxHighlighter Language="C#" Palette="{theme:Syntax}" Text="AngelSix.ThemeEngine · AngelSix.Themes.Default · AngelSix.Themes.Pencil · AngelSix.Mvvm" FontFamily="{theme:CodeFont}"
-                                           FontSize="{size:FontSizeSm}" Foreground="{color:BodyInkBrush}" TextWrapping="Wrap" />
+                                           FontFamily="@Theme.HeadingFontFamily" FontSize="@Size.FontSizeLg"
+                                           Foreground="@Color.TitleInkBrush" TextWrapping="Wrap" />
+                                <SyntaxHighlighter Language="C#" Palette="@Theme.Syntax" Text="AngelSix.ThemeEngine · AngelSix.Themes.Default · AngelSix.Themes.Pencil · AngelSix.Mvvm" FontFamily="@Theme.CodeFont"
+                                           FontSize="@Size.FontSizeSm" Foreground="@Color.BodyInkBrush" TextWrapping="Wrap" />
                             </StackPanel>
-                            <WrapPanel ItemSpacing="{size:SpacingMd}" LineSpacing="{size:SpacingMd}"
+                            <WrapPanel ItemSpacing="@Size.SpacingMd" LineSpacing="@Size.SpacingMd"
                                        VerticalAlignment="Center" HorizontalAlignment="Left">
-                                <Button ButtonFace.Kind="Secondary" Content="A-" Command="{Binding Settings.ShrinkScaleCommand}"
+                                <Button ButtonFace.Kind="Secondary" Content="A-" Command="$Settings.ShrinkScaleCommand"
                                         AutomationProperties.Name="Decrease scale" />
-                                <Button ButtonFace.Kind="Secondary" Content="{Binding Settings.ScaleLabel}" Command="{Binding Settings.ResetScaleCommand}"
+                                <Button ButtonFace.Kind="Secondary" Content="$Settings.ScaleLabel" Command="$Settings.ResetScaleCommand"
                                         AutomationProperties.Name="Reset scale" />
-                                <Button ButtonFace.Kind="Secondary" Content="A+" Command="{Binding Settings.GrowScaleCommand}"
+                                <Button ButtonFace.Kind="Secondary" Content="A+" Command="$Settings.GrowScaleCommand"
                                         AutomationProperties.Name="Increase scale" />
-                                <Button ButtonFace.Kind="Secondary" Content="{Binding Settings.ActiveThemeName, StringFormat='Theme: {0}'}"
-                                        Command="{Binding Settings.ToggleThemeCommand}" />
+                                <Button ButtonFace.Kind="Secondary" Content="Bind(Settings.ActiveThemeName, StringFormat: 'Theme: {0}')"
+                                        Command="$Settings.ToggleThemeCommand" />
                             </WrapPanel>
-                        </ui:AdaptiveGrid>
+                        </AdaptiveGrid>
                     </Border>
                 </StackPanel>
             </ScrollViewer>
         </Panel>
-    </ui:NavigationShell>
+    </NavigationShell>
 </View>

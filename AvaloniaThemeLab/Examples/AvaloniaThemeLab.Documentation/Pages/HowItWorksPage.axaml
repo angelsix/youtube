@@ -1,90 +1,59 @@
-<View xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      x:DataType="vm:HowItWorksViewModel">
-    <!-- How it works page: pipeline, token namespaces, live changes, dark seeds, regions, icons, MVVM, and bundled fonts. -->
-    <controls:DocPageShell Eyebrow="{Binding Eyebrow}" Title="{Binding Title}" Summary="{Binding Summary}">
-        <StackPanel Spacing="{size:Scaled {size:SpacingXxl}, 3}">
-            <!-- Five-step build-to-resolve pipeline on raised paper cards. -->
-            <ItemsControl ItemsSource="{Binding Pipeline}" Background="Transparent" BorderThickness="0" Padding="0">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <ui:AdaptiveGrid MinItemWidth="{size:Scaled {size:SurfaceWidthSm}, 0.78}" MaxColumns="5"
-                                         ColumnSpacing="{size:Scaled {size:SpacingXxl}, 1.5}" RowSpacing="{size:Scaled {size:SpacingXxl}, 1.5}" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="models:PipelineStage">
-                        <Border CardSurface.Kind="Raised" Padding="{size:CardPadding}">
-                            <StackPanel Spacing="{size:SpacingMd}">
-                                <TextBlock Text="{Binding Number}" Foreground="{color:HeadingInkBrush}"
-                                           FontWeight="{theme:FontWeightBold}" FontSize="{size:FontSizeSm}" />
-                                <TextBlock Text="{Binding Title}" FontFamily="{theme:HeadingFontFamily}"
-                                           Foreground="{color:TitleInkBrush}" FontSize="{size:FontSizeLg}" />
-                                <ui:InlineCodeText Palette="{theme:Syntax}" CodeFont="{theme:CodeFont}" Source="{Binding Description}" Foreground="{color:BodyInkBrush}"
-                                           FontSize="{size:FontSizeSm}" TextWrapping="Wrap" LineHeight="{size:FontSizeLg}" />
-                            </StackPanel>
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-
-            <!-- Token namespaces table. -->
-            <StackPanel Spacing="{size:SpacingXxl}">
-                <TextBlock Text="Tokens become typed XAML extensions" FontFamily="{theme:HeadingFontFamily}"
-                           Foreground="{color:TitleInkBrush}" FontSize="{size:FontSizeXxl}" TextWrapping="Wrap" />
-                <ui:KeyValueTable KeyHeader="STANDARD / COMPACT" ValueHeader="WHAT IT PROVIDES" ItemsSource="{Binding TokenNamespaces}" />
-            </StackPanel>
-
-            <!-- Live tokens & dark seeds side by side. -->
-            <ui:AdaptiveGrid MinItemWidth="{size:SurfaceWidthLg}" MaxColumns="2"
-                             ColumnSpacing="{size:Scaled {size:SpacingXxl}, 1.5}" RowSpacing="{size:Scaled {size:SpacingXxl}, 1.5}">
-                <ui:Card>
-                    <ui:Card.Header>
-                        <ui:HeadingBlock Eyebrow="LIVE TOKENS &amp; LADDERS" Title="Observable tokens and size scales"
-                                         Description="Mark tokens [Observable] for live binding updates and use [SizeScale] ladders off BaseSize." />
-                    </ui:Card.Header>
-                    <ui:CodePreview Language="C#" Code="{Binding LiveTokenCode}" />
-                </ui:Card>
-                <ui:Card>
-                    <ui:Card.Header>
-                        <ui:HeadingBlock Eyebrow="DARK SEEDS" Title="Separate dark-mode seeds"
-                                         Description="Point ColorRamp.DarkSeed at a fixed hex or an [Observable] Color property edited at runtime." />
-                    </ui:Card.Header>
-                    <ui:CodePreview Language="C#" Code="{Binding DarkSeedCode}" />
-                </ui:Card>
-            </ui:AdaptiveGrid>
-
-            <!-- Live ThemeRegion dark banner demonstration. -->
-            <Border ThemeRegion.IsDark="True" Background="{color:BannerFillBrush}"
-                    BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:ThicknessSm}"
-                    CornerRadius="{size:RadiusMd}" Padding="{size:CardPadding}">
-                <StackPanel Spacing="{size:SpacingXxl}">
-                    <TextBlock Text="SCOPED REGIONS" Foreground="{color:BannerAccentBrush}"
-                               FontWeight="{theme:FontWeightBold}" FontSize="{size:FontSizeSm}" />
-                    <TextBlock Text="This band is drawn with ThemeRegion.IsDark=&quot;True&quot;."
-                               FontFamily="{theme:HeadingFontFamily}" Foreground="{color:BannerInkBrush}"
-                               FontSize="{size:FontSizeXl}" TextWrapping="Wrap" />
-                    <ui:CodePreview Language="XAML" Code="{Binding RegionCode}" />
+<DocPage>
+    <StackPanel Spacing="Scaled(@Size.SpacingXxl, 3)">
+        <!-- Five-step build-to-resolve pipeline on raised paper cards. -->
+        <Repeat Items="$Pipeline">
+            <ItemsPanel>
+                <AdaptiveGrid MinItemWidth="Scaled(@Size.SurfaceWidthSm, 0.78)" MaxColumns="5"
+                    Spacing="Scaled(@Size.SpacingXxl, 1.5)" />
+            </ItemsPanel>
+            <Border CardSurface.Kind="Raised" Padding="@Size.CardPadding">
+                <StackPanel Spacing="@Size.SpacingMd">
+                    <TextBlock Text="$Number" Foreground="@Color.HeadingInkBrush"
+                        FontWeight="@Theme.FontWeightBold" FontSize="@Size.FontSizeSm" />
+                    <TextBlock Text="$Title" FontFamily="@Theme.HeadingFontFamily"
+                        Foreground="@Color.TitleInkBrush" FontSize="@Size.FontSizeLg" />
+                    <InlineCodeText Source="$Description" Foreground="@Color.BodyInkBrush"
+                        FontSize="@Size.FontSizeSm" TextWrapping="Wrap" LineHeight="@Size.FontSizeLg" />
                 </StackPanel>
             </Border>
+        </Repeat>
 
-            <!-- Icons, MVVM, fallbacks, and bundled fonts. -->
-            <ui:AdaptiveGrid MinItemWidth="{size:SurfaceWidthLg}" MaxColumns="2"
-                             ColumnSpacing="{size:Scaled {size:SpacingXxl}, 1.5}" RowSpacing="{size:Scaled {size:SpacingXxl}, 1.5}">
-                <ui:Card>
-                    <ui:Card.Header>
-                        <ui:HeadingBlock Eyebrow="ICONS &amp; MVVM" Title="SVG galleries and AngelSix.Mvvm"
-                                         Description="Drop .svg files into a folder for typed icon tokens, and wire ViewModels with ViewModelBase." />
-                    </ui:Card.Header>
-                    <ui:CodePreview Language="C#" Code="{Binding IconsAndMvvmCode}" />
-                </ui:Card>
-                <ui:Card>
-                    <ui:Card.Header>
-                        <ui:HeadingBlock Eyebrow="FALLBACKS &amp; FONTS" Title="[ThemeFallback] and bundled Fonts"
-                                         Description="Keep custom theme tokens safe across runtime theme switches and drop magic avares:// font strings." />
-                    </ui:Card.Header>
-                    <ui:CodePreview Language="C#" Code="{Binding FallbackAndFontsCode}" />
-                </ui:Card>
-            </ui:AdaptiveGrid>
+        <!-- Token namespaces table. -->
+        <StackPanel Spacing="@Size.SpacingXxl">
+            <TextBlock Typography.Kind="Heading" Text="Tokens become typed XAML extensions" />
+            <KeyValueTable KeyHeader="STANDARD / COMPACT" ValueHeader="WHAT IT PROVIDES" ItemsSource="$TokenNamespaces" />
         </StackPanel>
-    </controls:DocPageShell>
-</View>
+
+        <!-- Live tokens & dark seeds side by side. -->
+        <AdaptiveGrid MinItemWidth="@Size.SurfaceWidthLg" MaxColumns="2"
+            Spacing="Scaled(@Size.SpacingXxl, 1.5)">
+            <CodeFeature Eyebrow="LIVE TOKENS &amp; LADDERS" Title="Observable tokens and size scales"
+                Description="Mark tokens [Observable] for live binding updates and use [SizeScale] ladders off BaseSize." Language="C#" Code="$LiveTokenCode" />
+            <CodeFeature Eyebrow="DARK SEEDS" Title="Separate dark-mode seeds"
+                Description="Point ColorRamp.DarkSeed at a fixed hex or an [Observable] Color property edited at runtime." Language="C#" Code="$DarkSeedCode" />
+        </AdaptiveGrid>
+
+        <!-- Live ThemeRegion dark banner demonstration. -->
+        <Border ThemeRegion.IsDark="True" Background="@Color.BannerFillBrush"
+            BorderBrush="@Color.PageRuleBrush" BorderThickness="@Size.ThicknessSm"
+            CornerRadius="@Size.RadiusMd" Padding="@Size.CardPadding">
+            <StackPanel Spacing="@Size.SpacingXxl">
+                <TextBlock Text="SCOPED REGIONS" Foreground="@Color.BannerAccentBrush"
+                    FontWeight="@Theme.FontWeightBold" FontSize="@Size.FontSizeSm" />
+                <TextBlock Text="This band is drawn with ThemeRegion.IsDark=&quot;True&quot;."
+                    FontFamily="@Theme.HeadingFontFamily" Foreground="@Color.BannerInkBrush"
+                    FontSize="@Size.FontSizeXl" TextWrapping="Wrap" />
+                <CodePreview Language="XAML" Code="$RegionCode" />
+            </StackPanel>
+        </Border>
+
+        <!-- Icons, MVVM, fallbacks, and bundled fonts. -->
+        <AdaptiveGrid MinItemWidth="@Size.SurfaceWidthLg" MaxColumns="2"
+            Spacing="Scaled(@Size.SpacingXxl, 1.5)">
+            <CodeFeature Eyebrow="ICONS &amp; MVVM" Title="SVG galleries and AngelSix.Mvvm"
+                Description="Drop .svg files into a folder for typed icon tokens, and wire ViewModels with ViewModelBase." Language="C#" Code="$IconsAndMvvmCode" />
+            <CodeFeature Eyebrow="FALLBACKS &amp; FONTS" Title="[ThemeFallback] and bundled Fonts"
+                Description="Keep custom theme tokens safe across runtime theme switches and drop magic avares:// font strings." Language="C#" Code="$FallbackAndFontsCode" />
+        </AdaptiveGrid>
+    </StackPanel>
+</DocPage>

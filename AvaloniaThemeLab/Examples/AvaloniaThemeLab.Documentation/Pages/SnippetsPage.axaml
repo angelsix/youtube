@@ -1,44 +1,27 @@
-<View xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      x:DataType="vm:SnippetsViewModel">
-    <!-- Styled properties and aaui editor snippets page. -->
-    <controls:DocPageShell Eyebrow="{Binding Eyebrow}" Title="{Binding Title}" Summary="{Binding Summary}">
-        <StackPanel Spacing="{size:Scaled {size:SpacingXxl}, 3}">
-            <!-- [Styled] declaration and [UiSnippet] customisation side by side. -->
-            <ui:AdaptiveGrid MinItemWidth="{size:SurfaceWidthLg}" MaxColumns="2"
-                             ColumnSpacing="{size:Scaled {size:SpacingXxl}, 1.5}" RowSpacing="{size:Scaled {size:SpacingXxl}, 1.5}">
-                <ui:Card>
-                    <ui:Card.Header>
-                        <ui:HeadingBlock Eyebrow="STEP 1" Title="Declare a [Styled] property"
-                                         Description="Type aastyled inside a partial control. The source generator writes the AvaloniaProperty registration and accessors." />
-                    </ui:Card.Header>
-                    <ui:CodePreview Language="C#" Code="{Binding StyledPropertyCode}" />
-                </ui:Card>
-                <ui:Card>
-                    <ui:Card.Header>
-                        <ui:HeadingBlock Eyebrow="STEP 2" Title="Customise with [UiSnippet]"
-                                         Description="Override the default shortcut, prefix, or template only where a control needs something custom." />
-                    </ui:Card.Header>
-                    <ui:CodePreview Language="C#" Code="{Binding CustomSnippetCode}" />
-                </ui:Card>
-            </ui:AdaptiveGrid>
+<DocPage>
+    <StackPanel Spacing="Scaled(@Size.SpacingXxl, 3)">
+        <!-- [Styled] declaration and [UiSnippet] customisation side by side. -->
+        <AdaptiveGrid MinItemWidth="@Size.SurfaceWidthLg" MaxColumns="2"
+            Spacing="Scaled(@Size.SpacingXxl, 1.5)">
+            <CodeFeature Eyebrow="STEP 1" Title="Declare a [Styled] property"
+                Description="Type aastyled inside a partial control. The source generator writes the AvaloniaProperty registration and accessors." Language="C#" Code="$StyledPropertyCode" />
+            <CodeFeature Eyebrow="STEP 2" Title="Customise with [UiSnippet]"
+                Description="Override the default shortcut, prefix, or template only where a control needs something custom." Language="C#" Code="$CustomSnippetCode" />
+        </AdaptiveGrid>
 
-            <!-- Property ownership guide. -->
-            <StackPanel Spacing="{size:SpacingXxl}">
-                <TextBlock Text="Which attribute owns the value?" FontFamily="{theme:HeadingFontFamily}"
-                           Foreground="{color:TitleInkBrush}" FontSize="{size:FontSizeXxl}" TextWrapping="Wrap" />
-                <ui:KeyValueTable KeyHeader="ATTRIBUTE" ValueHeader="WHEN TO USE IT" ItemsSource="{Binding PropertyOwnership}" />
-            </StackPanel>
-
-            <!-- Auto-generated aaui snippets table. -->
-            <StackPanel Spacing="{size:SpacingXxl}">
-                <TextBlock Text="Generated aaui widget shortcuts" FontFamily="{theme:HeadingFontFamily}"
-                           Foreground="{color:TitleInkBrush}" FontSize="{size:FontSizeXxl}" TextWrapping="Wrap" />
-                <ui:KeyValueTable KeyHeader="SHORTCUT" ValueHeader="EXPANSION" ItemsSource="{Binding UiSnippets}" />
-                <ui:Callout Title="ADDITIVE MERGING ON REBUILD" Accent.Kind="Success">
-                    <ui:InlineCodeText Palette="{theme:Syntax}" CodeFont="{theme:CodeFont}" Source="Each project contributes its own widgets to Rider (.DotSettings), VS Code (.vscode/angelsix-ui.code-snippets), and Visual Studio without touching personal shortcuts or MVVM templates."
-                               Foreground="{color:BodyInkBrush}" TextWrapping="Wrap" LineHeight="{size:FontSizeXl}" />
-                </ui:Callout>
-            </StackPanel>
+        <!-- Property ownership guide. -->
+        <StackPanel Spacing="@Size.SpacingXxl">
+            <TextBlock Typography.Kind="Heading" Text="Which attribute owns the value?" />
+            <KeyValueTable KeyHeader="ATTRIBUTE" ValueHeader="WHEN TO USE IT" ItemsSource="$PropertyOwnership" />
         </StackPanel>
-    </controls:DocPageShell>
-</View>
+
+        <!-- Auto-generated aaui snippets table. -->
+        <StackPanel Spacing="@Size.SpacingXxl">
+            <TextBlock Typography.Kind="Heading" Text="Generated aaui widget shortcuts" />
+            <KeyValueTable KeyHeader="SHORTCUT" ValueHeader="EXPANSION" ItemsSource="$UiSnippets" />
+            <Callout Title="ADDITIVE MERGING ON REBUILD" Accent.Kind="Success">
+                <InlineCodeText Source="Each project contributes its own widgets to Rider (.DotSettings), VS Code (.vscode/angelsix-ui.code-snippets), and Visual Studio without touching personal shortcuts or MVVM templates." />
+            </Callout>
+        </StackPanel>
+    </StackPanel>
+</DocPage>

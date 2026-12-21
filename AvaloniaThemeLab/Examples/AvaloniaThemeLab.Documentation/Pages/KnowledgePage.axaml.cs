@@ -1,8 +1,8 @@
-using Avalonia.Controls;
+using AvaloniaThemeLab.Documentation.Controls;
 
 namespace AvaloniaThemeLab.Documentation.Pages;
 
-public partial class KnowledgePage : UserControl
+public partial class KnowledgePage : DocPage
 {
     #region Constructors
 

@@ -44,8 +44,8 @@ public sealed partial class CompactXamlViewModel : PageViewModel
                 new("edges", "Edges(...) helper → {size:Edges ...} markup extension",
                     "  <Button Padding=\"Edges(@Size.SpacingMd, @Size.SpacingXl)\"",
                     "  <Button Padding=\"{size:Edges {size:SpacingMd}, {size:SpacingXl}}\""),
-                new("bind", "$Path & $self → compiled {Binding} expressions",
-                    "          Content=\"$Action\"\n          Accent.Kind=\"$Accent\"\n          CommandParameter=\"$self\"",
+                new("bind", "$Path & . → compiled {Binding} expressions",
+                    "          Content=\"$Action\"\n          Accent.Kind=\"$Accent\"\n          CommandParameter=\".\"",
                     "          Content=\"{Binding Action}\"\n          theme:Accent.Kind=\"{Binding Accent}\"\n          CommandParameter=\"{Binding}\""),
                 new("parent", "Parent.Command → ancestor binding to the owning Widget",
                     "          Command=\"Parent.Command\" />",
@@ -55,10 +55,18 @@ public sealed partial class CompactXamlViewModel : PageViewModel
 
     public IReadOnlyList<SyntaxReferenceItem> SyntaxReference { get; } =
     [
+        new("Repeat / Root",
+            "Repeat compiles the item template. Root resolves commands on the page while the current item supplies the parameter.",
+            "<Repeat Items=\"$Topics\">\n    <Button Content=\"$Title\" Command=\"Root.OpenTopicCommand\" CommandParameter=\"$PageId\" />\n</Repeat>",
+            "<ItemsControl ItemsSource=\"{Binding Topics}\" Background=\"Transparent\" BorderThickness=\"0\" Padding=\"0\">\n    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>\n    <ItemsControl.ItemTemplate>\n        <DataTemplate x:DataType=\"models:GuideTopic\">\n            <Button Content=\"{Binding Title}\" Command=\"{Binding $parent[pages:HomePage].DataContext.OpenTopicCommand}\" CommandParameter=\"{Binding PageId}\" />\n        </DataTemplate>\n    </ItemsControl.ItemTemplate>\n</ItemsControl>"),
+        new("Panel spacing",
+            "Set both axes together, then override just the axis that differs.",
+            "<WrapPanel Spacing=\"@Size.SpacingLg\" LineSpacing=\"@Size.SpacingMd\" />",
+            "<WrapPanel ItemSpacing=\"{size:SpacingLg}\" LineSpacing=\"{size:SpacingMd}\" />"),
         new(
-            "$Path / $self / $#Element",
+            "$Path / . / $#Element",
             "DataContext and named-element compiled bindings without curly-brace ceremony.",
-            "<TextBlock Text=\"$Title\" />\n<Button CommandParameter=\"$self\" />\n<TextBlock Text=\"$#Root.Caption\" />",
+            "<TextBlock Text=\"$Title\" />\n<Button CommandParameter=\".\" />\n<TextBlock Text=\"$#Root.Caption\" />",
             "<TextBlock Text=\"{Binding Title}\" />\n<Button CommandParameter=\"{Binding}\" />\n<TextBlock Text=\"{Binding #Root.Caption}\" />"),
         new(
             "@Color / @Size / @Theme / @Icons",

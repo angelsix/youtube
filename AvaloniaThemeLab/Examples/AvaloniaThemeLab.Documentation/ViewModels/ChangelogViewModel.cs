@@ -11,10 +11,21 @@ public sealed partial class ChangelogViewModel : PageViewModel
     public override string PageId => "changelog";
     public override string Eyebrow => "CHANGELOG";
     public override string Title => "What's new.";
-    public override string Summary => "Release highlights for AngelSix Theme Engine 3.1 and 2.0, with code tags and live syntax examples.";
+    public override string Summary => "Release highlights for AngelSix Theme Engine 3.2, 3.1 and 2.0, with code tags and live syntax examples.";
 
     public IReadOnlyList<ReleaseNote> Releases { get; } =
     [
+        new("3.2", "Theme Engine 3.2", AccentKind.Success,
+        [
+            new("Compact pages", "<DocPage> · Root.",
+                "The app supplies one page frame. The compiler matches the page to its model and the design context follows the model.",
+                "<DocPage>\n    <TextBlock Typography.Kind=\"Heading\" Text=\"$Title\" />\n</DocPage>", "XAML"),
+            new("Typed collections", "<Repeat> · Spacing",
+                "The collection supplies the item type. Root reads the page model from inside a template.",
+                "<Repeat Items=\"$Releases\" Spacing=\"Scaled(@Size.SpacingXxl, 2)\">\n    <TextBlock Text=\"$Heading\" />\n</Repeat>", "XAML"),
+            new("Theme widgets", "InlineCodeText · CodeFeature",
+                "Default 2.2 supplies typography roles, code badges, sections, comparisons, search fields and a reusable accent ramp.")
+        ]),
         new("3.1", "Theme Engine 3.1", AccentKind.Primary,
         [
             new("Compact XAML & BindingFirst", "<Skin> · $Path · @Color",

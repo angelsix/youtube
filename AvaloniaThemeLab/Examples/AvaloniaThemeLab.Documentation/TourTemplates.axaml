@@ -1,0 +1,243 @@
+<ResourceDictionary>
+    <!-- Live Counter specimen. -->
+    <DataTemplate x:Key="Counter" x:DataType="vm:ExamplesViewModel">
+        <Border CardSurface.Kind="Raised" Padding="@Size.CardPadding" Accent.Kind="$SelectedAccent">
+            <StackPanel Spacing="@Size.SpacingXxl">
+                <TextBlock Text="Button accent" FontWeight="@Theme.FontWeightBold" />
+                <ComboBox ItemsSource="$Accents" SelectedItem="Bind(SelectedAccent, Mode: TwoWay)"
+                          AutomationProperties.Name="Button accent" HorizontalAlignment="Stretch" />
+                <!-- One persistent caption keeps the switch label stationary. -->
+                <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingLg">
+                    <ToggleSwitch IsChecked="Bind(Enabled, Mode: TwoWay)" AutomationProperties.Name="Enable button"
+                                  OnContent="Null" OffContent="Null" />
+                    <TextBlock Text="Enable button" VerticalAlignment="Center" />
+                </StackPanel>
+                <WrapPanel ItemSpacing="@Size.SpacingLg" LineSpacing="@Size.SpacingLg">
+                    <Button Content="Count a click" IsEnabled="$Enabled" Command="$CountCommand" />
+                    <Button Content="Reset" Command="$ResetCommand" Accent.Kind="Neutral" />
+                </WrapPanel>
+                <TextBlock Text="Bind(Clicks, StringFormat: 'Clicks: {0}')" Foreground="@Color.AccentInkDefault" />
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+    <!-- Live Region specimen. -->
+    <DataTemplate x:Key="Region" x:DataType="vm:ExamplesViewModel">
+        <WrapPanel ItemSpacing="@Size.SpacingXl" LineSpacing="@Size.SpacingXl">
+            <Border ThemeRegion.IsDark="False" Background="@Color.CardFillBrush" Padding="@Size.CardPadding" CornerRadius="@Size.RadiusMd">
+                <Button Content="Local light" Command="$CountCommand" />
+            </Border>
+            <Border ThemeRegion.IsDark="True" Background="@Color.CardFillBrush" Padding="@Size.CardPadding" CornerRadius="@Size.RadiusMd">
+                <Button Content="Local dark" Command="$CountCommand" />
+            </Border>
+            <TextBlock Text="Bind(Clicks, StringFormat: 'Clicks: {0}')" VerticalAlignment="Center" />
+        </WrapPanel>
+    </DataTemplate>
+    <!-- Live Sizing specimen. -->
+    <DataTemplate x:Key="Sizing" x:DataType="vm:ExamplesViewModel">
+        <StackPanel Spacing="@Size.SpacingXl">
+            <TextBlock Text="Reading room" FontFamily="@Theme.HeadingFontFamily" FontSize="@Size.FontSizeXxl" TextWrapping="Wrap" />
+            <TextBlock Text="A paragraph of body text." FontSize="@Size.FontSizeMd" TextWrapping="Wrap" />
+            <TextBlock Text="SpacingXl" FontFamily="@Theme.CodeFont" FontSize="@Size.FontSizeSm" />
+        </StackPanel>
+    </DataTemplate>
+    <!-- Live Ramp specimen. -->
+    <DataTemplate x:Key="Ramp" x:DataType="vm:ExamplesViewModel">
+        <StackPanel Spacing="@Size.SpacingXl" Accent.Kind="$SelectedAccent">
+            <ComboBox ItemsSource="$Accents" SelectedItem="Bind(SelectedAccent, Mode: TwoWay)" AutomationProperties.Name="Accent seed" />
+            <AccentRamp />
+            <Button Content="$SelectedAccent" Command="$CountCommand" />
+            <TextBlock Text="Bind(Clicks, StringFormat: 'Clicks: {0}')" />
+        </StackPanel>
+    </DataTemplate>
+    <!-- Live Choices specimen. -->
+    <DataTemplate x:Key="Choices" x:DataType="vm:ExamplesViewModel">
+        <StackPanel Spacing="@Size.SpacingXxl">
+            <ui:ButtonPalette Choices="$Choices" Command="$ChooseCommand" />
+            <TextBlock Text="Bind(SelectedAccent, StringFormat: 'Selected: {0}')" />
+        </StackPanel>
+    </DataTemplate>
+    <!-- Live CardDemo specimen. -->
+    <DataTemplate x:Key="CardDemo" x:DataType="vm:ExamplesViewModel">
+        <ui:Card>
+            <ui:Card.Header>
+                <TextBlock Text="Preview window" FontFamily="@Theme.HeadingFontFamily" FontSize="@Size.FontSizeXl" TextWrapping="Wrap" />
+            </ui:Card.Header>
+            <ui:PreviewWindow Title="Archive">
+                <TextBlock Text="$ArchiveStatus" TextWrapping="Wrap" />
+            </ui:PreviewWindow>
+            <ui:Card.Footer>
+                <Button Content="$ArchiveAction" Command="$ToggleArchiveCommand" Accent.Kind="Primary" />
+            </ui:Card.Footer>
+        </ui:Card>
+    </DataTemplate>
+    <!-- Live AccentDemo specimen. -->
+    <DataTemplate x:Key="AccentDemo" x:DataType="vm:ExamplesViewModel">
+        <StackPanel Spacing="@Size.SpacingXxl">
+            <ComboBox ItemsSource="$Accents" SelectedItem="Bind(SelectedAccent, Mode: TwoWay)" AutomationProperties.Name="Accent" />
+            <ui:AccentCard Accent.Kind="$SelectedAccent">
+                <TextBlock Text="Ready to publish" FontWeight="@Theme.FontWeightBold" TextWrapping="Wrap" />
+            </ui:AccentCard>
+        </StackPanel>
+    </DataTemplate>
+    <!-- Live Swatches specimen. -->
+    <DataTemplate x:Key="Swatches" x:DataType="vm:ExamplesViewModel">
+        <ui:AccentSwatchGrid ItemsSource="$Swatches" />
+    </DataTemplate>
+    <!-- Live CalloutDemo specimen. -->
+    <DataTemplate x:Key="CalloutDemo" x:DataType="vm:ExamplesViewModel">
+        <ui:Callout Title="Before you publish" Accent.Kind="Warning">
+            <TextBlock Text="Save a draft first." TextWrapping="Wrap" />
+        </ui:Callout>
+    </DataTemplate>
+    <!-- Live CodeDemo specimen. -->
+    <DataTemplate x:Key="CodeDemo" x:DataType="vm:ExamplesViewModel">
+        <ui:CodePreview Language="C#" Code="$SampleCSharp" />
+    </DataTemplate>
+    <!-- Live DocumentDemo specimen. -->
+    <DataTemplate x:Key="DocumentDemo" x:DataType="vm:ExamplesViewModel">
+        <ui:DocumentPreview DataContext="$Document" />
+    </DataTemplate>
+    <!-- Live FeatureDemo specimen. -->
+    <DataTemplate x:Key="FeatureDemo" x:DataType="vm:ExamplesViewModel">
+        <ui:FeatureCard DataContext="$Feature" />
+    </DataTemplate>
+    <!-- Live GuideDemo specimen. -->
+    <DataTemplate x:Key="GuideDemo" x:DataType="vm:ExamplesViewModel">
+        <ui:GuideCard Title="Next lesson" Description="Continue the workshop" Icon="$GuideIcon" ActionText="Continue" Command="$NextCommand" />
+    </DataTemplate>
+    <!-- Live HeadingDemo specimen. -->
+    <DataTemplate x:Key="HeadingDemo" x:DataType="vm:ExamplesViewModel">
+        <ui:HeadingBlock Eyebrow="CHAPTER 1" Title="First draft" Description="Build the reading surface." />
+    </DataTemplate>
+    <!-- Live TableDemo specimen. -->
+    <DataTemplate x:Key="TableDemo" x:DataType="vm:ExamplesViewModel">
+        <ui:KeyValueTable KeyHeader="LAYER" ValueHeader="BEHAVIOUR" ItemsSource="$Layers" />
+    </DataTemplate>
+    <!-- Live MenuDemo specimen. -->
+    <DataTemplate x:Key="MenuDemo" x:DataType="vm:ExamplesViewModel">
+        <ui:NavDropdown Label="Browse" ItemsSource="$Sections" HorizontalAlignment="Left">
+            <ui:NavDropdown.ItemTemplate>
+                <!-- Navigate to a chapter from a real popup row. -->
+                <DataTemplate x:DataType="x:String">
+                    <Button Content="." ButtonFace.Kind="MenuItem" Command="{Binding $parent[controls:TourPreview].((vm:ExamplesViewModel)Content).ChapterCommand}" CommandParameter="." />
+                </DataTemplate>
+            </ui:NavDropdown.ItemTemplate>
+        </ui:NavDropdown>
+    </DataTemplate>
+    <!-- Live ShellDemo specimen. -->
+    <DataTemplate x:Key="ShellDemo" x:DataType="vm:ExamplesViewModel">
+        <ui:NavigationShell Height="@Size.SurfaceWidthLg" IsDrawerOpen="Bind(DrawerOpen, Mode: TwoWay)">
+            <ui:NavigationShell.Header>
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="Notebook" VerticalAlignment="Center" FontWeight="@Theme.FontWeightBold" />
+                    <Button Grid.Column="1" Content="$DraftCount" Command="$DraftsCommand" />
+                </Grid>
+            </ui:NavigationShell.Header>
+            <ui:NavigationShell.Drawer>
+                <StackPanel Spacing="@Size.SpacingLg">
+                    <Button Content="New draft" Command="$ReadingCommand" />
+                    <Button Content="Saved drafts" Command="$DraftsCommand" />
+                </StackPanel>
+            </ui:NavigationShell.Drawer>
+            <!-- A small working site shares its drafts between the two routes. -->
+            <ScrollViewer Background="Transparent" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="@Size.SpacingXl" Margin="@Size.CardPadding">
+                    <TextBlock Text="$SiteTitle" FontSize="@Size.FontSizeXxl" FontFamily="@Theme.HeadingFontFamily" TextWrapping="Wrap" />
+                    <Border CardSurface.Kind="Raised" Padding="@Size.CardPadding" Accent.Kind="$SelectedAccent" IsVisible="$Editing">
+                        <StackPanel Spacing="@Size.SpacingXl">
+                            <TextBlock Text="Draft title" FontWeight="@Theme.FontWeightBold" />
+                            <TextBox Text="Bind(DraftTitle, Mode: TwoWay)" HorizontalAlignment="Stretch" PlaceholderText="Name your draft" />
+                            <WrapPanel ItemSpacing="@Size.SpacingLg" LineSpacing="@Size.SpacingLg">
+                                <ComboBox ItemsSource="$Accents" SelectedItem="Bind(SelectedAccent, Mode: TwoWay)" AutomationProperties.Name="Draft accent" />
+                                <Button Content="Save draft" IsEnabled="$CanSave" Command="$SaveDraftCommand" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                    <StackPanel Spacing="@Size.SpacingLg" IsVisible="$!Editing">
+                        <ListBox ItemsSource="$Drafts" MaxHeight="@Size.PreviewHeight" HorizontalAlignment="Stretch" />
+                        <Button Content="New draft" Command="$ReadingCommand" />
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </ui:NavigationShell>
+    </DataTemplate>
+    <!-- Live NoticeDemo specimen. -->
+    <DataTemplate x:Key="NoticeDemo" x:DataType="vm:ExamplesViewModel">
+        <ui:NoticePreview DataContext="$Notice" />
+    </DataTemplate>
+    <!-- Live WindowDemo specimen. -->
+    <DataTemplate x:Key="WindowDemo" x:DataType="vm:ExamplesViewModel">
+        <ui:PreviewWindow Title="Notebook">
+            <Button Content="Bind(Clicks, StringFormat: 'Count a click ({0})')" Command="$CountCommand" />
+        </ui:PreviewWindow>
+    </DataTemplate>
+    <!-- Live ProjectDemo specimen. -->
+    <DataTemplate x:Key="ProjectDemo" x:DataType="vm:ExamplesViewModel">
+        <ui:ProjectPreview DataContext="$Project" />
+    </DataTemplate>
+    <!-- Live StickerDemo specimen. -->
+    <DataTemplate x:Key="StickerDemo" x:DataType="vm:ExamplesViewModel">
+        <ui:Sticker Caption="Field notes"><Icon Content="@Icons.Book" Size="@Size.IconSizeXl" /></ui:Sticker>
+    </DataTemplate>
+    <!-- Live InlineDemo specimen. -->
+    <DataTemplate x:Key="InlineDemo" x:DataType="vm:ExamplesViewModel">
+        <ui:InlineCodeText Source="[ColorRamp] builds AccentPrimary when HueAware is true." CodeFont="@Theme.CodeFont" Palette="@Theme.Syntax" TextWrapping="Wrap" />
+    </DataTemplate>
+    <!-- Live IndicatorDemo specimen. -->
+    <DataTemplate x:Key="IndicatorDemo" x:DataType="vm:ExamplesViewModel">
+        <Grid HorizontalAlignment="Left">
+            <StackPanel Name="Links" Orientation="Horizontal" Spacing="@Size.SpacingXl">
+                <Button Content="Read" ButtonFace.Kind="Navigation" Command="$ReadingCommand" />
+                <Button Content="Drafts" ButtonFace.Kind="Navigation" Command="$DraftsCommand" />
+            </StackPanel>
+            <ui:NavIndicator Links="{Binding #Links}" ActiveIndex="$Tab" Ink="@Color.HeadingInkBrush" LineThickness="@Size.ThicknessMdDouble" Duration="@Theme.AnimationNormalMs" IsHitTestVisible="False" />
+        </Grid>
+    </DataTemplate>
+    <!-- Live HoverDemo specimen. -->
+    <DataTemplate x:Key="HoverDemo" x:DataType="vm:ExamplesViewModel">
+        <Border Background="@Color.SectionFillBrush" Padding="@Size.CardPadding" ui:HoverAction.Command="$EnterCommand" ui:HoverAction.ExitCommand="$LeaveCommand">
+            <TextBlock Text="$HoverCaption" TextWrapping="Wrap" />
+        </Border>
+    </DataTemplate>
+    <!-- Live Paper specimen. -->
+    <DataTemplate x:Key="Paper" x:DataType="vm:ExamplesViewModel">
+        <StackPanel Spacing="@Size.SpacingLg">
+            <CheckBox Content="Show grid" IsChecked="Bind(GridVisible, Mode: TwoWay)" />
+            <Panel Background="Transparent" Height="@Size.PreviewHeight">
+                <ui:Layers.Underlay><ui:PaperGrid IsVisible="$GridVisible" Palette="@Theme.Illustration" /></ui:Layers.Underlay>
+                <TextBlock Text="Draw here" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <ui:Layers.Overlay><ui:PencilTrail Palette="@Theme.Illustration" /></ui:Layers.Overlay>
+            </Panel>
+        </StackPanel>
+    </DataTemplate>
+    <!-- Live FoldDemo specimen. -->
+    <DataTemplate x:Key="FoldDemo" x:DataType="vm:ExamplesViewModel">
+        <Panel Height="@Size.PreviewHeight">
+            <ui:Layers.Underlay><ui:PaperFold Palette="@Theme.Illustration" /></ui:Layers.Underlay>
+            <TextBlock Text="Field notes" Margin="@Size.CardPadding" />
+        </Panel>
+    </DataTemplate>
+    <!-- Live SheetsDemo specimen. -->
+    <DataTemplate x:Key="SheetsDemo" x:DataType="vm:ExamplesViewModel">
+        <Panel Height="@Size.PreviewHeight">
+            <ui:Layers.Underlay><ui:PaperSheets Palette="@Theme.Illustration" /></ui:Layers.Underlay>
+            <TextBlock Text="Field notes" Margin="@Size.CardPadding" />
+        </Panel>
+    </DataTemplate>
+    <!-- Compact page building blocks. -->
+    <DataTemplate x:Key="BadgeDemo" x:DataType="vm:ExamplesViewModel">
+        <CodeBadge Language="C#" Text="[Observable]" />
+    </DataTemplate>
+    <DataTemplate x:Key="CompareDemo" x:DataType="vm:ExamplesViewModel">
+        <CodeComparison Left="&lt;Button Content=&quot;$Title&quot; /&gt;" Right="&lt;Button Content=&quot;{Binding Title}&quot; /&gt;" Language="XAML" />
+    </DataTemplate>
+    <DataTemplate x:Key="FeatureCodeDemo" x:DataType="vm:ExamplesViewModel">
+        <CodeFeature Title="Button" Code="$SampleXaml" Language="XAML" />
+    </DataTemplate>
+    <DataTemplate x:Key="SectionDemo" x:DataType="vm:ExamplesViewModel">
+        <Section Divider="Top" Spacing="@Size.SpacingLg"><TextBlock Text="Notes" /><TextBlock Text="Second line" /></Section>
+    </DataTemplate>
+    <DataTemplate x:Key="SearchDemo" x:DataType="vm:ExamplesViewModel">
+        <SearchField Text="Bind(DraftTitle, Mode: TwoWay)" Placeholder="Draft title" ClearCommand="$ClearDraftCommand" />
+    </DataTemplate>
+</ResourceDictionary>

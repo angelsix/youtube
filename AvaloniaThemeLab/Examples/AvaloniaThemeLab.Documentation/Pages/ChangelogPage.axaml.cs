@@ -1,8 +1,8 @@
-using Avalonia.Controls;
+using AvaloniaThemeLab.Documentation.Controls;
 
 namespace AvaloniaThemeLab.Documentation.Pages;
 
-public partial class ChangelogPage : UserControl
+public partial class ChangelogPage : DocPage
 {
     #region Constructors
 

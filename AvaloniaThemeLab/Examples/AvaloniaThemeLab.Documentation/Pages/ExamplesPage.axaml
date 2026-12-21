@@ -1,135 +1,112 @@
-<View xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:pages="using:AvaloniaThemeLab.Documentation.Pages"
-      x:DataType="vm:ExamplesViewModel">
+<View>
     <!-- Chapter navigation remains separate from the sample being demonstrated. -->
-    <Border Padding="{size:Edges {size:SpacingXxl}, {size:Scaled {size:SpacingXxl}, 2}}">
-        <Grid MaxWidth="{size:PageWidth}" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" RowSpacing="{size:Scaled {size:SpacingXxl}, 3}">
+    <Border Padding="Edges(@Size.SpacingXxl, Scaled(@Size.SpacingXxl, 2))">
+        <Grid MaxWidth="@Size.PageWidth" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" RowSpacing="Scaled(@Size.SpacingXxl, 3)">
             <!-- A narrow window moves the same browser above the lesson. -->
-            <StackPanel Width="{size:SurfaceWidthSm}" Spacing="{size:SpacingXl}" Margin="{size:Edges Right={size:SpacingXxl}}"
-                        IsVisible="{Binding $parent[ui:NavigationShell].IsWide, FallbackValue=True}">
-                <TextBlock Text="THEME ENGINE" Foreground="{color:HeadingInkBrush}" FontSize="{size:FontSizeSm}" FontWeight="{theme:FontWeightBold}" />
-                <TextBlock Text="Guided tour" FontFamily="{theme:HeadingFontFamily}" FontSize="{size:FontSizeXxl}" />
-                <TextBox Text="{Binding Query, Mode=TwoWay}" PlaceholderText="Search all lessons" HorizontalAlignment="Stretch" />
-                <Button IsVisible="{Binding Searching}" Content="Clear search" Command="{Binding ClearSearchCommand}" />
-                <ComboBox IsVisible="{Binding !Searching}" MaxDropDownHeight="{size:Scaled {size:SurfaceWidthLg}, 1.5}" ItemsSource="{Binding Sections}" SelectedItem="{Binding Section, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="Chapter" />
-                <TextBlock Text="{Binding ResultCount}" Foreground="{color:BodyInkBrush}" FontSize="{size:FontSizeSm}" />
+            <StackPanel Width="@Size.SurfaceWidthSm" Spacing="@Size.SpacingXl" Margin="Edges(Right: @Size.SpacingXxl)"
+                IsVisible="Bind($parent[ui:NavigationShell].IsWide, Fallback: True)">
+                <TextBlock Text="THEME ENGINE" Foreground="@Color.HeadingInkBrush" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" />
+                <TextBlock Text="Guided tour" FontFamily="@Theme.HeadingFontFamily" FontSize="@Size.FontSizeXxl" />
+                <TextBox Text="Bind(Query, Mode: TwoWay)" PlaceholderText="Search all lessons" HorizontalAlignment="Stretch" />
+                <Button IsVisible="$Searching" Content="Clear search" Command="$ClearSearchCommand" />
+                <ComboBox IsVisible="$!Searching" MaxDropDownHeight="Scaled(@Size.SurfaceWidthLg, 1.5)" ItemsSource="$Sections" SelectedItem="Bind(Section, Mode: TwoWay)" HorizontalAlignment="Stretch" AutomationProperties.Name="Chapter" />
+                <TextBlock Text="$ResultCount" Foreground="@Color.BodyInkBrush" FontSize="@Size.FontSizeSm" />
                 <!-- A lesson opens on release, so dragging off a link cancels navigation. -->
-                <Border CardSurface.Kind="Raised" Padding="{size:Edges {size:SpacingMd}}">
-                    <ScrollViewer MaxHeight="{size:Scaled {size:SurfaceWidthSm}, 2}" Background="Transparent" HorizontalScrollBarVisibility="Disabled">
-                        <ItemsControl ItemsSource="{Binding Results}" Background="Transparent" BorderThickness="0" Padding="0">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="models:TourLesson">
-                                    <Button ButtonFace.Kind="MenuItem" HorizontalContentAlignment="Stretch"
-                                            Command="{Binding $parent[pages:ExamplesPage].DataContext.SelectLessonCommand}"
-                                            CommandParameter="{Binding}">
-                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{size:SpacingMd}">
-                                            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
-                                            <Icon Grid.Column="1" Content="{icons:ChevronRight}" Size="{size:IconSizeSm}" Foreground="{color:HeadingInkBrush}">
-                                                <Icon.IsVisible>
-                                                    <MultiBinding Converter="{x:Static controls:TourPreview.IsCurrent}">
-                                                        <Binding />
-                                                        <Binding Path="$parent[pages:ExamplesPage].DataContext.Lesson" />
-                                                    </MultiBinding>
-                                                </Icon.IsVisible>
-                                            </Icon>
-                                        </Grid>
-                                    </Button>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                <Border CardSurface.Kind="Raised" Padding="Edges(@Size.SpacingMd)">
+                    <ScrollViewer MaxHeight="Scaled(@Size.SurfaceWidthSm, 2)" Background="Transparent" HorizontalScrollBarVisibility="Disabled">
+                        <Repeat Items="$Results">
+                            <Button ButtonFace.Kind="MenuItem" HorizontalContentAlignment="Stretch"
+                                Command="Root.SelectLessonCommand"
+                                CommandParameter=".">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="@Size.SpacingMd">
+                                    <TextBlock Text="$Name" TextWrapping="Wrap" />
+                                    <Icon Grid.Column="1" Content="@Icons.ChevronRight" Size="@Size.IconSizeSm" Foreground="@Color.HeadingInkBrush" IsVisible="Same(., Root.Lesson)" />
+                                </Grid>
+                            </Button>
+                        </Repeat>
                     </ScrollViewer>
                 </Border>
                 <!-- Direct jumps make the breadth visible without opening the chapter selector. -->
-                <TextBlock Text="JUMP TO" FontWeight="{theme:FontWeightBold}" Foreground="{color:HeadingInkBrush}" FontSize="{size:FontSizeSm}" />
-                <ItemsControl ItemsSource="{Binding Destinations}" Background="Transparent" BorderThickness="0" Padding="0">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="x:String">
-                            <Button Content="{Binding}" ButtonFace.Kind="MenuItem" Command="{Binding $parent[pages:ExamplesPage].DataContext.ChapterCommand}" CommandParameter="{Binding}" />
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <Button Content="Start over" Command="{Binding RestartCommand}" ButtonFace.Kind="Secondary" />
+                <TextBlock Text="JUMP TO" FontWeight="@Theme.FontWeightBold" Foreground="@Color.HeadingInkBrush" FontSize="@Size.FontSizeSm" />
+                <Repeat Items="$Destinations">
+                    <Button Content="." ButtonFace.Kind="MenuItem" Command="Root.ChapterCommand" CommandParameter="." />
+                </Repeat>
+                <Button Content="Start over" Command="$RestartCommand" ButtonFace.Kind="Secondary" />
             </StackPanel>
             <!-- Keep both the demo and its source reachable without a new window. -->
-            <StackPanel Grid.Column="1" Spacing="{size:SpacingXxl}">
-                <StackPanel IsVisible="{Binding $parent[ui:NavigationShell].IsCompact, FallbackValue=False}" Spacing="{size:SpacingLg}">
-                    <TextBox Text="{Binding Query, Mode=TwoWay}" PlaceholderText="Search all lessons" HorizontalAlignment="Stretch" />
-                    <Button IsVisible="{Binding Searching}" Content="Clear search" Command="{Binding ClearSearchCommand}" />
-                    <ComboBox IsVisible="{Binding !Searching}" MaxDropDownHeight="{size:Scaled {size:SurfaceWidthLg}, 1.5}" ItemsSource="{Binding Sections}" SelectedItem="{Binding Section, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="Chapter" />
-                    <TextBlock IsVisible="{Binding Searching}" Text="{Binding ResultCount}" TextWrapping="Wrap" />
-                    <ComboBox ItemsSource="{Binding Results}" SelectedItem="{Binding Selection, Mode=TwoWay}" HorizontalAlignment="Stretch" AutomationProperties.Name="Lesson" PlaceholderText="Choose a lesson">
+            <StackPanel Grid.Column="1" Spacing="@Size.SpacingXxl">
+                <StackPanel IsVisible="Bind($parent[ui:NavigationShell].IsCompact, Fallback: False)" Spacing="@Size.SpacingLg">
+                    <TextBox Text="Bind(Query, Mode: TwoWay)" PlaceholderText="Search all lessons" HorizontalAlignment="Stretch" />
+                    <Button IsVisible="$Searching" Content="Clear search" Command="$ClearSearchCommand" />
+                    <ComboBox IsVisible="$!Searching" MaxDropDownHeight="Scaled(@Size.SurfaceWidthLg, 1.5)" ItemsSource="$Sections" SelectedItem="Bind(Section, Mode: TwoWay)" HorizontalAlignment="Stretch" AutomationProperties.Name="Chapter" />
+                    <TextBlock IsVisible="$Searching" Text="$ResultCount" TextWrapping="Wrap" />
+                    <ComboBox ItemsSource="$Results" SelectedItem="Bind(Selection, Mode: TwoWay)" HorizontalAlignment="Stretch" AutomationProperties.Name="Lesson" PlaceholderText="Choose a lesson">
                         <ComboBox.ItemTemplate>
-                            <DataTemplate x:DataType="models:TourLesson"><TextBlock Text="{Binding Name}" TextWrapping="Wrap" /></DataTemplate>
+                            <DataTemplate x:DataType="models:TourLesson"><TextBlock Text="$Name" TextWrapping="Wrap" /></DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
                 </StackPanel>
-                <WrapPanel ItemSpacing="{size:SpacingLg}" LineSpacing="{size:SpacingLg}">
-                    <TextBlock Text="{Binding Position}" VerticalAlignment="Center" Foreground="{color:HeadingInkBrush}" FontWeight="{theme:FontWeightBold}" />
-                    <Button Content="Previous" IsEnabled="{Binding CanGoBack}" Command="{Binding PreviousCommand}" />
-                    <Button Content="Next →" IsEnabled="{Binding CanGoForward}" Command="{Binding NextCommand}" ButtonFace.Kind="Primary" />
+                <WrapPanel Spacing="@Size.SpacingLg">
+                    <TextBlock Text="$Position" VerticalAlignment="Center" Foreground="@Color.HeadingInkBrush" FontWeight="@Theme.FontWeightBold" />
+                    <Button Content="Previous" IsEnabled="$CanGoBack" Command="$PreviousCommand" />
+                    <Button Content="Next →" IsEnabled="$CanGoForward" Command="$NextCommand" ButtonFace.Kind="Primary" />
                 </WrapPanel>
-                <ui:HeadingBlock Eyebrow="{Binding Lesson.Section}" Title="{Binding Lesson.Name}" Description="{Binding Lesson.Description}" />
-                <WrapPanel ItemSpacing="{size:SpacingLg}" LineSpacing="{size:SpacingLg}">
-                    <Button Content="{Binding Settings.ThemeToggleLabel}" Command="{Binding Settings.ToggleThemeCommand}" />
-                    <Button Content="Light / dark" Command="{Binding Settings.TogglePaletteCommand}" />
-                    <StackPanel Orientation="Horizontal" Spacing="{size:SpacingLg}">
-                        <Button Content="A−" AutomationProperties.Name="Decrease scale" Command="{Binding Settings.ShrinkScaleCommand}" />
-                        <Button Content="{Binding Settings.ScaleLabel}" AutomationProperties.Name="Reset scale" Command="{Binding Settings.ResetScaleCommand}" />
-                        <Button Content="A+" AutomationProperties.Name="Increase scale" Command="{Binding Settings.GrowScaleCommand}" />
+                <HeadingBlock Eyebrow="$Lesson.Section" Title="$Lesson.Name" Description="$Lesson.Description" />
+                <WrapPanel Spacing="@Size.SpacingLg">
+                    <Button Content="$Settings.ThemeToggleLabel" Command="$Settings.ToggleThemeCommand" />
+                    <Button Content="Light / dark" Command="$Settings.TogglePaletteCommand" />
+                    <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingLg">
+                        <Button Content="A−" AutomationProperties.Name="Decrease scale" Command="$Settings.ShrinkScaleCommand" />
+                        <Button Content="$Settings.ScaleLabel" AutomationProperties.Name="Reset scale" Command="$Settings.ResetScaleCommand" />
+                        <Button Content="A+" AutomationProperties.Name="Increase scale" Command="$Settings.GrowScaleCommand" />
                     </StackPanel>
                 </WrapPanel>
-                <ui:Callout Title="TRY IT" Accent.Kind="Info">
-                    <ui:InlineCodeText Source="{Binding Lesson.Exercise}" Palette="{theme:Syntax}" CodeFont="{theme:CodeFont}" TextWrapping="Wrap" />
-                </ui:Callout>
+                <Callout Title="TRY IT" Accent.Kind="Info">
+                    <InlineCodeText Source="$Lesson.Exercise" TextWrapping="Wrap" />
+                </Callout>
                 <!-- A separate viewport contains oversized gallery specimens. -->
-                <Border CardSurface.Kind="Raised" Padding="{size:CardPadding}">
-                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="Transparent" MaxHeight="{size:SurfaceWidthLg}">
-                        <controls:TourPreview PreviewKey="{Binding Lesson.Preview}" Content="{Binding}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top" />
+                <Border CardSurface.Kind="Raised" Padding="@Size.CardPadding">
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="Transparent" MaxHeight="@Size.SurfaceWidthLg">
+                        <controls:TourPreview PreviewKey="$Lesson.Preview" Content="." HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top" />
                     </ScrollViewer>
                 </Border>
                 <!-- Live output follows changes to the accent and enabled state. -->
-                <ui:AdaptiveGrid IsVisible="{Binding IsCounter}" MinItemWidth="{size:SurfaceWidthMd}" MaxColumns="2" ColumnSpacing="{size:SpacingXxl}" RowSpacing="{size:SpacingXxl}">
-                    <ui:CodePreview Language="XAML" Code="{Binding SampleXaml}" />
-                    <ui:CodePreview Language="C#" Code="{Binding SampleCSharp}" />
-                </ui:AdaptiveGrid>
-                <TextBlock Text="How to use it" FontFamily="{theme:HeadingFontFamily}" FontSize="{size:FontSizeXl}" />
-                <ScrollViewer MaxHeight="{size:SurfaceWidthLg}" Background="Transparent" HorizontalScrollBarVisibility="Disabled">
-                    <ui:CodePreview Language="{Binding Lesson.Language}" Code="{Binding Lesson.Code}" />
+                <AdaptiveGrid IsVisible="$IsCounter" MinItemWidth="@Size.SurfaceWidthMd" MaxColumns="2" Spacing="@Size.SpacingXxl">
+                    <CodePreview Language="XAML" Code="$SampleXaml" />
+                    <CodePreview Language="C#" Code="$SampleCSharp" />
+                </AdaptiveGrid>
+                <TextBlock Text="How to use it" FontFamily="@Theme.HeadingFontFamily" FontSize="@Size.FontSizeXl" />
+                <ScrollViewer MaxHeight="@Size.SurfaceWidthLg" Background="Transparent" HorizontalScrollBarVisibility="Disabled">
+                    <CodePreview Language="$Lesson.Language" Code="$Lesson.Code" />
                 </ScrollViewer>
             </StackPanel>
             <!-- Runnable samples complement the embedded lessons. -->
-            <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Spacing="{size:SpacingXxl}">
-                <TextBlock Text="Run the samples" FontFamily="{theme:HeadingFontFamily}"
-                           FontSize="{size:FontSizeXxl}" Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
+            <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Spacing="@Size.SpacingXxl">
+                <TextBlock Text="Run the samples" FontFamily="@Theme.HeadingFontFamily"
+                    FontSize="@Size.FontSizeXxl" Foreground="@Color.TitleInkBrush" TextWrapping="Wrap" />
                 <!-- Six runnable example apps framed by AccentCard. -->
-                <ItemsControl ItemsSource="{Binding Examples}" Background="Transparent" BorderThickness="0" Padding="0">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <ui:AdaptiveGrid MinItemWidth="{size:SurfaceWidthMd}" MaxColumns="3"
-                                             ColumnSpacing="{size:Scaled {size:SpacingXxl}, 1.5}" RowSpacing="{size:Scaled {size:SpacingXxl}, 1.5}" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="models:GuidedExample">
-                            <ui:AccentCard Accent.Kind="{Binding Accent}">
-                                <StackPanel Spacing="{size:SpacingLg}">
-                                    <TextBlock Text="{Binding Number, StringFormat='EXAMPLE {0}'}" Foreground="{color:AccentInkDefault}"
-                                               FontWeight="{theme:FontWeightBold}" FontSize="{size:FontSizeSm}" />
-                                    <TextBlock Text="{Binding Title}" FontFamily="{theme:HeadingFontFamily}"
-                                               Foreground="{color:TitleInkBrush}" FontSize="{size:FontSizeXl}" TextWrapping="Wrap" />
-                                    <ui:InlineCodeText Palette="{theme:Syntax}" CodeFont="{theme:CodeFont}" Source="{Binding Description}" Foreground="{color:BodyInkBrush}"
-                                               FontSize="{size:FontSizeMd}" TextWrapping="Wrap" LineHeight="{size:FontSizeXl}" />
-                                    <Border Background="{color:BackgroundDefault}" BorderBrush="{color:BorderDefault}"
-                                            BorderThickness="{size:ThicknessSm}" CornerRadius="{size:RadiusSm}"
-                                            Padding="{size:Edges {size:SpacingLg}, {size:SpacingMd}}">
-                                        <ui:SyntaxHighlighter Language="sh" Palette="{theme:Syntax}" Text="{Binding Project, StringFormat='dotnet run --project {0}'}" FontFamily="{theme:CodeFont}"
-                                                   Foreground="{color:AccentInkDefault}" FontSize="{size:FontSizeSm}" TextWrapping="Wrap" />
-                                    </Border>
-                                </StackPanel>
-                            </ui:AccentCard>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                <Repeat Items="$Examples">
+                    <ItemsPanel>
+                        <AdaptiveGrid MinItemWidth="@Size.SurfaceWidthMd" MaxColumns="3"
+                            Spacing="Scaled(@Size.SpacingXxl, 1.5)" />
+                    </ItemsPanel>
+                    <AccentCard Accent.Kind="$Accent">
+                        <StackPanel Spacing="@Size.SpacingLg">
+                            <TextBlock Text="Bind(Number, StringFormat: 'EXAMPLE {0}')" Foreground="@Color.AccentInkDefault"
+                                FontWeight="@Theme.FontWeightBold" FontSize="@Size.FontSizeSm" />
+                            <TextBlock Text="$Title" FontFamily="@Theme.HeadingFontFamily"
+                                Foreground="@Color.TitleInkBrush" FontSize="@Size.FontSizeXl" TextWrapping="Wrap" />
+                            <InlineCodeText Source="$Description" Foreground="@Color.BodyInkBrush"
+                                FontSize="@Size.FontSizeMd" TextWrapping="Wrap" LineHeight="@Size.FontSizeXl" />
+                            <Border Background="@Color.BackgroundDefault" BorderBrush="@Color.BorderDefault"
+                                BorderThickness="@Size.ThicknessSm" CornerRadius="@Size.RadiusSm"
+                                Padding="Edges(@Size.SpacingLg, @Size.SpacingMd)">
+                                <SyntaxHighlighter Language="sh" Palette="@Theme.Syntax" Text="Bind(Project, StringFormat: 'dotnet run --project {0}')" FontFamily="@Theme.CodeFont"
+                                    Foreground="@Color.AccentInkDefault" FontSize="@Size.FontSizeSm" TextWrapping="Wrap" />
+                            </Border>
+                        </StackPanel>
+                    </AccentCard>
+                </Repeat>
             </StackPanel>
         </Grid>
     </Border>

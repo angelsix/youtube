@@ -1,99 +1,71 @@
-<View xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:pages="using:AvaloniaThemeLab.Documentation.Pages"
-      x:DataType="vm:AccentsViewModel"
-      Design.DataContext="{DesignContext}">
-    <!-- Accents page: philosophy, raised live swatch grid, interactive ramp, derived layers, and code examples. -->
-    <controls:DocPageShell Eyebrow="{Binding Eyebrow}" Title="{Binding Title}" Summary="{Binding Summary}">
-        <StackPanel Spacing="{size:Scaled {size:SpacingXxl}, 3}">
-            <!-- Built-in accent seeds painted live on raised paper cards. -->
-            <StackPanel Spacing="{size:SpacingXxl}">
-                <TextBlock Text="1. Why accents come first" FontFamily="{theme:HeadingFontFamily}"
-                           Foreground="{color:TitleInkBrush}" FontSize="{size:FontSizeXxl}" TextWrapping="Wrap" />
-                <ui:InlineCodeText Palette="{theme:Syntax}" CodeFont="{theme:CodeFont}" Source="Most interfaces already think in a handful of colour meanings: neutral controls, primary actions, information, success, warnings, errors, and destructive actions. Each meaning is one seed colour on the theme class marked with [AccentHue]. Toggle Default / Pencil or Light / Dark in the header to watch every swatch below update live."
-                           Foreground="{color:BodyInkBrush}" FontSize="{size:FontSizeMd}" TextWrapping="Wrap" LineHeight="{size:FontSizeXxl}" />
-                <ui:AccentSwatchGrid ItemsSource="{Binding Swatches}" />
-            </StackPanel>
-
-            <!-- Interactive live ramp preview for any accent. -->
-            <ui:Card>
-                <ui:Card.Header>
-                    <ui:HeadingBlock Eyebrow="INTERACTIVE RAMP" Title="Try an accent live"
-                                     Description="Pick any accent hue below to inspect its generated stages from Light10 through Seed to Dark10." />
-                </ui:Card.Header>
-                <StackPanel Spacing="{size:SpacingXxl}">
-                    <!-- Accent selector pills. -->
-                    <ItemsControl ItemsSource="{Binding SelectableAccents}" Background="Transparent" BorderThickness="0" Padding="0">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel ItemSpacing="{size:SpacingMd}" LineSpacing="{size:SpacingMd}" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Button Content="{Binding}" Accent.Kind="{Binding}"
-                                        Command="{Binding $parent[pages:AccentsPage].DataContext.SelectPreviewAccentCommand}"
-                                        CommandParameter="{Binding}" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-
-                    <!-- Live 11-step ramp swatch strip driven by the selected Accent.Kind. -->
-                    <Border BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:ThicknessSm}" CornerRadius="{size:RadiusSm}"
-                            Accent.Kind="{Binding PreviewAccent}">
-                        <UniformGrid Columns="11" Height="{size:ControlHeightLg}">
-                            <ui:RampStop Background="{color:AccentBrush Light10}" />
-                            <ui:RampStop Background="{color:AccentBrush Light8}" />
-                            <ui:RampStop Background="{color:AccentBrush Light6}" />
-                            <ui:RampStop Background="{color:AccentBrush Light4}" />
-                            <ui:RampStop Background="{color:AccentBrush Light2}" />
-                            <ui:RampStop Background="{color:AccentBrush}" />
-                            <ui:RampStop Background="{color:AccentBrush Dark2}" />
-                            <ui:RampStop Background="{color:AccentBrush Dark4}" />
-                            <ui:RampStop Background="{color:AccentBrush Dark6}" />
-                            <ui:RampStop Background="{color:AccentBrush Dark8}" />
-                            <ui:RampStop Background="{color:AccentBrush Dark10}" />
-                        </UniformGrid>
-                    </Border>
-                    <Grid ColumnDefinitions="*,Auto,*">
-                        <TextBlock Text="Light10 (surface)" FontSize="{size:FontSizeSm}" Foreground="{color:BodyInkBrush}" />
-                        <TextBlock Grid.Column="1" Text="{Binding PreviewAccent, StringFormat='Seed ({0})'}" FontWeight="{theme:FontWeightBold}" FontSize="{size:FontSizeSm}" Foreground="{color:TitleInkBrush}" />
-                        <TextBlock Grid.Column="2" Text="Dark10 (ink)" HorizontalAlignment="Right" FontSize="{size:FontSizeSm}" Foreground="{color:BodyInkBrush}" />
-                    </Grid>
-                </StackPanel>
-                <ui:Card.Footer>
-                    <WrapPanel Accent.Kind="{Binding PreviewAccent}" ItemSpacing="{size:SpacingLg}" LineSpacing="{size:SpacingLg}" VerticalAlignment="Center">
-                        <Button Content="Sample Button" />
-                        <CheckBox Content="Checked state" IsChecked="True" />
-                        <StackPanel Orientation="Horizontal" Spacing="{size:SpacingMd}" VerticalAlignment="Center">
-                            <ToggleSwitch AutomationProperties.Name="Sample switch" IsChecked="True" OnContent="{x:Null}" OffContent="{x:Null}" VerticalAlignment="Center" />
-                            <TextBlock Text="Toggle" Foreground="{color:TitleInkBrush}" VerticalAlignment="Center" />
-                        </StackPanel>
-                        <TextBlock Text="AccentInkDefault text" Foreground="{color:AccentInkDefault}" FontWeight="{theme:FontWeightSemiBold}" VerticalAlignment="Center" />
-                    </WrapPanel>
-                </ui:Card.Footer>
-            </ui:Card>
-
-            <!-- What grows from one colour key. -->
-            <StackPanel Spacing="{size:SpacingXxl}">
-                <TextBlock Text="2. What grows from one key" FontFamily="{theme:HeadingFontFamily}"
-                           Foreground="{color:TitleInkBrush}" FontSize="{size:FontSizeXxl}" TextWrapping="Wrap" />
-                <ui:KeyValueTable KeyHeader="LAYER" ValueHeader="WHAT THE ENGINE BUILDS FROM THE SEED" ItemsSource="{Binding DerivedLayers}" />
-                <ui:Callout Title="THE POINT" Accent.Kind="Primary">
-                    <ui:InlineCodeText Palette="{theme:Syntax}" CodeFont="{theme:CodeFont}" Source="Every state, border, illustration tint, and dark-mode flip traces back to one colour key. Change the seed in code or live at runtime and the whole application follows."
-                               Foreground="{color:BodyInkBrush}" TextWrapping="Wrap" LineHeight="{size:FontSizeXl}" />
-                </ui:Callout>
-            </StackPanel>
-
-            <!-- Usage in XAML and C#. -->
-            <StackPanel Spacing="{size:SpacingXxl}">
-                <TextBlock Text="3. Using accents in code and XAML" FontFamily="{theme:HeadingFontFamily}"
-                           Foreground="{color:TitleInkBrush}" FontSize="{size:FontSizeXxl}" TextWrapping="Wrap" />
-                <ui:AdaptiveGrid MinItemWidth="{size:SurfaceWidthLg}" MaxColumns="2"
-                                 ColumnSpacing="{size:Scaled {size:SpacingXxl}, 1.5}" RowSpacing="{size:Scaled {size:SpacingXxl}, 1.5}">
-                    <ui:CodePreview Language="XAML" Code="{Binding XamlUsageCode}" />
-                    <ui:CodePreview Language="C#" Code="{Binding CSharpUsageCode}" />
-                </ui:AdaptiveGrid>
-            </StackPanel>
+<DocPage>
+    <StackPanel Spacing="Scaled(@Size.SpacingXxl, 3)">
+        <!-- Built-in accent seeds painted live on raised paper cards. -->
+        <StackPanel Spacing="@Size.SpacingXxl">
+            <TextBlock Typography.Kind="Heading" Text="1. Why accents come first" />
+            <InlineCodeText Source="Most interfaces already think in a handful of colour meanings: neutral controls, primary actions, information, success, warnings, errors, and destructive actions. Each meaning is one seed colour on the theme class marked with [AccentHue]. Toggle Default / Pencil or Light / Dark in the header to watch every swatch below update live."
+                Foreground="@Color.BodyInkBrush" FontSize="@Size.FontSizeMd" TextWrapping="Wrap" LineHeight="@Size.FontSizeXxl" />
+            <AccentSwatchGrid ItemsSource="$Swatches" />
         </StackPanel>
-    </controls:DocPageShell>
-</View>
+
+        <!-- Interactive live ramp preview for any accent. -->
+        <Card>
+            <Header>
+                <HeadingBlock Eyebrow="INTERACTIVE RAMP" Title="Try an accent live"
+                    Description="Pick any accent hue below to inspect its generated stages from Light10 through Seed to Dark10." />
+            </Header>
+            <StackPanel Spacing="@Size.SpacingXxl">
+                <!-- Accent selector pills. -->
+                <Repeat Items="$SelectableAccents" DataType="theme:AccentKind">
+                    <ItemsPanel>
+                        <WrapPanel Spacing="@Size.SpacingMd" />
+                    </ItemsPanel>
+                    <Button Content="." Accent.Kind="."
+                        Command="Root.SelectPreviewAccentCommand"
+                        CommandParameter="." />
+                </Repeat>
+
+                <!-- Live 11-step ramp swatch strip driven by the selected Accent.Kind. -->
+                <Border BorderBrush="@Color.PageRuleBrush" BorderThickness="@Size.ThicknessSm" CornerRadius="@Size.RadiusSm"
+                    Accent.Kind="$PreviewAccent">
+                    <AccentRamp />
+                </Border>
+                <Grid ColumnDefinitions="*,Auto,*">
+                    <TextBlock Text="Light10 (surface)" FontSize="@Size.FontSizeSm" Foreground="@Color.BodyInkBrush" />
+                    <TextBlock Grid.Column="1" Text="Bind(PreviewAccent, StringFormat: 'Seed ({0})')" FontWeight="@Theme.FontWeightBold" FontSize="@Size.FontSizeSm" Foreground="@Color.TitleInkBrush" />
+                    <TextBlock Grid.Column="2" Text="Dark10 (ink)" HorizontalAlignment="Right" FontSize="@Size.FontSizeSm" Foreground="@Color.BodyInkBrush" />
+                </Grid>
+            </StackPanel>
+            <Footer>
+                <WrapPanel Accent.Kind="$PreviewAccent" Spacing="@Size.SpacingLg" VerticalAlignment="Center">
+                    <Button Content="Sample Button" />
+                    <CheckBox Content="Checked state" IsChecked="True" />
+                    <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingMd" VerticalAlignment="Center">
+                        <ToggleSwitch AutomationProperties.Name="Sample switch" IsChecked="True" OnContent="Null" OffContent="Null" VerticalAlignment="Center" />
+                        <TextBlock Text="Toggle" Foreground="@Color.TitleInkBrush" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Text="AccentInkDefault text" Foreground="@Color.AccentInkDefault" FontWeight="@Theme.FontWeightSemiBold" VerticalAlignment="Center" />
+                </WrapPanel>
+            </Footer>
+        </Card>
+
+        <!-- What grows from one colour key. -->
+        <StackPanel Spacing="@Size.SpacingXxl">
+            <TextBlock Typography.Kind="Heading" Text="2. What grows from one key" />
+            <KeyValueTable KeyHeader="LAYER" ValueHeader="WHAT THE ENGINE BUILDS FROM THE SEED" ItemsSource="$DerivedLayers" />
+            <Callout Title="THE POINT" Accent.Kind="Primary">
+                <InlineCodeText Source="Every state, border, illustration tint, and dark-mode flip traces back to one colour key. Change the seed in code or live at runtime and the whole application follows." />
+            </Callout>
+        </StackPanel>
+
+        <!-- Usage in XAML and C#. -->
+        <StackPanel Spacing="@Size.SpacingXxl">
+            <TextBlock Typography.Kind="Heading" Text="3. Using accents in code and XAML" />
+            <AdaptiveGrid MinItemWidth="@Size.SurfaceWidthLg" MaxColumns="2"
+                Spacing="Scaled(@Size.SpacingXxl, 1.5)">
+                <CodePreview Language="XAML" Code="$XamlUsageCode" />
+                <CodePreview Language="C#" Code="$CSharpUsageCode" />
+            </AdaptiveGrid>
+        </StackPanel>
+    </StackPanel>
+</DocPage>

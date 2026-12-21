@@ -1,66 +1,23 @@
-<View xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      x:DataType="vm:ChangelogViewModel"
-      Design.DataContext="{DesignContext}">
-    <!-- Changelog page: Theme Engine 3.1 and 2.0 release cards framed by AccentCard. -->
-    <controls:DocPageShell Eyebrow="{Binding Eyebrow}" Title="{Binding Title}" Summary="{Binding Summary}">
-        <ItemsControl ItemsSource="{Binding Releases}" Background="Transparent" BorderThickness="0" Padding="0">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <StackPanel Spacing="{size:Scaled {size:SpacingXxl}, 2}" />
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="models:ReleaseNote">
-                    <ui:AccentCard Accent.Kind="{Binding Accent}">
-                        <StackPanel Spacing="{size:SpacingXxl}">
-                            <!-- Release version pill and title. -->
-                            <StackPanel Spacing="{size:SpacingLg}">
-                                <Border HorizontalAlignment="Left" Background="{color:BackgroundDefault}" BorderBrush="{color:AccentLineDefault}"
-                                        BorderThickness="{size:ThicknessSm}" CornerRadius="{size:RadiusSm}"
-                                        Padding="{size:Edges {size:SpacingLg}, {size:SpacingSm}}">
-                                    <TextBlock Text="{Binding Version}" FontFamily="{theme:CodeFont}"
-                                               FontWeight="{theme:FontWeightBold}" Foreground="{color:AccentInkDefault}" />
-                                </Border>
-                                <TextBlock TextWrapping="Wrap" Text="{Binding Heading}" FontFamily="{theme:HeadingFontFamily}"
-                                           Foreground="{color:TitleInkBrush}" FontSize="{size:FontSizeXxl}" VerticalAlignment="Center" />
-                            </StackPanel>
-
-                            <!-- Structured highlights with code badges and syntax-highlighted snippets. -->
-                            <ItemsControl ItemsSource="{Binding Highlights}" Background="Transparent" BorderThickness="0" Padding="0">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Spacing="{size:SpacingXl}" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="models:ReleaseHighlight">
-                                        <Border BorderBrush="{color:PageRuleBrush}"
-                                                BorderThickness="{size:Edges Top={size:ThicknessSmDouble}}"
-                                                Padding="{size:Edges Top={size:SpacingXl}}">
-                                            <StackPanel Spacing="{size:SpacingMd}">
-                                                <WrapPanel ItemSpacing="{size:SpacingLg}" LineSpacing="{size:SpacingMd}" VerticalAlignment="Center">
-                                                    <TextBlock TextWrapping="Wrap" Text="{Binding Title}" FontFamily="{theme:HeadingFontFamily}"
-                                                               FontSize="{size:FontSizeLg}" Foreground="{color:TitleInkBrush}" VerticalAlignment="Center" />
-                                                    <Border HorizontalAlignment="Left" Background="{color:BackgroundDefault}" BorderBrush="{color:BorderDefault}"
-                                                            BorderThickness="{size:ThicknessSm}" CornerRadius="{size:RadiusSm}"
-                                                            Padding="{size:Edges {size:SpacingLg}, {size:SpacingSm}}" VerticalAlignment="Center">
-                                                        <ui:SyntaxHighlighter Language="{Binding CodeLanguage}" Palette="{theme:Syntax}" TextWrapping="Wrap" Text="{Binding TokenTag}" FontFamily="{theme:CodeFont}"
-                                                                   FontSize="{size:FontSizeSm}" Foreground="{color:AccentInkDefault}" />
-                                                    </Border>
-                                                </WrapPanel>
-                                                <ui:InlineCodeText Palette="{theme:Syntax}" CodeFont="{theme:CodeFont}" Source="{Binding Description}" Foreground="{color:BodyInkBrush}"
-                                                           TextWrapping="Wrap" LineHeight="{size:FontSizeXl}" />
-                                                <ui:CodePreview Language="{Binding CodeLanguage}" Code="{Binding CodeSnippet}"
-                                                                IsVisible="{Binding CodeSnippet, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                            </StackPanel>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </ui:AccentCard>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
-    </controls:DocPageShell>
-</View>
+<DocPage>
+    <!-- The item types come from Releases and the nested Highlights collection. -->
+    <Repeat Items="$Releases" Spacing="Scaled(@Size.SpacingXxl, 2)">
+        <AccentCard Accent.Kind="$Accent">
+            <StackPanel Spacing="@Size.SpacingXxl">
+                <StackPanel Spacing="@Size.SpacingLg">
+                    <CodeBadge Text="$Version" Language="text" />
+                    <TextBlock Typography.Kind="Heading" Text="$Heading" />
+                </StackPanel>
+                <Repeat Items="$Highlights" Spacing="@Size.SpacingXl">
+                    <Section Divider="Top" Spacing="@Size.SpacingMd">
+                        <WrapPanel Spacing="@Size.SpacingLg" LineSpacing="@Size.SpacingMd">
+                            <TextBlock Typography.Kind="Subheading" Text="$Title" />
+                            <CodeBadge Text="$TokenTag" Language="$CodeLanguage" />
+                        </WrapPanel>
+                        <InlineCodeText Source="$Description" />
+                        <CodePreview Language="$CodeLanguage" Code="$CodeSnippet" />
+                    </Section>
+                </Repeat>
+            </StackPanel>
+        </AccentCard>
+    </Repeat>
+</DocPage>
