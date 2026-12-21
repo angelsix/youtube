@@ -19,7 +19,7 @@ public partial class AccentSwatchGrid : UserControl
     public partial IEnumerable<AccentSwatchItem>? ItemsSource { get; set; }
 
     [Styled(Default = 5)]
-    public partial int Columns { get; set; }
+    public partial int MaxColumns { get; set; }
 
     #endregion Properties
 

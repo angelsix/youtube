@@ -1,0 +1,50 @@
+<Widget xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Content>
+        <!-- AngelSix.com-style hover + click navigation dropdown with compact rotating chevron and paper card popup. -->
+        <Panel Name="PART_Root" Background="Transparent">
+            <Button Name="PART_Trigger"
+                    ButtonFace.Kind="Parent.TriggerRole"
+                    Padding="Edges(@Size.SpacingLg)">
+                <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingSm" VerticalAlignment="Center">
+                    <TextBlock Text="Parent.Label" VerticalAlignment="Center" />
+                    <Icon Name="PART_Chevron"
+                          Content="@Icons.ChevronDown"
+                          Size="@Size.IconSizeSm"
+                          VerticalAlignment="Center"
+                          RenderTransformOrigin="0.5,0.5"
+                          Transitions="RenderTransform(@Theme.AnimationNormalMs)" />
+                </StackPanel>
+            </Button>
+
+            <Popup Name="PART_Popup"
+                   PlacementTarget="Bind(#PART_Trigger)"
+                   Placement="BottomEdgeAlignedLeft"
+                   VerticalOffset="4"
+                   IsLightDismissEnabled="True"
+                   IsOpen="Bind(Parent.IsOpen, Mode: TwoWay)">
+                <Border Name="PART_MenuCard"
+                        Background="@Color.CardFillBrush"
+                        BorderBrush="@Color.PageRuleBrush"
+                        BorderThickness="@Size.ThicknessSm"
+                        CornerRadius="@Size.RadiusMd"
+                        BoxShadow="@Theme.PanelShadow"
+                        Padding="Edges(@Size.SpacingSm)"
+                        MinWidth="Scaled(192)"
+                        Opacity="0"
+                        Transitions="Opacity(@Theme.AnimationNormalMs), RenderTransform(@Theme.AnimationNormalMs)">
+                    <ItemsControl ItemsSource="Parent.ItemsSource"
+                                  ItemTemplate="Parent.ItemTemplate"
+                                  Background="Transparent"
+                                  BorderThickness="0"
+                                  Padding="0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="@Size.SpacingSm" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </Border>
+            </Popup>
+        </Panel>
+    </UserControl.Content>
+</Widget>
