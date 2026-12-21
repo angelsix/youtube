@@ -1,14 +1,14 @@
+using System;
+using System.Collections.Generic;
 using AngelSix.ThemeEngine;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 using Avalonia.Utilities;
-using TextMateSharp.Grammars;
-using TextMateSharp.Registry;
 
 namespace AngelSix.Themes.Default;
 
-/// <summary>Selectable source text with TextMate scopes mapped to the active theme's inks.</summary>
+/// <summary>Selectable source text highlighted with the built-in pure C# <see cref="SyntaxTokenizer"/> and active theme inks.</summary>
 [UiSnippet(Exclude = true)]
 public sealed partial class SyntaxHighlighter : SelectableTextBlock
 {
@@ -19,11 +19,6 @@ public sealed partial class SyntaxHighlighter : SelectableTextBlock
 
     [Styled(AffectsMeasure = true)]
     public partial CodePalette Palette { get; set; }
-
-    private static TimeSpan LineBudget { get; } = TimeSpan.FromMilliseconds(100);
-    private static TimeSpan WarmupBudget { get; } = TimeSpan.FromSeconds(1);
-    private static Lazy<RegistryOptions> Options { get; } = new(() => new RegistryOptions(ThemeName.DarkPlus));
-    private static Lazy<Registry> RegistryCache { get; } = new(() => new Registry(Options.Value));
 
     protected override Type StyleKeyOverride => typeof(SelectableTextBlock);
 
@@ -39,44 +34,42 @@ public sealed partial class SyntaxHighlighter : SelectableTextBlock
         if (string.IsNullOrEmpty(text) || SelectionStart != SelectionEnd)
             return base.CreateTextLayout(text);
 
-        var extension = Language.Trim().TrimStart('.').ToLowerInvariant() switch
-        {
-            "c#" or "csharp" => "cs",
-            "c++" => "cpp",
-            "axaml" or "xaml" => "xml",
-            "javascript" => "js",
-            "typescript" => "ts",
-            "python" => "py",
-            var name => name
-        };
-        var language = Options.Value.GetLanguageByExtension("." + extension);
-        if (language == null || RegistryCache.Value.LoadGrammar(Options.Value.GetScopeByLanguageId(language.Id)) is not { } grammar)
+        var tokens = SyntaxTokenizer.Tokenize(text, Language);
+        if (tokens.Count == 0)
             return base.CreateTextLayout(text);
 
         var typeface = new Typeface(FontFamily, FontStyle, FontWeight, FontStretch);
-        var spans = new List<ValueSpan<TextRunProperties>>();
-        IStateStack? stack = null;
-        var offset = 0;
-        foreach (var line in text.Split('\n'))
-        {
-            var result = grammar.TokenizeLine(line, stack, offset == 0 ? WarmupBudget : LineBudget);
+        var spans = new List<ValueSpan<TextRunProperties>>(tokens.Count);
 
-            stack = result.RuleStack;
-            foreach (var token in result.Tokens)
+        GenericTextRunProperties? keywordProps = null;
+        GenericTextRunProperties? identifierProps = null;
+        GenericTextRunProperties? literalProps = null;
+        GenericTextRunProperties? commentProps = null;
+        GenericTextRunProperties? numberProps = null;
+
+        foreach (var token in tokens)
+        {
+            var props = token.Kind switch
             {
-                var length = Math.Min(token.EndIndex, line.Length) - token.StartIndex;
-                if (length <= 0 || Palette.Resolve(token.Scopes) is not { } colour)
-                    continue;
-                spans.Add(new(offset + token.StartIndex, length,
-                    new GenericTextRunProperties(typeface, FontSize, foregroundBrush: new SolidColorBrush(colour))));
-            }
-            offset += line.Length + 1;
+                SyntaxTokenKind.Keyword => keywordProps ??= CreateRunProperties(typeface, Palette.Keyword),
+                SyntaxTokenKind.Identifier => identifierProps ??= CreateRunProperties(typeface, Palette.Identifier),
+                SyntaxTokenKind.Literal => literalProps ??= CreateRunProperties(typeface, Palette.Literal),
+                SyntaxTokenKind.Comment => commentProps ??= CreateRunProperties(typeface, Palette.Comment),
+                SyntaxTokenKind.Number => numberProps ??= CreateRunProperties(typeface, Palette.Number),
+                _ => null
+            };
+
+            if (props is not null)
+                spans.Add(new(token.Start, token.Length, props));
         }
 
         var size = GetMaxSizeFromConstraint();
         return new TextLayout(text, typeface, FontSize, Foreground, TextAlignment, TextWrapping, TextTrimming,
             TextDecorations, FlowDirection, size.Width, size.Height, LineHeight, LetterSpacing, MaxLines, FontFeatures, spans);
     }
+
+    private GenericTextRunProperties CreateRunProperties(Typeface typeface, Color colour)
+        => new(typeface, FontSize, foregroundBrush: new SolidColorBrush(colour));
 
     #endregion Methods
 }

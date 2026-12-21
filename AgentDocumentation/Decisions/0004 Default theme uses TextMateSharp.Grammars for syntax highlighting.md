@@ -1,6 +1,6 @@
 # 0004 Default theme uses TextMateSharp.Grammars for syntax highlighting
 
-Status: Accepted
+Status: Superseded by 0012
 Date: 2026-12-16
 
 ## Context

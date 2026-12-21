@@ -2,27 +2,21 @@ using Avalonia.Media;
 
 namespace AngelSix.Themes.Default;
 
-/// <summary>Foreground roles for syntax scopes, independent of the grammar and font.</summary>
+/// <summary>Foreground roles for syntax tokens, independent of the tokenizer and font.</summary>
 public readonly record struct CodePalette(Color Keyword, Color Identifier, Color Literal, Color Comment, Color Number)
 {
     #region Methods
 
-    internal Color? Resolve(IEnumerable<string> scopes)
+    /// <summary>Maps a semantic <see cref="SyntaxTokenKind"/> to its foreground colour, or <see langword="null"/> for plain text.</summary>
+    public Color? Resolve(SyntaxTokenKind kind) => kind switch
     {
-        foreach (var scope in scopes.Reverse())
-        {
-            if (scope.StartsWith("comment.")) return Comment;
-            if (scope.StartsWith("constant.numeric")) return Number;
-            if (scope.StartsWith("entity.other.attribute-name") || scope.StartsWith("variable.") ||
-                scope.StartsWith("entity.name.function")) return Identifier;
-            if (scope.StartsWith("string.") || scope.StartsWith("constant.") ||
-                scope.StartsWith("punctuation.definition.string")) return Literal;
-            if (scope.StartsWith("keyword.") || scope.StartsWith("entity.name.") ||
-                scope.StartsWith("storage.") || scope.StartsWith("support.") ||
-                scope.StartsWith("punctuation.definition.tag")) return Keyword;
-        }
-        return null;
-    }
+        SyntaxTokenKind.Keyword => Keyword,
+        SyntaxTokenKind.Identifier => Identifier,
+        SyntaxTokenKind.Literal => Literal,
+        SyntaxTokenKind.Comment => Comment,
+        SyntaxTokenKind.Number => Number,
+        _ => null
+    };
 
     #endregion Methods
 }
