@@ -4,6 +4,7 @@ using AngelSix.Themes.Default;
 using AngelSix.Themes.Pencil;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
@@ -25,6 +26,33 @@ public partial class CustomPencilTheme : PencilTheme
 [Trait("Tier", "Unit")]
 public sealed class PencilThemeTests
 {
+    [AvaloniaFact]
+    public void An_expander_created_under_pencil_follows_the_restored_gallery_theme()
+    {
+        var original = ThemeContext.Resolver!();
+        var expander = new Expander { Header = "Guide" };
+        var window = new Window { Content = expander };
+        try
+        {
+            using (TestTheme.Activate(new PencilTheme(), out _))
+            {
+                window.Show();
+                Assert.Same(original, ThemeContext.Resolver!());
+            }
+
+            Assert.Same(TestTheme.Current, original.Active);
+            TestTheme.Current.BaseSize = 2;
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            var header = expander.GetVisualDescendants().OfType<ToggleButton>().Single(b => b.Name == "ExpanderHeader");
+            Assert.Equal(32, header.Padding.Left);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaFact]
     public void Pencil_subclass_overrides_tokens_and_renders_distinct_light_and_dark_frames()
     {
@@ -118,7 +146,7 @@ public sealed class PencilThemeTests
     private static (uint[] Pixels, Color EyebrowColor, Color CardColor, string HeadingFont) CaptureThemeScene(DefaultTheme theme, bool isDark)
     {
         theme.IsDark = isDark;
-        using var context = new ThemeContext(theme, restorePreviousOnDispose: true);
+        using var themeScope = TestTheme.Activate(theme, out _);
 
         var heading = new HeadingBlock
         {

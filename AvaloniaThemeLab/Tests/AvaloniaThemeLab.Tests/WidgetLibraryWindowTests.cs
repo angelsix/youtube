@@ -87,7 +87,7 @@ public sealed class WidgetLibraryWindowTests
     {
         var pencil = new PencilTheme { IsDark = true };
         var standard = new DefaultTheme();
-        using var context = new ThemeContext(pencil, restorePreviousOnDispose: true);
+        using var themeScope = TestTheme.Activate(pencil, out var context);
         var model = new WidgetLibrary.ViewModels.MainWindowViewModel(context, pencil, standard, new IntroTimeline());
         model.SelectCommand.Execute(model.Samples[2]);
         model.GrowCommand.Execute(null);
@@ -111,7 +111,7 @@ public sealed class WidgetLibraryWindowTests
     public void A_phone_stacks_the_artwork_below_the_headline_and_closes_the_menu_on_navigation()
     {
         var pencil = new PencilTheme();
-        using var context = new ThemeContext(pencil, restorePreviousOnDispose: true);
+        using var themeScope = TestTheme.Activate(pencil, out var context);
         var model = new WidgetLibrary.ViewModels.MainWindowViewModel(context, pencil, new DefaultTheme(), new IntroTimeline());
         var window = new WidgetLibrary.Views.MainWindow { Width = 390, Height = 844, DataContext = model };
         try
@@ -178,7 +178,7 @@ public sealed class WidgetLibraryWindowTests
     public void Pencil_scrollbars_use_the_overlay_track_and_change_back_with_the_theme()
     {
         var pencil = new PencilTheme();
-        using var context = new ThemeContext(pencil, restorePreviousOnDispose: true);
+        using var themeScope = TestTheme.Activate(pencil, out var context);
         var page = new ScrollViewer { Content = new Border { Height = 1600 } };
         var window = new Window { Width = 400, Height = 500, Content = page };
         window.Styles.Add(pencil);
@@ -209,7 +209,7 @@ public sealed class WidgetLibraryWindowTests
     public void The_paper_grid_reacts_to_movement_without_scrolling_the_page()
     {
         var pencil = new PencilTheme();
-        using var context = new ThemeContext(pencil, restorePreviousOnDispose: true);
+        using var themeScope = TestTheme.Activate(pencil, out var context);
         var window = new WidgetLibrary.Views.MainWindow
         {
             Width = 1440, Height = 960,
@@ -244,7 +244,7 @@ public sealed class WidgetLibraryWindowTests
     public void The_palette_button_stays_circular_and_matches_the_other_header_actions()
     {
         var pencil = new PencilTheme();
-        using var context = new ThemeContext(pencil, restorePreviousOnDispose: true);
+        using var themeScope = TestTheme.Activate(pencil, out var context);
         var model = new WidgetLibrary.ViewModels.MainWindowViewModel(context, pencil, new DefaultTheme(), new IntroTimeline());
         var window = new WidgetLibrary.Views.MainWindow { Width = 1440, Height = 960, DataContext = model };
         window.Styles.Add(pencil);
@@ -334,7 +334,7 @@ public sealed class WidgetLibraryWindowTests
     public void The_fold_covers_the_inner_frame(bool introduction)
     {
         var pencil = new PencilTheme();
-        using var context = new ThemeContext(pencil, restorePreviousOnDispose: true);
+        using var themeScope = TestTheme.Activate(pencil, out var context);
         var model = new WidgetLibrary.ViewModels.MainWindowViewModel(context, pencil, new DefaultTheme(), new IntroTimeline());
         var window = new WidgetLibrary.Views.MainWindow { Width = 1200, Height = 800, DataContext = model };
         if (introduction)
@@ -368,7 +368,7 @@ public sealed class WidgetLibraryWindowTests
     public void Header_tracks_scrolling_and_the_brand_restores_home()
     {
         var pencil = new PencilTheme();
-        using var context = new ThemeContext(pencil, restorePreviousOnDispose: true);
+        using var themeScope = TestTheme.Activate(pencil, out var context);
         var model = new WidgetLibrary.ViewModels.MainWindowViewModel(context, pencil, new DefaultTheme(), new IntroTimeline());
         var window = new WidgetLibrary.Views.MainWindow { DataContext = model, Width = 1440, Height = 960 };
         window.Styles.Add(pencil);
@@ -484,7 +484,7 @@ public sealed class WidgetLibraryWindowTests
     public void Logo_inks_follow_each_theme_and_dark_palette()
     {
         var pencil = new PencilTheme();
-        using var context = new ThemeContext(pencil, restorePreviousOnDispose: true);
+        using var themeScope = TestTheme.Activate(pencil, out var context);
         var model = new WidgetLibrary.ViewModels.MainWindowViewModel(context, pencil, new DefaultTheme(), new IntroTimeline());
         var window = new WidgetLibrary.Views.MainWindow { DataContext = model };
         try
@@ -553,7 +553,7 @@ public sealed class WidgetLibraryWindowTests
     public void Workshop_exposes_selectable_highlighted_markup_and_a_secondary_return_action()
     {
         var pencil = new PencilTheme();
-        using var context = new ThemeContext(pencil, restorePreviousOnDispose: true);
+        using var themeScope = TestTheme.Activate(pencil, out var context);
         var model = new WidgetLibrary.ViewModels.MainWindowViewModel(context, pencil, new DefaultTheme(), new IntroTimeline());
         var window = new WidgetLibrary.Views.MainWindow { Width = 1440, Height = 960, DataContext = model };
         window.Styles.Add(pencil);
@@ -626,7 +626,7 @@ public sealed class WidgetLibraryWindowTests
     public void Hovering_the_card_lifts_and_rotates_the_print_without_reflow()
     {
         var pencil = new PencilTheme { Animation = 0 };
-        using var context = new ThemeContext(pencil, restorePreviousOnDispose: true);
+        using var themeScope = TestTheme.Activate(pencil, out var context);
         var sticker = new Sticker { Caption = "Print", Body = new TextBlock { Text = "Sketch" } };
         var card = new Card { Header = new TextBlock { Text = "Album" }, Body = sticker };
         var window = new Window { Width = 480, Height = 360, Content = card };
@@ -667,7 +667,7 @@ public sealed class WidgetLibraryWindowTests
         var pencil = new PencilTheme();
         var standard = new DefaultTheme();
         DefaultTheme active = usePencil ? pencil : standard;
-        using var context = new ThemeContext(active, restorePreviousOnDispose: true);
+        using var themeScope = TestTheme.Activate(active, out var context);
         var window = new WidgetLibrary.Views.MainWindow
         {
             Width = 1440, Height = 960, DataContext = new WidgetLibrary.ViewModels.MainWindowViewModel(context, pencil, standard, new IntroTimeline())
@@ -736,7 +736,7 @@ public sealed class WidgetLibraryWindowTests
         var pencil = new PencilTheme();
         var standard = new DefaultTheme();
         DefaultTheme active = usePencil ? pencil : standard;
-        using var context = new ThemeContext(pencil, restorePreviousOnDispose: true);
+        using var themeScope = TestTheme.Activate(pencil, out var context);
         var model = new WidgetLibrary.ViewModels.MainWindowViewModel(context, pencil, standard, new IntroTimeline());
         if (!usePencil)
             model.CompareCommand.Execute(null);
@@ -846,7 +846,7 @@ public sealed class WidgetLibraryWindowTests
     public void Palette_keeps_the_callers_context_and_updates_the_choice_and_command_together()
     {
         var pencil = new PencilTheme();
-        using var context = new ThemeContext(pencil, restorePreviousOnDispose: true);
+        using var themeScope = TestTheme.Activate(pencil, out var context);
         var model = new WidgetLibrary.ViewModels.MainWindowViewModel(context, pencil, new DefaultTheme(), new IntroTimeline());
         var palette = new ButtonPalette { DataContext = model };
         var window = new Window { Width = 540, Height = 180, Content = palette };
@@ -881,7 +881,7 @@ public sealed class WidgetLibraryWindowTests
     public void A_feature_card_uses_its_callers_model_and_both_actions()
     {
         var pencil = new PencilTheme();
-        using var context = new ThemeContext(pencil, restorePreviousOnDispose: true);
+        using var themeScope = TestTheme.Activate(pencil, out var context);
         var model = new WidgetLibrary.ViewModels.MainWindowViewModel(context, pencil, new DefaultTheme(), new IntroTimeline());
         var card = new FeatureCard { DataContext = model.Features[1] };
         var window = new Window { Width = 540, Height = 480, Content = card };

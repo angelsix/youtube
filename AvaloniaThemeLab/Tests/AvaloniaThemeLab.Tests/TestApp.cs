@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using AngelSix.Themes.Default;
+using AngelSix.ThemeEngine;
 using Avalonia.Threading;
 using Avalonia;
 using Avalonia.Headless;
@@ -31,6 +32,20 @@ public static class TestApp
 public static class TestTheme
 {
     public static DefaultTheme Current => Application.Current!.Styles.OfType<DefaultTheme>().Single();
+
+    // Deferred styles retain the context they first resolve, even after their window closes.
+    public static IDisposable Activate(DefaultTheme theme, out ThemeContext context)
+    {
+        context = ThemeContext.Resolver!();
+        var restore = new RestoreTheme(context, context.Active);
+        context.Active = theme;
+        return restore;
+    }
+
+    private sealed class RestoreTheme(ThemeContext context, object previous) : IDisposable
+    {
+        public void Dispose() => context.Active = previous;
+    }
 
     /// <summary>Puts the app's theme back to its defaults, then applies <paramref name="configure"/>.</summary>
     public static DefaultTheme With(Action<DefaultTheme>? configure)
