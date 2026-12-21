@@ -5,7 +5,6 @@ using Avalonia.Media.TextFormatting;
 using Avalonia.Utilities;
 using TextMateSharp.Grammars;
 using TextMateSharp.Registry;
-using TokenizeLineResult = TextMateSharp.Internal.Grammars.TokenizeLineResult;
 
 namespace AngelSix.Themes.Default;
 
@@ -22,6 +21,7 @@ public sealed partial class SyntaxHighlighter : SelectableTextBlock
     public partial CodePalette Palette { get; set; }
 
     private static TimeSpan LineBudget { get; } = TimeSpan.FromMilliseconds(100);
+    private static TimeSpan WarmupBudget { get; } = TimeSpan.FromSeconds(1);
     private static Lazy<RegistryOptions> Options { get; } = new(() => new RegistryOptions(ThemeName.DarkPlus));
     private static Lazy<Registry> RegistryCache { get; } = new(() => new Registry(Options.Value));
 
@@ -59,13 +59,7 @@ public sealed partial class SyntaxHighlighter : SelectableTextBlock
         var offset = 0;
         foreach (var line in text.Split('\n'))
         {
-            var result = grammar.TokenizeLine(line, stack, LineBudget);
-            if (offset == 0 && result is TokenizeLineResult { StoppedEarly: true })
-            {
-                var warmed = grammar.TokenizeLine(line, null, LineBudget);
-                if (warmed is TokenizeLineResult { StoppedEarly: false } || warmed.Tokens.Length > result.Tokens.Length)
-                    result = warmed;
-            }
+            var result = grammar.TokenizeLine(line, stack, offset == 0 ? WarmupBudget : LineBudget);
 
             stack = result.RuleStack;
             foreach (var token in result.Tokens)
