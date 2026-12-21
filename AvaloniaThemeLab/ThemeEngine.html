@@ -453,6 +453,7 @@
   <a class="sub" href="#cx-cleanups">Transitions &amp; errors</a>
   <a class="sub" href="#cx-widget">Data-bound widget</a>
   <a class="sub" href="#cx-reference">Syntax reference</a>
+  <a class="sub" href="#cx-doc-page">DocPage proposal</a>
   <a href="#discovery">Styled properties &amp; snippets</a>
   <a class="sub" href="#styled">Styled properties</a>
   <a class="sub" href="#ui-snippets">UI shortcuts</a>
@@ -1126,6 +1127,7 @@ FontFamily = Fonts.DMSans;</code></pre>
   <h2>Write intent, not XAML boilerplate.</h2>
   <p class="lede">Compact XAML strips out XML namespace headers, curly-brace noise, converter ceremony and nested <code>Setter</code>/<code>Style</code> scaffolding. Everything expands to standard Avalonia XAML during MSBuild — <a href="ThemeRules.html#plugin-free-builds">no editor plugin is ever required</a> to build, run, or publish.</p>
 
+  <p><a href="#cx-doc-page">See the proposed page syntax with a changelog before and after →</a></p>
   <h3 id="cx-mental-model"><span class="n">1</span>The mental model</h3>
   <p><code>&lt;Skin&gt;</code> and <code>&lt;Widget&gt;</code> files use Compact XAML by default (use <code>BindingFirst="false"</code> to opt out, or <code>BindingFirst="true"</code> to opt in on any other root). Plain text, numbers, currency (<code>$19.99</code>), booleans and enum values need no wrapper at all; everything else falls into three clean buckets:</p>
   <div class="cx-pillars">
@@ -1443,6 +1445,70 @@ FontFamily = Fonts.DMSans;</code></pre>
     </tbody>
   </table>
   <p><code>&lt;Skin&gt;</code> and <code>&lt;Widget&gt;</code> enable <code>BindingFirst</code> by default. Use <code>BindingFirst="false"</code> on any element to opt a subtree out of binding-first translation (and <code>BindingFirst="true"</code> on a descendant to opt back in). To bypass Compact XAML processing on a native file entirely, start the file with <code>&lt;!-- compact:off --&gt;</code> and include standard XML namespace declarations. Traditional <code>{...}</code> markup expressions continue to work everywhere.</p>
+
+  <h3 id="cx-doc-page"><span class="n">8</span>One page, one root</h3>
+  <div class="note why"><b>Proposed Compact XAML features</b>The examples below show the intended authoring experience. Version 3.1.3 does not implement the new page and collection syntax. Use the <a href="#cx-reference">current syntax reference</a> for code you can build today.</div>
+  <p>The changelog lists releases in accent cards. Both examples show the same slice of the page, with only the heading inside each card. The spacing still comes from the theme.</p>
+  <details>
+    <summary><strong>Before · View, page shell and collection templates</strong></summary>
+    <pre><code><span class="k">&lt;View</span> <span class="t">xmlns:x</span>=<span class="s">"http://schemas.microsoft.com/winfx/2006/xaml"</span>
+      <span class="t">x:DataType</span>=<span class="s">"vm:ChangelogViewModel"</span>
+      <span class="t">Design.DataContext</span>=<span class="s">"{DesignContext}"</span>&gt;
+    <span class="k">&lt;controls:DocPageShell</span> <span class="t">Eyebrow</span>=<span class="s">"{Binding Eyebrow}"</span>
+                           <span class="t">Title</span>=<span class="s">"{Binding Title}"</span>
+                           <span class="t">Summary</span>=<span class="s">"{Binding Summary}"</span>&gt;
+        <span class="k">&lt;ItemsControl</span> <span class="t">ItemsSource</span>=<span class="s">"{Binding Releases}"</span>
+                      <span class="t">Background</span>=<span class="s">"Transparent"</span> <span class="t">BorderThickness</span>=<span class="s">"0"</span> <span class="t">Padding</span>=<span class="s">"0"</span>&gt;
+            <span class="k">&lt;ItemsControl</span>.ItemsPanel&gt;
+                <span class="k">&lt;ItemsPanelTemplate</span>&gt;
+                    <span class="k">&lt;StackPanel</span> <span class="t">Spacing</span>=<span class="s">"{size:Scaled {size:SpacingXxl}, 2}"</span> /&gt;
+                <span class="k">&lt;/ItemsPanelTemplate</span>&gt;
+            <span class="k">&lt;/ItemsControl</span>.ItemsPanel&gt;
+            <span class="k">&lt;ItemsControl</span>.ItemTemplate&gt;
+                <span class="k">&lt;DataTemplate</span> <span class="t">x:DataType</span>=<span class="s">"models:ReleaseNote"</span>&gt;
+                    <span class="k">&lt;ui:AccentCard</span> <span class="t">Accent.Kind</span>=<span class="s">"{Binding Accent}"</span>&gt;
+                        <span class="k">&lt;TextBlock</span> <span class="t">Text</span>=<span class="s">"{Binding Heading}"</span> /&gt;
+                    <span class="k">&lt;/ui:AccentCard</span>&gt;
+                <span class="k">&lt;/DataTemplate</span>&gt;
+            <span class="k">&lt;/ItemsControl</span>.ItemTemplate&gt;
+        <span class="k">&lt;/ItemsControl</span>&gt;
+    <span class="k">&lt;/controls:DocPageShell</span>&gt;
+<span class="k">&lt;/View</span>&gt;</code></pre>
+  </details>
+  <h4>After · the proposed page</h4>
+  <pre><code><span class="k">&lt;DocPage</span>&gt;
+    <span class="k">&lt;Repeat</span> <span class="t">Items</span>=<span class="s">"$Releases"</span> <span class="t">Spacing</span>=<span class="s">"Scaled(@Size.SpacingXxl, 2)"</span>&gt;
+        <span class="k">&lt;AccentCard</span> <span class="t">Accent.Kind</span>=<span class="s">"$Accent"</span>&gt;
+            <span class="k">&lt;TextBlock</span> <span class="t">Text</span>=<span class="s">"$Heading"</span> /&gt;
+        <span class="k">&lt;/AccentCard</span>&gt;
+    <span class="k">&lt;/Repeat</span>&gt;
+<span class="k">&lt;/DocPage</span>&gt;</code></pre>
+  <p><strong>Why <code>DocPage</code>?</strong> It is the page itself. The documentation app would use it as the base of <code>ChangelogPage</code>. It would supply the reading width, padding and heading from <code>PageViewModel</code>. The body goes straight inside it. Pages with a different layout can keep their own root.</p>
+  <p><code>controls:</code> currently maps to the project’s <code>Controls</code> namespace. An alias saves a namespace declaration but still needs a prefix. To write <code>&lt;DocPage&gt;</code>, the compiler would resolve an unambiguous project type and emit its qualified name. If two types match, require an explicit prefix. The Default theme already registers its own controls in Avalonia’s XML namespace.</p>
+
+  <h4>What the compiler can infer</h4>
+  <ul>
+    <li><strong>Page defaults.</strong> Enable binding-first values implicitly in compact files, retaining <code>BindingFirst="false"</code> as an override. Infer <code>ChangelogViewModel</code> from <code>ChangelogPage</code> using the page, view, window and dialog naming conventions. Honour an explicit type or view contract first. Supply the design context when the model resolves, unless the view specifies its own. Runtime DI and <code>ViewLocator</code> stay in charge of the running app.</li>
+    <li><strong>Collections.</strong> Expand <code>Repeat</code> to a bare <code>ItemsControl</code>, a vertical panel and a compiled item template. Infer <code>ReleaseNote</code> from <code>Releases</code>, then <code>ReleaseHighlight</code> from its <code>Highlights</code>. Allow explicit <code>ItemsPanel</code> and <code>ItemTemplate</code> elements for custom layouts and an explicit item type when inference fails. Preserve the existing panels of virtualised lists.</li>
+    <li><strong>Spacing and slots.</strong> Map <code>Spacing</code> to row and column spacing on grids, or item and line spacing on wrap panels. An explicit axis wins. Resolve <code>Header</code>, <code>Footer</code> and <code>Drawer</code> against the owning control’s content properties where unambiguous.</li>
+    <li><strong>Binding scope.</strong> Inside a template, <code>$Title</code> reads the item and <code>Root.OpenTopicCommand</code> would read the owning view’s model. Keep <code>Parent.</code> for widget properties. Extend predicates with <code>HasText</code>, <code>HasItems</code>, <code>Empty</code>, <code>Equals</code> for value equality and <code>Same</code> for reference identity.</li>
+    <li><strong>Editor support.</strong> Resolve the same types in completion and navigation as in the build. Report missing members and ambiguous names at their original compact source locations.</li>
+  </ul>
+
+  <h4>Inside a release · proposed nested template</h4>
+  <p>Put this collection below the heading in a <code>StackPanel</code> inside the card. Its bindings now refer to one highlight. The two spacing values illustrate a shared default and a line-specific override.</p>
+  <pre><code><span class="k">&lt;Repeat</span> <span class="t">Items</span>=<span class="s">"$Highlights"</span> <span class="t">Spacing</span>=<span class="s">"@Size.SpacingXl"</span>&gt;
+    <span class="k">&lt;Section</span> <span class="t">Divider</span>=<span class="s">"Top"</span> <span class="t">Spacing</span>=<span class="s">"@Size.SpacingMd"</span>&gt;
+        <span class="k">&lt;WrapPanel</span> <span class="t">Spacing</span>=<span class="s">"@Size.SpacingLg"</span> <span class="t">LineSpacing</span>=<span class="s">"@Size.SpacingMd"</span>&gt;
+            <span class="k">&lt;TextBlock</span> <span class="t">Typography.Kind</span>=<span class="s">"Subheading"</span> <span class="t">Text</span>=<span class="s">"$Title"</span> /&gt;
+            <span class="k">&lt;CodeBadge</span> <span class="t">Text</span>=<span class="s">"$TokenTag"</span> <span class="t">Language</span>=<span class="s">"$CodeLanguage"</span> /&gt;
+        <span class="k">&lt;/WrapPanel</span>&gt;
+        <span class="k">&lt;InlineCodeText</span> <span class="t">Source</span>=<span class="s">"$Description"</span> /&gt;
+        <span class="k">&lt;CodePreview</span> <span class="t">Language</span>=<span class="s">"$CodeLanguage"</span> <span class="t">Code</span>=<span class="s">"$CodeSnippet"</span> /&gt;
+    <span class="k">&lt;/Section</span>&gt;
+<span class="k">&lt;/Repeat</span>&gt;</code></pre>
+  <p><strong>What the theme supplies.</strong> Typography roles, badges, code badges, section dividers and the bare collection face belong in the theme. <code>InlineCodeText</code> would inherit its syntax palette, code font and wrapping. <code>CodePreview</code> would collapse for empty source by default, with an explicit override. Today, <code>IsVisible="Has(CodeSnippet)"</code> tests for null in a binding-first view.</p>
+  <p><strong>What the sample can reuse.</strong> Compose the accent ramp, linked code comparison, feature cards with source, and search and filter bar as reusable widgets. Keep the tour’s preview templates in dedicated resource dictionaries so <code>App.axaml</code> stays focused on application setup.</p>
 </section>
 
 <section class="page" id="discovery">
