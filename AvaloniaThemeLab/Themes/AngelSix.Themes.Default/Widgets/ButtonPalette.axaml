@@ -1,24 +1,18 @@
-<Widget xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<Widget>
     <!-- Designer values leave the caller's data context and runtime properties untouched. -->
     <Design.DesignStyle>
         <Style Selector="ButtonPalette">
             <Properties Margin="Edges(@Size.SpacingXxl)"
-                        Choices="Static(design:WidgetDesignData.Choices)"
-                        Command="Static(design:WidgetDesignData.PreviewCommand)" />
+                        Choices="Static(WidgetDesignData.Choices)"
+                        Command="Static(WidgetDesignData.PreviewCommand)" />
         </Style>
     </Design.DesignStyle>
     <!-- Fill the available width with real, independently themed choices. -->
-    <ItemsControl ItemsSource="Parent.Choices" Background="Transparent" Padding="0" BorderThickness="0" VerticalAlignment="Center">
-        <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate>
-                <UniformGrid Columns="3" ColumnSpacing="@Size.SpacingLg" RowSpacing="@Size.SpacingXl" />
-            </ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="IButtonChoice">
-                <Button HorizontalAlignment="Stretch" Padding="Edges(@Size.SpacingMd, @Size.SpacingXl)" Content="$Action" Accent.Kind="$Accent"
-                        Command="Parent.Command" CommandParameter="$self" />
-            </DataTemplate>
-        </ItemsControl.ItemTemplate>
-    </ItemsControl>
+    <Repeat Items="Parent.Choices" DataType="IButtonChoice" VerticalAlignment="Center">
+        <ItemsPanel>
+            <UniformGrid Columns="3" ColumnSpacing="@Size.SpacingLg" RowSpacing="@Size.SpacingXl" />
+        </ItemsPanel>
+        <Button HorizontalAlignment="Stretch" Padding="Edges(@Size.SpacingMd, @Size.SpacingXl)" Content="$Action" Accent.Kind="$Accent"
+                Command="Parent.Command" CommandParameter="$self" />
+    </Repeat>
 </Widget>

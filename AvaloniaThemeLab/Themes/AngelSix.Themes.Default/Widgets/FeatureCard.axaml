@@ -3,7 +3,7 @@
     <Design.DesignStyle>
         <Style Selector="FeatureCard">
             <Properties Margin="Edges(@Size.SpacingXxl)"
-                        DataContext="Static(design:WidgetDesignData.Chapter)" />
+                        DataContext="Static(WidgetDesignData.Chapter)" />
         </Style>
     </Design.DesignStyle>
     <!-- The chapter keeps its heading, notes and actions together. -->
@@ -29,19 +29,12 @@
                 <TextBlock Grid.Row="2" Text="$Body" Foreground="@Color.BodyInkBrush" FontSize="@Size.FontSizeLg" TextWrapping="Wrap" LineHeight="@Size.FontSizeXxl" />
                 <!-- A single bullet layout serves all of the chapter notes. -->
                 <Border Grid.Row="3" BorderThickness="Edges(Top: @Size.ThicknessSmDouble)" BorderBrush="@Color.PageRuleBrush" Padding="Edges(Top: @Size.SpacingXl)">
-                    <ItemsControl ItemsSource="$Points" Background="Transparent" BorderThickness="0" Padding="0">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate><StackPanel Spacing="@Size.SpacingLg" /></ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="x:String">
-                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="@Size.SpacingLg">
-                                    <TextBlock Text="•" Foreground="@Color.HeadingInkBrush" />
-                                    <TextBlock Grid.Column="1" Text="." Foreground="@Color.BodyInkBrush" TextWrapping="Wrap" />
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <Repeat Items="$Points" Spacing="@Size.SpacingLg">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="@Size.SpacingLg">
+                            <TextBlock Text="•" Foreground="@Color.HeadingInkBrush" />
+                            <TextBlock Grid.Column="1" Text="." Foreground="@Color.BodyInkBrush" TextWrapping="Wrap" />
+                        </Grid>
+                    </Repeat>
                 </Border>
                 <!-- Keep the two actions aligned across the row. -->
                 <WrapPanel Grid.Row="4" ItemSpacing="@Size.SpacingLg" LineSpacing="@Size.SpacingLg">

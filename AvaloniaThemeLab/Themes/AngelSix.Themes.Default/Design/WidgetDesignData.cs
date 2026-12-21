@@ -1,6 +1,6 @@
 using AngelSix.ThemeEngine.Generated;
 
-namespace AngelSix.Themes.Default.Design;
+namespace AngelSix.Themes.Default;
 
 /// <summary>Sample data for the widget designer.</summary>
 internal sealed class WidgetDesignData : ObservableObject
