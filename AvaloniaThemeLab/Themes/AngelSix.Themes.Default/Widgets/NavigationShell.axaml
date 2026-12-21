@@ -1,0 +1,54 @@
+<Widget xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Content>
+        <!-- Reusable website/app shell: sticky header with classic borderless left hamburger toggle and slide-over SplitView drawer. -->
+        <Grid RowDefinitions="Auto,*" Background="@Color.SurfaceDefaultBrush">
+            <!-- Top header bar. -->
+            <Border Background="@Color.HeaderFillBrush"
+                    BorderBrush="@Color.PageRuleBrush"
+                    BorderThickness="Edges(Bottom: @Size.ThicknessSmDouble)"
+                    Padding="Edges(@Size.SpacingXxl, @Size.SpacingLg)">
+                <Grid MaxWidth="@Size.PageWidth" ColumnDefinitions="Auto,*" ColumnSpacing="@Size.SpacingMd">
+                    <!-- Classic borderless hamburger toggle on the far left for narrow viewports. -->
+                    <ToggleButton IsChecked="Bind(Parent.IsDrawerOpen, Mode: TwoWay)"
+                                  IsVisible="Parent.ShowDrawerToggle"
+                                  Background="Transparent"
+                                  BorderThickness="0"
+                                  Padding="Edges(@Size.SpacingMd)"
+                                  VerticalAlignment="Center"
+                                  AutomationProperties.Name="Navigation menu">
+                        <Icon Content="@Icons.Menu" Size="@Size.IconSizeLg" Foreground="@Color.TitleInkBrush" />
+                    </ToggleButton>
+                    <ContentControl Grid.Column="1" Content="Parent.Header" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <!-- Slide-over overlay drawer over the main content area (borderless and transparent so the page surface shows through). -->
+            <SplitView Grid.Row="1"
+                       Background="Transparent"
+                       BorderThickness="0"
+                       CornerRadius="0"
+                       Padding="0"
+                       PanePlacement="Left"
+                       DisplayMode="Overlay"
+                       UseLightDismissOverlayMode="True"
+                       OpenPaneLength="@Size.SurfaceWidthSm"
+                       PaneBackground="@Color.CardFillBrush"
+                       IsPaneOpen="Bind(Parent.IsDrawerOpen, Mode: TwoWay)">
+                <SplitView.Pane>
+                    <Border IsVisible="Parent.IsDrawerOpen"
+                            Background="@Color.CardFillBrush"
+                            BorderBrush="@Color.PageRuleBrush"
+                            BorderThickness="Edges(Right: @Size.ThicknessSmDouble)"
+                            Padding="@Size.CardPadding">
+                        <ScrollViewer Background="Transparent" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                            <ContentControl Content="Parent.Drawer" HorizontalContentAlignment="Stretch" />
+                        </ScrollViewer>
+                    </Border>
+                </SplitView.Pane>
+                <SplitView.Content>
+                    <ContentControl Content="Parent.Body" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                </SplitView.Content>
+            </SplitView>
+        </Grid>
+    </UserControl.Content>
+</Widget>

@@ -1,0 +1,33 @@
+<Widget xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Two-column reference table with wrapping header bar and themed TableCellPadding. -->
+    <Border BorderBrush="@Color.PageRuleBrush" BorderThickness="@Size.ThicknessSm" CornerRadius="@Size.RadiusSm">
+        <StackPanel>
+            <!-- Table column headers wrap cleanly at compact widths. -->
+            <Border Background="@Color.PreviewHeaderBrush" Padding="@Size.TableCellPadding"
+                    BorderBrush="@Color.PageRuleBrush" BorderThickness="Edges(Bottom: @Size.ThicknessSmDouble)">
+                <Grid ColumnDefinitions="2*,5*" ColumnSpacing="@Size.SpacingXl">
+                    <TextBlock Text="Parent.KeyHeader" FontWeight="@Theme.FontWeightBold"
+                               FontSize="@Size.FontSizeSm" Foreground="@Color.TitleInkBrush" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="1" Text="Parent.ValueHeader" FontWeight="@Theme.FontWeightBold"
+                               FontSize="@Size.FontSizeSm" Foreground="@Color.TitleInkBrush" TextWrapping="Wrap" />
+                </Grid>
+            </Border>
+            <!-- Table body rows. -->
+            <ItemsControl ItemsSource="Parent.ItemsSource" Background="@Color.SurfaceDefaultBrush" BorderThickness="0" Padding="0">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="KeyValueRow">
+                        <Border BorderBrush="@Color.PageRuleBrush" BorderThickness="Edges(Bottom: @Size.ThicknessSmDouble)"
+                                Padding="@Size.TableCellPadding">
+                            <Grid ColumnDefinitions="2*,5*" ColumnSpacing="@Size.SpacingXl">
+                                <TextBlock Text="$Key" FontWeight="@Theme.FontWeightSemiBold"
+                                           FontSize="@Size.FontSizeMd" Foreground="@Color.TitleInkBrush" TextWrapping="Wrap" />
+                                <TextBlock Grid.Column="1" Text="$Value" FontSize="@Size.FontSizeMd"
+                                           Foreground="@Color.BodyInkBrush" TextWrapping="Wrap" LineHeight="@Size.FontSizeXl" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </Border>
+</Widget>

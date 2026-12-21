@@ -1,0 +1,66 @@
+<View xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:pages="using:AvaloniaThemeLab.Documentation.Pages"
+      x:DataType="vm:GlossaryViewModel">
+    <!-- Searchable, filterable Glossary page. -->
+    <controls:DocPageShell Eyebrow="{Binding Eyebrow}" Title="{Binding Title}" Summary="{Binding Summary}">
+        <StackPanel Spacing="{size:Scaled {size:SpacingXxl}, 2}">
+            <!-- Search input and kind filter chips. -->
+            <StackPanel Spacing="{size:SpacingLg}">
+                <TextBox Text="{Binding SearchQuery, Mode=TwoWay}"
+                         PlaceholderText="Search: AccentHue, ColorRamp, Styled, ThemeRegion, SaturationRamp…" />
+                <ItemsControl ItemsSource="{Binding Kinds}" Background="Transparent" BorderThickness="0" Padding="0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel ItemSpacing="{size:SpacingMd}" LineSpacing="{size:SpacingMd}" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <Button ButtonFace.Kind="Secondary" Content="{Binding}"
+                                    Command="{Binding $parent[pages:GlossaryPage].DataContext.SelectKindCommand}"
+                                    CommandParameter="{Binding}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <!-- Filtered glossary entries rendered as clean expanders. -->
+            <ItemsControl ItemsSource="{Binding FilteredEntries}" Background="Transparent" BorderThickness="0" Padding="0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="{size:SpacingMd}" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:GlossaryTerm">
+                        <Expander HorizontalAlignment="Stretch">
+                            <Expander.Header>
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{size:SpacingXl}">
+                                    <TextBlock Text="{Binding Term}" FontFamily="{theme:CodeFont}" FontWeight="{theme:FontWeightBold}"
+                                               Foreground="{color:TitleInkBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="{Binding ShortDescription}" Foreground="{color:BodyInkBrush}"
+                                               VerticalAlignment="Center" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Kind}" FontSize="{size:FontSizeSm}"
+                                               FontWeight="{theme:FontWeightSemiBold}" Foreground="{color:HeadingInkBrush}"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Expander.Header>
+                            <StackPanel Spacing="{size:SpacingLg}">
+                                <TextBlock Text="{Binding Details}" Foreground="{color:BodyInkBrush}"
+                                           TextWrapping="Wrap" LineHeight="{size:FontSizeXl}" />
+                                <ui:CodePreview Language="C#" Code="{Binding ExampleCode}"
+                                                IsVisible="{Binding ExampleCode, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            </StackPanel>
+                        </Expander>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Empty state when search matches nothing. -->
+            <ui:Callout Title="NO MATCHES" Accent.Kind="Warning" IsVisible="{Binding !HasResults}">
+                <TextBlock Text="No glossary entries matched your filter. Clear the search box or switch the kind filter back to All."
+                           Foreground="{color:BodyInkBrush}" TextWrapping="Wrap" />
+            </ui:Callout>
+        </StackPanel>
+    </controls:DocPageShell>
+</View>

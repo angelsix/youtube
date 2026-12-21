@@ -1,0 +1,142 @@
+<View xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:pages="using:AvaloniaThemeLab.Documentation.Pages"
+      x:DataType="vm:CompactXamlViewModel"
+      Design.DataContext="{DesignContext}">
+    <!-- Compact XAML page: linked side-by-side chunk explorer with hover/selection highlights and syntax reference. -->
+    <controls:DocPageShell Eyebrow="{Binding Eyebrow}" Title="{Binding Title}" Summary="{Binding Summary}">
+        <StackPanel Spacing="{size:Scaled {size:SpacingXxl}, 2.5}">
+            <!-- Interactive linked Compact vs Standard explorer card. -->
+            <ui:Card>
+                <ui:Card.Header>
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="{size:SpacingXl}" RowSpacing="{size:SpacingLg}">
+                        <ui:HeadingBlock Eyebrow="INTERACTIVE EXPLORER" Title="{Binding SelectedSample.Title}"
+                                         Description="{Binding SelectedSample.Summary}" />
+                        <WrapPanel Grid.Column="1" ItemSpacing="{size:SpacingMd}" LineSpacing="{size:SpacingMd}" VerticalAlignment="Top">
+                            <Button ButtonFace.Kind="Secondary" Content="Compact"
+                                    Command="{Binding SetViewModeCommand}" CommandParameter="compact" />
+                            <Button ButtonFace.Kind="Secondary" Content="Side by side"
+                                    Command="{Binding SetViewModeCommand}" CommandParameter="split" />
+                            <Button ButtonFace.Kind="Secondary" Content="Standard"
+                                    Command="{Binding SetViewModeCommand}" CommandParameter="standard" />
+                        </WrapPanel>
+                    </Grid>
+                </ui:Card.Header>
+
+                <StackPanel Spacing="{size:SpacingXl}">
+                    <!-- Sample selector pills. -->
+                    <ItemsControl ItemsSource="{Binding Samples}" Background="Transparent" BorderThickness="0" Padding="0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel ItemSpacing="{size:SpacingMd}" LineSpacing="{size:SpacingMd}" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:CompactXamlExample">
+                                <Button Content="{Binding Title}" Accent.Kind="Primary"
+                                        Command="{Binding $parent[pages:CompactXamlPage].DataContext.SelectSampleCommand}"
+                                        CommandParameter="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Side-by-side linked code chunks with interactive hover and synced highlight. -->
+                    <UniformGrid Columns="{Binding PaneColumns}" ColumnSpacing="{size:SpacingXl}" RowSpacing="{size:SpacingXl}">
+                        <!-- Compact XAML pane. -->
+                        <Border BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:ThicknessSm}"
+                                CornerRadius="{size:RadiusSm}" IsVisible="{Binding ShowCompact}">
+                            <StackPanel>
+                                <Border Background="{color:PreviewHeaderBrush}" Padding="{size:TableCellPadding}"
+                                        BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:Edges Bottom={size:ThicknessSmDouble}}">
+                                    <TextBlock Text="COMPACT XAML (CLICK ANY BLOCK)" FontWeight="{theme:FontWeightBold}"
+                                               FontSize="{size:FontSizeSm}" Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
+                                </Border>
+                                <ItemsControl ItemsSource="{Binding SelectedSample.Chunks}" Background="{color:SurfaceDefaultBrush}"
+                                              BorderThickness="0" Padding="{size:Edges {size:SpacingLg}}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Spacing="{size:SpacingMd}" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="models:CompactXamlChunk">
+                                            <Button ButtonFace.Kind="Bare" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                                    Padding="{size:Edges}" Accent.Kind="Primary"
+                                                    Command="{Binding $parent[pages:CompactXamlPage].DataContext.SelectChunkCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <Panel>
+                                                    <Border Background="{color:BackgroundDefault}" BorderBrush="{color:AccentLineDefault}"
+                                                            BorderThickness="{size:Edges Left={size:ThicknessLgDouble}}"
+                                                            CornerRadius="{size:RadiusSm}"
+                                                            IsVisible="{Binding IsHighlighted}" />
+                                                    <Border Padding="{size:Edges {size:SpacingXl}, {size:SpacingLg}}">
+                                                        <ui:SyntaxHighlighter Text="{Binding CompactCode}" Language="XAML" Palette="{theme:Syntax}"
+                                                                              FontFamily="{theme:CodeFont}" FontSize="{size:FontSizeSm}"
+                                                                              Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
+                                                    </Border>
+                                                </Panel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Expanded Standard Avalonia XAML pane. -->
+                        <Border BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:ThicknessSm}"
+                                CornerRadius="{size:RadiusSm}" IsVisible="{Binding ShowStandard}">
+                            <StackPanel>
+                                <Border Background="{color:PreviewHeaderBrush}" Padding="{size:TableCellPadding}"
+                                        BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:Edges Bottom={size:ThicknessSmDouble}}">
+                                    <TextBlock Text="GENERATED STANDARD AVALONIA XAML" FontWeight="{theme:FontWeightBold}"
+                                               FontSize="{size:FontSizeSm}" Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
+                                </Border>
+                                <ItemsControl ItemsSource="{Binding SelectedSample.Chunks}" Background="{color:SurfaceDefaultBrush}"
+                                              BorderThickness="0" Padding="{size:Edges {size:SpacingLg}}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Spacing="{size:SpacingMd}" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="models:CompactXamlChunk">
+                                            <Button ButtonFace.Kind="Bare" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                                    Padding="{size:Edges}" Accent.Kind="Warning"
+                                                    Command="{Binding $parent[pages:CompactXamlPage].DataContext.SelectChunkCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <Panel>
+                                                    <Border Background="{color:BackgroundDefault}" BorderBrush="{color:AccentLineDefault}"
+                                                            BorderThickness="{size:Edges Left={size:ThicknessLgDouble}}"
+                                                            CornerRadius="{size:RadiusSm}"
+                                                            IsVisible="{Binding IsHighlighted}" />
+                                                    <Border Padding="{size:Edges {size:SpacingXl}, {size:SpacingLg}}">
+                                                        <ui:SyntaxHighlighter Text="{Binding StandardCode}" Language="XAML" Palette="{theme:Syntax}"
+                                                                              FontFamily="{theme:CodeFont}" FontSize="{size:FontSizeSm}"
+                                                                              Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
+                                                    </Border>
+                                                </Panel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+                </StackPanel>
+                <ui:Card.Footer>
+                    <!-- Active mapping explanation bar. -->
+                    <ui:Callout Title="ACTIVE MAPPING" Accent.Kind="Primary">
+                        <TextBlock Text="{Binding ActiveMappingLabel}" Foreground="{color:TitleInkBrush}"
+                                   FontWeight="{theme:FontWeightSemiBold}" TextWrapping="Wrap" />
+                    </ui:Callout>
+                </ui:Card.Footer>
+            </ui:Card>
+
+            <!-- Complete syntax reference table. -->
+            <StackPanel Spacing="{size:SpacingXl}">
+                <TextBlock Text="Syntax reference" FontFamily="{theme:HeadingFontFamily}"
+                           Foreground="{color:TitleInkBrush}" FontSize="{size:FontSizeXxl}" TextWrapping="Wrap" />
+                <ui:KeyValueTable KeyHeader="CONSTRUCT" ValueHeader="EXPANSION &amp; EXAMPLES" ItemsSource="{Binding SyntaxReference}" />
+            </StackPanel>
+        </StackPanel>
+    </controls:DocPageShell>
+</View>

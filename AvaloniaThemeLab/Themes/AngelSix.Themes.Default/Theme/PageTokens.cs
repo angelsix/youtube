@@ -8,6 +8,7 @@ public partial class DefaultTheme
     #region Properties
 
     public virtual Thickness ButtonPadding => new(SpacingXl, SpacingLg);
+    public virtual Thickness TableCellPadding => new(SpacingXl, SpacingLg);
     public virtual double ActionHeight => ControlHeightMd;
     public CornerRadius RoundActionRadius => new(ActionHeight / 2);
     public virtual Color BannerInk => Colors.WhiteSmoke;

@@ -1,0 +1,29 @@
+<Widget xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Live grid of accent swatches framed by AccentCard. -->
+    <ItemsControl ItemsSource="Parent.ItemsSource" Background="Transparent" BorderThickness="0" Padding="0">
+        <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+                <UniformGrid Columns="Parent.Columns" ColumnSpacing="@Size.SpacingXl" RowSpacing="@Size.SpacingXl" />
+            </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="AccentSwatchItem">
+                <AccentCard Accent.Kind="$Accent">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="@Size.SpacingLg">
+                        <!-- Live accent colour chip derived from the active theme's solid fill. -->
+                        <Border Width="@Size.ControlHeightSm" Height="@Size.ControlHeightSm"
+                                Background="@Color.SolidFillDefault" BorderBrush="@Color.AccentLineDefault"
+                                BorderThickness="@Size.ThicknessSm" CornerRadius="@Size.RadiusSm"
+                                VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="@Size.SpacingSm">
+                            <TextBlock Text="$Name" FontWeight="@Theme.FontWeightBold"
+                                       FontSize="@Size.FontSizeMd" Foreground="@Color.TitleInkBrush" TextWrapping="Wrap" />
+                            <TextBlock Text="$Role" FontSize="@Size.FontSizeSm"
+                                       Foreground="@Color.BodyInkBrush" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                </AccentCard>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</Widget>

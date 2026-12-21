@@ -1,0 +1,90 @@
+<View xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      x:DataType="vm:HowItWorksViewModel">
+    <!-- How it works page: pipeline, token namespaces, live changes, dark seeds, regions, icons, MVVM, and bundled fonts. -->
+    <controls:DocPageShell Eyebrow="{Binding Eyebrow}" Title="{Binding Title}" Summary="{Binding Summary}">
+        <StackPanel Spacing="{size:Scaled {size:SpacingXxl}, 2.5}">
+            <!-- Five-step build-to-resolve pipeline on raised paper cards. -->
+            <ItemsControl ItemsSource="{Binding Pipeline}" Background="Transparent" BorderThickness="0" Padding="0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.PipelineColumns}}"
+                                     ColumnSpacing="{size:SpacingLg}" RowSpacing="{size:SpacingLg}" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:PipelineStage">
+                        <Border CardSurface.Kind="Raised" Padding="{size:CardPadding}">
+                            <StackPanel Spacing="{size:SpacingMd}">
+                                <TextBlock Text="{Binding Number}" Foreground="{color:HeadingInkBrush}"
+                                           FontWeight="{theme:FontWeightBold}" FontSize="{size:FontSizeSm}" />
+                                <TextBlock Text="{Binding Title}" FontFamily="{theme:HeadingFontFamily}"
+                                           Foreground="{color:TitleInkBrush}" FontSize="{size:FontSizeLg}" />
+                                <TextBlock Text="{Binding Description}" Foreground="{color:BodyInkBrush}"
+                                           FontSize="{size:FontSizeSm}" TextWrapping="Wrap" LineHeight="{size:FontSizeLg}" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Token namespaces table. -->
+            <StackPanel Spacing="{size:SpacingXl}">
+                <TextBlock Text="Tokens become typed XAML extensions" FontFamily="{theme:HeadingFontFamily}"
+                           Foreground="{color:TitleInkBrush}" FontSize="{size:FontSizeXxl}" TextWrapping="Wrap" />
+                <ui:KeyValueTable KeyHeader="PREFIX" ValueHeader="WHAT IT PROVIDES" ItemsSource="{Binding TokenNamespaces}" />
+            </StackPanel>
+
+            <!-- Live tokens & dark seeds side by side. -->
+            <UniformGrid Columns="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.TwoColumns}}"
+                         ColumnSpacing="{size:SpacingXl}" RowSpacing="{size:SpacingXl}">
+                <ui:Card>
+                    <ui:Card.Header>
+                        <ui:HeadingBlock Eyebrow="LIVE TOKENS &amp; LADDERS" Title="Observable tokens and size scales"
+                                         Description="Mark tokens [Observable] for live binding updates and use [SizeScale] ladders off BaseSize." />
+                    </ui:Card.Header>
+                    <ui:CodePreview Language="C#" Code="{Binding LiveTokenCode}" />
+                </ui:Card>
+                <ui:Card>
+                    <ui:Card.Header>
+                        <ui:HeadingBlock Eyebrow="DARK SEEDS" Title="Separate dark-mode seeds"
+                                         Description="Point ColorRamp.DarkSeed at a fixed hex or an [Observable] Color property edited at runtime." />
+                    </ui:Card.Header>
+                    <ui:CodePreview Language="C#" Code="{Binding DarkSeedCode}" />
+                </ui:Card>
+            </UniformGrid>
+
+            <!-- Live ThemeRegion dark banner demonstration. -->
+            <Border ThemeRegion.IsDark="True" Background="{color:BannerFillBrush}"
+                    BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:ThicknessSm}"
+                    CornerRadius="{size:RadiusMd}" Padding="{size:CardPadding}">
+                <StackPanel Spacing="{size:SpacingXl}">
+                    <TextBlock Text="SCOPED REGIONS" Foreground="{color:BannerAccentBrush}"
+                               FontWeight="{theme:FontWeightBold}" FontSize="{size:FontSizeSm}" />
+                    <TextBlock Text="This band is drawn with ThemeRegion.IsDark=&quot;True&quot;."
+                               FontFamily="{theme:HeadingFontFamily}" Foreground="{color:BannerInkBrush}"
+                               FontSize="{size:FontSizeXl}" TextWrapping="Wrap" />
+                    <ui:CodePreview Language="XAML" Code="{Binding RegionCode}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Icons, MVVM, fallbacks, and bundled fonts. -->
+            <UniformGrid Columns="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.TwoColumns}}"
+                         ColumnSpacing="{size:SpacingXl}" RowSpacing="{size:SpacingXl}">
+                <ui:Card>
+                    <ui:Card.Header>
+                        <ui:HeadingBlock Eyebrow="ICONS &amp; MVVM" Title="SVG galleries and AngelSix.Mvvm"
+                                         Description="Drop .svg files into a folder for typed icon tokens, and wire ViewModels with ViewModelBase." />
+                    </ui:Card.Header>
+                    <ui:CodePreview Language="C#" Code="{Binding IconsAndMvvmCode}" />
+                </ui:Card>
+                <ui:Card>
+                    <ui:Card.Header>
+                        <ui:HeadingBlock Eyebrow="FALLBACKS &amp; FONTS" Title="[ThemeFallback] and bundled Fonts"
+                                         Description="Keep custom theme tokens safe across runtime theme switches and drop magic avares:// font strings." />
+                    </ui:Card.Header>
+                    <ui:CodePreview Language="C#" Code="{Binding FallbackAndFontsCode}" />
+                </ui:Card>
+            </UniformGrid>
+        </StackPanel>
+    </controls:DocPageShell>
+</View>

@@ -1,0 +1,132 @@
+using System.Collections.Generic;
+using AngelSix.Mvvm;
+using AngelSix.Themes.Default;
+using AvaloniaThemeLab.Documentation.Models;
+
+namespace AvaloniaThemeLab.Documentation.ViewModels;
+
+public sealed partial class CompactXamlViewModel : PageViewModel
+{
+    #region Properties
+
+    public override string PageId => "compact-xaml";
+    public override string Eyebrow => "COMPACT XAML";
+    public override string Title => "Write intent, not XAML boilerplate.";
+    public override string Summary => "Compact XAML strips out XML namespace headers, curly-brace noise, converter ceremony, and nested Setter/Style scaffolding. Select any block below to highlight its exact expansion side by side.";
+
+    public IReadOnlyList<CompactXamlExample> Samples { get; } =
+    [
+        new(
+            "skin",
+            "Control skin & states",
+            "Click any Compact XAML block to highlight its generated Standard Avalonia XAML counterpart.",
+            [
+                new("root", "Skin root → ResourceDictionary + ControlTheme + namespaces",
+                    "<Skin Target=\"Button\">",
+                    "<ResourceDictionary xmlns=\"https://github.com/avaloniaui\" xmlns:x=\"...\" xmlns:color=\"...\" xmlns:size=\"...\">\n  <ControlTheme x:Key=\"{x:Type Button}\" TargetType=\"Button\">"),
+                new("props", "Flat <Properties> → individual Avalonia <Setter> elements",
+                    "  <Properties Background=\"@Color.BackgroundDefault\"\n              Foreground=\"@Color.TextDefault\"\n              CornerRadius=\"@Size.RadiusSm\"\n              Padding=\"@Size.ButtonPadding\" />",
+                    "    <Setter Property=\"Background\" Value=\"{color:BackgroundDefault}\" />\n    <Setter Property=\"Foreground\" Value=\"{color:TextDefault}\" />\n    <Setter Property=\"CornerRadius\" Value=\"{size:RadiusSm}\" />\n    <Setter Property=\"Padding\" Value=\"{size:ButtonPadding}\" />"),
+                new("hover", "Flat <Hover> state → :pointerover Style + TransformScale",
+                    "  <States>\n    <Hover Background=\"@Color.HoverBackgroundDefault\"\n           RenderTransform=\"Scale(@Size.HoverScale)\" />\n  </States>",
+                    "    <Style Selector=\"^:pointerover\">\n      <Setter Property=\"Background\" Value=\"{color:HoverBackgroundDefault}\" />\n      <Setter Property=\"RenderTransform\" Value=\"{theme:TransformScale {size:HoverScale}}\" />\n    </Style>"),
+                new("error", "Flat <Error> state → :error pseudo-class Style",
+                    "  <Error BorderBrush=\"@Color.AccentErrorBrush\" />",
+                    "    <Style Selector=\"^:error\">\n      <Setter Property=\"BorderBrush\" Value=\"{color:AccentErrorBrush}\" />\n    </Style>")
+            ]),
+        new(
+            "widget",
+            "Data-bound widget",
+            "Click any block to see how $Path, Parent.*, and Edges(...) expand at build time.",
+            [
+                new("wroot", "<Widget> → <UserControl> with auto-injected theme namespaces",
+                    "<Widget x:DataType=\"IButtonChoice\">",
+                    "<UserControl xmlns=\"https://github.com/avaloniaui\" xmlns:x=\"...\" xmlns:size=\"...\" xmlns:theme=\"...\"\n             x:DataType=\"IButtonChoice\">"),
+                new("edges", "Edges(...) helper → {size:Edges ...} markup extension",
+                    "  <Button Padding=\"Edges(@Size.SpacingMd, @Size.SpacingXl)\"",
+                    "  <Button Padding=\"{size:Edges {size:SpacingMd}, {size:SpacingXl}}\""),
+                new("bind", "$Path & $self → compiled {Binding} expressions",
+                    "          Content=\"$Action\"\n          Accent.Kind=\"$Accent\"\n          CommandParameter=\"$self\"",
+                    "          Content=\"{Binding Action}\"\n          theme:Accent.Kind=\"{Binding Accent}\"\n          CommandParameter=\"{Binding}\""),
+                new("parent", "Parent.Command → ancestor binding to the owning Widget",
+                    "          Command=\"Parent.Command\" />",
+                    "          Command=\"{Binding $parent[ButtonPalette].Command}\" />")
+            ])
+    ];
+
+    public IReadOnlyList<KeyValueRow> SyntaxReference { get; } =
+    [
+        new("$Path / $self", "DataContext binding: $Title -> {Binding Title}, $self -> {Binding}, $#Root.Caption -> {Binding #Root.Caption}."),
+        new("@Color / @Size / @Theme / @Icons", "Theme token extensions: @Color.BackgroundDefault, @Size.SpacingXl, @Theme.FontFamily, @Icons.ArrowRight."),
+        new("Template.X / Parent.X / Self.X", "TemplateBinding, ancestor binding to the owning Widget/Skin, and RelativeSource Self."),
+        new("Has / Missing / Not", "Null and boolean predicates: Has(Content), Missing(Icon.Data), Not(IsReadOnly)."),
+        new("Edges / Corners / Scaled / Scale", "Layout helpers: Edges(@Size.SpacingMd, @Size.SpacingXl), Scaled(@Size.FontSizeXxl, 1.5), Scale(@Size.HoverScale)."),
+        new("Transitions & <States>", "Inline Transitions=\"RenderTransform(@Theme.AnimationFastMs)\" and flat <Hover>, <Pressed>, <Focused>, <Disabled>, <Error> blocks.")
+    ];
+
+    public bool ShowCompact => ViewMode is "compact" or "split";
+    public bool ShowStandard => ViewMode is "standard" or "split";
+    public int PaneColumns => ViewMode == "split" ? 2 : 1;
+
+    #endregion Properties
+
+    #region Observable Properties
+
+    [Observable]
+    public partial CompactXamlExample SelectedSample { get; set; }
+
+    [Observable]
+    public partial string ActiveMappingLabel { get; set; } = "Select any code block below to highlight its exact expansion in both panes.";
+
+    [Observable, NotifyPropertyChangedFor(nameof(ShowCompact)), NotifyPropertyChangedFor(nameof(ShowStandard)), NotifyPropertyChangedFor(nameof(PaneColumns))]
+    public partial string ViewMode { get; set; } = "split";
+
+    #endregion Observable Properties
+
+    #region Commands
+
+    public IRelayCommand<CompactXamlExample?> SelectSampleCommand => Command<CompactXamlExample?>(sample =>
+    {
+        if (sample is null)
+            return;
+
+        SelectedSample = sample;
+        SelectChunk(sample.Chunks[0]);
+    });
+
+    public IRelayCommand<CompactXamlChunk?> SelectChunkCommand => Command<CompactXamlChunk?>(chunk =>
+    {
+        if (chunk is not null)
+            SelectChunk(chunk);
+    });
+
+    public IRelayCommand<string?> SetViewModeCommand => Command<string?>(mode =>
+    {
+        if (!string.IsNullOrWhiteSpace(mode))
+            ViewMode = mode;
+    });
+
+    #endregion Commands
+
+    #region Constructors
+
+    public CompactXamlViewModel()
+    {
+        SelectedSample = Samples[0];
+        SelectChunk(SelectedSample.Chunks[0]);
+    }
+
+    #endregion Constructors
+
+    #region Methods
+
+    private void SelectChunk(CompactXamlChunk target)
+    {
+        foreach (var chunk in SelectedSample.Chunks)
+            chunk.IsHighlighted = ReferenceEquals(chunk, target);
+
+        ActiveMappingLabel = target.Label;
+    }
+
+    #endregion Methods
+}

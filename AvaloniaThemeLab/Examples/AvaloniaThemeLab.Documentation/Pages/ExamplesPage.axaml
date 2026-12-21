@@ -1,0 +1,48 @@
+<View xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      x:DataType="vm:ExamplesViewModel">
+    <!-- Guided examples gallery and live Widget Library showcase. -->
+    <controls:DocPageShell Eyebrow="{Binding Eyebrow}" Title="{Binding Title}" Summary="{Binding Summary}">
+        <StackPanel Spacing="{size:Scaled {size:SpacingXxl}, 2.5}">
+            <!-- Six runnable example apps framed by AccentCard. -->
+            <ItemsControl ItemsSource="{Binding Examples}" Background="Transparent" BorderThickness="0" Padding="0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.ExampleColumns}}"
+                                     ColumnSpacing="{size:SpacingXl}" RowSpacing="{size:SpacingXl}" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:GuidedExample">
+                        <ui:AccentCard Accent.Kind="{Binding Accent}">
+                            <StackPanel Spacing="{size:SpacingLg}">
+                                <TextBlock Text="{Binding Number, StringFormat='EXAMPLE {0}'}" Foreground="{color:AccentInkDefault}"
+                                           FontWeight="{theme:FontWeightBold}" FontSize="{size:FontSizeSm}" />
+                                <TextBlock Text="{Binding Title}" FontFamily="{theme:HeadingFontFamily}"
+                                           Foreground="{color:TitleInkBrush}" FontSize="{size:FontSizeXl}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Description}" Foreground="{color:BodyInkBrush}"
+                                           FontSize="{size:FontSizeMd}" TextWrapping="Wrap" LineHeight="{size:FontSizeXl}" />
+                                <Border Background="{color:BackgroundDefault}" BorderBrush="{color:BorderDefault}"
+                                        BorderThickness="{size:ThicknessSm}" CornerRadius="{size:RadiusSm}"
+                                        Padding="{size:Edges {size:SpacingLg}, {size:SpacingMd}}">
+                                    <TextBlock Text="{Binding Project}" FontFamily="{theme:CodeFont}"
+                                               Foreground="{color:AccentInkDefault}" FontSize="{size:FontSizeSm}" TextWrapping="Wrap" />
+                                </Border>
+                            </StackPanel>
+                        </ui:AccentCard>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Widget Library walkthrough & code snippets. -->
+            <StackPanel Spacing="{size:SpacingXl}">
+                <TextBlock Text="Widget Library: cards &amp; visual layers" FontFamily="{theme:HeadingFontFamily}"
+                           Foreground="{color:TitleInkBrush}" FontSize="{size:FontSizeXxl}" TextWrapping="Wrap" />
+                <UniformGrid Columns="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.TwoColumns}}"
+                             ColumnSpacing="{size:SpacingXl}" RowSpacing="{size:SpacingXl}">
+                    <ui:CodePreview Language="XAML" Code="{Binding WidgetCardCode}" />
+                    <ui:CodePreview Language="XAML" Code="{Binding VisualLayersCode}" />
+                </UniformGrid>
+            </StackPanel>
+        </StackPanel>
+    </controls:DocPageShell>
+</View>

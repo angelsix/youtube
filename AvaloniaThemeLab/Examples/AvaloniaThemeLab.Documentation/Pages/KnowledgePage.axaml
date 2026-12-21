@@ -1,0 +1,61 @@
+<View xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      x:DataType="vm:KnowledgeViewModel">
+    <!-- Avalonia knowledge page: precedence ladder on raised cards, ControlTheme limits, and transition pitfalls. -->
+    <controls:DocPageShell Eyebrow="{Binding Eyebrow}" Title="{Binding Title}" Summary="{Binding Summary}">
+        <StackPanel Spacing="{size:Scaled {size:SpacingXxl}, 2.5}">
+            <!-- Style precedence ladder on readable raised paper cards. -->
+            <StackPanel Spacing="{size:SpacingXl}">
+                <TextBlock Text="1. Style precedence (lowest number wins)" FontFamily="{theme:HeadingFontFamily}"
+                           Foreground="{color:TitleInkBrush}" FontSize="{size:FontSizeXxl}" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding Precedence}" Background="Transparent" BorderThickness="0" Padding="0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="{size:SpacingMd}" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:PrecedenceBand">
+                            <Border CardSurface.Kind="Raised" Padding="{size:CardPadding}" Accent.Kind="{Binding Accent}">
+                                <Grid ColumnDefinitions="Auto,2*,3*" ColumnSpacing="{size:SpacingXl}">
+                                    <Border Background="{color:BackgroundDefault}" BorderBrush="{color:AccentLineDefault}"
+                                            BorderThickness="{size:ThicknessSm}" CornerRadius="{size:RadiusSm}"
+                                            MinWidth="{size:ControlHeightSm}" Padding="{size:Edges {size:SpacingLg}, {size:SpacingMd}}"
+                                            VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Priority}" FontFamily="{theme:CodeFont}" FontWeight="{theme:FontWeightBold}"
+                                                   Foreground="{color:AccentInkDefault}" HorizontalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{size:SpacingSm}">
+                                        <TextBlock Text="{Binding Name}" FontWeight="{theme:FontWeightBold}" Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Summary}" FontSize="{size:FontSizeSm}" Foreground="{color:BodyInkBrush}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="{Binding Example}" FontFamily="{theme:CodeFont}"
+                                               FontSize="{size:FontSizeSm}" Foreground="{color:BodyInkBrush}"
+                                               VerticalAlignment="Center" TextWrapping="Wrap" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <ui:Callout Title="THE WRAPPED TEMPLATEBINDING TRAP" Accent.Kind="Warning">
+                    <TextBlock Text="Priority comes from the outermost binding. Wrapping a TemplateBinding inside another markup extension on an element makes it LocalValue (0), so :pointerover (1) can never override it. Move the default into a plain Style (3) instead."
+                               Foreground="{color:BodyInkBrush}" TextWrapping="Wrap" LineHeight="{size:FontSizeXl}" />
+                </ui:Callout>
+                <ui:CodePreview Language="XAML" Code="{Binding WrappedTemplateFixCode}" />
+            </StackPanel>
+
+            <!-- ControlTheme limits & transitions side by side. -->
+            <UniformGrid Columns="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.TwoColumns}}"
+                         ColumnSpacing="{size:SpacingXl}" RowSpacing="{size:SpacingXl}">
+                <ui:Callout Title="2. CONTROLTHEME LIMITS" Accent.Kind="Info">
+                    <TextBlock Text="A ControlTheme styles one control and its template; it cannot hold a child or descendant selector. Put cross-control rules in a plain Styles file in the theme project and the engine loads it automatically."
+                               Foreground="{color:BodyInkBrush}" TextWrapping="Wrap" LineHeight="{size:FontSizeXl}" />
+                </ui:Callout>
+                <ui:Callout Title="3. TRANSITIONS THAT NEVER STOP" Accent.Kind="Error">
+                    <TextBlock Text="Avalonia compares brushes and transforms by object reference. If a binding creates a fresh brush on every read, a BrushTransition restarts recursively until stack overflow. The theme engine caches shared brush and transform instances automatically."
+                               Foreground="{color:BodyInkBrush}" TextWrapping="Wrap" LineHeight="{size:FontSizeXl}" />
+                </ui:Callout>
+            </UniformGrid>
+        </StackPanel>
+    </controls:DocPageShell>
+</View>

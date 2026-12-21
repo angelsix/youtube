@@ -1,0 +1,44 @@
+<View xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      x:DataType="vm:SnippetsViewModel">
+    <!-- Styled properties and aaui editor snippets page. -->
+    <controls:DocPageShell Eyebrow="{Binding Eyebrow}" Title="{Binding Title}" Summary="{Binding Summary}">
+        <StackPanel Spacing="{size:Scaled {size:SpacingXxl}, 2.5}">
+            <!-- [Styled] declaration and [UiSnippet] customisation side by side. -->
+            <UniformGrid Columns="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.TwoColumns}}"
+                         ColumnSpacing="{size:SpacingXl}" RowSpacing="{size:SpacingXl}">
+                <ui:Card>
+                    <ui:Card.Header>
+                        <ui:HeadingBlock Eyebrow="STEP 1" Title="Declare a [Styled] property"
+                                         Description="Type aastyled inside a partial control. The source generator writes the AvaloniaProperty registration and accessors." />
+                    </ui:Card.Header>
+                    <ui:CodePreview Language="C#" Code="{Binding StyledPropertyCode}" />
+                </ui:Card>
+                <ui:Card>
+                    <ui:Card.Header>
+                        <ui:HeadingBlock Eyebrow="STEP 2" Title="Customise with [UiSnippet]"
+                                         Description="Override the default shortcut, prefix, or template only where a control needs something custom." />
+                    </ui:Card.Header>
+                    <ui:CodePreview Language="C#" Code="{Binding CustomSnippetCode}" />
+                </ui:Card>
+            </UniformGrid>
+
+            <!-- Property ownership guide. -->
+            <StackPanel Spacing="{size:SpacingXl}">
+                <TextBlock Text="Which attribute owns the value?" FontFamily="{theme:HeadingFontFamily}"
+                           Foreground="{color:TitleInkBrush}" FontSize="{size:FontSizeXxl}" TextWrapping="Wrap" />
+                <ui:KeyValueTable KeyHeader="ATTRIBUTE" ValueHeader="WHEN TO USE IT" ItemsSource="{Binding PropertyOwnership}" />
+            </StackPanel>
+
+            <!-- Auto-generated aaui snippets table. -->
+            <StackPanel Spacing="{size:SpacingXl}">
+                <TextBlock Text="Generated aaui widget shortcuts" FontFamily="{theme:HeadingFontFamily}"
+                           Foreground="{color:TitleInkBrush}" FontSize="{size:FontSizeXxl}" TextWrapping="Wrap" />
+                <ui:KeyValueTable KeyHeader="SHORTCUT" ValueHeader="EXPANSION" ItemsSource="{Binding UiSnippets}" />
+                <ui:Callout Title="ADDITIVE MERGING ON REBUILD" Accent.Kind="Success">
+                    <TextBlock Text="Each project contributes its own widgets to Rider (.DotSettings), VS Code (.vscode/angelsix-ui.code-snippets), and Visual Studio without touching personal shortcuts or MVVM templates."
+                               Foreground="{color:BodyInkBrush}" TextWrapping="Wrap" LineHeight="{size:FontSizeXl}" />
+                </ui:Callout>
+            </StackPanel>
+        </StackPanel>
+    </controls:DocPageShell>
+</View>

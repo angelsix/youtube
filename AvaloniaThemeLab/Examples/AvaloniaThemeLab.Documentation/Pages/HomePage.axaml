@@ -1,0 +1,133 @@
+<View xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:pages="using:AvaloniaThemeLab.Documentation.Pages"
+      x:DataType="vm:HomeViewModel">
+    <!-- Homepage: editorial two-column hero, Explore the guide cards, comparison table, and packages. -->
+    <StackPanel>
+        <!-- Opening hero spread with live interactive accent palette preview. -->
+        <Border Padding="{size:Edges {size:SpacingXxl}, {size:Scaled {size:SpacingXxl}, 3}}">
+            <Grid MaxWidth="{size:PageWidth}"
+                  RowDefinitions="Auto,Auto" ColumnDefinitions="3*,2*"
+                  ColumnSpacing="{size:Scaled {size:SpacingXxl}, 3}" RowSpacing="{size:SpacingXxl}">
+                <!-- Editorial headline, summary, and call to action. -->
+                <StackPanel Grid.Row="0" Grid.Column="0"
+                            Grid.ColumnSpan="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.HeroSpan}}"
+                            Spacing="{size:Scaled {size:SpacingXxl}, 1.25}" VerticalAlignment="Center">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{size:SpacingLg}">
+                        <Border Width="{size:Scaled {size:SpacingMd}, 7}" Height="{size:ThicknessSmDouble}"
+                                VerticalAlignment="Center" Background="{color:HeadingInkBrush}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Eyebrow}" Foreground="{color:HeadingInkBrush}"
+                                   FontWeight="{theme:FontWeightBold}" FontSize="{size:FontSizeSm}" TextWrapping="Wrap" />
+                    </Grid>
+                    <TextBlock FontFamily="{theme:HeadingFontFamily}" Foreground="{color:TitleInkBrush}"
+                               FontSize="{size:Scaled {size:FontSizeXxl}, 2.6}" LineHeight="{size:Scaled {size:FontSizeXxl}, 2.7}"
+                               TextWrapping="Wrap">
+                        <Run Text="A theme is " />
+                        <Run FontStyle="{theme:EmphasisStyle}" Foreground="{color:HeadingInkBrush}" Text="one C# class." />
+                    </TextBlock>
+                    <TextBlock Text="{Binding Summary}" Foreground="{color:BodyInkBrush}"
+                               FontSize="{size:FontSizeLg}" TextWrapping="Wrap" LineHeight="{size:Scaled {size:FontSizeXl}, 1.4}" />
+                    <WrapPanel ItemSpacing="{size:SpacingLg}" LineSpacing="{size:SpacingLg}">
+                        <Button ButtonFace.Kind="Primary" Content="Start with Accents  →" Command="{Binding OpenAccentsCommand}" />
+                        <Button ButtonFace.Kind="Secondary" Content="Explore Compact XAML"
+                                Command="{Binding OpenTopicCommand}" CommandParameter="compact-xaml" />
+                    </WrapPanel>
+                </StackPanel>
+
+                <!-- Live interactive theme preview framed in paper sheets and pencil trail. -->
+                <Grid Grid.Row="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.HeroArtRow}}"
+                      Grid.Column="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.HeroArtColumn}}"
+                      Grid.ColumnSpan="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.HeroSpan}}"
+                      VerticalAlignment="Center">
+                    <ui:PaperSheets Palette="{theme:Illustration}" IsHitTestVisible="False" />
+                    <Border Background="Transparent"
+                            Margin="{size:Edges Right={size:SpacingMd}, Bottom={size:SpacingMd}}"
+                            Padding="{size:CardPadding}">
+                        <Panel>
+                            <StackPanel Spacing="{size:SpacingXl}">
+                                <ui:HeadingBlock Eyebrow="LIVE THEME PREVIEW" Title="One set of seeds"
+                                                 Description="Toggle Default / Pencil or Light / Dark in the header to watch these live controls re-skin." />
+                                <ui:ButtonPalette Choices="{Binding HeroChoices}" Command="{Binding OpenAccentsCommand}" />
+                            </StackPanel>
+                            <ui:Layers.Overlay>
+                                <ui:PencilTrail Palette="{theme:Illustration}" Overlay="True" />
+                            </ui:Layers.Overlay>
+                        </Panel>
+                    </Border>
+                    <ui:PaperFold Palette="{theme:Illustration}" IsHitTestVisible="False" />
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- Explore the guide: 8 reusable GuideCard widgets on an alternating section band. -->
+        <Border Background="{color:SectionFillBrush}"
+                BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:Edges Top={size:ThicknessSmDouble}, Bottom={size:ThicknessSmDouble}}"
+                Padding="{size:Edges {size:SpacingXxl}, {size:Scaled {size:SpacingXxl}, 2.5}}">
+            <StackPanel MaxWidth="{size:PageWidth}" Spacing="{size:SpacingXxl}">
+                <ui:HeadingBlock Eyebrow="GUIDE DIRECTORY" Title="Explore the guide"
+                                 Description="Pick any topic to jump straight into its dedicated page." />
+                <ItemsControl ItemsSource="{Binding Topics}" Background="Transparent" BorderThickness="0" Padding="0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="{Binding $parent[views:MainView].(layout:PageLayout.AvailableWidth), Converter={x:Static layout:PageLayout.GuideColumns}}"
+                                         ColumnSpacing="{size:SpacingXl}" RowSpacing="{size:SpacingXl}" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:GuideTopic">
+                            <ui:GuideCard Title="{Binding Title}"
+                                          Description="{Binding Description}"
+                                          Icon="{Binding Icon}"
+                                          Accent.Kind="{Binding Accent}"
+                                          Command="{Binding $parent[pages:HomePage].DataContext.OpenTopicCommand}"
+                                          CommandParameter="{Binding PageId}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <!-- Comparison table and package overview. -->
+        <Border Padding="{size:Edges {size:SpacingXxl}, {size:Scaled {size:SpacingXxl}, 2.5}}">
+            <StackPanel MaxWidth="{size:PageWidth}" Spacing="{size:Scaled {size:SpacingXxl}, 2.5}">
+                <!-- Plain Avalonia vs AngelSix Theme Engine comparison table. -->
+                <StackPanel Spacing="{size:SpacingXl}">
+                    <ui:HeadingBlock Eyebrow="AT A GLANCE" Title="Why replace resource-key theming?"
+                                     Description="Compile-time typed tokens, automatic file discovery, and one seed per accent." />
+                    <Border CardSurface.Kind="Raised">
+                        <StackPanel>
+                            <Border Background="{color:PreviewHeaderBrush}" Padding="{size:TableCellPadding}"
+                                    BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:Edges Bottom={size:ThicknessSmDouble}}">
+                                <Grid ColumnDefinitions="2*,3*,3*" ColumnSpacing="{size:SpacingXl}">
+                                    <TextBlock Text="AREA" FontWeight="{theme:FontWeightBold}" FontSize="{size:FontSizeSm}" Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Column="1" Text="PLAIN AVALONIA" FontWeight="{theme:FontWeightBold}" FontSize="{size:FontSizeSm}" Foreground="{color:AccentInkDefault}" Accent.Kind="Error" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Column="2" Text="THEME ENGINE" FontWeight="{theme:FontWeightBold}" FontSize="{size:FontSizeSm}" Foreground="{color:AccentInkDefault}" Accent.Kind="Success" TextWrapping="Wrap" />
+                                </Grid>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding Comparisons}" Background="Transparent" BorderThickness="0" Padding="0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:ComparisonRow">
+                                        <Border BorderBrush="{color:PageRuleBrush}" BorderThickness="{size:Edges Bottom={size:ThicknessSmDouble}}"
+                                                Padding="{size:TableCellPadding}">
+                                            <Grid ColumnDefinitions="2*,3*,3*" ColumnSpacing="{size:SpacingXl}">
+                                                <TextBlock Text="{Binding Area}" FontWeight="{theme:FontWeightSemiBold}" Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
+                                                <TextBlock Grid.Column="1" Text="{Binding PlainAvalonia}" Foreground="{color:BodyInkBrush}" TextWrapping="Wrap" />
+                                                <TextBlock Grid.Column="2" Text="{Binding ThemeEngine}" FontWeight="{theme:FontWeightSemiBold}" Foreground="{color:AccentInkDefault}" Accent.Kind="Success" TextWrapping="Wrap" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Packages overview table. -->
+                <StackPanel Spacing="{size:SpacingXl}">
+                    <TextBlock Text="Packages in the system" FontFamily="{theme:HeadingFontFamily}"
+                               Foreground="{color:TitleInkBrush}" FontSize="{size:FontSizeXxl}" />
+                    <ui:KeyValueTable KeyHeader="PACKAGE" ValueHeader="WHAT IT PROVIDES" ItemsSource="{Binding Packages}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</View>
