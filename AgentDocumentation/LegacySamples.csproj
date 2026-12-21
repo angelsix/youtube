@@ -1,0 +1,77 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <TreeView>../WPF/03-TreeViewsSimpleViewModel/WpfTreeView</TreeView>
+    <BinaryViewer>../FileFormats/BinaryViewer</BinaryViewer>
+    <AssetTargetFallback>$(AssetTargetFallback);monoandroid71</AssetTargetFallback>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageDownload Include="Microsoft.NETFramework.ReferenceAssemblies.net452;Microsoft.NETFramework.ReferenceAssemblies.net461;Microsoft.NETFramework.ReferenceAssemblies.net48" Version="[1.0.3]" />
+    <PackageDownload Include="Fody" Version="[2.0.0];[1.29.2]" />
+    <PackageDownload Include="PropertyChanged.Fody" Version="[2.1.1];[1.52.1]" />
+    <PackageDownload Include="Microsoft.Android.Ref.36" Version="[36.1.2]" />
+    <PackageReference Include="Xamarin.Android.Support.Design" Version="25.4.0.2" ExcludeAssets="build;buildTransitive" />
+    <Reference Include="$(NuGetPackageRoot)microsoft.android.ref.36/36.1.2/ref/*/*.dll" />
+  </ItemGroup>
+
+  <!-- Resolve the legacy project references with their own toolchains, outside SDK restore. -->
+  <Target Name="LoadSamples" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <ProjectReference Include="../C# Beginners/BasicCalculator/BasicCalculator.csproj" Framework="net452" Kind="Desktop" />
+      <ProjectReference Include="../C# Beginners/BitwiseOperators/BitwiseOperators.csproj" Framework="net452" Kind="Desktop" />
+      <ProjectReference Include="../C# Beginners/ConsoleApplication1/ConsoleApplication1.csproj" Framework="net452" Kind="Desktop" />
+      <ProjectReference Include="../C# Beginners/TicTacToe/TicTacToe.csproj" Framework="net452" Kind="Desktop" />
+      <ProjectReference Include="../FileFormats/BinaryViewer/BinaryViewer/BinaryViewer.csproj" Framework="net48" Kind="Woven" />
+      <ProjectReference Include="../Tasks/TasksInWPF/TasksInWPF/TasksInWPF.csproj" Framework="net461" Kind="Desktop" />
+      <ProjectReference Include="../WPF/01-WpfBasics/WpfBasics.csproj" Framework="net452" Kind="Desktop" />
+      <ProjectReference Include="../WPF/02-TreeViewsAndValueConverters/WpfTreeView/WpfTreeView.csproj" Framework="net452" Kind="Desktop" />
+      <ProjectReference Include="../WPF/03-TreeViewsSimpleViewModel/WpfTreeView/WpfTreeView.csproj" Framework="net452" Kind="Woven" />
+      <ProjectReference Include="../Xamarin Android/Android Lifecycle/AndroidLifecycle/AndroidLifecycle.csproj" Kind="Android" />
+      <Desktop Include="@(ProjectReference)" Condition="'%(ProjectReference.Kind)' == 'Desktop'" />
+      <Woven Include="@(ProjectReference)" Condition="'%(ProjectReference.Kind)' == 'Woven'" />
+      <AndroidProject Include="@(ProjectReference)" Condition="'%(ProjectReference.Kind)' == 'Android'" />
+    </ItemGroup>
+    <PropertyGroup>
+      <AndroidSample>@(AndroidProject->'%(RootDir)%(Directory)')</AndroidSample>
+    </PropertyGroup>
+    <XmlPeek XmlInputPath="@(AndroidProject)" Query="//*[local-name()='Compile']/@Include">
+      <Output TaskParameter="Result" ItemName="AndroidSource" />
+    </XmlPeek>
+    <Error Condition="'@(AndroidSource)' == ''" Text="No Android sources were found." />
+    <ItemGroup>
+      <Compile Include="@(AndroidSource->'$(AndroidSample)%(Identity)')" />
+    </ItemGroup>
+    <XmlPeek XmlInputPath="@(AndroidProject)" Query="//*[local-name()='AndroidResource']/@Include">
+      <Output TaskParameter="Result" ItemName="ResourcePath" />
+    </XmlPeek>
+    <ItemGroup>
+      <AndroidFile Include="@(ResourcePath->'$(AndroidSample)%(Identity)');$(AndroidSample)Properties/AndroidManifest.xml" />
+    </ItemGroup>
+    <Error Condition="!Exists('%(AndroidFile.Identity)')" Text="Missing Android resource %(AndroidFile.Identity)" />
+    <XmlPeek XmlInputPath="%(AndroidFile.Identity)" Query="/*"
+             Condition="'%(AndroidFile.Extension)' == '.xml' Or '%(AndroidFile.Extension)' == '.axml'" />
+  </Target>
+
+  <Target Name="BuildDesktopSamples" AfterTargets="Build">
+    <ItemGroup>
+      <Weaver Include="$(NuGetPackageRoot)fody/2.0.0/**/*" Package="$(BinaryViewer)/packages/Fody.2.0.0" />
+      <Weaver Include="$(NuGetPackageRoot)propertychanged.fody/2.1.1/**/*" Package="$(BinaryViewer)/packages/PropertyChanged.Fody.2.1.1" />
+      <Weaver Include="$(NuGetPackageRoot)fody/1.29.2/**/*" Package="$(TreeView)/packages/Fody.1.29.2" />
+      <Weaver Include="$(NuGetPackageRoot)propertychanged.fody/1.52.1/**/*" Package="$(TreeView)/packages/PropertyChanged.Fody.1.52.1" />
+    </ItemGroup>
+    <Copy SourceFiles="@(Weaver)" DestinationFiles="@(Weaver->'%(Package)/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <PropertyGroup>
+      <DesktopOptions>GenerateResourceMSBuildArchitecture=CurrentArchitecture;IncludePackageReferencesDuringMarkupCompilation=false;CustomAfterMicrosoftCSharpTargets=$(MSBuildSDKsPath)/Microsoft.NET.Sdk.WindowsDesktop/targets/Microsoft.WinFX.targets</DesktopOptions>
+    </PropertyGroup>
+    <MSBuild Projects="@(Desktop)"
+             Properties="$(DesktopOptions);TargetFrameworkRootPath=$(NuGetPackageRoot)microsoft.netframework.referenceassemblies.%(Desktop.Framework)/1.0.3/build/" />
+    <!-- The original weavers require full-framework MSBuild. Keep compile-only outputs away from runnable builds. -->
+    <MSBuild Projects="@(AndroidProject)" Targets="Restore;Build" Condition="Exists('$(MSBuildExtensionsPath)/Xamarin/Android/Xamarin.Android.CSharp.targets')" />
+    <MSBuild Projects="@(Woven)" Condition="'$(MSBuildRuntimeType)' == 'Full'" />
+    <MSBuild Projects="@(Woven)" Condition="'$(MSBuildRuntimeType)' != 'Full'" Targets="PrepareForBuild;ResolveReferences;PrepareResources;CoreCompile"
+             Properties="$(DesktopOptions);TargetFrameworkRootPath=$(NuGetPackageRoot)microsoft.netframework.referenceassemblies.%(Woven.Framework)/1.0.3/build/;IntermediateOutputPath=obj/Portable/$(Configuration)/" />
+  </Target>
+</Project>

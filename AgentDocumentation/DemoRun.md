@@ -1,4 +1,4 @@
-Verified live 2026-12-07.
+Verified live 2026-12-21.
 
 ## Start
 - Build: `AVALONIA_TELEMETRY_OPTOUT=1 dotnet build StreamElectronics/Software/StreamElectronics.csproj -c Debug` (.NET 10 SDK)
@@ -11,7 +11,7 @@ Verified live 2026-12-07.
 - None. The multimeter gauges animate from simulated readings; no device or account is needed.
 
 ## Shot commands
-- `guard shot avalonia StreamElectronics/Software/Views/MainWindow.axaml --out "$TMPDIR/stream-electronics-mainwindow.png"`
+- `guard shot avalonia StreamElectronics/Software/Views/MainWindow.axaml --out AgentDocumentation/stream-electronics-main-window.png`
 - Note: the BatchProcess3Host project (under Avalonia BatchProcess/Source) is another net10.0 host in this repo, but its MainWindow embeds ASP.NET Core assemblies the headless harness cannot load, so it does not render offscreen.
 
 ## Teardown
