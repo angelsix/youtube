@@ -38,6 +38,7 @@ public class App : Application, IServiceHost
             .AddSingleton<HowItWorksViewModel>()
             .AddSingleton<CompactXamlViewModel>()
             .AddSingleton<SnippetsViewModel>()
+            .AddSingleton<ThemeSettingsViewModel>()
             .AddSingleton<ExamplesViewModel>()
             .AddSingleton<KnowledgeViewModel>()
             .AddSingleton<GlossaryViewModel>()

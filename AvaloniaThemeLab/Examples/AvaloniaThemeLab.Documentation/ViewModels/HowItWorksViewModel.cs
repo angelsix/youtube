@@ -17,17 +17,17 @@ public sealed partial class HowItWorksViewModel : PageViewModel
     [
         new("01", "Build", "Generators read the theme class and the project's .axaml files."),
         new("02", "Generate", "One XAML extension per token, plus the list of control files."),
-        new("03", "Start", "<MyTheme /> creates the theme inside Application.Styles."),
+        new("03", "Start", "The app creates the theme in its styles collection."),
         new("04", "Load", "The theme loads base files first, then registers itself."),
-        new("05", "Resolve", "Every {color:…} and @Color.… reads the live theme.")
+        new("05", "Resolve", "Bindings read the current theme whenever a token changes.")
     ];
 
     public IReadOnlyList<KeyValueRow> TokenNamespaces { get; } =
     [
-        new("{color:…} / @Color.…", "Colours and brushes: AccentBrush, BackgroundDefault, TextDefault, SurfaceDefaultBrush."),
-        new("{size:…} / @Size.…", "Numbers, Thickness, CornerRadius: SpacingMd, RadiusSm, ControlHeightMd, IconSizeLg."),
-        new("{theme:…} / @Theme.…", "Everything else: FontFamily, HeadingFontFamily, FontWeightBold, IsDark, IsLight, Illustration."),
-        new("{icons:…} / @Icons.…", "SVG icon geometry from your [IconGallery]: Save, ArrowRight, Palette, Contrast.")
+        new("<TextBlock Foreground=\"{color:TitleInkBrush}\" />\n<TextBlock Foreground=\"@Color.TitleInkBrush\" />", "Colours and brushes: AccentBrush, BackgroundDefault, TextDefault, SurfaceDefaultBrush.") { Language = "XAML" },
+        new("<StackPanel Spacing=\"{size:SpacingLg}\" />\n<StackPanel Spacing=\"@Size.SpacingLg\" />", "Numbers, Thickness, CornerRadius: SpacingMd, RadiusSm, ControlHeightMd, IconSizeLg.") { Language = "XAML" },
+        new("<TextBlock FontFamily=\"{theme:HeadingFontFamily}\" />\n<TextBlock FontFamily=\"@Theme.HeadingFontFamily\" />", "Everything else: FontFamily, HeadingFontFamily, FontWeightBold, IsDark, IsLight, Illustration.") { Language = "XAML" },
+        new("<PathIcon Data=\"{icons:ArrowRight}\" />\n<PathIcon Data=\"@Icons.ArrowRight\" />", "SVG icon geometry from your [IconGallery]: Save, ArrowRight, Palette, Contrast.") { Language = "XAML" }
     ];
 
     public string LiveTokenCode => """

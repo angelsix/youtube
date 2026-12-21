@@ -36,20 +36,20 @@ public sealed partial class SnippetsViewModel : PageViewModel
 
     public IReadOnlyList<KeyValueRow> PropertyOwnership { get; } =
     [
-        new("[Observable]", "View model state that notifies bindings (AngelSix.Mvvm)."),
-        new("[Property]", "Constructor-injected dependency exposed as a get-only property."),
-        new("[Styled]", "A control's own bindable Avalonia StyledProperty (supports Default, AffectsRender, Inherits)."),
-        new("[Attached<THost>]", "An Avalonia AttachedProperty registered on another control type, with Get/Set and change hooks.")
+        new("[Observable]", "View model state that notifies bindings (AngelSix.Mvvm).") { Language = "C#" },
+        new("[Property]", "Constructor-injected dependency exposed as a get-only property.") { Language = "C#" },
+        new("[Styled]", "A control's own bindable Avalonia StyledProperty (supports Default, AffectsRender, Inherits).") { Language = "C#" },
+        new("[Attached<THost>]", "An Avalonia AttachedProperty registered on another control type, with Get/Set and change hooks.") { Language = "C#" }
     ];
 
     public IReadOnlyList<KeyValueRow> UiSnippets { get; } =
     [
-        new("aaui", "Adds the shared xmlns:ui=\"using:AngelSix.Themes.Default\" declaration."),
-        new("aauicard", "Inserts a Card with Header, Body, and Footer slots."),
-        new("aauiguidecard", "Inserts a clickable GuideCard tinted by its inherited Accent.Kind."),
-        new("aauicallout", "Inserts an accent-tinted Callout note box."),
-        new("aauiaccentSwatchGrid", "Inserts a live AccentSwatchGrid bound to a theme's accent hues."),
-        new("aauicodepreview", "Inserts a syntax-highlighted CodePreview widget.")
+        new("aaui", "Adds the shared xmlns:ui=\"using:AngelSix.Themes.Default\" declaration.") { Language = "text" },
+        new("aauicard", "Inserts a Card with Header, Body, and Footer slots.") { Language = "text" },
+        new("aauiguidecard", "Inserts a clickable GuideCard tinted by its inherited Accent.Kind.") { Language = "text" },
+        new("aauicallout", "Inserts an accent-tinted Callout note box.") { Language = "text" },
+        new("aauiaccentSwatchGrid", "Inserts a live AccentSwatchGrid bound to a theme's accent hues.") { Language = "text" },
+        new("aauicodepreview", "Inserts a syntax-highlighted CodePreview widget.") { Language = "text" }
     ];
 
     #endregion Properties

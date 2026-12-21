@@ -89,7 +89,6 @@ public sealed partial class CompactXamlViewModel : PageViewModel
 
     public bool ShowCompact => ViewMode is "compact" or "split";
     public bool ShowStandard => ViewMode is "standard" or "split";
-    public int PaneColumns => ViewMode == "split" ? 2 : 1;
 
     #endregion Properties
 
@@ -101,7 +100,7 @@ public sealed partial class CompactXamlViewModel : PageViewModel
     [Observable]
     public partial string ActiveMappingLabel { get; set; } = "Hover over any code block below to highlight its exact expansion in both panes.";
 
-    [Observable, NotifyPropertyChangedFor(nameof(ShowCompact)), NotifyPropertyChangedFor(nameof(ShowStandard)), NotifyPropertyChangedFor(nameof(PaneColumns))]
+    [Observable, NotifyPropertyChangedFor(nameof(ShowCompact)), NotifyPropertyChangedFor(nameof(ShowStandard))]
     public partial string ViewMode { get; set; } = "split";
 
     #endregion Observable Properties
@@ -118,6 +117,8 @@ public sealed partial class CompactXamlViewModel : PageViewModel
     });
 
     public IRelayCommand<CompactXamlChunk?> HighlightChunkCommand => Command<CompactXamlChunk?>(HighlightChunk);
+
+    public IRelayCommand ResetHighlightCommand => Command(() => HighlightChunk(SelectedSample.Chunks[0]));
 
     public IRelayCommand<string?> SetViewModeCommand => Command<string?>(mode =>
     {

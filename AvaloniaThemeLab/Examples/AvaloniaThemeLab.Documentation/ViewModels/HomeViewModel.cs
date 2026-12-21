@@ -41,10 +41,10 @@ public sealed partial class HomeViewModel(INavigationService navigation) : PageV
 
     public IReadOnlyList<KeyValueRow> Packages { get; } =
     [
-        new("AngelSix.ThemeEngine", "The engine: ThemeBase, attributes, source generators, Compact XAML expansion, and markup extensions."),
-        new("AngelSix.Themes.Default", "A complete theme for every Avalonia control plus reusable widgets and visual layers. Subclass DefaultTheme to customise."),
-        new("AngelSix.Themes.Pencil", "A derived theme with warm paper textures, Fraunces and DM Sans typography, and hand-drawn accents."),
-        new("AngelSix.Mvvm", "Source-generated MVVM: ViewModelBase, [Observable], [Property], inline Command(...), and DesignContext.")
+        new("AngelSix.ThemeEngine", "The engine: ThemeBase, attributes, source generators, Compact XAML expansion, and markup extensions.") { Language = "C#" },
+        new("AngelSix.Themes.Default", "A complete theme for every Avalonia control plus reusable widgets and visual layers. Subclass DefaultTheme to customise.") { Language = "C#" },
+        new("AngelSix.Themes.Pencil", "A derived theme with warm paper textures, Fraunces and DM Sans typography, and hand-drawn accents.") { Language = "C#" },
+        new("AngelSix.Mvvm", "Source-generated MVVM: ViewModelBase, [Observable], [Property], inline Command(...), and DesignContext.") { Language = "C#" }
     ];
 
     public IReadOnlyList<IButtonChoice> HeroChoices { get; } =

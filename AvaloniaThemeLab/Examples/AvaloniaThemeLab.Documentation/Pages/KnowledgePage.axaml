@@ -2,15 +2,15 @@
       x:DataType="vm:KnowledgeViewModel">
     <!-- Avalonia knowledge page: precedence ladder on raised cards, ControlTheme limits, and transition pitfalls. -->
     <controls:DocPageShell Eyebrow="{Binding Eyebrow}" Title="{Binding Title}" Summary="{Binding Summary}">
-        <StackPanel Spacing="{size:Scaled {size:SpacingXxl}, 2.5}">
+        <StackPanel Spacing="{size:Scaled {size:SpacingXxl}, 3}">
             <!-- Style precedence ladder on readable raised paper cards. -->
-            <StackPanel Spacing="{size:SpacingXl}">
+            <StackPanel Spacing="{size:SpacingXxl}">
                 <TextBlock Text="1. Style precedence (lowest number wins)" FontFamily="{theme:HeadingFontFamily}"
                            Foreground="{color:TitleInkBrush}" FontSize="{size:FontSizeXxl}" TextWrapping="Wrap" />
                 <ItemsControl ItemsSource="{Binding Precedence}" Background="Transparent" BorderThickness="0" Padding="0">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <StackPanel Spacing="{size:SpacingMd}" />
+                            <StackPanel Spacing="{size:SpacingXxl}" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
@@ -28,7 +28,7 @@
                                         <TextBlock Text="{Binding Name}" FontWeight="{theme:FontWeightBold}" Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
                                         <TextBlock Text="{Binding Summary}" FontSize="{size:FontSizeSm}" Foreground="{color:BodyInkBrush}" TextWrapping="Wrap" />
                                     </StackPanel>
-                                    <TextBlock Grid.Column="2" Text="{Binding Example}" FontFamily="{theme:CodeFont}"
+                                    <ui:SyntaxHighlighter Language="XAML" Palette="{theme:Syntax}" Grid.Column="2" Text="{Binding Example}" FontFamily="{theme:CodeFont}"
                                                FontSize="{size:FontSizeSm}" Foreground="{color:BodyInkBrush}"
                                                VerticalAlignment="Center" TextWrapping="Wrap" />
                                 </Grid>
@@ -46,7 +46,7 @@
 
             <!-- ControlTheme limits & transitions side by side. -->
             <ui:AdaptiveGrid MinItemWidth="{size:SurfaceWidthLg}" MaxColumns="2"
-                             ColumnSpacing="{size:SpacingXl}" RowSpacing="{size:SpacingXl}">
+                             ColumnSpacing="{size:Scaled {size:SpacingXxl}, 1.5}" RowSpacing="{size:Scaled {size:SpacingXxl}, 1.5}">
                 <ui:Callout Title="2. CONTROLTHEME LIMITS" Accent.Kind="Info">
                     <TextBlock Text="A ControlTheme styles one control and its template; it cannot hold a child or descendant selector. Put cross-control rules in a plain Styles file in the theme project and the engine loads it automatically."
                                Foreground="{color:BodyInkBrush}" TextWrapping="Wrap" LineHeight="{size:FontSizeXl}" />

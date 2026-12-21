@@ -19,16 +19,16 @@ public sealed partial class ChangelogViewModel : PageViewModel
         [
             new("Compact XAML & BindingFirst", "<Skin> · $Path · @Color",
                 "Write control skins and widgets without XML namespace boilerplate, curly-brace noise, or nested Setter scaffolding. Everything expands to standard Avalonia XAML at build time.",
-                "<Hover Background=\"@Color.HoverBackgroundDefault\" RenderTransform=\"Scale(@Size.HoverScale)\" />"),
+                "<Hover Background=\"@Color.HoverBackgroundDefault\" RenderTransform=\"Scale(@Size.HoverScale)\" />", "XAML"),
             new("[Styled] properties & aaui snippets", "[Styled] · aaui · [UiSnippet]",
                 "Source-generate Avalonia StyledProperty boilerplate from one partial property and auto-discover public widgets and visual layers into Rider, VS Code, and Visual Studio snippets.",
                 "[Styled(Default = \"\")] public partial string Caption { get; set; }", "C#"),
             new("Theme fallbacks & bundled Fonts", "[ThemeFallback] · Fonts.*",
                 "Keep custom theme tokens safe across runtime theme switches with compile-time checks (ASTE050-052), and generate strongly-typed Fonts accessors directly from .ttf/.otf binaries.",
                 "[ThemeFallback(nameof(PageRule))] public Color ScrollInk => ...;", "C#"),
-            new("Inline transitions & inner-part states", "Transitions=\"...\" · On=\"PART_X\"",
+            new("Inline transitions & inner-part states", "<Properties Transitions=\"...\" />",
                 "Declare transitions inline as a single attribute, pin validation errors with Preview.Error, and target inner template parts directly from flat <States> blocks.",
-                "Transitions=\"RenderTransform(@Theme.AnimationFastMs), Background(150ms, CubicEaseOut)\"")
+                "<Properties Transitions=\"RenderTransform(@Theme.AnimationFastMs), Background(@Theme.AnimationFastMs, CubicEaseOut)\" />", "XAML")
         ]),
         new("2.0", "Theme Engine 2.0", AccentKind.Success,
         [

@@ -85,10 +85,13 @@ public sealed partial class NavIndicator : Control
         if (bounds.Width <= 0)
             return;
 
-        var padLeft = selected is TemplatedControl tc ? tc.Padding.Left : 0;
-        var padRight = selected is TemplatedControl tc2 ? tc2.Padding.Right : 0;
+        var padding = selected is NavDropdown dropdown
+            ? dropdown.FindControl<Button>("PART_Trigger")?.Padding ?? default
+            : selected is TemplatedControl control ? control.Padding : default;
+        var padLeft = padding.Left;
+        var padRight = padding.Right;
         var width = Math.Max(0, bounds.Width - padLeft - padRight);
-        var next = new Rect(bounds.X + padLeft, bounds.Bottom - LineThickness, width, LineThickness);
+        var next = new Rect(bounds.X + padLeft, Bounds.Height - LineThickness, width, LineThickness);
 
         if (_target == next)
             return;
@@ -97,7 +100,7 @@ public sealed partial class NavIndicator : Control
         _target = next;
         _start = null;
 
-        if (animate && _current.Width > 0 && TopLevel.GetTopLevel(this) is { } owner)
+        if ((animate || _animating) && _current.Width > 0 && TopLevel.GetTopLevel(this) is { } owner)
         {
             if (!_animating)
                 owner.RequestAnimationFrame(Slide);
@@ -121,7 +124,7 @@ public sealed partial class NavIndicator : Control
         var amount = t * t * (3 - 2 * t);
         _current = new Rect(
             _from.X + (_target.X - _from.X) * amount,
-            _target.Y,
+            _from.Y + (_target.Y - _from.Y) * amount,
             _from.Width + (_target.Width - _from.Width) * amount,
             _target.Height);
 

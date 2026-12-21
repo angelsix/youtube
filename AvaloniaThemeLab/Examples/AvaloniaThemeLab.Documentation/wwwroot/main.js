@@ -9,4 +9,5 @@ const dotnetRuntime = await dotnet
     .create();
 
 const config = dotnetRuntime.getConfig();
+document.querySelector(".avalonia-splash")?.remove();
 await dotnetRuntime.runMain(config.mainAssemblyName, [globalThis.location.href]);

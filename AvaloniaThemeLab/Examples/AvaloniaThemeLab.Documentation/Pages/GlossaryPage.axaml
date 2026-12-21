@@ -7,7 +7,7 @@
             <!-- Search input and kind filter chips. -->
             <StackPanel Spacing="{size:SpacingLg}">
                 <TextBox Text="{Binding SearchQuery, Mode=TwoWay}"
-                         PlaceholderText="Search: AccentHue, ColorRamp, Styled, ThemeRegion, SaturationRamp…" />
+                         PlaceholderText="Search the glossary" />
                 <ItemsControl ItemsSource="{Binding Kinds}" Background="Transparent" BorderThickness="0" Padding="0">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -28,27 +28,27 @@
             <ItemsControl ItemsSource="{Binding FilteredEntries}" Background="Transparent" BorderThickness="0" Padding="0">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <StackPanel Spacing="{size:SpacingMd}" />
+                        <StackPanel Spacing="{size:SpacingXl}" />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="models:GlossaryTerm">
                         <Expander HorizontalAlignment="Stretch">
                             <Expander.Header>
-                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{size:SpacingXl}">
-                                    <TextBlock Text="{Binding Term}" FontFamily="{theme:CodeFont}" FontWeight="{theme:FontWeightBold}"
-                                               Foreground="{color:TitleInkBrush}" VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="1" Text="{Binding ShortDescription}" Foreground="{color:BodyInkBrush}"
+                                <StackPanel Spacing="{size:SpacingMd}" Margin="{size:Edges {size:SpacingLg}}">
+                                    <ui:SyntaxHighlighter Language="{Binding Language}" Palette="{theme:Syntax}" TextWrapping="Wrap" Text="{Binding Term}" FontFamily="{theme:CodeFont}" FontWeight="{theme:FontWeightBold}"
+                                               Foreground="{color:HeadingInkBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding ShortDescription}" Foreground="{color:BodyInkBrush}"
                                                VerticalAlignment="Center" TextWrapping="Wrap" />
-                                    <TextBlock Grid.Column="2" Text="{Binding Kind}" FontSize="{size:FontSizeSm}"
+                                    <TextBlock Text="{Binding Kind}" FontSize="{size:FontSizeSm}"
                                                FontWeight="{theme:FontWeightSemiBold}" Foreground="{color:HeadingInkBrush}"
                                                VerticalAlignment="Center" />
-                                </Grid>
+                                </StackPanel>
                             </Expander.Header>
                             <StackPanel Spacing="{size:SpacingLg}">
                                 <TextBlock Text="{Binding Details}" Foreground="{color:BodyInkBrush}"
                                            TextWrapping="Wrap" LineHeight="{size:FontSizeXl}" />
-                                <ui:CodePreview Language="C#" Code="{Binding ExampleCode}"
+                                <ui:CodePreview Language="{Binding Language}" Code="{Binding ExampleCode}"
                                                 IsVisible="{Binding ExampleCode, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             </StackPanel>
                         </Expander>

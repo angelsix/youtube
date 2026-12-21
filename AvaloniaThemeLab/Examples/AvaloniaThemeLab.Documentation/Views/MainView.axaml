@@ -58,16 +58,16 @@
                                      ActiveIndex="{Binding ActiveNavIndex}"
                                      LineThickness="{size:ThicknessMdDouble}"
                                      Ink="{color:HeadingInkBrush}"
-                                     Duration="{theme:AnimationNormalMs}"
+                                     Duration="{theme:AnimationFastMs}"
                                      IsHitTestVisible="False" />
                 </Grid>
 
                 <!-- Right utility controls: round light/dark toggle and Default/Pencil theme switch. -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="{size:SpacingMd}" VerticalAlignment="Center">
-                    <Button ButtonFace.Kind="Round" Command="{Binding TogglePaletteCommand}"
+                    <Button ButtonFace.Kind="Round" Command="{Binding Settings.TogglePaletteCommand}"
                             Icon.Data="{icons:Contrast}" AutomationProperties.Name="Switch light and dark mode" />
-                    <Button ButtonFace.Kind="Primary" Content="{Binding ThemeToggleLabel}"
-                            Command="{Binding ToggleThemeCommand}" />
+                    <Button ButtonFace.Kind="Primary" Content="{Binding Settings.ThemeToggleLabel}"
+                            Command="{Binding Settings.ToggleThemeCommand}" />
                 </StackPanel>
             </Grid>
         </ui:NavigationShell.Header>
@@ -97,15 +97,14 @@
         <!-- Main scrollable document area with Pencil paper grid underlay, preloaded animated pages, and responsive footer. -->
         <Panel>
             <ui:Layers.Underlay>
-                <ui:PaperGrid IsVisible="{Binding !ShowingDefault}" Palette="{theme:Illustration}" />
+                <ui:PaperGrid IsVisible="{Binding !Settings.ShowingDefault}" Palette="{theme:Illustration}" />
             </ui:Layers.Underlay>
             <ScrollViewer Name="PageScroll" Background="Transparent" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                    <!-- Preloaded pages with instant switching and smooth fade + rise entrance animation. -->
+                    <!-- Keep the header fixed while switching cached pages. -->
                     <controls:PageTransitionHost ActivePage="{Binding CurrentPage}"
                                                  PreloadPages="{Binding AllPages}"
-                                                 ScrollContainer="{Binding #PageScroll}"
-                                                 Duration="{theme:AnimationNormalMs}" />
+                                                 ScrollContainer="{Binding #PageScroll}" />
 
                     <!-- Shared responsive website footer laid out by AdaptiveGrid (2 columns on desktop, stacked on mobile). -->
                     <Border Background="{color:SectionFillBrush}"
@@ -118,19 +117,19 @@
                                 <TextBlock Text="AngelSix Theme Engine · Avalonia 12"
                                            FontFamily="{theme:HeadingFontFamily}" FontSize="{size:FontSizeLg}"
                                            Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
-                                <TextBlock Text="Built with AngelSix.ThemeEngine, AngelSix.Themes.Default, AngelSix.Themes.Pencil, and AngelSix.Mvvm."
+                                <ui:SyntaxHighlighter Language="C#" Palette="{theme:Syntax}" Text="AngelSix.ThemeEngine · AngelSix.Themes.Default · AngelSix.Themes.Pencil · AngelSix.Mvvm" FontFamily="{theme:CodeFont}"
                                            FontSize="{size:FontSizeSm}" Foreground="{color:BodyInkBrush}" TextWrapping="Wrap" />
                             </StackPanel>
                             <WrapPanel ItemSpacing="{size:SpacingMd}" LineSpacing="{size:SpacingMd}"
                                        VerticalAlignment="Center" HorizontalAlignment="Left">
-                                <Button ButtonFace.Kind="Secondary" Content="A-" Command="{Binding ShrinkScaleCommand}"
+                                <Button ButtonFace.Kind="Secondary" Content="A-" Command="{Binding Settings.ShrinkScaleCommand}"
                                         AutomationProperties.Name="Decrease scale" />
-                                <Button ButtonFace.Kind="Secondary" Content="{Binding ScaleLabel}" Command="{Binding ResetScaleCommand}"
+                                <Button ButtonFace.Kind="Secondary" Content="{Binding Settings.ScaleLabel}" Command="{Binding Settings.ResetScaleCommand}"
                                         AutomationProperties.Name="Reset scale" />
-                                <Button ButtonFace.Kind="Secondary" Content="A+" Command="{Binding GrowScaleCommand}"
+                                <Button ButtonFace.Kind="Secondary" Content="A+" Command="{Binding Settings.GrowScaleCommand}"
                                         AutomationProperties.Name="Increase scale" />
-                                <Button ButtonFace.Kind="Secondary" Content="{Binding ActiveThemeName, StringFormat='Theme: {0}'}"
-                                        Command="{Binding ToggleThemeCommand}" />
+                                <Button ButtonFace.Kind="Secondary" Content="{Binding Settings.ActiveThemeName, StringFormat='Theme: {0}'}"
+                                        Command="{Binding Settings.ToggleThemeCommand}" />
                             </WrapPanel>
                         </ui:AdaptiveGrid>
                     </Border>

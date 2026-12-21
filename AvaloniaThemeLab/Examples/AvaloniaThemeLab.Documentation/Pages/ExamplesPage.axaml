@@ -2,13 +2,89 @@
       x:DataType="vm:ExamplesViewModel">
     <!-- Guided examples gallery and live Widget Library showcase. -->
     <controls:DocPageShell Eyebrow="{Binding Eyebrow}" Title="{Binding Title}" Summary="{Binding Summary}">
-        <StackPanel Spacing="{size:Scaled {size:SpacingXxl}, 2.5}">
+        <StackPanel Spacing="{size:Scaled {size:SpacingXxl}, 3}">
+            <!-- Reuse the site settings so the playground and header stay in sync. -->
+            <WrapPanel ItemSpacing="{size:SpacingLg}" LineSpacing="{size:SpacingLg}">
+                <Button Content="{Binding Settings.ThemeToggleLabel}" Command="{Binding Settings.ToggleThemeCommand}" />
+                <Button Content="Light / dark" Command="{Binding Settings.TogglePaletteCommand}" />
+                <StackPanel Orientation="Horizontal" Spacing="{size:SpacingLg}">
+                    <Button Content="A−" AutomationProperties.Name="Decrease scale" Command="{Binding Settings.ShrinkScaleCommand}" />
+                    <Button Content="{Binding Settings.ScaleLabel}" AutomationProperties.Name="Reset scale" Command="{Binding Settings.ResetScaleCommand}" />
+                    <Button Content="A+" AutomationProperties.Name="Increase scale" Command="{Binding Settings.GrowScaleCommand}" />
+                </StackPanel>
+            </WrapPanel>
+
+            <!-- Edit the live button and compare both ways of creating it. -->
+            <ui:AdaptiveGrid MinItemWidth="{size:SurfaceWidthMd}" MaxColumns="3"
+                             ColumnSpacing="{size:SpacingXxl}" RowSpacing="{size:SpacingXxl}">
+                <ui:AccentCard Accent.Kind="{Binding SelectedAccent}">
+                    <StackPanel Spacing="{size:SpacingXxl}">
+                        <TextBlock Text="Button accent" FontWeight="{theme:FontWeightBold}" />
+                        <ComboBox ItemsSource="{Binding Accents}" SelectedItem="{Binding SelectedAccent, Mode=TwoWay}"
+                                  AutomationProperties.Name="Button accent" HorizontalAlignment="Stretch" />
+                        <!-- One persistent caption keeps the switch label stationary. -->
+                        <StackPanel Orientation="Horizontal" Spacing="{size:SpacingLg}">
+                            <ToggleSwitch IsChecked="{Binding Enabled, Mode=TwoWay}" AutomationProperties.Name="Enable button"
+                                          OnContent="{x:Null}" OffContent="{x:Null}" />
+                            <TextBlock Text="Enable button" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <WrapPanel ItemSpacing="{size:SpacingLg}" LineSpacing="{size:SpacingLg}">
+                            <Button Content="Count a click" IsEnabled="{Binding Enabled}" Command="{Binding CountCommand}" />
+                            <Button Content="Reset" Command="{Binding ResetCommand}" Accent.Kind="Neutral" />
+                        </WrapPanel>
+                        <TextBlock Text="{Binding Clicks, StringFormat='Clicks: {0}'}" Foreground="{color:AccentInkDefault}" />
+                    </StackPanel>
+                </ui:AccentCard>
+                <ui:CodePreview Language="XAML" Code="{Binding SampleXaml}" />
+                <ui:CodePreview Language="C#" Code="{Binding SampleCSharp}" />
+            </ui:AdaptiveGrid>
+
+            <!-- Try the same widgets as the source shown below them. -->
+            <ui:AdaptiveGrid MinItemWidth="{size:SurfaceWidthLg}" MaxColumns="2"
+                             ColumnSpacing="{size:Scaled {size:SpacingXxl}, 1.5}" RowSpacing="{size:Scaled {size:SpacingXxl}, 1.5}">
+                <!-- The archive operates on the sample only. -->
+                <StackPanel Spacing="{size:SpacingXxl}">
+                    <ui:Card>
+                        <ui:Card.Header>
+                            <TextBlock Text="Preview window" FontFamily="{theme:HeadingFontFamily}" FontSize="{size:FontSizeXl}" TextWrapping="Wrap" />
+                        </ui:Card.Header>
+                        <ui:PreviewWindow Title="Archive">
+                            <TextBlock Text="{Binding ArchiveStatus}" TextWrapping="Wrap" />
+                        </ui:PreviewWindow>
+                        <ui:Card.Footer>
+                            <Button Content="{Binding ArchiveAction}" Command="{Binding ToggleArchiveCommand}" Accent.Kind="Primary" />
+                        </ui:Card.Footer>
+                    </ui:Card>
+                    <ui:CodePreview Language="XAML" Code="{Binding WidgetCardCode}" />
+                </StackPanel>
+                <!-- The pencil responds to pointer motion over the paper. -->
+                <StackPanel Spacing="{size:SpacingXxl}">
+                    <ui:Card>
+                        <ui:Card.Header>
+                            <TextBlock Text="Draw over the grid" FontFamily="{theme:HeadingFontFamily}" FontSize="{size:FontSizeXl}" TextWrapping="Wrap" />
+                        </ui:Card.Header>
+                        <Panel Background="Transparent" MinHeight="{size:PreviewHeight}">
+                            <ui:Layers.Underlay>
+                                <ui:PaperGrid Palette="{theme:Illustration}" />
+                            </ui:Layers.Underlay>
+                            <TextBlock Text="Move the pointer here" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <ui:Layers.Overlay>
+                                <ui:PencilTrail Palette="{theme:Illustration}" />
+                            </ui:Layers.Overlay>
+                        </Panel>
+                    </ui:Card>
+                    <ui:CodePreview Language="XAML" Code="{Binding VisualLayersCode}" />
+                </StackPanel>
+            </ui:AdaptiveGrid>
+
+            <TextBlock Text="Run the samples" FontFamily="{theme:HeadingFontFamily}"
+                       FontSize="{size:FontSizeXxl}" Foreground="{color:TitleInkBrush}" TextWrapping="Wrap" />
             <!-- Six runnable example apps framed by AccentCard. -->
             <ItemsControl ItemsSource="{Binding Examples}" Background="Transparent" BorderThickness="0" Padding="0">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <ui:AdaptiveGrid MinItemWidth="{size:SurfaceWidthMd}" MaxColumns="3"
-                                         ColumnSpacing="{size:SpacingXl}" RowSpacing="{size:SpacingXl}" />
+                                         ColumnSpacing="{size:Scaled {size:SpacingXxl}, 1.5}" RowSpacing="{size:Scaled {size:SpacingXxl}, 1.5}" />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
@@ -24,7 +100,7 @@
                                 <Border Background="{color:BackgroundDefault}" BorderBrush="{color:BorderDefault}"
                                         BorderThickness="{size:ThicknessSm}" CornerRadius="{size:RadiusSm}"
                                         Padding="{size:Edges {size:SpacingLg}, {size:SpacingMd}}">
-                                    <TextBlock Text="{Binding Project}" FontFamily="{theme:CodeFont}"
+                                    <ui:SyntaxHighlighter Language="sh" Palette="{theme:Syntax}" Text="{Binding Project, StringFormat='dotnet run --project {0}'}" FontFamily="{theme:CodeFont}"
                                                Foreground="{color:AccentInkDefault}" FontSize="{size:FontSizeSm}" TextWrapping="Wrap" />
                                 </Border>
                             </StackPanel>
@@ -32,17 +108,6 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-
-            <!-- Widget Library walkthrough & code snippets. -->
-            <StackPanel Spacing="{size:SpacingXl}">
-                <TextBlock Text="Widget Library: cards &amp; visual layers" FontFamily="{theme:HeadingFontFamily}"
-                           Foreground="{color:TitleInkBrush}" FontSize="{size:FontSizeXxl}" TextWrapping="Wrap" />
-                <ui:AdaptiveGrid MinItemWidth="{size:SurfaceWidthLg}" MaxColumns="2"
-                                 ColumnSpacing="{size:SpacingXl}" RowSpacing="{size:SpacingXl}">
-                    <ui:CodePreview Language="XAML" Code="{Binding WidgetCardCode}" />
-                    <ui:CodePreview Language="XAML" Code="{Binding VisualLayersCode}" />
-                </ui:AdaptiveGrid>
-            </StackPanel>
         </StackPanel>
     </controls:DocPageShell>
 </View>

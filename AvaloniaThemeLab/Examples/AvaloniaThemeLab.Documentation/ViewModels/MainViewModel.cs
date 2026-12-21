@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
 using AngelSix.Mvvm;
-using AngelSix.ThemeEngine;
 using AngelSix.Themes.Default;
-using AngelSix.Themes.Pencil;
 using AvaloniaThemeLab.Documentation.Models;
 using AvaloniaThemeLab.Documentation.Services;
 
@@ -13,9 +11,6 @@ public sealed partial class MainViewModel : ViewModelBase
 {
     #region Fields
 
-    private readonly ThemeContext _context;
-    private readonly PencilTheme _pencil;
-    private readonly DefaultTheme _standard;
     private readonly Dictionary<string, PageViewModel> _pages;
 
     #endregion Fields
@@ -39,9 +34,7 @@ public sealed partial class MainViewModel : ViewModelBase
     public IReadOnlyList<NavigationLink> AllLinks { get; }
     public IReadOnlyList<PageViewModel> AllPages { get; }
 
-    public string ThemeToggleLabel => ShowingDefault ? "Use Pencil" : "Use Default";
-    public string ActiveThemeName => ShowingDefault ? "Default" : "Pencil";
-    public string ScaleLabel => $"{Scale:P0}";
+    public ThemeSettingsViewModel Settings { get; }
 
     public bool IsHomeActive => CurrentPage.PageId == "home";
     public bool IsAccentsActive => CurrentPage.PageId == "accents";
@@ -80,12 +73,6 @@ public sealed partial class MainViewModel : ViewModelBase
     [Observable]
     public partial bool IsDrawerOpen { get; set; }
 
-    [Observable, NotifyPropertyChangedFor(nameof(ThemeToggleLabel)), NotifyPropertyChangedFor(nameof(ActiveThemeName))]
-    public partial bool ShowingDefault { get; private set; }
-
-    [Observable, NotifyPropertyChangedFor(nameof(ScaleLabel))]
-    public partial double Scale { get; private set; } = 1;
-
     #endregion Observable Properties
 
     #region Commands
@@ -102,33 +89,12 @@ public sealed partial class MainViewModel : ViewModelBase
         }
     });
 
-    public IRelayCommand TogglePaletteCommand => Command(() =>
-    {
-        var active = (DefaultTheme)_context.Active;
-        active.IsDark = !active.IsDark;
-    });
-
-    public IRelayCommand ToggleThemeCommand => Command(() =>
-    {
-        DefaultTheme next = ShowingDefault ? _pencil : _standard;
-        next.IsDark = ((DefaultTheme)_context.Active).IsDark;
-        next.BaseSize = Scale;
-        _context.Active = next;
-        ShowingDefault = !ShowingDefault;
-    });
-
-    public IRelayCommand GrowScaleCommand => Command(() => SetScale(Scale + 0.125));
-    public IRelayCommand ShrinkScaleCommand => Command(() => SetScale(Scale - 0.125));
-    public IRelayCommand ResetScaleCommand => Command(() => SetScale(1));
-
     #endregion Commands
 
     #region Constructors
 
     public MainViewModel(
-        ThemeContext context,
-        PencilTheme pencil,
-        DefaultTheme standard,
+        ThemeSettingsViewModel settings,
         INavigationService navigation,
         HomeViewModel home,
         AccentsViewModel accents,
@@ -140,9 +106,7 @@ public sealed partial class MainViewModel : ViewModelBase
         GlossaryViewModel glossary,
         ChangelogViewModel changelog)
     {
-        _context = context;
-        _pencil = pencil;
-        _standard = standard;
+        Settings = settings;
 
         AllLinks =
         [
@@ -173,15 +137,4 @@ public sealed partial class MainViewModel : ViewModelBase
     }
 
     #endregion Constructors
-
-    #region Methods
-
-    private void SetScale(double value)
-    {
-        var active = (DefaultTheme)_context.Active;
-        active.BaseSize = Math.Clamp(value, 0.75, 1.5);
-        Scale = active.BaseSize;
-    }
-
-    #endregion Methods
 }

@@ -15,12 +15,12 @@ public sealed partial class KnowledgeViewModel : PageViewModel
 
     public IReadOnlyList<PrecedenceBand> Precedence { get; } =
     [
-        new("-1", "Animation", "Always wins while running.", "A running Animation or Transition", AccentKind.Success),
-        new("0", "LocalValue", "Set directly on the element.", "<Border BorderThickness=\"2\" /> or any {Binding}", AccentKind.Warning),
+        new("-1", "Animation", "Always wins while running.", "<DoubleTransition Property=\"Opacity\" Duration=\"0:0:0.2\" />", AccentKind.Success),
+        new("0", "LocalValue", "Set directly on the element.", "<Border BorderThickness=\"2\" />", AccentKind.Warning),
         new("1", "StyleTrigger", ":state or .class selector.", "<Style Selector=\"Border:pointerover\">", AccentKind.Primary),
-        new("2", "Template", "A bare TemplateBinding.", "BorderThickness=\"{TemplateBinding BorderThickness}\"", AccentKind.Info),
+        new("2", "Template", "A bare TemplateBinding.", "<Border BorderThickness=\"{TemplateBinding BorderThickness}\" />", AccentKind.Info),
         new("3", "Style", "Plain type selector.", "<Style Selector=\"Border\">", AccentKind.Subtle),
-        new("4", "Inherited", "Flows down from an ancestor.", "FontSize or Accent.Kind set on a parent", AccentKind.Neutral)
+        new("4", "Inherited", "Flows down from an ancestor.", "<StackPanel Accent.Kind=\"Success\"><Button /></StackPanel>", AccentKind.Neutral)
     ];
 
     public string WrappedTemplateFixCode => """

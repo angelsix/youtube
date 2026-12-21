@@ -18,6 +18,10 @@ public sealed partial class HoverAction
     [Attached<Control>]
     public static readonly AttachedProperty<ICommand?> CommandProperty;
 
+    /// <summary>Optional command to restore the preview when the pointer leaves.</summary>
+    [Attached<Control>]
+    public static readonly AttachedProperty<ICommand?> ExitCommandProperty;
+
     /// <summary>Optional parameter passed to <see cref="CommandProperty"/>.</summary>
     [Attached<Control>]
     public static readonly AttachedProperty<object?> CommandParameterProperty;
@@ -31,6 +35,19 @@ public sealed partial class HoverAction
         host.PointerEntered -= OnPointerEntered;
         if (args.NewValue is ICommand)
             host.PointerEntered += OnPointerEntered;
+    }
+
+    private static void OnExitCommandChanged(Control host, AvaloniaPropertyChangedEventArgs args)
+    {
+        host.PointerExited -= OnPointerExited;
+        if (args.NewValue is ICommand)
+            host.PointerExited += OnPointerExited;
+    }
+
+    private static void OnPointerExited(object? sender, PointerEventArgs e)
+    {
+        if (sender is Control control && GetExitCommand(control) is { } command && command.CanExecute(null))
+            command.Execute(null);
     }
 
     private static void OnPointerEntered(object? sender, PointerEventArgs e)

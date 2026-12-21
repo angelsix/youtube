@@ -1,18 +1,16 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using AngelSix.ThemeEngine;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
-using Avalonia.Media;
 using Avalonia.Threading;
 
 namespace AvaloniaThemeLab.Documentation.Controls;
 
 /// <summary>
 /// Keeps instantiated pages alive in memory (preloading siblings in the background after first paint)
-/// so page switches are instant, and plays a smooth fade + gentle upward rise entrance animation.
+/// and switches at the final position without hiding the incoming page for a frame.
 /// </summary>
 public sealed partial class PageTransitionHost : Panel
 {
@@ -20,10 +18,6 @@ public sealed partial class PageTransitionHost : Panel
 
     private readonly Dictionary<object, Control> _cache = new();
     private Control? _visiblePage;
-    private Control? _animatingPage;
-    private TranslateTransform? _animatingTransform;
-    private TimeSpan? _animStart;
-    private bool _animating;
     private bool _preloadStarted;
 
     #endregion Fields
@@ -42,14 +36,6 @@ public sealed partial class PageTransitionHost : Panel
     [Styled]
     public partial ScrollViewer? ScrollContainer { get; set; }
 
-    /// <summary>Duration of the page entrance animation.</summary>
-    [Styled]
-    public partial TimeSpan Duration { get; set; }
-
-    /// <summary>Vertical travel distance in DIPs for the gentle rise entrance.</summary>
-    [Styled(Default = 12d)]
-    public partial double SlideOffset { get; set; }
-
     #endregion Properties
 
     #region Methods
@@ -59,7 +45,7 @@ public sealed partial class PageTransitionHost : Panel
         base.OnLoaded(e);
 
         if (ActivePage is not null)
-            ShowPage(ActivePage, animate: false);
+            ShowPage(ActivePage);
 
         StartBackgroundPreload();
     }
@@ -67,7 +53,7 @@ public sealed partial class PageTransitionHost : Panel
     private void OnActivePageChanged(object? previous, object? current)
     {
         if (current is not null)
-            ShowPage(current, animate: previous is not null);
+            ShowPage(current);
     }
 
     private void OnPreloadPagesChanged(IEnumerable? previous, IEnumerable? current)
@@ -76,7 +62,7 @@ public sealed partial class PageTransitionHost : Panel
             StartBackgroundPreload();
     }
 
-    private void ShowPage(object pageModel, bool animate)
+    private void ShowPage(object pageModel)
     {
         var view = GetOrCreateView(pageModel);
         if (view is null)
@@ -97,54 +83,6 @@ public sealed partial class PageTransitionHost : Panel
 
         if (ScrollContainer is { } scroller)
             scroller.Offset = new Vector(scroller.Offset.X, 0);
-
-        if (animate && Duration > TimeSpan.Zero && TopLevel.GetTopLevel(this) is { } owner)
-        {
-            _animatingPage = view;
-            _animatingTransform = new TranslateTransform(0, SlideOffset);
-            view.RenderTransform = _animatingTransform;
-            view.Opacity = 0;
-            _animStart = null;
-
-            if (!_animating)
-            {
-                _animating = true;
-                owner.RequestAnimationFrame(TickAnimation);
-            }
-        }
-        else
-        {
-            _animating = false;
-            view.Opacity = 1;
-            view.RenderTransform = null;
-        }
-    }
-
-    private void TickAnimation(TimeSpan now)
-    {
-        if (!_animating || _animatingPage is null || _animatingTransform is null)
-            return;
-
-        _animStart ??= now;
-        var t = Duration > TimeSpan.Zero ? Math.Clamp((now - _animStart.Value) / Duration, 0, 1) : 1;
-        // Cubic ease-out: fast start, crisp settle.
-        var ease = 1 - Math.Pow(1 - t, 3);
-
-        _animatingPage.Opacity = ease;
-        _animatingTransform.Y = SlideOffset * (1 - ease);
-
-        if (t < 1)
-        {
-            TopLevel.GetTopLevel(this)?.RequestAnimationFrame(TickAnimation);
-        }
-        else
-        {
-            _animating = false;
-            _animatingPage.Opacity = 1;
-            _animatingPage.RenderTransform = null;
-            _animatingPage = null;
-            _animatingTransform = null;
-        }
     }
 
     private Control? GetOrCreateView(object pageModel)
@@ -184,8 +122,13 @@ public sealed partial class PageTransitionHost : Panel
                 return;
 
             var next = queue.Dequeue();
-            if (!_cache.ContainsKey(next))
-                GetOrCreateView(next);
+            if (!_cache.ContainsKey(next) && GetOrCreateView(next) is { } page && Bounds.Width > 0)
+            {
+                // Realise templates and text at the reading width before the first click.
+                page.IsVisible = true;
+                page.Measure(new Size(Bounds.Width, double.PositiveInfinity));
+                page.IsVisible = false;
+            }
 
             if (queue.Count > 0)
                 Dispatcher.UIThread.Post(PreloadNext, DispatcherPriority.Background);
