@@ -1130,7 +1130,22 @@ FontFamily = Fonts.DMSans;</code></pre>
 
   <p><a href="#cx-doc-page">See the 3.2 page syntax with a changelog before and after →</a></p>
   <h3 id="cx-mental-model"><span class="n">1</span>The mental model</h3>
-  <p><code>&lt;Skin&gt;</code> and <code>&lt;Widget&gt;</code> files and compact pages without a default XML namespace use binding-first values by default (use <code>BindingFirst="false"</code> to opt out, or <code>BindingFirst="true"</code> to opt in on any other root). Plain text, numbers, currency (<code>$19.99</code>), booleans and enum values need no wrapper at all; everything else falls into three clean buckets:</p>
+  <p>Omitting <code>xmlns="https://github.com/avaloniaui"</code> on a page, window, or control is the natural switch that turns Compact XAML (binding-first shorthand like <code>@Color.AccentBrush</code>, <code>$Title</code>, and <code>Repeat</code>) <strong>on</strong>. Keeping <code>xmlns="https://github.com/avaloniaui"</code> leaves the file in standard Avalonia XAML mode so ordinary string literals (like <code>@handle</code> or <code>$abc</code>) are never rewritten unexpectedly.</p>
+  <ul>
+    <li><strong>Compact mode (automatic):</strong> omit <code>xmlns="https://github.com/avaloniaui"</code> on any root (<code>&lt;Window&gt;</code>, <code>&lt;View&gt;</code>, <code>&lt;UserControl&gt;</code>, or custom page controls), or use <code>&lt;Skin&gt;</code> / <code>&lt;Widget&gt;</code> (which are always compact). The compiler injects <code>xmlns="https://github.com/avaloniaui"</code> and standard prefixes at build time.</li>
+    <li><strong>Mixing into a standard <code>xmlns</code> file:</strong> keep <code>xmlns="https://github.com/avaloniaui"</code> and add <code>BindingFirst="true"</code> on the root or any subtree element to opt in to <code>@Color.</code> / <code>$Path</code> shorthand while keeping standard XML namespaces.</li>
+    <li><strong>Opting out:</strong> set <code>BindingFirst="false"</code> on any element for literal values in that subtree, or start a native file with <code>&lt;!-- compact:off --&gt;</code>. Existing <code>{...}</code> brace expressions are always preserved.</li>
+  </ul>
+  <p>A Compact XAML <code>&lt;Window&gt;</code> needs <strong>zero <code>xmlns</code> declarations</strong>: use Avalonia’s built-in <code>Design.Width</code> and <code>Design.Height</code> attached properties (from <code>Avalonia.Controls.Design</code> in the default Avalonia namespace) instead of <code>xmlns:d</code>, <code>d:DesignWidth</code>, <code>d:DesignHeight</code>, <code>xmlns:mc</code>, and <code>mc:Ignorable="d"</code>. <code>x:Class</code> is inferred from the code-behind, <code>x:DataType</code> from a matching ViewModel, and <code>Design.DataContext="{DesignContext}"</code> is injected automatically when an <code>IServiceHost</code> is present.</p>
+  <pre><code><span class="c">&lt;!-- 1. Compact mode (automatic): no xmlns, zero xmlns:d boilerplate --&gt;</span>
+<span class="k">&lt;Window</span> <span class="t">Background</span>=<span class="s">"@Color.AccentBrush"</span> <span class="t">Design.Width</span>=<span class="s">"400"</span> <span class="t">Design.Height</span>=<span class="s">"450"</span> <span class="t">Title</span>=<span class="s">"MyApp"</span>&gt;
+
+<span class="c">&lt;!-- 2. Mixed mode: keep xmlns, opt in explicitly with BindingFirst="true" --&gt;</span>
+<span class="k">&lt;Window</span> <span class="t">xmlns</span>=<span class="s">"https://github.com/avaloniaui"</span> <span class="t">BindingFirst</span>=<span class="s">"true"</span> <span class="t">Background</span>=<span class="s">"@Color.AccentBrush"</span>&gt;
+
+<span class="c">&lt;!-- 3. Standard Avalonia XAML: xmlns present, native markup syntax --&gt;</span>
+<span class="k">&lt;Window</span> <span class="t">xmlns</span>=<span class="s">"https://github.com/avaloniaui"</span> <span class="t">Background</span>=<span class="s">"{color:AccentBrush}"</span>&gt;</code></pre>
+  <p>Plain text, numbers, currency (<code>$19.99</code>), booleans and enum values need no wrapper at all; everything else falls into three clean buckets:</p>
   <div class="cx-pillars">
     <div class="cx-pillar">
       <div class="sigil">$</div>

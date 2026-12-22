@@ -50,11 +50,30 @@ public sealed partial class CompactXamlViewModel : PageViewModel
                 new("parent", "Parent.Command → ancestor binding to the owning Widget",
                     "          Command=\"Parent.Command\" />",
                     "          Command=\"{Binding $parent[ButtonPalette].Command}\" />")
+            ]),
+        new(
+            "window-modes",
+            "Minimal Window & on/off switch",
+            "Omitting xmlns turns Compact XAML on automatically; keeping xmlns stays in standard Avalonia XAML unless you add BindingFirst=\"true\".",
+            [
+                new("compact-win", "Compact mode (automatic): omit xmlns and use Design.Width / Design.Height — zero xmlns:d boilerplate; x:Class, x:DataType, and Design.DataContext are inferred",
+                    "<Window Background=\"@Color.AccentBrush\"\n        Design.Width=\"400\" Design.Height=\"450\"\n        Title=\"MyApp\">",
+                    "<Window xmlns=\"https://github.com/avaloniaui\"\n        xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\"\n        xmlns:color=\"using:AngelSix.ThemeEngine.Colors\"\n        x:Class=\"MyApp.MainWindow\"\n        x:DataType=\"vm:MainWindowViewModel\"\n        Design.DataContext=\"{DesignContext}\"\n        Design.Width=\"400\" Design.Height=\"450\"\n        Background=\"{color:AccentBrush}\"\n        Title=\"MyApp\">"),
+                new("mixed-win", "Mixed mode: keep xmlns and add BindingFirst=\"true\" on the root or a subtree to opt in to @Color. / $Path shorthand",
+                    "<Window xmlns=\"https://github.com/avaloniaui\"\n        BindingFirst=\"true\"\n        Background=\"@Color.AccentBrush\">",
+                    "<Window xmlns=\"https://github.com/avaloniaui\"\n        xmlns:color=\"using:AngelSix.ThemeEngine.Colors\"\n        Background=\"{color:AccentBrush}\">"),
+                new("standard-win", "Standard mode & opting out: keep xmlns for native Avalonia XAML, use BindingFirst=\"false\" on a subtree for literal values, or start a native file with <!-- compact:off -->",
+                    "<Window xmlns=\"https://github.com/avaloniaui\"\n        Background=\"{color:AccentBrush}\">",
+                    "<Window xmlns=\"https://github.com/avaloniaui\"\n        Background=\"{color:AccentBrush}\">")
             ])
     ];
 
     public IReadOnlyList<SyntaxReferenceItem> SyntaxReference { get; } =
     [
+        new("xmlns switch & minimal <Window>",
+            "Omit xmlns=\"https://github.com/avaloniaui\" on a Window, View, UserControl, or custom page (or use <Skin> / <Widget>) to turn Compact XAML on automatically; the compiler injects standard namespaces, x:Class, x:DataType, and Design.DataContext (when IServiceHost is present), and built-in Design.Width / Design.Height replace xmlns:d and xmlns:mc. Keep xmlns for standard Avalonia XAML so literals like @handle or $abc are never rewritten, add BindingFirst=\"true\" to mix compact shorthand into an xmlns file, or opt out with BindingFirst=\"false\" / <!-- compact:off --> ({...} expressions are always preserved).",
+            "<!-- Compact (automatic, zero xmlns / xmlns:d) -->\n<Window Background=\"@Color.AccentBrush\" Design.Width=\"400\" Design.Height=\"450\" Title=\"MyApp\">\n\n<!-- Mixed (keep xmlns, opt in explicitly) -->\n<Window xmlns=\"https://github.com/avaloniaui\" BindingFirst=\"true\" Background=\"@Color.AccentBrush\">\n\n<!-- Standard (native Avalonia XAML) -->\n<Window xmlns=\"https://github.com/avaloniaui\" Background=\"{color:AccentBrush}\">",
+            "<Window xmlns=\"https://github.com/avaloniaui\"\n        xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\"\n        xmlns:color=\"using:AngelSix.ThemeEngine.Colors\"\n        x:Class=\"MyApp.MainWindow\"\n        x:DataType=\"vm:MainWindowViewModel\"\n        Design.DataContext=\"{DesignContext}\"\n        Design.Width=\"400\" Design.Height=\"450\"\n        Background=\"{color:AccentBrush}\" Title=\"MyApp\">"),
         new("Repeat / Root",
             "Repeat compiles the item template. Root resolves commands on the page while the current item supplies the parameter.",
             "<Repeat Items=\"$Topics\">\n    <Button Content=\"$Title\" Command=\"Root.OpenTopicCommand\" CommandParameter=\"$PageId\" />\n</Repeat>",
