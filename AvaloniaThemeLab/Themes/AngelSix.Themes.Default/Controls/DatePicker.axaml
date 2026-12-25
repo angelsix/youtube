@@ -117,10 +117,14 @@
                          VerticalAlignment="@Theme.StandardAlignmentVertical" />
               <Rectangle Name="PART_FirstSpacer"
                          Grid.Column="1"
+                         Fill="Template.Foreground"
+                         Opacity="0.35"
                          HorizontalAlignment="Center"
                          VerticalAlignment="Stretch" />
               <Rectangle Name="PART_SecondSpacer"
                          Grid.Column="3"
+                         Fill="Template.Foreground"
+                         Opacity="0.35"
                          HorizontalAlignment="Center"
                          VerticalAlignment="Stretch" />
             </Grid>
@@ -128,7 +132,6 @@
 
           <!-- The picker shown when choosing a date. -->
           <Popup Name="PART_Popup" WindowManagerAddShadowHint="False"
-                 ShouldUseOverlayLayer="True"
                  IsLightDismissEnabled="True" PlacementTarget="Template"
                  Placement="Bottom">
             <!-- Forwards the box's hue into the detached pop-up so the picker resolves its own accent -->
@@ -144,8 +147,7 @@
       <Skin.Styles>
         <!-- Dividers: a hairline with air on either side, so the segments never touch -->
         <Style Selector="^ /template/ Rectangle#PART_FirstSpacer, ^ /template/ Rectangle#PART_SecondSpacer">
-          <Properties Fill="@Color.AccentDividerDefault"
-                      Width="@Size.ThicknessSmDouble"
+          <Properties Width="@Size.ThicknessSmDouble"
                       Margin="Edges(Left: @Size.SpacingLg, Right: @Size.SpacingLg)" />
         </Style>
 
@@ -190,7 +192,7 @@
                 BorderThickness="@Size.ThicknessSm"
                 CornerRadius="@Size.RadiusMd" />
     <!-- Adapts to the visible columns and host window; capped at the full three-column width and five spin rows plus actions -->
-    <Properties MinWidth="Scaled(@Size.ControlHeightMd, 4.5)"
+    <Properties MinWidth="Scaled(@Size.ControlHeightMd, 3.5)"
                 MaxWidth="Scaled(@Size.ControlHeightMd, 7)"
                 MaxHeight="Scaled(@Size.ControlHeightMd, 8)"
                 ClipToBounds="@Theme.ControlClipToBounds" />
@@ -314,12 +316,12 @@
 
         <!-- Each spin column claims a readable minimum width while shrinking cleanly inside compact windows -->
         <Style Element="PART_MonthHost">
-          <Properties MinWidth="Scaled(@Size.ControlHeightMd, 2)" />
+          <Properties MinWidth="Scaled(@Size.ControlHeightMd, 1.75)" />
         </Style>
 
         <Style Selector="^ /template/ Panel#PART_DayHost,
                          ^ /template/ Panel#PART_YearHost">
-          <Properties MinWidth="@Size.ControlHeightMd" />
+          <Properties MinWidth="@Size.ControlHeightSm" />
         </Style>
 
         <!-- Column scrollers: up to five rows tall, shrinking cleanly inside compact windows so the accept row stays visible. -->
@@ -338,11 +340,11 @@
                       Height="@Size.ControlHeightMd" />
         </Style>
 
-        <!-- Column dividers: a hairline that blends into the selection band, so the band reads as one unbroken stripe -->
+        <!-- Column spacers: transparent gap between spin columns so no vertical lines show between lists -->
         <Style Selector="^ /template/ Rectangle#PART_FirstSpacer, ^ /template/ Rectangle#PART_SecondSpacer">
-          <Properties Fill="@Color.AccentDividerDefault"
+          <Properties Fill="Transparent"
                       Width="@Size.ThicknessSmDouble"
-                      Margin="Edges(Left: @Size.SpacingLg, Right: @Size.SpacingLg)" />
+                      Margin="Edges(Left: @Size.SpacingSm, Right: @Size.SpacingSm)" />
         </Style>
 
         <!-- Hairline above the accept and dismiss row -->

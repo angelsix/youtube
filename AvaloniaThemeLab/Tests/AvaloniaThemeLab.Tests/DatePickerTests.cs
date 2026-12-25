@@ -169,6 +169,71 @@ public sealed class DatePickerTests
                 $"Expected PART_SecondSpacer (index {secondSpacerIndex}) behind HighlightRect (index {highlightIndex})");
             Assert.True(highlightIndex < monthIndex,
                 $"Expected HighlightRect (index {highlightIndex}) behind PART_MonthHost (index {monthIndex})");
+
+            Assert.Equal(Avalonia.Media.Brushes.Transparent, firstSpacer.Fill);
+            Assert.Equal(Avalonia.Media.Brushes.Transparent, secondSpacer.Fill);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void DatePicker_popup_fits_within_narrow_180px_window()
+    {
+        var picker = new DatePicker
+        {
+            SelectedDate = new DateTimeOffset(2026, 9, 18, 0, 0, 0, TimeSpan.Zero),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(4),
+        };
+
+        var window = new Window { Width = 180, Height = 280, Content = picker };
+        TestTheme.With(null);
+
+        try
+        {
+            window.Show();
+            Pump(window);
+
+            OpenPicker(window, picker);
+
+            var popup = picker.GetTemplateDescendants().OfType<Popup>().First(p => p.Name == "PART_Popup");
+            Assert.True(popup.IsOpen, "PART_Popup did not open");
+
+            var presenter = (popup.Child as Visual)?.GetVisualDescendants().OfType<DatePickerPresenter>().FirstOrDefault()
+                ?? popup.Child as DatePickerPresenter;
+            Assert.NotNull(presenter);
+
+            Assert.True(presenter.Bounds.Width <= window.Width + 0.5,
+                $"DatePickerPresenter width {presenter.Bounds.Width:0.#} overflows 180px window");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void DatePicker_popup_does_not_force_overlay_layer()
+    {
+        var picker = new DatePicker
+        {
+            SelectedDate = new DateTimeOffset(2026, 9, 18, 0, 0, 0, TimeSpan.Zero),
+        };
+        var window = new Window { Width = 320, Height = 200, Content = picker };
+        TestTheme.With(null);
+
+        try
+        {
+            window.Show();
+            Pump(window);
+
+            var popup = picker.GetTemplateDescendants().OfType<Popup>().Single(p => p.Name == "PART_Popup");
+            Assert.False(popup.ShouldUseOverlayLayer,
+                "DatePicker PART_Popup must not set ShouldUseOverlayLayer=True so desktop popups can extend beyond small dialogs.");
         }
         finally
         {

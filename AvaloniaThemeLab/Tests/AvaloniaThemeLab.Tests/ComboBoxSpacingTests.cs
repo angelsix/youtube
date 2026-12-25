@@ -44,4 +44,30 @@ public sealed class ComboBoxSpacingTests
             window.Close();
         }
     }
+
+    [AvaloniaFact]
+    public void Editable_combo_box_textbox_stretches_across_the_full_editable_area()
+    {
+        var box = new ComboBox { Width = 180, IsEditable = true, PlaceholderText = "Text" };
+        var window = new Window { Content = new StackPanel { Children = { box } }, Width = 300, Height = 120 };
+        TestTheme.With(null);
+        try
+        {
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+
+            var editable = box.GetVisualDescendants().OfType<TextBox>().Single(t => t.Name == "PART_EditableTextBox");
+            var chevron = box.GetVisualDescendants().OfType<PathIcon>().Single(p => p.Name == "DropDown");
+            var editableRight = editable.TranslatePoint(new Point(editable.Bounds.Width, 0), box)!.Value.X;
+            var chevronLeft = chevron.TranslatePoint(default, box)!.Value.X;
+
+            Assert.True(editableRight >= chevronLeft - 1.0,
+                $"PART_EditableTextBox right ({editableRight:0.#}) stopped short of DropDown chevron left ({chevronLeft:0.#}); width was only {editable.Bounds.Width:0.#}");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
 }

@@ -444,6 +444,36 @@ public sealed class CalendarDatePickerTests
         }
     }
 
+    [AvaloniaTheory]
+    [InlineData(50)]
+    [InlineData(60)]
+    public void CalendarDatePicker_respects_narrow_explicit_width(double width)
+    {
+        var picker = new CalendarDatePicker
+        {
+            Width = width,
+            SelectedDate = new DateTime(2026, 12, 25),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
+        };
+        var window = new Window { Width = 320, Height = 200, Content = picker };
+        TestTheme.With(null);
+
+        try
+        {
+            window.Show();
+            Pump(window);
+
+            Assert.Equal(width, picker.Bounds.Width, 0.5);
+            var popup = picker.GetTemplateDescendants().OfType<Popup>().Single(p => p.Name == "PART_Popup");
+            Assert.False(popup.ShouldUseOverlayLayer);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     private static double EffectiveOpacityWithin(Visual ancestor, Visual leaf)
     {
         var opacity = 1.0;

@@ -81,6 +81,68 @@ public sealed class TemplateGeometryTests
         }
     }
 
+    /// <summary>A TextBox with an explicit narrow Width shrinks to that Width instead of clamping at 64px.</summary>
+    [AvaloniaTheory]
+    [InlineData(40)]
+    [InlineData(60)]
+    public void TextBox_respects_narrow_explicit_width(double width)
+    {
+        var box = new TextBox { Width = width };
+        var window = Show(box);
+        try
+        {
+            Assert.Equal(width, box.Bounds.Width, 0.5);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    /// <summary>An empty CheckBox sizes to its box without reserving 64px MinWidth or content padding.</summary>
+    [AvaloniaFact]
+    public void Empty_CheckBox_does_not_reserve_content_space()
+    {
+        var checkBox = new CheckBox();
+        var window = Show(checkBox);
+        try
+        {
+            var box = checkBox.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "NormalRectangle");
+            Assert.Equal(box.Bounds.Width, checkBox.Bounds.Width, 0.5);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    /// <summary>A TextBox's internal ScrollViewer carries zero corner radius so text and selection corners are never clipped.</summary>
+    [AvaloniaFact]
+    public void TextBox_internal_ScrollViewer_has_zero_CornerRadius()
+    {
+        var box = new TextBox { Text = "1234567891", Width = 180 };
+        var calendarPicker = new CalendarDatePicker { SelectedDate = new DateTime(2026, 12, 25), Width = 180 };
+        var panel = new StackPanel { Spacing = 8, Children = { box, calendarPicker } };
+        var window = Show(panel);
+        try
+        {
+            var boxScroller = box.GetVisualDescendants().OfType<ScrollViewer>().Single(s => s.Name == "PART_ScrollViewer");
+            var boxPresenter = boxScroller.GetVisualDescendants().OfType<ScrollContentPresenter>().Single(p => p.Name == "PART_ContentPresenter");
+            Assert.Equal(new CornerRadius(0), boxScroller.CornerRadius);
+            Assert.Equal(new CornerRadius(0), boxPresenter.CornerRadius);
+
+            var pickerBox = calendarPicker.GetVisualDescendants().OfType<TextBox>().Single(t => t.Name == "PART_TextBox");
+            var pickerScroller = pickerBox.GetVisualDescendants().OfType<ScrollViewer>().Single(s => s.Name == "PART_ScrollViewer");
+            var pickerPresenter = pickerScroller.GetVisualDescendants().OfType<ScrollContentPresenter>().Single(p => p.Name == "PART_ContentPresenter");
+            Assert.Equal(new CornerRadius(0), pickerScroller.CornerRadius);
+            Assert.Equal(new CornerRadius(0), pickerPresenter.CornerRadius);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     private static Window Show(Control content)
     {
         var window = new Window { Width = 600, Height = 600, Content = content };

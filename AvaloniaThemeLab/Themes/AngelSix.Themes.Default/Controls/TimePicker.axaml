@@ -106,6 +106,7 @@
             <Grid Name="PART_FlyoutButtonContentGrid">
               <Border Name="PART_FirstPickerHost"
                       Grid.Column="0"
+                      MinWidth="@Size.IconSizeLg"
                       HorizontalAlignment="Stretch"
                       VerticalAlignment="Stretch">
                 <TextBlock Name="PART_HourTextBlock"
@@ -116,11 +117,14 @@
 
               <Rectangle Name="PART_FirstColumnDivider"
                          Grid.Column="1"
+                         Fill="Template.Foreground"
+                         Opacity="0.35"
                          HorizontalAlignment="Center"
                          VerticalAlignment="Stretch" />
 
               <Border Name="PART_SecondPickerHost"
                       Grid.Column="2"
+                      MinWidth="@Size.IconSizeLg"
                       HorizontalAlignment="Stretch"
                       VerticalAlignment="Stretch">
                 <TextBlock Name="PART_MinuteTextBlock"
@@ -131,11 +135,14 @@
 
               <Rectangle Name="PART_SecondColumnDivider"
                          Grid.Column="3"
+                         Fill="Template.Foreground"
+                         Opacity="0.35"
                          HorizontalAlignment="Center"
                          VerticalAlignment="Stretch" />
 
               <Border Name="PART_ThirdPickerHost"
                       Grid.Column="4"
+                      MinWidth="@Size.IconSizeLg"
                       HorizontalAlignment="Stretch"
                       VerticalAlignment="Stretch">
                 <TextBlock Name="PART_SecondTextBlock"
@@ -147,11 +154,14 @@
               <!-- Divider before the AM or PM column -->
               <Rectangle Name="PART_ThirdColumnDivider"
                          Grid.Column="5"
+                         Fill="Template.Foreground"
+                         Opacity="0.35"
                          HorizontalAlignment="Center"
                          VerticalAlignment="Stretch" />
 
               <Border Name="PART_FourthPickerHost"
                       Grid.Column="6"
+                      MinWidth="@Size.IconSizeLg"
                       HorizontalAlignment="Stretch"
                       VerticalAlignment="Stretch">
                 <TextBlock Name="PART_PeriodTextBlock"
@@ -163,7 +173,6 @@
 
           <!-- The picker shown when choosing a time. -->
           <Popup Name="PART_Popup" WindowManagerAddShadowHint="False"
-                 ShouldUseOverlayLayer="True"
                  IsLightDismissEnabled="True" PlacementTarget="Template"
                  Placement="Bottom">
             <!-- Forwards the box's hue into the detached pop-up so the picker resolves its own accent -->
@@ -181,8 +190,7 @@
         <Style Selector="^ /template/ Rectangle#PART_FirstColumnDivider,
                          ^ /template/ Rectangle#PART_SecondColumnDivider,
                          ^ /template/ Rectangle#PART_ThirdColumnDivider">
-          <Properties Fill="@Color.AccentDividerDefault"
-                      Width="@Size.ThicknessSmDouble"
+          <Properties Width="@Size.ThicknessSmDouble"
                       Margin="Edges(Left: @Size.SpacingLg, Right: @Size.SpacingLg)" />
         </Style>
 
@@ -227,7 +235,7 @@
                 BorderThickness="@Size.ThicknessSm"
                 CornerRadius="@Size.RadiusMd" />
     <!-- Adapts to the column count and host window; capped at the full four-column width and five spin rows plus actions -->
-    <Properties MinWidth="Scaled(@Size.ControlHeightMd, 4.5)"
+    <Properties MinWidth="Scaled(@Size.ControlHeightMd, 3)"
                 MaxWidth="Scaled(@Size.ControlHeightMd, 9)"
                 MaxHeight="Scaled(@Size.ControlHeightMd, 8)"
                 ClipToBounds="@Theme.ControlClipToBounds" />
@@ -368,12 +376,12 @@
           <Properties ItemHeight="@Size.ControlHeightMd" />
         </Style>
 
-        <!-- Each visible spin column claims a comfortable tap width while adapting to the column count -->
+        <!-- Each visible spin column claims a compact tap width while adapting cleanly to narrow windows -->
         <Style Selector="^ /template/ Panel#PART_HourHost,
                          ^ /template/ Panel#PART_MinuteHost,
                          ^ /template/ Panel#PART_SecondHost,
                          ^ /template/ Panel#PART_PeriodHost">
-          <Properties MinWidth="@Size.ControlMinWidth" />
+          <Properties MinWidth="@Size.ControlHeightMd" />
         </Style>
 
         <!-- Column scrollers: up to five rows tall, shrinking cleanly inside compact windows so the accept row stays visible. -->
@@ -392,13 +400,13 @@
                       Height="@Size.ControlHeightMd" />
         </Style>
 
-        <!-- Column dividers: a hairline that blends into the selection band, so the band reads as one unbroken stripe -->
+        <!-- Column spacers: transparent gap between spin columns so no vertical lines show between lists -->
         <Style Selector="^ /template/ Rectangle#PART_FirstSpacer,
                          ^ /template/ Rectangle#PART_SecondSpacer,
                          ^ /template/ Rectangle#PART_ThirdSpacer">
-          <Properties Fill="@Color.AccentDividerDefault"
+          <Properties Fill="Transparent"
                       Width="@Size.ThicknessSmDouble"
-                      Margin="Edges(Left: @Size.SpacingLg, Right: @Size.SpacingLg)" />
+                      Margin="Edges(Left: @Size.SpacingSm, Right: @Size.SpacingSm)" />
         </Style>
 
         <!-- Hairline above the accept and dismiss row -->

@@ -186,12 +186,26 @@ public sealed class TextBoxForegroundTests
     [AvaloniaFact]
     public void Numeric_up_down_foreground_reaches_its_value_text()
     {
-        var field = new NumericUpDown { Width = 180, Value = 50, PlaceholderText = "Text", Foreground = Brushes.Red };
+        var field = new NumericUpDown
+        {
+            Width = 180,
+            Value = 50,
+            PlaceholderText = "Text",
+            Foreground = Brushes.Red,
+            Classes = { "clearButton" },
+        };
 
         Render(field, isDark: true, (_, _) =>
         {
             var value = field.GetVisualDescendants().OfType<TextBox>().Single(t => t.Name == "PART_TextBox");
             Assert.Equal(Colors.Red, ColorOf(TextElement.GetForeground(FindTextPresenter(value))));
+
+            var dec = field.GetVisualDescendants().OfType<RepeatButton>().Single(b => b.Name == "PART_DecreaseButton");
+            var inc = field.GetVisualDescendants().OfType<RepeatButton>().Single(b => b.Name == "PART_IncreaseButton");
+            var clear = field.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "PART_ClearButton");
+            Assert.Equal(Colors.Red, ColorOf(dec.Foreground));
+            Assert.Equal(Colors.Red, ColorOf(inc.Foreground));
+            Assert.Equal(Colors.Red, ColorOf(clear.Foreground));
         });
     }
 
@@ -206,8 +220,10 @@ public sealed class TextBoxForegroundTests
         {
             var typedField = typed.GetVisualDescendants().OfType<TextBox>().Single(t => t.Name == "PART_EditableTextBox");
             var emptyField = empty.GetVisualDescendants().OfType<TextBox>().Single(t => t.Name == "PART_EditableTextBox");
+            var chevron = typed.GetVisualDescendants().OfType<PathIcon>().Single(p => p.Name == "DropDown");
 
             Assert.Equal(Colors.Red, ColorOf(TextElement.GetForeground(FindTextPresenter(typedField))));
+            Assert.Equal(Colors.Red, ColorOf(chevron.Foreground));
             Assert.Equal(Colors.Red, ColorOf(FindPlaceholder(emptyField).Foreground));
             // Negative: the text override never leaks into a placeholder the caller left alone
             Assert.NotEqual(Colors.Red, ColorOf(FindPlaceholder(typedField).Foreground));
