@@ -261,8 +261,17 @@ public sealed partial class SurfacesPageViewModel()
     : ShowcasePageViewModel("Surfaces", "Effects", nameof(ThemeIconGallery.Droplet))
 {
     public static IReadOnlyList<GlassFinish> Finishes { get; } = Enum.GetValues<GlassFinish>();
+    public static IReadOnlyList<string> BackdropShapes { get; } = ["Crystal", "Hexagon", "Diamond"];
+
+    public string ActiveShapeSvg => SelectedShape switch
+    {
+        "Hexagon" => VectorBackdrop.HexagonSvg,
+        "Diamond" => VectorBackdrop.DiamondSvg,
+        _ => VectorBackdrop.DefaultCrystalSvg
+    };
 
     [Observable] public partial GlassFinish SelectedFinish { get; set; } = GlassFinish.Liquid;
+    [Observable, NotifyPropertyChangedFor(nameof(ActiveShapeSvg))] public partial string SelectedShape { get; set; } = "Crystal";
     [Observable] public partial bool GlassActive { get; set; } = true;
     [Observable] public partial double SignalGain { get; set; } = 64;
 

@@ -12,10 +12,10 @@
         Width="1360" Height="860">
     <!-- Root shell binds Accent.Kind to the header picker so every hue-agnostic control, badge, glass rim, and 3D prism updates live. -->
     <Grid RowDefinitions="Auto,*" ColumnDefinitions="Auto,*" Accent.Kind="{Binding ActiveAccentKind}">
-        <!-- Ambient rotating 3D prism / paper underlays follow the active skin and accent without taking pointer input. -->
+        <!-- Ambient reusable SVG-driven VectorBackdrop / paper underlays follow the active skin and accent without taking pointer input. -->
         <ui:Layers.Underlay>
             <Panel Grid.RowSpan="2" Grid.ColumnSpan="2">
-                <ui:PrismBackdrop Palette="@Theme.Illustration" AccentName="{Binding SelectedAccent.Name}" IsVisible="{Binding IsPrismSkin}" />
+                <ui:VectorBackdrop Palette="@Theme.Illustration" AccentName="{Binding SelectedAccent.Name}" IsVisible="{Binding IsPrismSkin}" />
                 <ui:PaperGrid Palette="@Theme.Illustration" IsVisible="{Binding IsPencilSkin}" />
             </Panel>
         </ui:Layers.Underlay>
@@ -315,16 +315,20 @@
                                 MinHeight="Scaled(@Size.PreviewHeight, 1.4)">
                             <Grid RowDefinitions="Auto,*" RowSpacing="@Size.SpacingXxl">
                                 <ui:Layers.Underlay>
-                                    <ui:PrismBackdrop Grid.RowSpan="2" Palette="@Theme.Illustration" AccentName="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectedAccent.Name}" />
+                                    <ui:VectorBackdrop Grid.RowSpan="2"
+                                                       ShapeData="{Binding ActiveShapeSvg}"
+                                                       Palette="@Theme.Illustration"
+                                                       AccentName="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectedAccent.Name}" />
                                 </ui:Layers.Underlay>
                                 <Border Margin="Edges(Left: @Size.SpacingXxl, Top: @Size.SpacingXxl, Right: @Size.SpacingXxl)"
                                         ui:SurfaceEffect.Kind="Glass"
                                         ui:SurfaceEffect.Active="{Binding GlassActive}">
                                     <Grid ui:SurfaceEffect.Kind="Glass" ui:SurfaceEffect.Active="{Binding GlassActive}" ui:SurfaceEffect.Finish="{Binding SelectedFinish}" ui:SurfaceEffect.CornerRadius="@Size.RadiusMd">
-                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="@Size.SpacingXxl" Margin="Edges(@Size.SpacingXxl, @Size.SpacingXl)" VerticalAlignment="Center">
-                                            <TextBlock Text="Material Preview" FontSize="@Size.FontSizeLg" FontWeight="@Theme.FontWeightSemiBold" Foreground="@Color.TitleInkBrush" VerticalAlignment="Center" />
-                                            <ComboBox Grid.Column="1" ItemsSource="Static(vm:SurfacesPageViewModel.Finishes)" SelectedItem="{Binding SelectedFinish, Mode=TwoWay}" Background="@Color.SurfaceBorderless" />
-                                            <ToggleSwitch Grid.Column="2" IsChecked="{Binding GlassActive, Mode=TwoWay}" OnContent="" OffContent="" AutomationProperties.Name="Glass effect" />
+                                        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="@Size.SpacingXl" Margin="Edges(@Size.SpacingXxl, @Size.SpacingXl)" VerticalAlignment="Center">
+                                            <TextBlock Text="Material &amp; SVG Backdrop" FontSize="@Size.FontSizeLg" FontWeight="@Theme.FontWeightSemiBold" Foreground="@Color.TitleInkBrush" VerticalAlignment="Center" />
+                                            <ui:SegmentedBar Grid.Column="1" ItemsSource="Static(vm:SurfacesPageViewModel.BackdropShapes)" SelectedItem="{Binding SelectedShape, Mode=TwoWay}" AutomationProperties.Name="Backdrop SVG shape" />
+                                            <ComboBox Grid.Column="2" ItemsSource="Static(vm:SurfacesPageViewModel.Finishes)" SelectedItem="{Binding SelectedFinish, Mode=TwoWay}" Background="@Color.SurfaceBorderless" />
+                                            <ToggleSwitch Grid.Column="3" IsChecked="{Binding GlassActive, Mode=TwoWay}" OnContent="" OffContent="" AutomationProperties.Name="Glass effect" />
                                         </Grid>
                                     </Grid>
                                 </Border>

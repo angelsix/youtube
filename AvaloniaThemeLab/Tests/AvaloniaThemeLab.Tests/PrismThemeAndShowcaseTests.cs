@@ -133,6 +133,47 @@ public sealed class PrismThemeAndShowcaseTests
     }
 
     [AvaloniaFact]
+    public void VectorBackdrop_renders_deterministically_and_adapts_to_injected_svg_shapes()
+    {
+        var prism = new PrismTheme { IsDark = true, Animation = 0 };
+        using var scope = TestTheme.Activate(prism, out _);
+
+        uint[] CaptureShape(string svg)
+        {
+            var backdrop = new VectorBackdrop
+            {
+                Width = 480,
+                Height = 320,
+                ShapeData = svg,
+                Seed = 42,
+                MotionSpeed = 0,
+                Palette = prism.Illustration,
+                AccentName = nameof(AccentKind.Primary)
+            };
+            var window = new Window { Width = 480, Height = 320, Content = backdrop };
+            try
+            {
+                window.Show();
+                Pump(window);
+                using var frame = window.CaptureRenderedFrame();
+                Assert.NotNull(frame);
+                return SampleGrid(frame!);
+            }
+            finally
+            {
+                window.Close();
+            }
+        }
+
+        var crystalA = CaptureShape(VectorBackdrop.DefaultCrystalSvg);
+        var crystalB = CaptureShape(VectorBackdrop.DefaultCrystalSvg);
+        var hexagon = CaptureShape(VectorBackdrop.HexagonSvg);
+
+        Assert.Equal(crystalA, crystalB);
+        Assert.True(DifferenceRatio(crystalA, hexagon) > 0.02);
+    }
+
+    [AvaloniaFact]
     public void SurfaceEffect_attaches_and_detaches_glass_layer_when_toggled()
     {
         var panel = new Grid();
