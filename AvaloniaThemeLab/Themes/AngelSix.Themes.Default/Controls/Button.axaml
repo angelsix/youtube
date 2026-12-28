@@ -65,47 +65,41 @@
               BorderThickness="Template.BorderThickness"
               CornerRadius="Template.CornerRadius"
               Padding="Template.Padding">
-        <!-- Content area, overlaying the strut and the icon layout -->
-        <Panel>
-          <!-- Strut: one empty text line, at least a text button's height -->
-          <TextBlock Name="PART_Strut" />
+        <!-- Fills only with a label: without one, DockPanel drops the icon's trailing gap -->
+        <DockPanel Name="PART_IconLayout"
+                   LastChildFill="Has(Content)"
+                   HorizontalAlignment="Template.HorizontalContentAlignment"
+                   VerticalAlignment="Template.VerticalContentAlignment">
+          <Styles>
+            <!-- Icon gap: the padding on the icon's side -->
+            <Properties HorizontalSpacing="Parent.Padding.Left"
+                        VerticalSpacing="Parent.Padding.Top" />
+            <When Icon.Placement="Right">
+              <Properties HorizontalSpacing="Parent.Padding.Right" />
+            </When>
+            <When Icon.Placement="Bottom">
+              <Properties VerticalSpacing="Parent.Padding.Bottom" />
+            </When>
+          </Styles>
 
-          <!-- Fills only with a label: without one, DockPanel drops the icon's trailing gap -->
-          <DockPanel Name="PART_IconLayout"
-                     LastChildFill="Has(Content)"
-                     HorizontalAlignment="Template.HorizontalContentAlignment"
-                     VerticalAlignment="Template.VerticalContentAlignment">
-            <Styles>
-              <!-- Icon gap: the padding on the icon's side -->
-              <Properties HorizontalSpacing="Parent.Padding.Left"
-                          VerticalSpacing="Parent.Padding.Top" />
-              <When Icon.Placement="Right">
-                <Properties HorizontalSpacing="Parent.Padding.Right" />
-              </When>
-              <When Icon.Placement="Bottom">
-                <Properties VerticalSpacing="Parent.Padding.Bottom" />
-              </When>
-            </Styles>
+          <PathIcon Name="PART_Icon"
+                    DockPanel.Dock="Template.Icon.Placement"
+                    Data="Template.Icon.Data"
+                    IsVisible="Has(Icon.Data)"
+                    HorizontalAlignment="Template.HorizontalContentAlignment"
+                    VerticalAlignment="Template.VerticalContentAlignment" />
 
-            <PathIcon Name="PART_Icon"
-                      DockPanel.Dock="Template.Icon.Placement"
-                      Data="Template.Icon.Data"
-                      IsVisible="Has(Icon.Data)"
-                      HorizontalAlignment="Template.HorizontalContentAlignment"
-                      VerticalAlignment="Template.VerticalContentAlignment" />
-
-            <ContentPresenter Name="PART_ContentPresenter"
-                              IsVisible="Has(Content)"
-                              Content="Template.Content"
-                              ContentTemplate="Template.ContentTemplate"
-                              HorizontalContentAlignment="Template.HorizontalContentAlignment"
-                              VerticalContentAlignment="Template.VerticalContentAlignment">
-              <Skin.Styles>
-                <Properties RecognizesAccessKey="True" />
-              </Skin.Styles>
-            </ContentPresenter>
-          </DockPanel>
-        </Panel>
+          <ContentPresenter Name="PART_ContentPresenter"
+                            IsVisible="Has(Content)"
+                            Content="Template.Content"
+                            ContentTemplate="Template.ContentTemplate"
+                            HorizontalContentAlignment="Template.HorizontalContentAlignment"
+                            VerticalContentAlignment="Template.VerticalContentAlignment">
+            <Skin.Styles>
+              <Properties RecognizesAccessKey="True" />
+            </Skin.Styles>
+          </ContentPresenter>
+        </DockPanel>
       </Border>
     </DataValidationErrors>
   </Template>
