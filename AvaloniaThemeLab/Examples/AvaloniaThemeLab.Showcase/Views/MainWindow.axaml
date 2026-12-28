@@ -8,11 +8,11 @@
         x:DataType="vm:MainWindowViewModel"
         mc:Ignorable="d"
         Design.DataContext="{DesignContext}"
-        Title="AngelSix Theme Engine · Showcase"
+        Title="AngelSix Theme Lab"
         Width="1360" Height="860">
-    <!-- Root shell binds Accent.Kind to the header picker so every hue-agnostic control, badge, and backdrop updates live. -->
+    <!-- Root shell binds Accent.Kind to the header picker so every hue-agnostic control, badge, glass rim, and 3D prism updates live. -->
     <Grid RowDefinitions="Auto,*" ColumnDefinitions="Auto,*" Accent.Kind="{Binding ActiveAccentKind}">
-        <!-- Ambient geometric prism / paper underlays follow the active skin and accent without taking pointer input. -->
+        <!-- Ambient rotating 3D prism / paper underlays follow the active skin and accent without taking pointer input. -->
         <ui:Layers.Underlay>
             <Panel Grid.RowSpan="2" Grid.ColumnSpan="2">
                 <ui:PrismBackdrop Palette="@Theme.Illustration" AccentName="{Binding SelectedAccent.Name}" IsVisible="{Binding IsPrismSkin}" />
@@ -20,163 +20,140 @@
             </Panel>
         </ui:Layers.Underlay>
 
-        <!-- Top navigation bar: sidebar toggle, brand mark, breadcrumb on left; glass toggle and live accent picker on right. -->
-        <DockPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
-                   Margin="Edges(Left: @Size.SpacingXxl, Top: @Size.SpacingXl, Right: @Size.SpacingXxl, Bottom: @Size.SpacingLg)"
-                   HorizontalSpacing="@Size.SpacingXl">
-            <Grid DockPanel.Dock="Right" ColumnDefinitions="Auto,Auto" ColumnSpacing="@Size.SpacingLg" VerticalAlignment="Center">
-                <Button Grid.Column="0"
-                        ui:ButtonFace.Kind="Bare"
-                        Command="{Binding ToggleGlassCommand}"
-                        ToolTip.Tip="{Binding GlassLabel}"
-                        AutomationProperties.Name="Toggle glass effect"
-                        Icon.Data="@Icons.Droplet" />
-                <!-- Theme Exception: Theme: LightDarkPreviewSwatches is a named theme supplied by the reusable preview control. -->
-                <ListBox Grid.Column="1"
-                         Name="AccentPicker"
-                         Theme="Resource(LightDarkPreviewSwatches)"
-                         ItemsSource="Static(vm:MainWindowViewModel.AccentChoices)"
-                         SelectedItem="{Binding SelectedAccent, Mode=TwoWay}">
-                    <ListBox.Styles>
-                        <Style Selector="ListBoxItem">
-                            <Properties Background="@Color.PressedBackgroundDefault" />
-                        </Style>
-                    </ListBox.Styles>
-                </ListBox>
-            </Grid>
-
-            <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingLg" VerticalAlignment="Center">
-                <Button ui:ButtonFace.Kind="Bare"
-                        Command="{Binding ToggleSidebarCommand}"
-                        AutomationProperties.Name="Toggle sidebar"
-                        Icon.Data="@Icons.Sidebar" />
-                <Border Background="@Color.SolidFillDefault"
-                        CornerRadius="@Size.RadiusSm"
-                        Padding="Edges(@Size.SpacingMd)"
-                        VerticalAlignment="Center">
-                    <ui:Icon Content="@Icons.Sparkles" Size="@Size.IconSizeMd" Foreground="@Color.OnSolidFillInkDefault" />
-                </Border>
-                <TextBlock Text="Showcase" FontSize="@Size.FontSizeMd" FontWeight="@Theme.FontWeightSemiBold" Foreground="@Color.TitleInkBrush" VerticalAlignment="Center" />
-                <TextBlock Text="/" FontSize="@Size.FontSizeMd" Foreground="@Color.DimTextDefault" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding SelectedPage.Name}" FontSize="@Size.FontSizeMd" Foreground="@Color.DimTextDefault" VerticalAlignment="Center" />
-            </StackPanel>
-        </DockPanel>
-
-        <!-- Floating borderless glass sidebar with concentric RadiusMd corners, search box, grouped icon list, and Appearance bar. -->
-        <Border Grid.Row="1" Grid.Column="0"
-                IsVisible="{Binding IsSidebarOpen}"
-                Width="@Size.SurfaceWidthSm"
-                Margin="Edges(Left: @Size.SpacingXxl, Top: @Size.SpacingSm, Bottom: @Size.SpacingXxl)"
-                ui:SurfaceEffect.Kind="Glass"
-                ui:SurfaceEffect.Active="{Binding GlassEnabled}">
-            <Grid ui:SurfaceEffect.Kind="Glass"
-                  ui:SurfaceEffect.Active="{Binding GlassEnabled}"
-                  ui:SurfaceEffect.CornerRadius="@Size.RadiusMd">
-                <Grid RowDefinitions="Auto,*,Auto" RowSpacing="@Size.SpacingLg" Margin="Edges(@Size.SpacingXl)">
-                    <TextBox Grid.Row="0" Text="{Binding SearchText}" PlaceholderText="Search pages" HorizontalAlignment="Stretch" />
-
-                    <!-- Grouped navigation rail: non-selectable section headers cleanly separated from selectable page rows. -->
-                    <ScrollViewer Grid.Row="1" Background="Transparent" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                        <ItemsControl ItemsSource="{Binding VisibleGroups}" Background="Transparent" BorderThickness="0">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Spacing="@Size.SpacingXl" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate DataType="vm:ShowcaseNavGroup" x:DataType="vm:ShowcaseNavGroup">
-                                    <StackPanel Spacing="@Size.SpacingMd">
-                                        <TextBlock Text="{Binding Title}"
-                                                   IsVisible="{Binding HasTitle}"
-                                                   FontSize="@Size.FontSizeSm"
-                                                   FontWeight="@Theme.FontWeightSemiBold"
-                                                   Foreground="@Color.DimTextDefault"
-                                                   Margin="Edges(Left: @Size.SpacingLg, Top: @Size.SpacingSm)" />
-                                        <ItemsControl ItemsSource="{Binding Items}" Background="Transparent" BorderThickness="0">
-                                            <ItemsControl.ItemsPanel>
-                                                <ItemsPanelTemplate>
-                                                    <StackPanel Spacing="@Size.SpacingSm" />
-                                                </ItemsPanelTemplate>
-                                            </ItemsControl.ItemsPanel>
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate DataType="vm:ShowcasePageViewModel" x:DataType="vm:ShowcasePageViewModel">
-                                                    <ToggleButton IsChecked="{Binding IsSelected, Mode=OneWay}"
-                                                                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectPageCommand}"
-                                                                  CommandParameter="{Binding}"
-                                                                  HorizontalAlignment="Stretch"
-                                                                  HorizontalContentAlignment="Left"
-                                                                  BorderThickness="0"
-                                                                  CornerRadius="@Size.RadiusSm"
-                                                                  Padding="Edges(@Size.SpacingLg, @Size.SpacingMd)">
-                                                        <ToggleButton.Styles>
-                                                            <Style Selector="ToggleButton">
-                                                                <Properties Background="Transparent" Foreground="@Color.TitleInkBrush" />
-                                                            </Style>
-                                                            <Style Selector="ToggleButton:pointerover">
-                                                                <Properties Background="@Color.HoverBackgroundDefault" Foreground="@Color.TitleInkBrush" />
-                                                            </Style>
-                                                            <Style Selector="ToggleButton:checked">
-                                                                <Properties Background="@Color.SelectedBackgroundDefault" Foreground="@Color.TextDefault" />
-                                                            </Style>
-                                                            <Style Selector="ToggleButton:checked:pointerover">
-                                                                <Properties Background="@Color.SelectedBackgroundHover" Foreground="@Color.TextDefault" />
-                                                            </Style>
-                                                        </ToggleButton.Styles>
-                                                        <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingLg" VerticalAlignment="Center">
-                                                            <ui:Icon Content="{icons:Lookup {Binding IconKey}}" Size="@Size.IconSizeMd" VerticalAlignment="Center" />
-                                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                                        </StackPanel>
-                                                    </ToggleButton>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
-
-                    <!-- Bottom Appearance bar: live skin switcher (Prism / Default / Pencil) and Dark/Light mode toggle. -->
-                    <Border Grid.Row="2"
-                            BorderBrush="@Color.PageRuleBrush"
-                            BorderThickness="Edges(Top: @Size.ThicknessSmDouble)"
-                            Padding="Edges(Top: @Size.SpacingLg)">
-                        <Grid RowDefinitions="Auto,Auto" RowSpacing="@Size.SpacingMd">
-                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="@Size.SpacingMd" VerticalAlignment="Center">
-                                <ui:Icon Content="@Icons.Palette" Size="@Size.IconSizeMd" Foreground="@Color.DimTextDefault" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="1" Text="Appearance" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightMedium" Foreground="@Color.TitleInkBrush" VerticalAlignment="Center" />
-                                <Button Grid.Column="2" ui:ButtonFace.Kind="Bare" Content="{Binding ModeLabel}" Command="{Binding ToggleModeCommand}" FontSize="@Size.FontSizeSm" />
-                            </Grid>
-                            <ListBox Grid.Row="1"
+        <!-- Spacious Liquid-Glass command header bar: product wordmark left, command search center, skin/mode/glass/accent controls right. -->
+        <ui:AppHeaderBar Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
+                         Margin="Edges(Left: @Size.SpacingXxl, Top: @Size.SpacingXl, Right: @Size.SpacingXxl, Bottom: @Size.SpacingLg)"
+                         Title="AngelSix Theme Lab"
+                         Subtitle="{Binding HeaderSubtitle}">
+            <ui:AppHeaderBar.CenterSlot>
+                <TextBox Text="{Binding SearchText}"
+                         PlaceholderText="Search pages &amp; widgets..."
+                         Background="@Color.CardFillBrush"
+                         BorderBrush="@Color.PageRuleBrush"
+                         Width="@Size.SurfaceWidthSm" />
+            </ui:AppHeaderBar.CenterSlot>
+            <ui:AppHeaderBar.ActionsSlot>
+                <Grid ColumnDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="@Size.SpacingLg" VerticalAlignment="Center">
+                    <ui:SegmentedBar Grid.Column="0"
                                      ItemsSource="Static(vm:MainWindowViewModel.SkinChoices)"
                                      SelectedItem="{Binding SelectedSkin, Mode=TwoWay}"
-                                     Background="@Color.SurfaceBorderless"
-                                     BorderBrush="@Color.PageRuleBrush"
-                                     BorderThickness="@Size.ThicknessSm"
-                                     CornerRadius="@Size.RadiusSm"
-                                     Padding="Edges(@Size.SpacingSm)"
-                                     AutomationProperties.Name="Theme skin">
-                                <ListBox.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <UniformGrid Columns="3" ColumnSpacing="@Size.SpacingSm" />
-                                    </ItemsPanelTemplate>
-                                </ListBox.ItemsPanel>
-                                <ListBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding}"
-                                                   FontSize="@Size.FontSizeSm"
-                                                   FontWeight="@Theme.FontWeightMedium"
-                                                   HorizontalAlignment="Center" />
-                                    </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
-                        </Grid>
-                    </Border>
+                                     AutomationProperties.Name="Theme skin" />
+                    <Button Grid.Column="1"
+                            ui:ButtonFace.Kind="Bare"
+                            Content="{Binding ModeLabel}"
+                            Command="{Binding ToggleModeCommand}"
+                            FontSize="@Size.FontSizeSm" />
+                    <Button Grid.Column="2"
+                            ui:ButtonFace.Kind="Bare"
+                            Command="{Binding ToggleGlassCommand}"
+                            ToolTip.Tip="{Binding GlassLabel}"
+                            AutomationProperties.Name="Toggle glass effect"
+                            Icon.Data="@Icons.Droplet" />
+                    <!-- Theme Exception: Theme: LightDarkPreviewSwatches is a named theme supplied by the reusable preview control. -->
+                    <ListBox Grid.Column="3"
+                             Name="AccentPicker"
+                             Theme="Resource(LightDarkPreviewSwatches)"
+                             ItemsSource="Static(vm:MainWindowViewModel.AccentChoices)"
+                             SelectedItem="{Binding SelectedAccent, Mode=TwoWay}">
+                        <ListBox.Styles>
+                            <Style Selector="ListBoxItem">
+                                <Properties Background="@Color.PressedBackgroundDefault" />
+                            </Style>
+                        </ListBox.Styles>
+                    </ListBox>
                 </Grid>
-            </Grid>
-        </Border>
+            </ui:AppHeaderBar.ActionsSlot>
+        </ui:AppHeaderBar>
 
-        <!-- Transparent main page viewer hosting live visual-style pages with uniform SpacingXxl rhythm. -->
+        <!-- Collapsible icon-rail / expanded navigation drawer: shrinks to a slim icon rail instead of disappearing. -->
+        <ui:NavRail Grid.Row="1" Grid.Column="0"
+                    IsExpanded="{Binding IsSidebarOpen}"
+                    Margin="Edges(Left: @Size.SpacingXxl, Top: @Size.SpacingSm, Bottom: @Size.SpacingXxl)">
+            <ui:NavRail.ItemsSlot>
+                <ItemsControl ItemsSource="{Binding VisibleGroups}" Background="Transparent" BorderThickness="0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="@Size.SpacingXl" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:ShowcaseNavGroup" x:DataType="vm:ShowcaseNavGroup">
+                            <StackPanel Spacing="@Size.SpacingMd">
+                                <Grid IsVisible="{Binding HasTitle}">
+                                    <TextBlock Text="{Binding Title}"
+                                               IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsSidebarOpen}"
+                                               FontSize="@Size.FontSizeSm"
+                                               FontWeight="@Theme.FontWeightSemiBold"
+                                               Foreground="@Color.DimTextDefault"
+                                               Margin="Edges(Left: @Size.SpacingLg, Top: @Size.SpacingSm)" />
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding Items}" Background="Transparent" BorderThickness="0">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Spacing="@Size.SpacingSm" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="vm:ShowcasePageViewModel" x:DataType="vm:ShowcasePageViewModel">
+                                            <ToggleButton IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                                          Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectPageCommand}"
+                                                          CommandParameter="{Binding}"
+                                                          ToolTip.Tip="{Binding Name}"
+                                                          HorizontalAlignment="Stretch"
+                                                          HorizontalContentAlignment="Left"
+                                                          BorderThickness="0"
+                                                          CornerRadius="@Size.RadiusSm"
+                                                          Padding="Edges(@Size.SpacingLg, @Size.SpacingMd)">
+                                                <ToggleButton.Styles>
+                                                    <Style Selector="ToggleButton">
+                                                        <Properties Background="Transparent" Foreground="@Color.TitleInkBrush" />
+                                                    </Style>
+                                                    <Style Selector="ToggleButton:pointerover">
+                                                        <Properties Background="@Color.HoverBackgroundDefault" Foreground="@Color.TitleInkBrush" />
+                                                    </Style>
+                                                    <Style Selector="ToggleButton:checked">
+                                                        <Properties Background="@Color.SelectedBackgroundDefault" Foreground="@Color.TextDefault" />
+                                                    </Style>
+                                                    <Style Selector="ToggleButton:checked:pointerover">
+                                                        <Properties Background="@Color.SelectedBackgroundHover" Foreground="@Color.TextDefault" />
+                                                    </Style>
+                                                </ToggleButton.Styles>
+                                                <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingLg" VerticalAlignment="Center">
+                                                    <ui:Icon Content="{icons:Lookup {Binding IconKey}}" Size="@Size.IconSizeMd" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{Binding Name}"
+                                                               IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsSidebarOpen}"
+                                                               VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </ToggleButton>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ui:NavRail.ItemsSlot>
+            <ui:NavRail.FooterSlot>
+                <Button ui:ButtonFace.Kind="Bare"
+                        Command="{Binding ToggleSidebarCommand}"
+                        ToolTip.Tip="{Binding RailToggleLabel}"
+                        AutomationProperties.Name="Toggle navigation rail"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left">
+                    <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingLg" VerticalAlignment="Center">
+                        <ui:Icon Content="@Icons.Sidebar" Size="@Size.IconSizeMd" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding RailToggleLabel}"
+                                   IsVisible="{Binding IsSidebarOpen}"
+                                   FontSize="@Size.FontSizeSm"
+                                   Foreground="@Color.DimTextDefault"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </ui:NavRail.FooterSlot>
+        </ui:NavRail>
+
+        <!-- Transparent main page viewer hosting live visual-style pages composed from reusable Compact XAML widgets. -->
         <ScrollViewer Grid.Row="1" Grid.Column="1"
                       Background="Transparent"
                       Margin="Edges(Left: @Size.SpacingXxl, Top: @Size.SpacingSm, Right: @Size.SpacingXxl, Bottom: @Size.SpacingXxl)"
@@ -185,12 +162,9 @@
                 <!-- Home page -->
                 <DataTemplate DataType="vm:HomePageViewModel" x:DataType="vm:HomePageViewModel">
                     <StackPanel Spacing="@Size.SpacingXxl">
-                        <StackPanel Spacing="@Size.SpacingLg">
-                            <TextBlock Text="OVERVIEW" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.AccentInkDefault" />
-                            <TextBlock Text="AngelSix Theme Engine" FontFamily="@Theme.HeadingFontFamily" FontSize="Scaled(@Size.FontSizeXxl, 1.5)" FontWeight="@Theme.FontWeightBold" Foreground="@Color.TitleInkBrush" />
-                            <TextBlock Text="Pick any accent swatch in the top bar or switch skins and modes in Appearance. Every control, card, meter, scope, and prism facet follows the active theme."
-                                       FontSize="@Size.FontSizeMd" Foreground="@Color.DimTextDefault" TextWrapping="Wrap" />
-                        </StackPanel>
+                        <ui:PageHero Eyebrow="OVERVIEW"
+                                     Title="AngelSix Theme Engine"
+                                     Description="Pick any accent swatch or skin in the command bar above. Every control, card, meter, scope, and 3D prism facet follows the active theme." />
                         <ItemsControl ItemsSource="{Binding Highlights}" Background="Transparent" BorderThickness="0">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -212,15 +186,12 @@
                     </StackPanel>
                 </DataTemplate>
 
-                <!-- Buttons & choices (rendered live in the active theme & active accent) -->
+                <!-- Buttons & choices -->
                 <DataTemplate DataType="vm:ButtonsPageViewModel" x:DataType="vm:ButtonsPageViewModel">
                     <StackPanel Spacing="@Size.SpacingXxl">
-                        <StackPanel Spacing="@Size.SpacingLg">
-                            <TextBlock Text="COMPONENTS" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.AccentInkDefault" />
-                            <TextBlock Text="Buttons &amp; choices" FontFamily="@Theme.HeadingFontFamily" FontSize="Scaled(@Size.FontSizeXxl, 1.4)" FontWeight="@Theme.FontWeightBold" Foreground="@Color.TitleInkBrush" />
-                            <TextBlock Text="Every control inherits the active Accent.Kind from the header picker and follows the theme's OKLCH stage ladder."
-                                       FontSize="@Size.FontSizeMd" Foreground="@Color.DimTextDefault" TextWrapping="Wrap" />
-                        </StackPanel>
+                        <ui:PageHero Eyebrow="COMPONENTS"
+                                     Title="Buttons &amp; choices"
+                                     Description="Every control inherits the active Accent.Kind from the command bar and follows the theme's OKLCH stage ladder." />
                         <UniformGrid Columns="2" ColumnSpacing="@Size.SpacingXxl" RowSpacing="@Size.SpacingXxl">
                             <Border ui:CardSurface.Kind="Raised" Padding="@Size.CardPadding">
                                 <StackPanel Spacing="@Size.SpacingXl">
@@ -253,18 +224,15 @@
                 <!-- Fields & inputs -->
                 <DataTemplate DataType="vm:FieldsPageViewModel" x:DataType="vm:FieldsPageViewModel">
                     <StackPanel Spacing="@Size.SpacingXxl">
-                        <StackPanel Spacing="@Size.SpacingLg">
-                            <TextBlock Text="COMPONENTS" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.AccentInkDefault" />
-                            <TextBlock Text="Fields &amp; inputs" FontFamily="@Theme.HeadingFontFamily" FontSize="Scaled(@Size.FontSizeXxl, 1.4)" FontWeight="@Theme.FontWeightBold" Foreground="@Color.TitleInkBrush" />
-                            <TextBlock Text="Text fields, numeric steppers, sliders, and progress indicators styled from shared theme tokens."
-                                       FontSize="@Size.FontSizeMd" Foreground="@Color.DimTextDefault" TextWrapping="Wrap" />
-                        </StackPanel>
+                        <ui:PageHero Eyebrow="COMPONENTS"
+                                     Title="Fields &amp; inputs"
+                                     Description="Text fields, numeric steppers, sliders, and progress indicators aligned to a fixed form column width." />
                         <Border ui:CardSurface.Kind="Raised" Padding="@Size.CardPadding">
-                            <StackPanel Spacing="@Size.SpacingXl">
-                                <TextBox Text="{Binding SampleText, Mode=TwoWay}" PlaceholderText="Enter value" />
-                                <NumericUpDown Value="{Binding SampleNumber, Mode=TwoWay}" Minimum="0" Maximum="100" />
-                                <Slider Minimum="0" Maximum="100" Value="{Binding SliderValue, Mode=TwoWay}" />
-                                <ProgressBar Minimum="0" Maximum="100" Value="{Binding SliderValue}" />
+                            <StackPanel Spacing="@Size.SpacingXl" Width="@Size.SurfaceWidthLg" HorizontalAlignment="Left">
+                                <TextBox Text="{Binding SampleText, Mode=TwoWay}" PlaceholderText="Enter value" HorizontalAlignment="Stretch" />
+                                <NumericUpDown Value="{Binding SampleNumber, Mode=TwoWay}" Minimum="0" Maximum="100" HorizontalAlignment="Stretch" />
+                                <Slider Minimum="0" Maximum="100" Value="{Binding SliderValue, Mode=TwoWay}" HorizontalAlignment="Stretch" />
+                                <ProgressBar Minimum="0" Maximum="100" Value="{Binding SliderValue}" HorizontalAlignment="Stretch" />
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -273,12 +241,9 @@
                 <!-- Lists & data -->
                 <DataTemplate DataType="vm:ListsPageViewModel" x:DataType="vm:ListsPageViewModel">
                     <StackPanel Spacing="@Size.SpacingXxl">
-                        <StackPanel Spacing="@Size.SpacingLg">
-                            <TextBlock Text="COMPONENTS" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.AccentInkDefault" />
-                            <TextBlock Text="Lists &amp; data" FontFamily="@Theme.HeadingFontFamily" FontSize="Scaled(@Size.FontSizeXxl, 1.4)" FontWeight="@Theme.FontWeightBold" Foreground="@Color.TitleInkBrush" />
-                            <TextBlock Text="Selectable lists and all four animated LineGraph modes (Smooth, Bars, Dots, Step) following the active accent."
-                                       FontSize="@Size.FontSizeMd" Foreground="@Color.DimTextDefault" TextWrapping="Wrap" />
-                        </StackPanel>
+                        <ui:PageHero Eyebrow="COMPONENTS"
+                                     Title="Lists &amp; data"
+                                     Description="Selectable lists and all four animated LineGraph modes (Smooth, Bars, Dots, Step) following the active accent." />
                         <Grid ColumnDefinitions="1*,1.5*" ColumnSpacing="@Size.SpacingXxl">
                             <Border ui:CardSurface.Kind="Raised" Padding="@Size.CardPadding">
                                 <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem, Mode=TwoWay}" Background="Transparent" BorderThickness="0" />
@@ -313,27 +278,24 @@
                     </StackPanel>
                 </DataTemplate>
 
-                <!-- Effects: Surfaces (Raised, Inset, Accent, and Borderless Liquid Glass) -->
+                <!-- Effects: Surfaces -->
                 <DataTemplate DataType="vm:SurfacesPageViewModel" x:DataType="vm:SurfacesPageViewModel">
                     <StackPanel Spacing="@Size.SpacingXxl">
-                        <StackPanel Spacing="@Size.SpacingLg">
-                            <TextBlock Text="EFFECTS" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.AccentInkDefault" />
-                            <TextBlock Text="Surfaces" FontFamily="@Theme.HeadingFontFamily" FontSize="Scaled(@Size.FontSizeXxl, 1.4)" FontWeight="@Theme.FontWeightBold" Foreground="@Color.TitleInkBrush" />
-                            <TextBlock Text="Compare raised cards, inset wells, accent cards, and borderless liquid-glass panels over live prism geometry."
-                                       FontSize="@Size.FontSizeMd" Foreground="@Color.DimTextDefault" TextWrapping="Wrap" />
-                        </StackPanel>
+                        <ui:PageHero Eyebrow="EFFECTS"
+                                     Title="Surfaces"
+                                     Description="Compare raised cards, recessed wells, accent cards, and GPU-refractive Liquid, Prism, Smoke, Frosted, and Clear surfaces." />
                         <UniformGrid Columns="3" ColumnSpacing="@Size.SpacingXxl" RowSpacing="@Size.SpacingXxl">
                             <Border ui:CardSurface.Kind="Raised" Padding="@Size.CardPadding">
                                 <StackPanel Spacing="@Size.SpacingMd">
                                     <TextBlock Text="RAISED CARD" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.AccentInkDefault" />
-                                    <TextBlock Text="Accent-tinted fill" FontSize="@Size.FontSizeLg" FontWeight="@Theme.FontWeightSemiBold" Foreground="@Color.TitleInkBrush" />
-                                    <TextBlock Text="Default elevated container with hairline rule and concentric corners." FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" TextWrapping="Wrap" />
+                                    <TextBlock Text="Theme-wide glass" FontSize="@Size.FontSizeLg" FontWeight="@Theme.FontWeightSemiBold" Foreground="@Color.TitleInkBrush" />
+                                    <TextBlock Text="Follows the active theme's LiquidGlass setting automatically." FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Border>
-                            <Border ui:CardSurface.Kind="Inset" Padding="@Size.CardPadding">
+                            <Border Background="@Color.SectionFillBrush" BorderBrush="@Color.PageRuleBrush" BorderThickness="@Size.ThicknessSm" CornerRadius="@Size.RadiusMd" Padding="@Size.CardPadding">
                                 <StackPanel Spacing="@Size.SpacingMd">
-                                    <TextBlock Text="INSET WELL" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.AccentInkDefault" />
-                                    <TextBlock Text="Recessed group" FontSize="@Size.FontSizeLg" FontWeight="@Theme.FontWeightSemiBold" Foreground="@Color.TitleInkBrush" />
+                                    <TextBlock Text="RECESSED WELL" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.AccentInkDefault" />
+                                    <TextBlock Text="Section surface" FontSize="@Size.FontSizeLg" FontWeight="@Theme.FontWeightSemiBold" Foreground="@Color.TitleInkBrush" />
                                     <TextBlock Text="Sits one step beneath cards for segmented rails and secondary panels." FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Border>
@@ -345,25 +307,32 @@
                                 </StackPanel>
                             </ui:AccentCard>
                         </UniformGrid>
-                        <Border ui:CardSurface.Kind="Raised" Padding="@Size.CardPadding" MinHeight="Scaled(@Size.PreviewHeight, 1.4)">
+                        <Border CornerRadius="@Size.RadiusMd"
+                                BorderBrush="@Color.PageRuleBrush"
+                                BorderThickness="@Size.ThicknessSm"
+                                Background="Transparent"
+                                ClipToBounds="True"
+                                MinHeight="Scaled(@Size.PreviewHeight, 1.4)">
                             <Grid RowDefinitions="Auto,*" RowSpacing="@Size.SpacingXxl">
                                 <ui:Layers.Underlay>
-                                    <ui:PrismBackdrop Grid.RowSpan="2" Palette="@Theme.Illustration" />
+                                    <ui:PrismBackdrop Grid.RowSpan="2" Palette="@Theme.Illustration" AccentName="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectedAccent.Name}" />
                                 </ui:Layers.Underlay>
-                                <Border ui:SurfaceEffect.Kind="Glass" ui:SurfaceEffect.Active="{Binding GlassActive}">
+                                <Border Margin="Edges(Left: @Size.SpacingXxl, Top: @Size.SpacingXxl, Right: @Size.SpacingXxl)"
+                                        ui:SurfaceEffect.Kind="Glass"
+                                        ui:SurfaceEffect.Active="{Binding GlassActive}">
                                     <Grid ui:SurfaceEffect.Kind="Glass" ui:SurfaceEffect.Active="{Binding GlassActive}" ui:SurfaceEffect.Finish="{Binding SelectedFinish}" ui:SurfaceEffect.CornerRadius="@Size.RadiusMd">
                                         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="@Size.SpacingXxl" Margin="Edges(@Size.SpacingXxl, @Size.SpacingXl)" VerticalAlignment="Center">
-                                            <TextBlock Text="Borderless Liquid Glass" FontSize="@Size.FontSizeLg" FontWeight="@Theme.FontWeightSemiBold" Foreground="@Color.TitleInkBrush" VerticalAlignment="Center" />
+                                            <TextBlock Text="Material Preview" FontSize="@Size.FontSizeLg" FontWeight="@Theme.FontWeightSemiBold" Foreground="@Color.TitleInkBrush" VerticalAlignment="Center" />
                                             <ComboBox Grid.Column="1" ItemsSource="Static(vm:SurfacesPageViewModel.Finishes)" SelectedItem="{Binding SelectedFinish, Mode=TwoWay}" Background="@Color.SurfaceBorderless" />
                                             <ToggleSwitch Grid.Column="2" IsChecked="{Binding GlassActive, Mode=TwoWay}" OnContent="" OffContent="" AutomationProperties.Name="Glass effect" />
                                         </Grid>
                                     </Grid>
                                 </Border>
-                                <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="@Size.SpacingXxl">
+                                <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="@Size.SpacingXxl" Margin="Edges(Left: @Size.SpacingXxl, Right: @Size.SpacingXxl, Bottom: @Size.SpacingXxl)">
                                     <Border ui:SurfaceEffect.Kind="Glass" ui:SurfaceEffect.Active="{Binding GlassActive}">
                                         <Grid ui:SurfaceEffect.Kind="Glass" ui:SurfaceEffect.Active="{Binding GlassActive}" ui:SurfaceEffect.Finish="{Binding SelectedFinish}" ui:SurfaceEffect.CornerRadius="@Size.RadiusMd">
                                             <StackPanel Spacing="@Size.SpacingXl" Margin="@Size.CardPadding">
-                                                <TextBlock Text="TRANSLUCENT DECK" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.AccentInkDefault" />
+                                                <TextBlock Text="OPTICAL DECK" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.AccentInkDefault" />
                                                 <TextBlock Text="Signal Gain" FontSize="@Size.FontSizeXl" FontWeight="@Theme.FontWeightBold" Foreground="@Color.TitleInkBrush" />
                                                 <Slider Minimum="0" Maximum="100" Value="{Binding SignalGain, Mode=TwoWay}" />
                                             </StackPanel>
@@ -372,9 +341,9 @@
                                     <Border Grid.Column="1" ui:SurfaceEffect.Kind="Glass" ui:SurfaceEffect.Active="{Binding GlassActive}">
                                         <Grid ui:SurfaceEffect.Kind="Glass" ui:SurfaceEffect.Active="{Binding GlassActive}" ui:SurfaceEffect.Finish="{Binding SelectedFinish}" ui:SurfaceEffect.CornerRadius="@Size.RadiusMd">
                                             <StackPanel Spacing="@Size.SpacingXl" Margin="@Size.CardPadding">
-                                                <TextBlock Text="ATTACHED EFFECT" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.AccentInkDefault" />
-                                                <TextBlock Text="Zero-pixel border rim" FontSize="@Size.FontSizeXl" FontWeight="@Theme.FontWeightBold" Foreground="@Color.TitleInkBrush" />
-                                                <Button Content="Toggle Glass / Solid" Command="{Binding ToggleGlassCommand}" HorizontalAlignment="Left" />
+                                                <TextBlock Text="GPU REFRACTION" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.AccentInkDefault" />
+                                                <TextBlock Text="Normal-map lens" FontSize="@Size.FontSizeXl" FontWeight="@Theme.FontWeightBold" Foreground="@Color.TitleInkBrush" />
+                                                <Button Content="Toggle Effect" Command="{Binding ToggleGlassCommand}" HorizontalAlignment="Left" />
                                             </StackPanel>
                                         </Grid>
                                     </Border>
@@ -384,20 +353,17 @@
                     </StackPanel>
                 </DataTemplate>
 
-                <!-- Effects: Depth & scale (live BaseSize/Radius scaling + mixed Light/Dark ThemeRegion) -->
+                <!-- Effects: Depth & scale -->
                 <DataTemplate DataType="vm:DepthScalePageViewModel" x:DataType="vm:DepthScalePageViewModel">
                     <StackPanel Spacing="@Size.SpacingXxl">
-                        <StackPanel Spacing="@Size.SpacingLg">
-                            <TextBlock Text="EFFECTS" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.AccentInkDefault" />
-                            <TextBlock Text="Depth &amp; scale" FontFamily="@Theme.HeadingFontFamily" FontSize="Scaled(@Size.FontSizeXxl, 1.4)" FontWeight="@Theme.FontWeightBold" Foreground="@Color.TitleInkBrush" />
-                            <TextBlock Text="Scale every size token proportionally from BaseSize and Radius, or nest an opposite-polarity ThemeRegion inside any surface."
-                                       FontSize="@Size.FontSizeMd" Foreground="@Color.DimTextDefault" TextWrapping="Wrap" />
-                        </StackPanel>
+                        <ui:PageHero Eyebrow="EFFECTS"
+                                     Title="Depth &amp; scale"
+                                     Description="Scale every size token proportionally within a safe 0.85×–1.15× range, or pin an opposite-polarity ThemeRegion inside any surface." />
                         <Border ui:CardSurface.Kind="Raised" Padding="@Size.CardPadding">
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="@Size.SpacingXxl" VerticalAlignment="Center">
                                 <StackPanel Spacing="@Size.SpacingMd">
                                     <TextBlock Text="{Binding BaseSizeLabel}" FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" />
-                                    <Slider Minimum="10" Maximum="15" Value="{Binding BaseSize, Mode=TwoWay}" />
+                                    <Slider Minimum="0.85" Maximum="1.15" Value="{Binding BaseSize, Mode=TwoWay}" HorizontalAlignment="Stretch" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="@Size.SpacingMd" VerticalAlignment="Bottom">
                                     <Button Content="Compact" Command="{Binding PresetCompactCommand}" />
@@ -433,15 +399,12 @@
                     </StackPanel>
                 </DataTemplate>
 
-                <!-- Effects: Color ramps (live OKLCH stage ladder + motion tuning) -->
+                <!-- Effects: Color ramps -->
                 <DataTemplate DataType="vm:ColorRampsPageViewModel" x:DataType="vm:ColorRampsPageViewModel">
                     <StackPanel Spacing="@Size.SpacingXxl">
-                        <StackPanel Spacing="@Size.SpacingLg">
-                            <TextBlock Text="EFFECTS" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.AccentInkDefault" />
-                            <TextBlock Text="Color ramps" FontFamily="@Theme.HeadingFontFamily" FontSize="Scaled(@Size.FontSizeXxl, 1.4)" FontWeight="@Theme.FontWeightBold" Foreground="@Color.TitleInkBrush" />
-                            <TextBlock Text="Inspect how one active accent hue automatically derives surface tint, hover, selected, hairline, and solid-fill stages."
-                                       FontSize="@Size.FontSizeMd" Foreground="@Color.DimTextDefault" TextWrapping="Wrap" />
-                        </StackPanel>
+                        <ui:PageHero Eyebrow="EFFECTS"
+                                     Title="Color ramps"
+                                     Description="Inspect how one active accent hue automatically derives surface tint, hover, selected, hairline, and solid-fill stages." />
                         <Border ui:CardSurface.Kind="Raised" Padding="@Size.CardPadding">
                             <StackPanel Spacing="@Size.SpacingXl">
                                 <TextBlock Text="Active accent stage ladder" FontSize="@Size.FontSizeLg" FontWeight="@Theme.FontWeightSemiBold" Foreground="@Color.TitleInkBrush" />
@@ -494,38 +457,18 @@
                     </StackPanel>
                 </DataTemplate>
 
-                <!-- Showcase: Bench Meter (digital multimeter + live oscilloscope + selectable probe points) -->
+                <!-- Showcase: Bench Meter -->
                 <DataTemplate DataType="vm:BenchMeterPageViewModel" x:DataType="vm:BenchMeterPageViewModel">
                     <StackPanel Spacing="@Size.SpacingXxl">
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="@Size.SpacingXxl" VerticalAlignment="Bottom">
-                            <StackPanel Spacing="@Size.SpacingLg">
-                                <TextBlock Text="SHOWCASE · BENCH INSTRUMENT" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.AccentInkDefault" />
-                                <TextBlock Text="Bench meter" FontFamily="@Theme.HeadingFontFamily" FontSize="Scaled(@Size.FontSizeXxl, 1.4)" FontWeight="@Theme.FontWeightBold" Foreground="@Color.TitleInkBrush" />
-                                <TextBlock Text="Digital multimeter readout paired with a live oscilloscope trace and selectable hardware test points."
-                                           FontSize="@Size.FontSizeMd" Foreground="@Color.DimTextDefault" TextWrapping="Wrap" />
-                            </StackPanel>
-                            <ListBox Grid.Column="1"
-                                     ItemsSource="Static(vm:BenchMeterPageViewModel.MeterModes)"
-                                     SelectedItem="{Binding SelectedMode, Mode=TwoWay}"
-                                     Background="@Color.SectionFillBrush"
-                                     BorderBrush="@Color.PageRuleBrush"
-                                     BorderThickness="@Size.ThicknessSm"
-                                     CornerRadius="@Size.RadiusSm"
-                                     Padding="Edges(@Size.SpacingSm)"
-                                     VerticalAlignment="Bottom"
-                                     AutomationProperties.Name="Meter mode">
-                                <ListBox.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingSm" />
-                                    </ItemsPanelTemplate>
-                                </ListBox.ItemsPanel>
-                                <ListBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding}" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightSemiBold" />
-                                    </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
-                        </Grid>
+                        <ui:PageHero Eyebrow="SHOWCASE · BENCH INSTRUMENT"
+                                     Title="Bench meter"
+                                     Description="Digital multimeter readout paired with a live oscilloscope trace, liquid level tubes, and selectable hardware test points.">
+                            <ui:PageHero.ActionsSlot>
+                                <ui:SegmentedBar ItemsSource="Static(vm:BenchMeterPageViewModel.MeterModes)"
+                                                 SelectedItem="{Binding SelectedMode, Mode=TwoWay}"
+                                                 AutomationProperties.Name="Meter mode" />
+                            </ui:PageHero.ActionsSlot>
+                        </ui:PageHero>
 
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="@Size.SpacingXxl">
                             <ui:MeterDisplay ModeLabel="{Binding MeterModeLabel}"
@@ -573,46 +516,14 @@
                                           Series="{Binding ActiveWaveform}"
                                           SecondarySeries="{Binding ActiveSecondaryWaveform}">
                                 <ui:ChartCard.HeaderActions>
-                                    <ListBox ItemsSource="Static(vm:BenchMeterPageViewModel.Timebases)"
-                                             SelectedItem="{Binding SelectedTimebase, Mode=TwoWay}"
-                                             Background="@Color.SectionFillBrush"
-                                             BorderBrush="@Color.PageRuleBrush"
-                                             BorderThickness="@Size.ThicknessSm"
-                                             CornerRadius="@Size.RadiusSm"
-                                             Padding="Edges(@Size.SpacingSm)"
-                                             AutomationProperties.Name="Timebase">
-                                        <ListBox.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingSm" />
-                                            </ItemsPanelTemplate>
-                                        </ListBox.ItemsPanel>
-                                        <ListBox.ItemTemplate>
-                                            <DataTemplate>
-                                                <TextBlock Text="{Binding}" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightSemiBold" />
-                                            </DataTemplate>
-                                        </ListBox.ItemTemplate>
-                                    </ListBox>
+                                    <ui:SegmentedBar ItemsSource="Static(vm:BenchMeterPageViewModel.Timebases)"
+                                                     SelectedItem="{Binding SelectedTimebase, Mode=TwoWay}"
+                                                     AutomationProperties.Name="Timebase" />
                                 </ui:ChartCard.HeaderActions>
                                 <ui:ChartCard.SecondaryActions>
-                                    <ListBox ItemsSource="Static(vm:BenchMeterPageViewModel.GraphStyles)"
-                                             SelectedItem="{Binding SelectedGraphStyle, Mode=TwoWay}"
-                                             Background="@Color.SectionFillBrush"
-                                             BorderBrush="@Color.PageRuleBrush"
-                                             BorderThickness="@Size.ThicknessSm"
-                                             CornerRadius="@Size.RadiusSm"
-                                             Padding="Edges(@Size.SpacingSm)"
-                                             AutomationProperties.Name="Graph style">
-                                        <ListBox.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingSm" />
-                                            </ItemsPanelTemplate>
-                                        </ListBox.ItemsPanel>
-                                        <ListBox.ItemTemplate>
-                                            <DataTemplate>
-                                                <TextBlock Text="{Binding}" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightSemiBold" />
-                                            </DataTemplate>
-                                        </ListBox.ItemTemplate>
-                                    </ListBox>
+                                    <ui:SegmentedBar ItemsSource="Static(vm:BenchMeterPageViewModel.GraphStyles)"
+                                                     SelectedItem="{Binding SelectedGraphStyle, Mode=TwoWay}"
+                                                     AutomationProperties.Name="Graph style" />
                                 </ui:ChartCard.SecondaryActions>
                             </ui:ChartCard>
 
@@ -644,22 +555,20 @@
                     </StackPanel>
                 </DataTemplate>
 
-                <!-- Showcase: Build Studio (firmware release pipeline dashboard) -->
+                <!-- Showcase: Build Studio -->
                 <DataTemplate DataType="vm:BuildStudioPageViewModel" x:DataType="vm:BuildStudioPageViewModel">
                     <StackPanel Spacing="@Size.SpacingXxl">
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="@Size.SpacingXxl" VerticalAlignment="Bottom">
-                            <StackPanel Spacing="@Size.SpacingLg">
-                                <TextBlock Text="SHOWCASE · PIPELINE" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.AccentInkDefault" />
-                                <TextBlock Text="Build studio" FontFamily="@Theme.HeadingFontFamily" FontSize="Scaled(@Size.FontSizeXxl, 1.4)" FontWeight="@Theme.FontWeightBold" Foreground="@Color.TitleInkBrush" />
-                                <TextBlock Text="Embedded firmware build and hardware-in-loop verification pipeline driven by reusable metric cards and stage controls."
-                                           FontSize="@Size.FontSizeMd" Foreground="@Color.DimTextDefault" TextWrapping="Wrap" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="@Size.SpacingMd" VerticalAlignment="Bottom">
-                                <Button Content="Verify" Command="{Binding VerifyCommand}" />
-                                <Button Content="Flash target" Command="{Binding FlashCommand}" />
-                                <Button Content="Export" Command="{Binding ExportCommand}" />
-                            </StackPanel>
-                        </Grid>
+                        <ui:PageHero Eyebrow="SHOWCASE · PIPELINE"
+                                     Title="Build studio"
+                                     Description="Embedded firmware build and hardware-in-loop verification pipeline driven by reusable metric cards and stage controls.">
+                            <ui:PageHero.ActionsSlot>
+                                <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingMd">
+                                    <Button Content="Verify" Command="{Binding VerifyCommand}" />
+                                    <Button Content="Flash target" Command="{Binding FlashCommand}" />
+                                    <Button Content="Export" Command="{Binding ExportCommand}" />
+                                </StackPanel>
+                            </ui:PageHero.ActionsSlot>
+                        </ui:PageHero>
 
                         <UniformGrid Columns="3" ColumnSpacing="@Size.SpacingXxl" RowSpacing="@Size.SpacingXxl">
                             <ui:MetricCard Label="Firmware build" Value="{Binding BuildNumber}" Subtitle="{Binding BuildDelta}" SubtitleAccent="Neutral" />
@@ -681,7 +590,11 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="vm:BuildStageViewModel" x:DataType="vm:BuildStageViewModel">
-                                            <Border ui:CardSurface.Kind="Inset" Padding="@Size.CardPadding">
+                                            <Border Background="@Color.SectionFillBrush"
+                                                    BorderBrush="@Color.PageRuleBrush"
+                                                    BorderThickness="@Size.ThicknessSm"
+                                                    CornerRadius="@Size.RadiusSm"
+                                                    Padding="@Size.CardPadding">
                                                 <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto,Auto" RowSpacing="@Size.SpacingMd" ColumnSpacing="@Size.SpacingXl">
                                                     <StackPanel Spacing="@Size.SpacingSm">
                                                         <TextBlock Text="{Binding Name}" FontSize="@Size.FontSizeMd" FontWeight="@Theme.FontWeightSemiBold" Foreground="@Color.TitleInkBrush" />

@@ -61,6 +61,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     public string GlassLabel => GlassEnabled ? "Glass on" : "Glass off";
 
+    public string HeaderSubtitle => $"{SelectedSkin} · {ModeLabel} · {SelectedPage.Name}";
+
+    public string RailToggleLabel => IsSidebarOpen ? "Collapse rail" : "Expand rail";
+
     public AccentKind ActiveAccentKind =>
         Enum.TryParse<AccentKind>(SelectedAccent.Name, out var kind) ? kind : AccentKind.Primary;
 
@@ -71,22 +75,22 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     [Observable, NotifyPropertyChangedFor(nameof(VisiblePages)), NotifyPropertyChangedFor(nameof(VisibleGroups))]
     public partial string SearchText { get; set; } = string.Empty;
 
-    [Observable]
+    [Observable, NotifyPropertyChangedFor(nameof(HeaderSubtitle))]
     public partial ShowcasePageViewModel SelectedPage { get; set; }
 
     [Observable, NotifyPropertyChangedFor(nameof(ActiveAccentKind))]
     public partial AccentHue SelectedAccent { get; set; } = new(nameof(AccentKind.Primary));
 
-    [Observable]
+    [Observable, NotifyPropertyChangedFor(nameof(RailToggleLabel))]
     public partial bool IsSidebarOpen { get; set; } = true;
 
     [Observable, NotifyPropertyChangedFor(nameof(GlassLabel))]
     public partial bool GlassEnabled { get; set; } = true;
 
-    [Observable, NotifyPropertyChangedFor(nameof(ModeLabel))]
+    [Observable, NotifyPropertyChangedFor(nameof(ModeLabel)), NotifyPropertyChangedFor(nameof(HeaderSubtitle))]
     public partial bool IsDark { get; set; } = true;
 
-    [Observable, NotifyPropertyChangedFor(nameof(IsPrismSkin)), NotifyPropertyChangedFor(nameof(IsPencilSkin))]
+    [Observable, NotifyPropertyChangedFor(nameof(IsPrismSkin)), NotifyPropertyChangedFor(nameof(IsPencilSkin)), NotifyPropertyChangedFor(nameof(HeaderSubtitle))]
     public partial SkinChoice SelectedSkin { get; set; } = SkinChoice.Prism;
 
     #endregion Observable Properties
@@ -136,6 +140,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         {
             active.IsDark = IsDark;
             active.DefaultAccent = ActiveAccentKind;
+            GlassEnabled = active.LiquidGlass;
         }
     }
 
@@ -163,6 +168,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             active.DefaultAccent = ActiveAccentKind;
     }
 
+    partial void OnGlassEnabledChanged(bool value)
+    {
+        if (_context?.Active is DefaultTheme active)
+            active.LiquidGlass = value;
+    }
+
     partial void OnSelectedSkinChanged(SkinChoice value)
     {
         if (_context is null)
@@ -186,6 +197,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         }
 
         _context.Active = next;
+        GlassEnabled = next.LiquidGlass;
     }
 
     private IReadOnlyList<ShowcasePageViewModel> FilterPages(string query) =>
@@ -260,18 +272,19 @@ public sealed partial class SurfacesPageViewModel()
 public sealed partial class DepthScalePageViewModel(ThemeContext? context = null)
     : ShowcasePageViewModel("Depth & scale", "Effects", nameof(ThemeIconGallery.Sliders))
 {
-    public string BaseSizeLabel => $"Base size · {BaseSize:0.0} px (drives font, spacing, radius, and control height)";
+    public string BaseSizeLabel => $"Scale · {BaseSize:0.00}× (proportionally scales fonts, spacing, radii, and controls)";
 
     [Observable, NotifyPropertyChangedFor(nameof(BaseSizeLabel))]
-    public partial double BaseSize { get; set; } = 12;
+    public partial double BaseSize { get; set; } = 1.0;
 
-    public IRelayCommand PresetCompactCommand => Command(() => BaseSize = 10);
-    public IRelayCommand PresetStandardCommand => Command(() => BaseSize = 12);
-    public IRelayCommand PresetComfortableCommand => Command(() => BaseSize = 14);
+    public IRelayCommand PresetCompactCommand => Command(() => BaseSize = 0.90);
+    public IRelayCommand PresetStandardCommand => Command(() => BaseSize = 1.00);
+    public IRelayCommand PresetComfortableCommand => Command(() => BaseSize = 1.10);
 
     partial void OnBaseSizeChanged(double value)
     {
-        if (context?.Active is DefaultTheme active) active.BaseSize = value;
+        if (context?.Active is DefaultTheme active)
+            active.BaseSize = Math.Clamp(value, 0.85, 1.15);
     }
 }
 
