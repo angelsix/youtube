@@ -1,0 +1,244 @@
+using System.Diagnostics;
+using System.Globalization;
+using AngelSix.ThemeEngine;
+using Avalonia;
+using Avalonia.Controls.Primitives;
+using Avalonia.Media;
+using Avalonia.Threading;
+
+namespace AngelSix.Themes.Default;
+
+/// <summary>A StreamJBC-inspired vertical liquid-level tube meter with tick marks, specular highlight, glowing meniscus, and smooth animated fill.</summary>
+public sealed partial class LevelTube : TemplatedControl
+{
+    #region Fields
+
+    private double _renderedLevel;
+    private double _fromLevel;
+    private double _targetLevel;
+    private DispatcherTimer? _animTimer;
+    private long _animStartTicks;
+    private double _animDurationMs = 280;
+    private bool _hasInitialPaint;
+
+    #endregion Fields
+
+    #region Properties
+
+    [Styled(AffectsRender = true, Default = "LEVEL")]
+    public partial string Label { get; set; }
+
+    [Styled(AffectsRender = true, Default = "66%")]
+    public partial string ValueText { get; set; }
+
+    [Styled(AffectsRender = true, Default = "")]
+    public partial string FooterText { get; set; }
+
+    [Styled(AffectsRender = true, Default = 0.66)]
+    public partial double Level { get; set; }
+
+    [Styled(AffectsRender = true)]
+    public partial IBrush? FillBrush { get; set; }
+
+    [Styled(AffectsRender = true)]
+    public partial IBrush? TrackBrush { get; set; }
+
+    [Styled(AffectsRender = true)]
+    public partial IBrush? TrackBorderBrush { get; set; }
+
+    [Styled(AffectsRender = true)]
+    public partial IBrush? TitleForeground { get; set; }
+
+    [Styled(AffectsRender = true)]
+    public partial IBrush? MutedForeground { get; set; }
+
+    [Styled(AffectsRender = true, Default = 12.0)]
+    public partial double TubeCornerRadius { get; set; }
+
+    #endregion Properties
+
+    #region Methods
+
+    private void OnLevelChanged()
+    {
+        var clamped = Math.Clamp(Level, 0.0, 1.0);
+        var theme = ThemeContext.Resolver?.Invoke()?.Active as DefaultTheme ?? DefaultTheme.Current;
+        var duration = Math.Clamp(theme.Animation > 0 ? theme.Animation * 2.0 : 0, 0, 450);
+
+        if (!_hasInitialPaint || duration <= 0)
+        {
+            StopAnimation();
+            _targetLevel = clamped;
+            _fromLevel = clamped;
+            _renderedLevel = clamped;
+            return;
+        }
+
+        _fromLevel = _renderedLevel;
+        _targetLevel = clamped;
+        _animDurationMs = duration;
+        _animStartTicks = Stopwatch.GetTimestamp();
+        StartAnimation();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        StopAnimation();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        base.Render(context);
+        if (!_hasInitialPaint)
+        {
+            _hasInitialPaint = true;
+            _renderedLevel = Math.Clamp(Level, 0.0, 1.0);
+            _targetLevel = _renderedLevel;
+        }
+
+        var w = Bounds.Width;
+        var h = Bounds.Height;
+        if (w < 16 || h < 48)
+            return;
+
+        var theme = ThemeContext.Resolver?.Invoke()?.Active as DefaultTheme ?? DefaultTheme.Current;
+        var accentColor = ExtractColor(FillBrush, theme.AccentPrimary);
+        var trackColor = ExtractColor(TrackBrush, theme.SectionFill);
+        var borderColor = ExtractColor(TrackBorderBrush, theme.PageRule);
+        var titleBrush = TitleForeground ?? new SolidColorBrush(theme.TitleInk);
+        var mutedBrush = MutedForeground ?? new SolidColorBrush(theme.BodyInk);
+        var radius = Math.Min(TubeCornerRadius, w * 0.42);
+        var outerRect = new Rect(0.5, 0.5, w - 1, h - 1);
+
+        // Recessed tube track
+        var trackGrad = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+            GradientStops =
+            [
+                new GradientStop(Color.FromArgb(235, trackColor.R, trackColor.G, trackColor.B), 0),
+                new GradientStop(Color.FromArgb(255, trackColor.R, trackColor.G, trackColor.B), 1)
+            ]
+        };
+        context.DrawRectangle(trackGrad, new Pen(new SolidColorBrush(borderColor), 1), outerRect, radius, radius);
+
+        // Clipped inner liquid fill + specular highlight + tick marks
+        var clipGeom = new RectangleGeometry(outerRect.Deflate(1), Math.Max(0, radius - 1), Math.Max(0, radius - 1));
+        using (context.PushGeometryClip(clipGeom))
+        {
+            var fillH = Math.Clamp(_renderedLevel, 0.0, 1.0) * (h - 2);
+            if (fillH > 1)
+            {
+                var fillRect = new Rect(1, h - 1 - fillH, w - 2, fillH);
+                var fillGrad = new LinearGradientBrush
+                {
+                    StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                    EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+                    GradientStops =
+                    [
+                        new GradientStop(Color.FromArgb(230, accentColor.R, accentColor.G, accentColor.B), 0),
+                        new GradientStop(Color.FromArgb(145, accentColor.R, accentColor.G, accentColor.B), 1)
+                    ]
+                };
+                context.DrawRectangle(fillGrad, null, fillRect);
+
+                // Luminous meniscus cap at liquid surface
+                var meniscusGlow = new Rect(1, fillRect.Y - 4, w - 2, 10);
+                var meniscusBrush = new LinearGradientBrush
+                {
+                    StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                    EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+                    GradientStops =
+                    [
+                        new GradientStop(Color.FromArgb(0, accentColor.R, accentColor.G, accentColor.B), 0),
+                        new GradientStop(Color.FromArgb(180, 255, 255, 255), 0.45),
+                        new GradientStop(Color.FromArgb(0, accentColor.R, accentColor.G, accentColor.B), 1)
+                    ]
+                };
+                context.DrawRectangle(meniscusBrush, null, meniscusGlow);
+            }
+
+            // Left-side calibration ticks (StreamJBC PowerMeter style)
+            var tickPen = new Pen(new SolidColorBrush(Color.FromArgb(theme.IsDark ? (byte)48 : (byte)64, borderColor.R, borderColor.G, borderColor.B)), 1);
+            const int ticks = 8;
+            for (var i = 1; i < ticks; i++)
+            {
+                var ty = 12 + (h - 24) * i / ticks;
+                var len = i % 2 == 0 ? 10 : 6;
+                context.DrawLine(tickPen, new Point(6, ty), new Point(6 + len, ty));
+            }
+
+            // Vertical glass highlight strip along left edge
+            var highlightRect = new Rect(5, 8, Math.Max(3, w * 0.06), Math.Max(12, h - 16));
+            var highlightBrush = new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+                GradientStops =
+                [
+                    new GradientStop(Color.FromArgb(theme.IsDark ? (byte)52 : (byte)110, 255, 255, 255), 0),
+                    new GradientStop(Color.FromArgb(theme.IsDark ? (byte)14 : (byte)35, 255, 255, 255), 0.55),
+                    new GradientStop(Color.FromArgb(0, 255, 255, 255), 1)
+                ]
+            };
+            context.DrawRectangle(highlightBrush, null, highlightRect, 2, 2);
+        }
+
+        // Top eyebrow label
+        var typeface = new Typeface(FontFamily ?? FontFamily.Default, FontStyle.Normal, FontWeight.SemiBold);
+        var boldFace = new Typeface(FontFamily ?? FontFamily.Default, FontStyle.Normal, FontWeight.Bold);
+        if (!string.IsNullOrWhiteSpace(Label))
+        {
+            var topText = new FormattedText(Label, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, Math.Max(9, FontSize * 0.85), mutedBrush);
+            context.DrawText(topText, new Point((w - topText.Width) / 2, 10));
+        }
+
+        // Bottom reading pill
+        if (!string.IsNullOrWhiteSpace(ValueText))
+        {
+            var valText = new FormattedText(ValueText, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, boldFace, Math.Max(11, FontSize * 1.08), titleBrush);
+            var pillW = Math.Min(w - 10, valText.Width + 14);
+            var pillH = valText.Height + 6;
+            var pillRect = new Rect((w - pillW) / 2, h - pillH - 10, pillW, pillH);
+            var pillBg = new SolidColorBrush(Color.FromArgb(theme.IsDark ? (byte)165 : (byte)215, trackColor.R, trackColor.G, trackColor.B));
+            context.DrawRectangle(pillBg, new Pen(new SolidColorBrush(Color.FromArgb(110, accentColor.R, accentColor.G, accentColor.B)), 1), pillRect, pillH / 2, pillH / 2);
+            context.DrawText(valText, new Point((w - valText.Width) / 2, pillRect.Y + 3));
+        }
+    }
+
+    private void StartAnimation()
+    {
+        if (_animTimer is null)
+        {
+            _animTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
+            _animTimer.Tick += OnAnimationTick;
+        }
+
+        if (!_animTimer.IsEnabled)
+            _animTimer.Start();
+    }
+
+    private void StopAnimation()
+    {
+        if (_animTimer is not null && _animTimer.IsEnabled)
+            _animTimer.Stop();
+    }
+
+    private void OnAnimationTick(object? sender, EventArgs e)
+    {
+        var elapsedMs = (Stopwatch.GetTimestamp() - _animStartTicks) * 1000.0 / Stopwatch.Frequency;
+        var t = Math.Clamp(elapsedMs / Math.Max(1.0, _animDurationMs), 0.0, 1.0);
+        var eased = 1.0 - Math.Pow(1.0 - t, 3.0);
+        _renderedLevel = _fromLevel + (_targetLevel - _fromLevel) * eased;
+        InvalidateVisual();
+        if (t >= 1.0)
+            StopAnimation();
+    }
+
+    private static Color ExtractColor(IBrush? brush, Color fallback) =>
+        brush is ISolidColorBrush solid ? solid.Color : fallback;
+
+    #endregion Methods
+}

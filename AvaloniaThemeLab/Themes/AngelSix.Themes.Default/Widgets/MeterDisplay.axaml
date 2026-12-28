@@ -1,0 +1,76 @@
+<Widget>
+    <Design.DesignStyle>
+        <Style Selector="MeterDisplay">
+            <Properties Margin="Edges(@Size.SpacingXxl)"
+                        ModeLabel="DC VOLTAGE · AUTO RANGE"
+                        Reading="3.314"
+                        Unit="V"
+                        RangeText="0 – 5.00 V"
+                        MinText="3.268 V"
+                        AvgText="3.309 V"
+                        MaxText="3.342 V"
+                        BarValue="66.3"
+                        BarMaximum="100" />
+        </Style>
+    </Design.DesignStyle>
+    <UserControl.Content>
+        <!-- Reusable digital multimeter readout with mode eyebrow, large reading, bargraph strip, and min/avg/max footer. -->
+        <Border CardSurface.Kind="Raised" Padding="@Size.CardPadding">
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="@Size.SpacingXl">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="@Size.SpacingXl" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingLg" VerticalAlignment="Center">
+                        <Border Width="@Size.IconSizeSm" Height="@Size.IconSizeSm" CornerRadius="@Size.RadiusSm" Background="@Color.AccentLineDefault" VerticalAlignment="Center" />
+                        <TextBlock Text="Parent.ModeLabel" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.AccentInkDefault" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <ContentControl Grid.Column="1" Content="Parent.ControlsSlot" VerticalAlignment="Center" />
+                </Grid>
+
+                <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="@Size.SpacingXxl" VerticalAlignment="Bottom">
+                    <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingLg" VerticalAlignment="Bottom">
+                        <TextBlock Text="Parent.Reading"
+                                   FontSize="Scaled(@Size.FontSizeXxl, 2.2)"
+                                   FontWeight="@Theme.FontWeightBold"
+                                   Foreground="@Color.TitleInkBrush" />
+                        <TextBlock Text="Parent.Unit"
+                                   FontSize="@Size.FontSizeXxl"
+                                   FontWeight="@Theme.FontWeightSemiBold"
+                                   Foreground="@Color.AccentInkDefault"
+                                   VerticalAlignment="Bottom"
+                                   Margin="Edges(Bottom: @Size.SpacingLg)" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1"
+                               Text="Parent.RangeText"
+                               FontSize="@Size.FontSizeSm"
+                               Foreground="@Color.DimTextDefault"
+                               VerticalAlignment="Bottom"
+                               Margin="Edges(Bottom: @Size.SpacingLg)" />
+                </Grid>
+
+                <ProgressBar Grid.Row="2"
+                             Minimum="0"
+                             Maximum="Parent.BarMaximum"
+                             Value="Parent.BarValue" />
+
+                <Border Grid.Row="3"
+                        BorderBrush="@Color.PageRuleBrush"
+                        BorderThickness="Edges(Top: @Size.ThicknessSmDouble)"
+                        Padding="Edges(Top: @Size.SpacingLg)">
+                    <UniformGrid Columns="3" ColumnSpacing="@Size.SpacingXxl">
+                        <StackPanel Spacing="@Size.SpacingSm">
+                            <TextBlock Text="MIN" FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" />
+                            <TextBlock Text="Parent.MinText" FontSize="@Size.FontSizeMd" FontWeight="@Theme.FontWeightSemiBold" Foreground="@Color.TitleInkBrush" />
+                        </StackPanel>
+                        <StackPanel Spacing="@Size.SpacingSm">
+                            <TextBlock Text="AVERAGE" FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" />
+                            <TextBlock Text="Parent.AvgText" FontSize="@Size.FontSizeMd" FontWeight="@Theme.FontWeightSemiBold" Foreground="@Color.TitleInkBrush" />
+                        </StackPanel>
+                        <StackPanel Spacing="@Size.SpacingSm">
+                            <TextBlock Text="MAX" FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" />
+                            <TextBlock Text="Parent.MaxText" FontSize="@Size.FontSizeMd" FontWeight="@Theme.FontWeightSemiBold" Foreground="@Color.TitleInkBrush" />
+                        </StackPanel>
+                    </UniformGrid>
+                </Border>
+            </Grid>
+        </Border>
+    </UserControl.Content>
+</Widget>
