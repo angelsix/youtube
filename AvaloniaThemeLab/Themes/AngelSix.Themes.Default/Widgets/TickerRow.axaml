@@ -10,47 +10,45 @@
                         Series="Static(LineGraph.PreviewPositive)" />
         </Style>
     </Design.DesignStyle>
-    <UserControl.Content>
-        <!-- Reusable channel row: symbol + subtitle on left, compact LineGraph sparkline in middle, value + delta badge on right. -->
-        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="@Size.SpacingXl" VerticalAlignment="Center">
-            <StackPanel Spacing="@Size.SpacingSm" VerticalAlignment="Center">
-                <TextBlock Text="Parent.Symbol"
-                           FontSize="@Size.FontSizeMd"
-                           FontWeight="@Theme.FontWeightBold"
-                           Foreground="@Color.TitleInkBrush"
-                           TextTrimming="CharacterEllipsis" />
-                <TextBlock Text="Parent.Company"
+    <!-- Reusable channel row: symbol + subtitle on left, compact LineGraph sparkline in middle, value + delta badge on right. -->
+    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="@Size.SpacingXl" VerticalAlignment="Center">
+        <StackPanel Spacing="@Size.SpacingSm" VerticalAlignment="Center">
+            <TextBlock Text="Parent.Symbol"
+                       FontSize="@Size.FontSizeMd"
+                       FontWeight="@Theme.FontWeightBold"
+                       Foreground="@Color.TitleInkBrush"
+                       TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="Parent.Company"
+                       FontSize="@Size.FontSizeSm"
+                       Foreground="@Color.DimTextDefault"
+                       TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+
+        <LineGraph Grid.Column="1"
+                   Values="Parent.Series"
+                   Accent.Kind="Parent.TrendAccent"
+                   ShowFill="False"
+                   StrokeThickness="@Size.ThicknessMdDouble"
+                   Width="@Size.ControlMinWidth"
+                   Height="@Size.ControlHeightSm"
+                   VerticalAlignment="Center" />
+
+        <StackPanel Grid.Column="2" Spacing="@Size.SpacingSm" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <TextBlock Text="Parent.PriceText"
+                       FontSize="@Size.FontSizeMd"
+                       FontWeight="@Theme.FontWeightSemiBold"
+                       Foreground="@Color.TitleInkBrush"
+                       HorizontalAlignment="Right" />
+            <Border Accent.Kind="Parent.TrendAccent"
+                    Background="@Color.SelectedBackgroundDefault"
+                    CornerRadius="@Size.RadiusSm"
+                    Padding="Edges(@Size.SpacingLg, @Size.SpacingSm)"
+                    HorizontalAlignment="Right">
+                <TextBlock Text="Parent.ChangeText"
                            FontSize="@Size.FontSizeSm"
-                           Foreground="@Color.DimTextDefault"
-                           TextTrimming="CharacterEllipsis" />
-            </StackPanel>
-
-            <LineGraph Grid.Column="1"
-                       Values="Parent.Series"
-                       Accent.Kind="Parent.TrendAccent"
-                       ShowFill="False"
-                       StrokeThickness="@Size.ThicknessMdDouble"
-                       Width="@Size.ControlMinWidth"
-                       Height="@Size.ControlHeightSm"
-                       VerticalAlignment="Center" />
-
-            <StackPanel Grid.Column="2" Spacing="@Size.SpacingSm" HorizontalAlignment="Right" VerticalAlignment="Center">
-                <TextBlock Text="Parent.PriceText"
-                           FontSize="@Size.FontSizeMd"
                            FontWeight="@Theme.FontWeightSemiBold"
-                           Foreground="@Color.TitleInkBrush"
-                           HorizontalAlignment="Right" />
-                <Border Accent.Kind="Parent.TrendAccent"
-                        Background="@Color.SelectedBackgroundDefault"
-                        CornerRadius="@Size.RadiusSm"
-                        Padding="Edges(@Size.SpacingLg, @Size.SpacingSm)"
-                        HorizontalAlignment="Right">
-                    <TextBlock Text="Parent.ChangeText"
-                               FontSize="@Size.FontSizeSm"
-                               FontWeight="@Theme.FontWeightSemiBold"
-                               Foreground="@Color.AccentInkDefault" />
-                </Border>
-            </StackPanel>
-        </Grid>
-    </UserControl.Content>
+                           Foreground="@Color.AccentInkDefault" />
+            </Border>
+        </StackPanel>
+    </Grid>
 </Widget>
