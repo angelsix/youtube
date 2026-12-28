@@ -174,6 +174,9 @@ public partial class DefaultTheme : ThemeBase
     /// <summary>Whether a focused accented control takes <see cref="AccentFocus"/> for its border, as neutral controls do.</summary>
     [Observable] public virtual partial bool FocusColorOnAccents { get; set; } = false;
 
+    /// <summary>Whether raised and glass containers render with GPU-blurred, colour-enhancing liquid glass across the theme.</summary>
+    [Observable] public virtual partial bool LiquidGlass { get; set; } = false;
+
     #endregion Behaviour
 
     #region Alignment
