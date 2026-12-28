@@ -84,6 +84,35 @@ public sealed class DefaultThemeStylesTests
         Assert.Equal(Colors.White, border.BoxShadow[0].Color);
     }
 
+    [AvaloniaFact]
+    [Trait("Tier", "Unit")]
+    public void A_derived_theme_can_set_the_dark_seeds()
+    {
+        var theme = new DarkSeedTheme { IsDark = true };
+
+        Assert.Equal(Color.Parse("#A8B8C8"), theme.NeutralSeed);
+        Assert.Equal(Color.Parse("#102030"), theme.SurfaceSeed);
+
+        theme.AccentNeutralDarkSeed = Color.Parse("#B9A8C7");
+        theme.AccentSurfaceDarkSeed = Color.Parse("#302010");
+
+        Assert.Equal(Color.Parse("#B9A8C7"), theme.NeutralSeed);
+        Assert.Equal(Color.Parse("#302010"), theme.SurfaceSeed);
+
+        theme.IsDark = false;
+        Assert.Equal(Color.Parse("#2E2E2E"), theme.NeutralSeed);
+        Assert.Equal(Color.Parse("#FDFDFD"), theme.SurfaceSeed);
+    }
+
+    private sealed class DarkSeedTheme : DefaultTheme
+    {
+        public DarkSeedTheme()
+        {
+            AccentNeutralDarkSeed = Color.Parse("#A8B8C8");
+            AccentSurfaceDarkSeed = Color.Parse("#102030");
+        }
+    }
+
     /// <summary>An app's own page: a UserControl subclass, as every page in an app is.</summary>
     private sealed class AppPage : UserControl;
 }

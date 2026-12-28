@@ -77,8 +77,11 @@ public partial class DefaultTheme : ThemeBase
     // One seed per hue; the engine derives every stage of its ramp, light and dark
 
     [AccentHue]
-    [ColorRamp(OverlayLevels = [0.08, 0.16, 0.32], DarkSeed = "#D1D1D1", HueAware = true)]
+    [ColorRamp(OverlayLevels = [0.08, 0.16, 0.32], DarkSeed = nameof(AccentNeutralDarkSeed), HueAware = true)]
     [Observable] public virtual partial Color AccentNeutral { get; set; } = Color.Parse("#2E2E2E");
+
+    /// <summary>The neutral ramp's starting color in dark mode.</summary>
+    [Observable] public virtual partial Color AccentNeutralDarkSeed { get; set; } = Color.Parse("#D1D1D1");
 
     [AccentHue, ColorRamp(HueAware = true)] [Observable] public virtual partial Color AccentPrimary { get; set; } = Color.Parse("#5BA3C9");
     [AccentHue, ColorRamp(HueAware = true)] [Observable] public virtual partial Color AccentSuccess { get; set; } = Color.Parse("#6DB87E");
@@ -90,8 +93,11 @@ public partial class DefaultTheme : ThemeBase
     [AccentHue, ColorRamp(HueAware = true)] [Observable] public virtual partial Color AccentSubtle { get; set; } = Color.Parse("#B088C8");
 
     /// <summary>The application canvas.</summary>
-    [AccentHue, ColorRamp(DarkSeed = "#222222")]
+    [AccentHue, ColorRamp(DarkSeed = nameof(AccentSurfaceDarkSeed))]
     [Observable] public virtual partial Color AccentSurface { get; set; } = Color.Parse("#fdfdfd");
+
+    /// <summary>The surface ramp's starting color in dark mode.</summary>
+    [Observable] public virtual partial Color AccentSurfaceDarkSeed { get; set; } = Color.Parse("#222222");
 
     /// <summary>The focus ring: the one color that is not a hue.</summary>
     [Observable] public virtual partial Color AccentFocus { get; set; } = Color.Parse("#bf4aF9");
