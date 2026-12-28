@@ -30,12 +30,19 @@ public sealed partial class LineGraph : TemplatedControl
     private double[] _targetSamples = [];
     private double[] _fromSamples = [];
     private double[] _renderedSamples = [];
+    private double[] _scrollBuffer = [];
     private double[] _targetSecondary = [];
     private double[] _fromSecondary = [];
     private double[] _renderedSecondary = [];
     private DispatcherTimer? _animTimer;
     private long _animStartTicks;
+    private long _lastUpdateTicks;
     private double _animDurationMs = 260;
+    private double _scrollProgress;
+    private bool _isScrolling;
+    private double _renderedMin;
+    private double _renderedMax;
+    private bool _hasRange;
     private bool _hasInitialPaint;
     private int _hoveredIndex = -1;
 
@@ -240,7 +247,23 @@ public sealed partial class LineGraph : TemplatedControl
         if (plot.Width <= 2 || plot.Height <= 2)
             return;
 
-        var (min, max) = ComputeRange(samples);
+        var rangeSource = _isScrolling && _scrollBuffer.Length >= 2 ? _scrollBuffer : samples;
+        var (targetMin, targetMax) = ComputeRange(rangeSource);
+        if (!_hasRange || !_isScrolling)
+        {
+            _renderedMin = targetMin;
+            _renderedMax = targetMax;
+            _hasRange = true;
+        }
+        else
+        {
+            // Gently damp range adjustments during live streaming so peaks entering/leaving never bounce the trace vertically.
+            _renderedMin += (targetMin - _renderedMin) * 0.08;
+            _renderedMax += (targetMax - _renderedMax) * 0.08;
+        }
+
+        var min = _renderedMin;
+        var max = _renderedMax;
         var span = max - min;
         if (span <= double.Epsilon)
             span = 1.0;
@@ -265,22 +288,36 @@ public sealed partial class LineGraph : TemplatedControl
         if (ShowReferenceLine && ReferenceValue is { } refVal && refVal >= min && refVal <= max)
             DrawReferenceRule(context, plot, refVal, min, span, lineColor, axisBrush, badgeBg, badgeBorder, typeface);
 
-        var points = MapPoints(plot, samples, min, span);
+        var points = _isScrolling && _scrollBuffer.Length >= 3
+            ? MapScrollingPoints(plot, _scrollBuffer, _scrollProgress, min, span)
+            : MapPoints(plot, samples, min, span);
 
-        switch (GraphStyle)
+        var traceClip = new Rect(plot.Left, plot.Top - 12, plot.Width, plot.Height + 24);
+        using (context.PushClip(traceClip))
         {
-            case GraphStyle.Bars:
-                DrawBars(context, plot, points, lineColor);
-                break;
-            case GraphStyle.Dots:
-                DrawDots(context, points, lineColor);
-                break;
-            case GraphStyle.Step:
-                DrawStep(context, plot, points, lineColor);
-                break;
-            default:
-                DrawSmooth(context, plot, points, lineColor);
-                break;
+            switch (GraphStyle)
+            {
+                case GraphStyle.Bars:
+                    DrawBars(context, plot, points, lineColor);
+                    break;
+                case GraphStyle.Dots:
+                    DrawDots(context, points, lineColor);
+                    break;
+                case GraphStyle.Step:
+                    DrawStep(context, plot, points, lineColor);
+                    break;
+                default:
+                    DrawSmooth(context, plot, points, lineColor);
+                    break;
+            }
+        }
+
+        if (ShowEndDot && GraphStyle is GraphStyle.Smooth or GraphStyle.Step && points.Length >= 2)
+        {
+            var endPoint = _isScrolling
+                ? new Point(plot.Right, points[^2].Y + (points[^1].Y - points[^2].Y) * _scrollProgress)
+                : points[^1];
+            DrawGlowingDot(context, endPoint, lineColor, GraphStyle == GraphStyle.Step ? 4.0 : 4.2);
         }
 
         if (!string.IsNullOrWhiteSpace(WindowLabel))
@@ -311,27 +348,24 @@ public sealed partial class LineGraph : TemplatedControl
         }
 
         context.DrawGeometry(null, new Pen(new SolidColorBrush(lineColor), thickness, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), curve);
-
-        if (ShowEndDot)
-            DrawGlowingDot(context, points[^1], lineColor, 4.2);
     }
 
     private void DrawBars(DrawingContext context, Rect plot, Point[] points, Color lineColor)
     {
-        var count = points.Length;
-        var slotW = plot.Width / count;
+        var visibleCount = _isScrolling ? Math.Max(2, points.Length - 1) : points.Length;
+        var slotW = plot.Width / Math.Max(1, visibleCount);
         var barW = Math.Clamp(slotW * 0.66, 3.0, 26.0);
         var radius = Math.Min(4.0, barW * 0.35);
 
-        for (var i = 0; i < count; i++)
+        for (var i = 0; i < points.Length; i++)
         {
-            var centerX = plot.Left + (i + 0.5) * slotW;
+            var centerX = points[i].X;
             var top = points[i].Y;
             var height = Math.Max(3.0, plot.Bottom - top);
             var rect = new Rect(centerX - barW / 2, top, barW, height);
             var isHovered = i == _hoveredIndex;
 
-            if (ShowGlow && (isHovered || i == count - 1))
+            if (ShowGlow && (isHovered || i == points.Length - 1))
             {
                 var glowRect = rect.Inflate(2.5);
                 context.DrawRectangle(new SolidColorBrush(Color.FromArgb(46, lineColor.R, lineColor.G, lineColor.B)), null, glowRect, radius + 2, radius + 2);
@@ -406,9 +440,6 @@ public sealed partial class LineGraph : TemplatedControl
             context.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromArgb(60, lineColor.R, lineColor.G, lineColor.B)), thickness * 2.4, lineCap: PenLineCap.Square, lineJoin: PenLineJoin.Miter), step);
 
         context.DrawGeometry(null, new Pen(new SolidColorBrush(lineColor), thickness, lineCap: PenLineCap.Square, lineJoin: PenLineJoin.Miter), step);
-
-        if (ShowEndDot)
-            DrawGlowingDot(context, points[^1], lineColor, 4.0);
     }
 
     private void DrawSecondarySeries(DrawingContext context, Rect plot, double[] secondary, Color color)
@@ -496,6 +527,33 @@ public sealed partial class LineGraph : TemplatedControl
         return points;
     }
 
+    private static Point[] MapScrollingPoints(Rect plot, double[] buffer, double scrollProgress, double min, double span)
+    {
+        var visibleIntervals = Math.Max(1, buffer.Length - 2);
+        var stepW = plot.Width / visibleIntervals;
+        var points = new Point[buffer.Length];
+        for (var i = 0; i < buffer.Length; i++)
+        {
+            var px = plot.Left + (i - scrollProgress) * stepW;
+            var py = plot.Bottom - (buffer[i] - min) / span * plot.Height;
+            points[i] = new Point(px, py);
+        }
+        return points;
+    }
+
+    private static bool IsRollingShift(double[] previous, double[] next)
+    {
+        if (previous.Length < 3 || previous.Length != next.Length)
+            return false;
+
+        for (var i = 0; i < previous.Length - 1; i++)
+        {
+            if (Math.Abs(next[i] - previous[i + 1]) > 1e-6)
+                return false;
+        }
+        return true;
+    }
+
     private void OnValuesCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         RefreshSamples(animate: _hasInitialPaint);
@@ -507,12 +565,23 @@ public sealed partial class LineGraph : TemplatedControl
         var nextPrimary = Values is null ? [] : Values.ToArray();
         var nextSecondary = SecondaryValues is null ? [] : SecondaryValues.ToArray();
 
+        var now = Stopwatch.GetTimestamp();
+        var sinceLastMs = _lastUpdateTicks > 0 ? (now - _lastUpdateTicks) * 1000.0 / Stopwatch.Frequency : double.PositiveInfinity;
+        _lastUpdateTicks = now;
+
         var theme = ThemeContext.Resolver?.Invoke()?.Active as DefaultTheme ?? DefaultTheme.Current;
-        var duration = Math.Clamp(theme.Animation > 0 ? theme.Animation * 1.8 : 0, 0, 420);
+        var isRolling = animate && IsAnimated && IsRollingShift(_targetSamples, nextPrimary);
+        var duration = isRolling
+            ? Math.Clamp(sinceLastMs >= 120 && sinceLastMs <= 1200 ? sinceLastMs : 500.0, 180, 1000)
+            : Math.Clamp(theme.Animation > 0 ? theme.Animation * 1.8 : 0, 0, 360);
 
         if (!animate || !IsAnimated || duration <= 0 || _renderedSamples.Length < 2 || nextPrimary.Length < 2)
         {
             StopAnimation();
+            _isScrolling = false;
+            _scrollBuffer = [];
+            _scrollProgress = 0;
+            _hasRange = false;
             _targetSamples = nextPrimary;
             _fromSamples = nextPrimary;
             _renderedSamples = nextPrimary;
@@ -520,8 +589,30 @@ public sealed partial class LineGraph : TemplatedControl
             _fromSecondary = nextSecondary;
             _renderedSecondary = nextSecondary;
         }
+        else if (isRolling)
+        {
+            // True horizontal oscilloscope scroll: slide [old_0..old_{N-1}, new_{N-1}] smoothly left by 1 step.
+            var buffer = new double[_targetSamples.Length + 1];
+            Array.Copy(_targetSamples, buffer, _targetSamples.Length);
+            buffer[^1] = nextPrimary[^1];
+
+            _scrollBuffer = buffer;
+            _scrollProgress = 0;
+            _isScrolling = true;
+            _targetSamples = nextPrimary;
+            _renderedSamples = nextPrimary;
+            _targetSecondary = nextSecondary;
+            _renderedSecondary = nextSecondary;
+            _animDurationMs = duration;
+            _animStartTicks = now;
+            StartAnimation();
+        }
         else
         {
+            _isScrolling = false;
+            _scrollBuffer = [];
+            _scrollProgress = 0;
+            _hasRange = false;
             _fromSamples = Resample(_renderedSamples, nextPrimary.Length);
             _targetSamples = nextPrimary;
             _fromSecondary = nextSecondary.Length >= 2 && _renderedSecondary.Length >= 2
@@ -529,7 +620,7 @@ public sealed partial class LineGraph : TemplatedControl
                 : nextSecondary;
             _targetSecondary = nextSecondary;
             _animDurationMs = duration;
-            _animStartTicks = Stopwatch.GetTimestamp();
+            _animStartTicks = now;
             StartAnimation();
         }
 
@@ -559,9 +650,20 @@ public sealed partial class LineGraph : TemplatedControl
     {
         var elapsedMs = (Stopwatch.GetTimestamp() - _animStartTicks) * 1000.0 / Stopwatch.Frequency;
         var t = Math.Clamp(elapsedMs / Math.Max(1.0, _animDurationMs), 0.0, 1.0);
-        // Cubic ease-out
-        var eased = 1.0 - Math.Pow(1.0 - t, 3.0);
 
+        if (_isScrolling)
+        {
+            _scrollProgress = t;
+            InvalidateVisual();
+            if (t >= 1.0)
+            {
+                _scrollProgress = 1.0;
+                StopAnimation();
+            }
+            return;
+        }
+
+        var eased = 1.0 - Math.Pow(1.0 - t, 3.0);
         _renderedSamples = Lerp(_fromSamples, _targetSamples, eased);
         _renderedSecondary = Lerp(_fromSecondary, _targetSecondary, eased);
         InvalidateVisual();

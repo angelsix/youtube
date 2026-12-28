@@ -177,6 +177,9 @@ public partial class DefaultTheme : ThemeBase
     /// <summary>Whether raised and glass containers render with GPU-blurred, colour-enhancing liquid glass across the theme.</summary>
     [Observable] public virtual partial bool LiquidGlass { get; set; } = false;
 
+    /// <summary>Material finish used by theme-wide Liquid Glass surfaces.</summary>
+    [Observable] public virtual partial GlassFinish LiquidGlassFinish { get; set; } = GlassFinish.Liquid;
+
     #endregion Behaviour
 
     #region Alignment

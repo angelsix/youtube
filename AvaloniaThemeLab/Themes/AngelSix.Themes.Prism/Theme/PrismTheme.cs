@@ -19,13 +19,13 @@ public partial class PrismTheme : DefaultTheme
     // Distinct geometric display typography so Prism feels unmistakably different from Default (Inter) and Pencil (Fraunces/DM Sans).
     public override FontFamily HeadingFontFamily => new("Avenir Next, Space Grotesk, Segoe UI Variable Display, $Default");
 
-    public override Color SectionFill => EffectiveIsDark ? TintDark(Color.Parse("#14161D"), 0.05) : SaturationRamp.Mix(Color.Parse("#EDF0F8"), ActiveAccentSeed(), 0.03);
+    public override Color SectionFill => EffectiveIsDark ? TintDark(Color.Parse("#151326"), 0.14) : SaturationRamp.Mix(Color.Parse("#ECEAF8"), ActiveAccentSeed(), 0.06);
 
-    public override Color CardFill => EffectiveIsDark ? TintDark(Color.Parse("#181B22"), 0.07) : SaturationRamp.Mix(Color.Parse("#FFFFFF"), ActiveAccentSeed(), 0.025);
+    public override Color CardFill => EffectiveIsDark ? TintDark(Color.Parse("#19162E"), 0.16) : SaturationRamp.Mix(Color.Parse("#FFFFFF"), ActiveAccentSeed(), 0.04);
 
-    public override Color HeaderFill => EffectiveIsDark ? TintDark(Color.Parse("#14161D"), 0.05) : Color.Parse("#F7F9FC");
+    public override Color HeaderFill => EffectiveIsDark ? TintDark(Color.Parse("#151326"), 0.14) : Color.Parse("#F6F5FC");
 
-    public override Color PageRule => EffectiveIsDark ? TintDark(Color.Parse("#2A2E39"), 0.14) : SaturationRamp.Mix(Color.Parse("#DDE3EE"), ActiveAccentSeed(), 0.10);
+    public override Color PageRule => EffectiveIsDark ? TintDark(Color.Parse("#2E2A4A"), 0.22) : SaturationRamp.Mix(Color.Parse("#DBD8EE"), ActiveAccentSeed(), 0.14);
 
     public override Color HeadingInk => ActiveAccentSeed();
 
@@ -58,11 +58,11 @@ public partial class PrismTheme : DefaultTheme
     public PrismTheme()
     {
         FontFamily = new FontFamily("Avenir Next, SF Pro Display, Segoe UI, $Default");
-        // Neutral obsidian-charcoal dark seed so cards and dropdowns never go pure black or clash with the active accent.
-        AccentSurface = Color.Parse("#F4F6FA");
-        AccentSurfaceDarkSeed = Color.Parse("#13151B");
-        AccentNeutral = Color.Parse("#1F2430");
-        AccentNeutralDarkSeed = Color.Parse("#D8DEE9");
+        // Rich twilight-indigo neutral seeds (like Pencil's dark sage) so Prism never looks flat grey by default.
+        AccentSurface = Color.Parse("#F4F2FC");
+        AccentSurfaceDarkSeed = Color.Parse("#141229");
+        AccentNeutral = Color.Parse("#26214A");
+        AccentNeutralDarkSeed = Color.Parse("#D4CEF5");
         AccentPrimary = Color.Parse("#5B6CF6");
         AccentInfo = Color.Parse("#0EA5E9");
         AccentSuccess = Color.Parse("#10B981");

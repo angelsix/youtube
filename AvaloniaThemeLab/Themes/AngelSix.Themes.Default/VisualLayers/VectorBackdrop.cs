@@ -89,6 +89,10 @@ public sealed partial class VectorBackdrop : InteractiveLayer
     [Styled(AffectsRender = true, Default = 1.0)]
     public partial double MotionSpeed { get; set; }
 
+    /// <summary>Whether the soft cursor-following glow and 3D camera tilt react to pointer movement.</summary>
+    [Styled(AffectsRender = true, Default = false)]
+    public partial bool EnablePointerGlow { get; set; }
+
     #endregion Properties
 
     #region Constructors
@@ -131,7 +135,8 @@ public sealed partial class VectorBackdrop : InteractiveLayer
         var theme = ThemeContext.Resolver?.Invoke()?.Active as DefaultTheme ?? DefaultTheme.Current;
         if (theme.Animation > 0 && MotionSpeed > 0)
         {
-            _ambientTimer ??= new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) };
+            // Gentle 20fps ambient cadence keeps GPU backdrop-blur compositing cool and lag-free.
+            _ambientTimer ??= new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
             _ambientTimer.Tick -= OnAmbientTick;
             _ambientTimer.Tick += OnAmbientTick;
             _ambientTimer.Start();
@@ -179,13 +184,14 @@ public sealed partial class VectorBackdrop : InteractiveLayer
 
         _elapsedSeconds += dt * Math.Max(0, MotionSpeed);
 
-        var damp = 1.0 - Math.Exp(-dt * 5.5);
+        // Crisp responsive pointer tracking when EnablePointerGlow is enabled.
+        var damp = 1.0 - Math.Exp(-dt * 14.0);
         _smoothPointer = new Point(
             _smoothPointer.X + (_targetPointer.X - _smoothPointer.X) * damp,
             _smoothPointer.Y + (_targetPointer.Y - _smoothPointer.Y) * damp);
 
-        var targetEnergy = _pointerInside ? 1.0 : 0.0;
-        _pointerEnergy += (targetEnergy - _pointerEnergy) * (1.0 - Math.Exp(-dt * 3.5));
+        var targetEnergy = EnablePointerGlow && _pointerInside ? 1.0 : 0.0;
+        _pointerEnergy += (targetEnergy - _pointerEnergy) * (1.0 - Math.Exp(-dt * 6.0));
 
         InvalidateVisual();
     }

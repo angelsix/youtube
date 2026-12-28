@@ -18,7 +18,9 @@ public sealed partial class LevelTube : TemplatedControl
     private double _targetLevel;
     private DispatcherTimer? _animTimer;
     private long _animStartTicks;
+    private long _lastUpdateTicks;
     private double _animDurationMs = 280;
+    private bool _useLinearGlide;
     private bool _hasInitialPaint;
 
     #endregion Fields
@@ -62,8 +64,15 @@ public sealed partial class LevelTube : TemplatedControl
     private void OnLevelChanged()
     {
         var clamped = Math.Clamp(Level, 0.0, 1.0);
+        var now = Stopwatch.GetTimestamp();
+        var sinceLastMs = _lastUpdateTicks > 0 ? (now - _lastUpdateTicks) * 1000.0 / Stopwatch.Frequency : double.PositiveInfinity;
+        _lastUpdateTicks = now;
+
         var theme = ThemeContext.Resolver?.Invoke()?.Active as DefaultTheme ?? DefaultTheme.Current;
-        var duration = Math.Clamp(theme.Animation > 0 ? theme.Animation * 2.0 : 0, 0, 450);
+        var isStreaming = sinceLastMs >= 120 && sinceLastMs <= 1200;
+        var duration = isStreaming
+            ? Math.Clamp(sinceLastMs, 180, 1000)
+            : Math.Clamp(theme.Animation > 0 ? theme.Animation * 2.0 : 0, 0, 420);
 
         if (!_hasInitialPaint || duration <= 0)
         {
@@ -76,8 +85,9 @@ public sealed partial class LevelTube : TemplatedControl
 
         _fromLevel = _renderedLevel;
         _targetLevel = clamped;
+        _useLinearGlide = isStreaming;
         _animDurationMs = duration;
-        _animStartTicks = Stopwatch.GetTimestamp();
+        _animStartTicks = now;
         StartAnimation();
     }
 
@@ -230,7 +240,7 @@ public sealed partial class LevelTube : TemplatedControl
     {
         var elapsedMs = (Stopwatch.GetTimestamp() - _animStartTicks) * 1000.0 / Stopwatch.Frequency;
         var t = Math.Clamp(elapsedMs / Math.Max(1.0, _animDurationMs), 0.0, 1.0);
-        var eased = 1.0 - Math.Pow(1.0 - t, 3.0);
+        var eased = _useLinearGlide ? t : 1.0 - Math.Pow(1.0 - t, 3.0);
         _renderedLevel = _fromLevel + (_targetLevel - _fromLevel) * eased;
         InvalidateVisual();
         if (t >= 1.0)
