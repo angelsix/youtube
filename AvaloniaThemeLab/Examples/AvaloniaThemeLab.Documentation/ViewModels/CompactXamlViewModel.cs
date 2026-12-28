@@ -104,9 +104,9 @@ public sealed partial class CompactXamlViewModel : PageViewModel
             "<PathIcon IsVisible=\"{Binding Icon.Data, Converter={x:Static ObjectConverters.IsNotNull}}\" />\n<TextBlock IsVisible=\"{Binding Subtitle, Converter={x:Static ObjectConverters.IsNull}}\" />\n<Panel IsVisible=\"{Binding !IsReadOnly}\" />"),
         new(
             "Edges / Corners / Scaled / Scale",
-            "Layout and transform helpers so Thickness, CornerRadius, and scale math stay token-driven.",
-            "<Border Padding=\"Edges(@Size.SpacingMd, @Size.SpacingXl)\"\n        CornerRadius=\"Corners(Top: @Size.RadiusMd)\" />\n<TextBlock FontSize=\"Scaled(@Size.FontSizeXxl, 1.5)\" />",
-            "<Border Padding=\"{size:Edges {size:SpacingMd}, {size:SpacingXl}}\"\n        CornerRadius=\"{size:Corners Top={size:RadiusMd}}\" />\n<TextBlock FontSize=\"{size:Scaled {size:FontSizeXxl}, 1.5}\" />"),
+            "Layout and transform helpers so Thickness, CornerRadius, and scale math stay token-driven. Unset edges default to 0, and literal numbers work alongside tokens.",
+            "<Border Padding=\"Edges(Horizontal: @Size.SpacingMd)\"\n        Margin=\"Edges(All: @Size.SpacingMd, Bottom: 0)\"\n        CornerRadius=\"Corners(@Size.RadiusMd, Top: True)\" />\n<TextBlock FontSize=\"Scaled(@Size.FontSizeXxl, 1.5)\" />",
+            "<Border Padding=\"{size:Edges Horizontal={size:SpacingMd}}\"\n        Margin=\"{size:Edges All={size:SpacingMd}, Bottom=0}\"\n        CornerRadius=\"{size:ConcentricCorners {size:RadiusMd}, Top=True}\" />\n<TextBlock FontSize=\"{size:Scaled {size:FontSizeXxl}, 1.5}\" />"),
         new(
             "Transitions & <States>",
             "Inline transition lists and flat state blocks instead of nested Style + Setter boilerplate.",
