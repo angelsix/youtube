@@ -34,7 +34,6 @@
               ClipToBounds="@Theme.ControlClipToBounds" />
 
   <Properties RenderTransform="none" />
-  <Properties Transitions="RenderTransform(@Theme.AnimationFastMs)" />
 
   <Template>
     <States>
@@ -57,50 +56,47 @@
       <Error BorderBrush="@Color.AccentErrorBrush" />
     </States>
 
-    <!-- Validation error message under the face while the value is invalid -->
-    <DataValidationErrors>
-      <Border Name="PART_Border"
-              Background="Template.Background"
-              BorderBrush="Template.BorderBrush"
-              BorderThickness="Template.BorderThickness"
-              CornerRadius="Template.CornerRadius"
-              Padding="Template.Padding">
-        <!-- Fills only with a label: without one, DockPanel drops the icon's trailing gap -->
-        <DockPanel Name="PART_IconLayout"
-                   LastChildFill="Has(Content)"
-                   HorizontalAlignment="Template.HorizontalContentAlignment"
-                   VerticalAlignment="Template.VerticalContentAlignment">
-          <Styles>
-            <!-- Icon gap: the padding on the icon's side -->
-            <Properties HorizontalSpacing="Parent.Padding.Left"
-                        VerticalSpacing="Parent.Padding.Top" />
-            <When Icon.Placement="Right">
-              <Properties HorizontalSpacing="Parent.Padding.Right" />
-            </When>
-            <When Icon.Placement="Bottom">
-              <Properties VerticalSpacing="Parent.Padding.Bottom" />
-            </When>
-          </Styles>
+    <Border Name="PART_Border"
+            Background="Template.Background"
+            BorderBrush="Template.BorderBrush"
+            BorderThickness="Template.BorderThickness"
+            CornerRadius="Template.CornerRadius"
+            Padding="Template.Padding">
+      <!-- Fills only with a label: without one, DockPanel drops the icon's trailing gap -->
+      <DockPanel Name="PART_IconLayout"
+                 LastChildFill="Has(Content)"
+                 HorizontalAlignment="Template.HorizontalContentAlignment"
+                 VerticalAlignment="Template.VerticalContentAlignment">
+        <Styles>
+          <!-- Icon gap: the padding on the icon's side -->
+          <Properties HorizontalSpacing="Parent.Padding.Left"
+                      VerticalSpacing="Parent.Padding.Top" />
+          <When Icon.Placement="Right">
+            <Properties HorizontalSpacing="Parent.Padding.Right" />
+          </When>
+          <When Icon.Placement="Bottom">
+            <Properties VerticalSpacing="Parent.Padding.Bottom" />
+          </When>
+        </Styles>
 
-          <PathIcon Name="PART_Icon"
-                    DockPanel.Dock="Template.Icon.Placement"
-                    Data="Template.Icon.Data"
-                    IsVisible="Has(Icon.Data)"
-                    HorizontalAlignment="Template.HorizontalContentAlignment"
-                    VerticalAlignment="Template.VerticalContentAlignment" />
+        <PathIcon Name="PART_Icon"
+                  DockPanel.Dock="Template.Icon.Placement"
+                  Data="Template.Icon.Data"
+                  IsVisible="Has(Icon.Data)"
+                  HorizontalAlignment="Template.HorizontalContentAlignment"
+                  VerticalAlignment="Template.VerticalContentAlignment" />
 
-          <ContentPresenter Name="PART_ContentPresenter"
-                            IsVisible="Has(Content)"
-                            Content="Template.Content"
-                            ContentTemplate="Template.ContentTemplate"
-                            HorizontalContentAlignment="Template.HorizontalContentAlignment"
-                            VerticalContentAlignment="Template.VerticalContentAlignment">
-            <Skin.Styles>
-              <Properties RecognizesAccessKey="True" />
-            </Skin.Styles>
-          </ContentPresenter>
-        </DockPanel>
-      </Border>
-    </DataValidationErrors>
+        <ContentPresenter Name="PART_ContentPresenter"
+                          IsVisible="Has(Content)"
+                          Content="Template.Content"
+                          ContentTemplate="Template.ContentTemplate"
+                          HorizontalContentAlignment="Template.HorizontalContentAlignment"
+                          VerticalContentAlignment="Template.VerticalContentAlignment">
+          <Skin.Styles>
+            <Properties RecognizesAccessKey="True" />
+          </Skin.Styles>
+        </ContentPresenter>
+      </DockPanel>
+    </Border>
   </Template>
 </Skin>

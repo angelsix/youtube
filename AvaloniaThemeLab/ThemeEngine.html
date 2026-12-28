@@ -467,6 +467,7 @@
   <a class="sub" href="#know-precedence">Style precedence</a>
   <a class="sub" href="#know-theme">ControlTheme limits</a>
   <a class="sub" href="#know-transition">Transitions that never stop</a>
+  <a href="#performance">Performance &amp; traps</a>
   <a href="#glossary">Glossary</a>
   <a href="#changelog">Changelog</a>
   <a class="sub" href="#whats-new-32">What's new in 3.2</a>
@@ -2002,6 +2003,26 @@ Height=<span class="s">"{size:Scaled {size:IconSizeMd}, 2}"</span>   <span class
     <li><b><code>IsLight</code>, <code>DefaultTheme.Accents</code> &amp; <code>[Attached&lt;THost&gt;]</code>.</b> <code>{theme:IsLight}</code> joins <code>{theme:IsDark}</code>; <code>DefaultTheme</code> ships <code>Accents</code> and <code>DefaultAccent</code>; <code>[Attached&lt;THost&gt;]</code> source-generates Avalonia attached properties with <code>Get</code>/<code>Set</code> and change hooks.</li>
     <li><b>Shared brushes.</b> One brush instance per color, which fixes a transition stack overflow.</li>
     <li><b>Fonts register themselves.</b> <code>AngelSix.ThemeEngine.Fonts</code> embeds Inter (SIL OFL) and registers it on first use: <code>ThemeFonts.Inter</code>, <code>ThemeFonts.System</code>, or the string form. No <code>.WithInterFont()</code>.</li>
+  </ul>
+</section>
+
+<!-- ============================== PERFORMANCE & TRAPS ============================== -->
+<section class="page" id="performance">
+  <p class="eyebrow">Performance &amp; Warnings</p>
+  <h2>Keep control templates lean — avoid hidden per-instance cost.</h2>
+  <p class="lede">Avalonia's control classes themselves are fast (500 <code>Button</code> instances cost ~4 ms). When a screen feels slow to open or resize, the cost almost always lives in <strong>extra nested <code>TemplatedControl</code>s</strong>, <strong>eager transitions</strong>, or <strong>unnecessary layout rebuilds</strong> multiplied across hundreds of rows.</p>
+
+  <div class="note warn">
+    <b>Warning — Five Measured Avalonia Template Traps</b>
+    Every element inside a <code>ControlTemplate</code> is instantiated once per control instance on screen. In a 500-row list, a single extra hidden <code>TemplatedControl</code> inside <code>Button.axaml</code> multiplies into <strong>500 full control trees + 500 ControlTheme lookups</strong> before the first frame paints.
+  </div>
+
+  <ul>
+    <li><strong>Do not wrap non-input controls in <code>&lt;DataValidationErrors&gt;</code>.</strong> <code>DataValidationErrors</code> is a full <code>TemplatedControl</code> with its own <code>ControlTheme</code>, <code>DockPanel</code>, and <code>ContentPresenter</code>. Keep it on input editors (<code>TextBox</code>, <code>ComboBox</code>, <code>NumericUpDown</code>, <code>CalendarDatePicker</code>); never wrap plain <code>Button</code>s in it.</li>
+    <li><strong>Avoid eager hidden <code>&lt;PathIcon&gt;</code> or nested <code>TemplatedControl</code>s.</strong> Setting <code>IsVisible="False"</code> still instantiates the <code>PathIcon</code>, its <code>ControlTheme</code>, <code>Viewbox</code>, and <code>Path</code> on every control. Prefer lightweight elements or conditional templates when most instances have no icon.</li>
+    <li><strong>Do not attach eager <code>Transitions</code> to idle list/button controls.</strong> Setting <code>Transitions="RenderTransform(...)"</code> in a control's default setter allocates a <code>Transitions</code> collection and transition object on every idle control at startup.</li>
+    <li><strong>Use <code>FastTextBlock</code> in dense repeating lists &amp; cards.</strong> Stock Avalonia <code>TextBlock</code> disposes and rebuilds its <code>TextLayout</code> on every arrange/resize pass, and <code>AccessText</code> allocates an observable per instance. <code>FastTextBlock</code> (in <code>AngelSix.ThemeEngine.Controls</code>) reuses invariant layouts (<strong>25× faster resize</strong>, <strong>656 B/frame</strong>) and shares immutable <code>TextLayout</code> instances for repeated short labels (like <code>"Open"</code> / <code>"Active"</code>) when painted with canonical immutable theme brushes.</li>
+    <li><strong>Always set <code>x:CompileBindings="True"</code> on <code>DataTemplate</code>s and resource dictionaries.</strong> A single uncompiled <code>{Binding}</code> inside a 500-row template falls back to reflection on every row.</li>
   </ul>
 </section>
 
