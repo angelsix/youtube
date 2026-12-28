@@ -8,7 +8,7 @@ using Avalonia.Threading;
 
 namespace AngelSix.Themes.Default;
 
-/// <summary>A StreamJBC-inspired vertical liquid-level tube meter with tick marks, specular highlight, glowing meniscus, and smooth animated fill.</summary>
+/// <summary>A vertical liquid-level tube meter with tick marks, specular highlight, glowing meniscus, and smooth animated fill.</summary>
 public sealed partial class LevelTube : TemplatedControl
 {
     #region Fields
@@ -32,9 +32,6 @@ public sealed partial class LevelTube : TemplatedControl
 
     [Styled(AffectsRender = true, Default = "66%")]
     public partial string ValueText { get; set; }
-
-    [Styled(AffectsRender = true, Default = "")]
-    public partial string FooterText { get; set; }
 
     [Styled(AffectsRender = true, Default = 0.66)]
     public partial double Level { get; set; }
@@ -91,6 +88,13 @@ public sealed partial class LevelTube : TemplatedControl
         StartAnimation();
     }
 
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _renderedLevel = Math.Clamp(Level, 0.0, 1.0);
+        _targetLevel = _renderedLevel;
+    }
+
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         StopAnimation();
@@ -113,13 +117,16 @@ public sealed partial class LevelTube : TemplatedControl
             return;
 
         var theme = ThemeContext.Resolver?.Invoke()?.Active as DefaultTheme ?? DefaultTheme.Current;
-        var accentColor = ExtractColor(FillBrush, theme.AccentPrimary);
+        var scale = Math.Max(0.5, theme.BaseSize);
+        var accentColor = ExtractColor(FillBrush, theme.HeadingInk);
         var trackColor = ExtractColor(TrackBrush, theme.SectionFill);
         var borderColor = ExtractColor(TrackBorderBrush, theme.PageRule);
+        var sheenColor = theme.BannerInk;
         var titleBrush = TitleForeground ?? new SolidColorBrush(theme.TitleInk);
         var mutedBrush = MutedForeground ?? new SolidColorBrush(theme.BodyInk);
+        var stroke = Math.Max(1.0, scale);
         var radius = Math.Min(TubeCornerRadius, w * 0.42);
-        var outerRect = new Rect(0.5, 0.5, w - 1, h - 1);
+        var outerRect = new Rect(stroke * 0.5, stroke * 0.5, w - stroke, h - stroke);
 
         // Recessed tube track
         var trackGrad = new LinearGradientBrush
@@ -132,16 +139,16 @@ public sealed partial class LevelTube : TemplatedControl
                 new GradientStop(Color.FromArgb(255, trackColor.R, trackColor.G, trackColor.B), 1)
             ]
         };
-        context.DrawRectangle(trackGrad, new Pen(new SolidColorBrush(borderColor), 1), outerRect, radius, radius);
+        context.DrawRectangle(trackGrad, new Pen(new SolidColorBrush(borderColor), stroke), outerRect, radius, radius);
 
         // Clipped inner liquid fill + specular highlight + tick marks
-        var clipGeom = new RectangleGeometry(outerRect.Deflate(1), Math.Max(0, radius - 1), Math.Max(0, radius - 1));
+        var clipGeom = new RectangleGeometry(outerRect.Deflate(stroke), Math.Max(0, radius - stroke), Math.Max(0, radius - stroke));
         using (context.PushGeometryClip(clipGeom))
         {
-            var fillH = Math.Clamp(_renderedLevel, 0.0, 1.0) * (h - 2);
-            if (fillH > 1)
+            var fillH = Math.Clamp(_renderedLevel, 0.0, 1.0) * (h - stroke * 2);
+            if (fillH > stroke)
             {
-                var fillRect = new Rect(1, h - 1 - fillH, w - 2, fillH);
+                var fillRect = new Rect(stroke, h - stroke - fillH, w - stroke * 2, fillH);
                 var fillGrad = new LinearGradientBrush
                 {
                     StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
@@ -155,7 +162,7 @@ public sealed partial class LevelTube : TemplatedControl
                 context.DrawRectangle(fillGrad, null, fillRect);
 
                 // Luminous meniscus cap at liquid surface
-                var meniscusGlow = new Rect(1, fillRect.Y - 4, w - 2, 10);
+                var meniscusGlow = new Rect(stroke, fillRect.Y - 4 * scale, w - stroke * 2, 10 * scale);
                 var meniscusBrush = new LinearGradientBrush
                 {
                     StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
@@ -163,37 +170,37 @@ public sealed partial class LevelTube : TemplatedControl
                     GradientStops =
                     [
                         new GradientStop(Color.FromArgb(0, accentColor.R, accentColor.G, accentColor.B), 0),
-                        new GradientStop(Color.FromArgb(180, 255, 255, 255), 0.45),
+                        new GradientStop(Color.FromArgb(165, sheenColor.R, sheenColor.G, sheenColor.B), 0.45),
                         new GradientStop(Color.FromArgb(0, accentColor.R, accentColor.G, accentColor.B), 1)
                     ]
                 };
                 context.DrawRectangle(meniscusBrush, null, meniscusGlow);
             }
 
-            // Left-side calibration ticks (StreamJBC PowerMeter style)
-            var tickPen = new Pen(new SolidColorBrush(Color.FromArgb(theme.IsDark ? (byte)48 : (byte)64, borderColor.R, borderColor.G, borderColor.B)), 1);
+            // Left-side calibration ticks
+            var tickPen = new Pen(new SolidColorBrush(Color.FromArgb(56, borderColor.R, borderColor.G, borderColor.B)), stroke);
             const int ticks = 8;
             for (var i = 1; i < ticks; i++)
             {
-                var ty = 12 + (h - 24) * i / ticks;
-                var len = i % 2 == 0 ? 10 : 6;
-                context.DrawLine(tickPen, new Point(6, ty), new Point(6 + len, ty));
+                var ty = 12 * scale + (h - 24 * scale) * i / ticks;
+                var len = (i % 2 == 0 ? 10 : 6) * scale;
+                context.DrawLine(tickPen, new Point(6 * scale, ty), new Point(6 * scale + len, ty));
             }
 
             // Vertical glass highlight strip along left edge
-            var highlightRect = new Rect(5, 8, Math.Max(3, w * 0.06), Math.Max(12, h - 16));
+            var highlightRect = new Rect(5 * scale, 8 * scale, Math.Max(3 * scale, w * 0.06), Math.Max(12 * scale, h - 16 * scale));
             var highlightBrush = new LinearGradientBrush
             {
                 StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
                 EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
                 GradientStops =
                 [
-                    new GradientStop(Color.FromArgb(theme.IsDark ? (byte)52 : (byte)110, 255, 255, 255), 0),
-                    new GradientStop(Color.FromArgb(theme.IsDark ? (byte)14 : (byte)35, 255, 255, 255), 0.55),
-                    new GradientStop(Color.FromArgb(0, 255, 255, 255), 1)
+                    new GradientStop(Color.FromArgb(56, sheenColor.R, sheenColor.G, sheenColor.B), 0),
+                    new GradientStop(Color.FromArgb(16, sheenColor.R, sheenColor.G, sheenColor.B), 0.55),
+                    new GradientStop(Color.FromArgb(0, sheenColor.R, sheenColor.G, sheenColor.B), 1)
                 ]
             };
-            context.DrawRectangle(highlightBrush, null, highlightRect, 2, 2);
+            context.DrawRectangle(highlightBrush, null, highlightRect, 2 * scale, 2 * scale);
         }
 
         // Top eyebrow label
@@ -201,30 +208,29 @@ public sealed partial class LevelTube : TemplatedControl
         var boldFace = new Typeface(FontFamily ?? FontFamily.Default, FontStyle.Normal, FontWeight.Bold);
         if (!string.IsNullOrWhiteSpace(Label))
         {
-            var topText = new FormattedText(Label, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, Math.Max(9, FontSize * 0.85), mutedBrush);
-            context.DrawText(topText, new Point((w - topText.Width) / 2, 10));
+            var topText = new FormattedText(Label, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, Math.Max(9 * scale, FontSize * 0.85), mutedBrush);
+            context.DrawText(topText, new Point((w - topText.Width) / 2, 10 * scale));
         }
 
         // Bottom reading pill
         if (!string.IsNullOrWhiteSpace(ValueText))
         {
-            var valText = new FormattedText(ValueText, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, boldFace, Math.Max(11, FontSize * 1.08), titleBrush);
-            var pillW = Math.Min(w - 10, valText.Width + 14);
-            var pillH = valText.Height + 6;
-            var pillRect = new Rect((w - pillW) / 2, h - pillH - 10, pillW, pillH);
-            var pillBg = new SolidColorBrush(Color.FromArgb(theme.IsDark ? (byte)165 : (byte)215, trackColor.R, trackColor.G, trackColor.B));
-            context.DrawRectangle(pillBg, new Pen(new SolidColorBrush(Color.FromArgb(110, accentColor.R, accentColor.G, accentColor.B)), 1), pillRect, pillH / 2, pillH / 2);
-            context.DrawText(valText, new Point((w - valText.Width) / 2, pillRect.Y + 3));
+            var valText = new FormattedText(ValueText, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, boldFace, Math.Max(11 * scale, FontSize * 1.08), titleBrush);
+            var pillW = Math.Min(w - 10 * scale, valText.Width + 14 * scale);
+            var pillH = valText.Height + 6 * scale;
+            var pillRect = new Rect((w - pillW) / 2, h - pillH - 10 * scale, pillW, pillH);
+            var pillBg = new SolidColorBrush(Color.FromArgb(190, trackColor.R, trackColor.G, trackColor.B));
+            context.DrawRectangle(pillBg, new Pen(new SolidColorBrush(Color.FromArgb(110, accentColor.R, accentColor.G, accentColor.B)), stroke), pillRect, pillH / 2, pillH / 2);
+            context.DrawText(valText, new Point((w - valText.Width) / 2, pillRect.Y + 3 * scale));
         }
     }
 
     private void StartAnimation()
     {
         if (_animTimer is null)
-        {
             _animTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
-            _animTimer.Tick += OnAnimationTick;
-        }
+        _animTimer.Tick -= OnAnimationTick;
+        _animTimer.Tick += OnAnimationTick;
 
         if (!_animTimer.IsEnabled)
             _animTimer.Start();
@@ -232,8 +238,11 @@ public sealed partial class LevelTube : TemplatedControl
 
     private void StopAnimation()
     {
-        if (_animTimer is not null && _animTimer.IsEnabled)
+        if (_animTimer is not null)
+        {
             _animTimer.Stop();
+            _animTimer.Tick -= OnAnimationTick;
+        }
     }
 
     private void OnAnimationTick(object? sender, EventArgs e)

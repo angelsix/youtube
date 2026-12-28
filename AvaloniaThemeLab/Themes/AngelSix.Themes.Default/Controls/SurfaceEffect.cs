@@ -20,16 +20,19 @@ public enum SurfaceEffectKind { None, Glass }
 /// <summary>Visual material finish for a surface effect: refractive Liquid / Prism / Clear glass, Smoked Obsidian, or Frosted Satin.</summary>
 public enum GlassFinish { Liquid, Prism, Smoke, Frosted, Clear }
 
-/// <summary>Applies GPU-accelerated, seamless optical Liquid Glass (14–20px soft curvature, zero 1px outline, zero white page-switch flash) or Smoked/Frosted surfaces derived purely from the active theme.</summary>
+/// <summary>Applies GPU-accelerated Liquid Glass (backdrop blur, normal-map optical curvature, crisp Fresnel rim, and smooth cross-fade) or Smoked/Frosted surfaces derived from the active theme.</summary>
 public sealed partial class SurfaceEffect
 {
     #region Fields
 
-    private static readonly AttachedProperty<GlassSurfaceLayer?> LayerProperty =
+    private static readonly AttachedProperty<GlassSurfaceLayer?> layerProperty =
         AvaloniaProperty.RegisterAttached<SurfaceEffect, Control, GlassSurfaceLayer?>("Layer");
 
-    private static readonly AttachedProperty<bool> ThemeGlassAttachedProperty =
-        AvaloniaProperty.RegisterAttached<SurfaceEffect, Border, bool>("ThemeGlassAttached");
+    private static readonly AttachedProperty<Action?> themeGlassCleanupProperty =
+        AvaloniaProperty.RegisterAttached<SurfaceEffect, Border, Action?>("ThemeGlassCleanup");
+
+    private static readonly AttachedProperty<bool> syntheticWrapperProperty =
+        AvaloniaProperty.RegisterAttached<SurfaceEffect, Panel, bool>("SyntheticWrapper");
 
     #endregion Fields
 
@@ -59,10 +62,8 @@ public sealed partial class SurfaceEffect
     /// <summary>Subscribes a <see cref="CardSurface"/> border to the active theme's <see cref="DefaultTheme.LiquidGlass"/> and <see cref="DefaultTheme.LiquidGlassFinish"/> properties.</summary>
     internal static void AttachThemeGlass(Border border)
     {
-        if (border.GetValue(ThemeGlassAttachedProperty))
+        if (border.GetValue(themeGlassCleanupProperty) is not null)
             return;
-
-        border.SetValue(ThemeGlassAttachedProperty, true);
 
         DefaultTheme? subscribedTheme = null;
         ThemeContext? subscribedContext = null;
@@ -72,14 +73,13 @@ public sealed partial class SurfaceEffect
             var theme = ThemeContext.Resolver?.Invoke()?.Active as DefaultTheme ?? DefaultTheme.Current;
             var enabled = theme.LiquidGlass;
 
-            // Keep GlassSurfaceLayer mounted once attached and smoothly cross-fade GlassAmount (0 = solid CardFill, 1 = Liquid Glass)
-            // so toggling never drops through 0% alpha (zero dark flash, zero white flash).
-            if (enabled || border.GetValue(LayerProperty) is not null)
+            // Keep GlassSurfaceLayer mounted once attached and smoothly cross-fade GlassAmount (0 = solid CardFill, 1 = Liquid Glass).
+            if (enabled || border.GetValue(layerProperty) is not null)
             {
                 EnsureBorderGlassHost(border);
                 SetKind(border, SurfaceEffectKind.Glass);
                 SetActive(border, true);
-                if (border.GetValue(LayerProperty) is { } layer)
+                if (border.GetValue(layerProperty) is { } layer)
                 {
                     layer.Finish = theme.LiquidGlassFinish;
                     layer.IsVisible = true;
@@ -113,18 +113,15 @@ public sealed partial class SurfaceEffect
 
         void OnContextChanged(object? sender, PropertyChangedEventArgs e) => BindActiveTheme();
 
-        // Apply immediately so newly mounted pages never flash solid CardFill on Frame 1 before AttachedToVisualTree.
-        SyncThemeGlass();
-
-        border.AttachedToVisualTree += (_, _) =>
+        void OnAttached(object? sender, VisualTreeAttachmentEventArgs e)
         {
             subscribedContext = ThemeContext.Resolver?.Invoke();
             if (subscribedContext is not null)
                 subscribedContext.PropertyChanged += OnContextChanged;
             BindActiveTheme();
-        };
+        }
 
-        border.DetachedFromVisualTree += (_, _) =>
+        void UnsubscribeTheme()
         {
             if (subscribedContext is not null)
             {
@@ -136,19 +133,61 @@ public sealed partial class SurfaceEffect
                 subscribedTheme.PropertyChanged -= OnThemePropertyChanged;
                 subscribedTheme = null;
             }
-        };
+        }
+
+        void OnDetached(object? sender, VisualTreeAttachmentEventArgs e) => UnsubscribeTheme();
+
+        border.AttachedToVisualTree += OnAttached;
+        border.DetachedFromVisualTree += OnDetached;
+        border.SetValue(themeGlassCleanupProperty, () =>
+        {
+            border.AttachedToVisualTree -= OnAttached;
+            border.DetachedFromVisualTree -= OnDetached;
+            UnsubscribeTheme();
+        });
+
+        // Apply immediately so newly mounted pages render the active material on Frame 1.
+        SyncThemeGlass();
+    }
+
+    /// <summary>Detaches theme-glass subscriptions and removes the glass layer when a border leaves <c>Raised</c>/<c>Accent</c>.</summary>
+    internal static void DetachThemeGlass(Border border)
+    {
+        if (border.GetValue(themeGlassCleanupProperty) is { } cleanup)
+        {
+            cleanup();
+            border.SetValue(themeGlassCleanupProperty, null);
+        }
+
+        if (border.GetValue(layerProperty) is { } layer)
+        {
+            if (layer.Parent is Panel parentPanel)
+            {
+                parentPanel.Children.Remove(layer);
+                if (parentPanel.GetValue(syntheticWrapperProperty) && ReferenceEquals(border.Child, parentPanel))
+                {
+                    var original = parentPanel.Children.Count > 0 ? parentPanel.Children[0] : null;
+                    parentPanel.Children.Clear();
+                    border.Child = original;
+                }
+            }
+            border.SetValue(layerProperty, null);
+        }
+
+        SetKind(border, SurfaceEffectKind.None);
+        SetActive(border, false);
     }
 
     private static void EnsureBorderGlassHost(Border border)
     {
-        if (border.GetValue(LayerProperty) is not null)
+        if (border.GetValue(layerProperty) is not null)
             return;
 
         if (border.Child is null)
             return;
 
         var layer = new GlassSurfaceLayer(border, fullBleedBorder: border);
-        border.SetValue(LayerProperty, layer);
+        border.SetValue(layerProperty, layer);
 
         if (border.Child is Panel existingPanel && existingPanel is not StackPanel && existingPanel is not WrapPanel && existingPanel is not DockPanel)
         {
@@ -164,6 +203,7 @@ public sealed partial class SurfaceEffect
             var originalChild = border.Child;
             border.Child = null;
             var wrapper = new Panel { ClipToBounds = false };
+            wrapper.SetValue(syntheticWrapperProperty, true);
             wrapper.Children.Add(layer);
             wrapper.Children.Add(originalChild);
             border.Child = wrapper;
@@ -177,14 +217,14 @@ public sealed partial class SurfaceEffect
 
         var isGlass = GetKind(host) == SurfaceEffectKind.Glass;
         var active = isGlass && GetActive(host);
-        var existing = panel.GetValue(LayerProperty);
+        var existing = panel.GetValue(layerProperty);
 
         if (!isGlass || !active)
         {
             if (existing is not null)
             {
                 panel.Children.Remove(existing);
-                panel.SetValue(LayerProperty, null);
+                panel.SetValue(layerProperty, null);
             }
             return;
         }
@@ -192,7 +232,7 @@ public sealed partial class SurfaceEffect
         if (existing is null)
         {
             existing = new GlassSurfaceLayer(host, fullBleedBorder: null);
-            panel.SetValue(LayerProperty, existing);
+            panel.SetValue(layerProperty, existing);
             panel.Children.Insert(0, existing);
         }
 
@@ -213,7 +253,7 @@ public sealed partial class SurfaceEffect
 
     #region Types
 
-    /// <summary>GPU-accelerated Skia backdrop blur + wide smooth normal-map optical lens displacement + 14–20px soft organic curvature (no 1px bright white border).</summary>
+    /// <summary>GPU-accelerated Skia backdrop blur, normal-map optical lens displacement, and crisp Fresnel rim.</summary>
     private sealed class LiquidGlassDrawOperation(
         Rect bounds,
         double radius,
@@ -227,8 +267,8 @@ public sealed partial class SurfaceEffect
         Color specularLight,
         bool isDark) : ICustomDrawOperation
     {
-        // Cached once per process: wide 22% smooth parabolic lens normal map for organic 14–20px optical bending.
-        private static readonly Lazy<SKImage> LensNormalMap = new(BuildLensNormalMap);
+        // Cached once per process: wide 22% smooth parabolic lens normal map for organic optical bending.
+        private static readonly Lazy<SKImage> lensNormalMap = new(BuildLensNormalMap);
 
         public Rect Bounds => bounds;
 
@@ -321,7 +361,7 @@ public sealed partial class SurfaceEffect
 
                 if (hasLens && skRect.Width > 32 && skRect.Height > 32)
                 {
-                    var mapImg = LensNormalMap.Value;
+                    var mapImg = lensNormalMap.Value;
                     var srcRect = new SKRect(0, 0, mapImg.Width, mapImg.Height);
                     using var mapFilter = SKImageFilter.CreateImage(mapImg, srcRect, skRect, new SKSamplingOptions(SKFilterMode.Linear));
                     using var displaced = SKImageFilter.CreateDisplacementMapEffect(
@@ -457,7 +497,7 @@ public sealed partial class SurfaceEffect
                     bitmap.SetPixel(x, y, new SKColor(rByte, gByte, 128, 255));
                 }
             }
-            return SKImage.FromBitmap(bitmap);
+            return SKImage.FromPixelCopy(bitmap.Info, bitmap.GetPixels(), bitmap.RowBytes);
         }
 
         private static Color MixColor(Color a, Color b, float t) =>
@@ -484,10 +524,12 @@ public sealed partial class SurfaceEffect
         }
     }
 
-    /// <summary>Draws GPU-blurred, seamless optical Liquid Glass behind any panel or CardSurface border, honouring local ThemeRegion polarity.</summary>
-    public sealed class GlassSurfaceLayer : Control
+    /// <summary>Draws GPU-blurred optical Liquid Glass behind any panel or CardSurface border, honouring local ThemeRegion polarity.</summary>
+    internal sealed class GlassSurfaceLayer : Control
     {
+        private readonly Control _host;
         private readonly Border? _fullBleedBorder;
+        private ThemeContext? _subscribedContext;
         private CornerRadius _cornerRadius;
         private GlassFinish _finish = GlassFinish.Liquid;
         private double _glassAmount = 1.0;
@@ -502,6 +544,7 @@ public sealed partial class SurfaceEffect
             get => _cornerRadius;
             set
             {
+                if (_cornerRadius == value) return;
                 _cornerRadius = value;
                 InvalidateVisual();
             }
@@ -512,9 +555,40 @@ public sealed partial class SurfaceEffect
             get => _finish;
             set
             {
+                if (_finish == value) return;
                 _finish = value;
                 InvalidateVisual();
             }
+        }
+
+        public GlassSurfaceLayer(Control host, Border? fullBleedBorder = null)
+        {
+            _host = host;
+            _fullBleedBorder = fullBleedBorder;
+            IsHitTestVisible = false;
+            ClipToBounds = false;
+            ZIndex = -1;
+        }
+
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnAttachedToVisualTree(e);
+            _host.ActualThemeVariantChanged += OnHostThemeVariantChanged;
+            _subscribedContext = ThemeContext.Resolver?.Invoke();
+            if (_subscribedContext is not null)
+                _subscribedContext.PropertyChanged += OnContextChanged;
+        }
+
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            StopFade();
+            _host.ActualThemeVariantChanged -= OnHostThemeVariantChanged;
+            if (_subscribedContext is not null)
+            {
+                _subscribedContext.PropertyChanged -= OnContextChanged;
+                _subscribedContext = null;
+            }
+            base.OnDetachedFromVisualTree(e);
         }
 
         public void SetGlassTarget(double target)
@@ -541,54 +615,20 @@ public sealed partial class SurfaceEffect
                 _fadeTimer.Start();
         }
 
-        private void OnFadeTick(object? sender, EventArgs e)
-        {
-            var elapsedMs = (Stopwatch.GetTimestamp() - _fadeStartTicks) * 1000.0 / Stopwatch.Frequency;
-            var t = Math.Clamp(elapsedMs / 240.0, 0.0, 1.0);
-            // Smooth S-curve cross-fade (never flashes dark or white)
-            var smooth = t * t * (3.0 - 2.0 * t);
-            _glassAmount = _fromAmount + (_targetAmount - _fromAmount) * smooth;
-            InvalidateVisual();
-            if (t >= 1.0)
-                StopFade();
-        }
-
-        private void StopFade()
-        {
-            if (_fadeTimer is not null && _fadeTimer.IsEnabled)
-                _fadeTimer.Stop();
-        }
-
-        public GlassSurfaceLayer(Control host, Border? fullBleedBorder = null)
-        {
-            _fullBleedBorder = fullBleedBorder;
-            IsHitTestVisible = false;
-            ClipToBounds = false;
-            ZIndex = -1;
-            host.ActualThemeVariantChanged += (_, _) => InvalidateVisual();
-            host.DetachedFromVisualTree += (_, _) => StopFade();
-            if (ThemeContext.Resolver?.Invoke() is { } ctx)
-            {
-                void OnContextChanged(object? sender, PropertyChangedEventArgs e) => InvalidateVisual();
-                ctx.PropertyChanged += OnContextChanged;
-                host.DetachedFromVisualTree += (_, _) => ctx.PropertyChanged -= OnContextChanged;
-            }
-        }
-
         public override void Render(DrawingContext context)
         {
-            _hasPainted = true;
             var drawRect = ComputeFullBleedRect(out var radius);
             if (drawRect.Width <= 2 || drawRect.Height <= 2)
                 return;
 
+            _hasPainted = true;
+
             var theme = ThemeContext.Resolver?.Invoke()?.Active as DefaultTheme ?? DefaultTheme.Current;
-            // Respect explicit local ThemeRegion.IsDark polarity first (e.g. Light Region card inside a Dark window), else follow theme.EffectiveIsDark.
             var isDark = ResolveRegionIsDark(_fullBleedBorder ?? (Control)this) ?? theme.EffectiveIsDark;
 
             var accent = theme.HeadingInk;
             var hsl = accent.ToHsl();
-            var partner = new HslColor(hsl.A, (hsl.H + 22.0) % 360.0, hsl.S, hsl.L).ToRgb();
+            var partner = new HslColor(hsl.A, (hsl.H + VectorBackdrop.DefaultHueSpread) % 360.0, hsl.S, hsl.L).ToRgb();
 
             var neutralBase = isDark ? theme.AccentSurfaceDarkSeed : theme.AccentSurface;
             var solidCardFill = isDark ? theme.CardFill : theme.AccentSurface;
@@ -607,6 +647,30 @@ public sealed partial class SurfaceEffect
                 partner,
                 specularLight,
                 isDark));
+        }
+
+        private void OnHostThemeVariantChanged(object? sender, EventArgs e) => InvalidateVisual();
+
+        private void OnContextChanged(object? sender, PropertyChangedEventArgs e) => InvalidateVisual();
+
+        private void OnFadeTick(object? sender, EventArgs e)
+        {
+            var elapsedMs = (Stopwatch.GetTimestamp() - _fadeStartTicks) * 1000.0 / Stopwatch.Frequency;
+            var t = Math.Clamp(elapsedMs / 240.0, 0.0, 1.0);
+            var smooth = t * t * (3.0 - 2.0 * t);
+            _glassAmount = _fromAmount + (_targetAmount - _fromAmount) * smooth;
+            InvalidateVisual();
+            if (t >= 1.0)
+                StopFade();
+        }
+
+        private void StopFade()
+        {
+            if (_fadeTimer is not null)
+            {
+                _fadeTimer.Stop();
+                _fadeTimer.Tick -= OnFadeTick;
+            }
         }
 
         private static bool? ResolveRegionIsDark(Visual start)

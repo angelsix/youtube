@@ -4,12 +4,7 @@
         <Properties AllowAutoHide="@Theme.AutoHideScrollBars" />
     </Style>
 
-    <!-- Thin, arrowless, transparent scrollbar sized off the IconSize ladder (Rule 22) and invisible until hover. -->
-    <Style Selector="ScrollBar[AllowAutoHide=True]">
-        <Properties Background="Transparent"
-                    BorderBrush="Transparent"
-                    BorderThickness="0" />
-    </Style>
+    <!-- Thin, arrowless, transparent scrollbar sized off the IconSize ladder (Rule 22). -->
     <Style Selector="ScrollBar:vertical[AllowAutoHide=True]">
         <Properties Width="Scaled(@Size.IconSizeSm, 0.75)"
                     Margin="Edges(Right: @Size.SpacingSm, Top: @Size.SpacingMd, Bottom: @Size.SpacingMd)" />
@@ -19,7 +14,7 @@
                     Margin="Edges(Left: @Size.SpacingMd, Right: @Size.SpacingMd, Bottom: @Size.SpacingSm)" />
     </Style>
 
-    <!-- Remove arrow buttons for a clean, clutter-free rail. -->
+    <!-- Hide arrow repeat buttons for Prism's minimal rail without breaking template lookup. -->
     <Style Selector="ScrollBar[AllowAutoHide=True] /template/ RepeatButton#PART_LineUpButton">
         <Properties IsVisible="False" />
     </Style>
@@ -27,26 +22,20 @@
         <Properties IsVisible="False" />
     </Style>
 
-    <!-- Thin pill thumb: invisible at rest, discreet translucent strip on hover. -->
+    <!-- Thin pill thumb: ScrollViewer handles auto-hide opacity; thumb stays legible whenever revealed and brightens on hover. -->
     <Style Selector="ScrollBar:vertical[AllowAutoHide=True] /template/ Thumb#PART_Thumb">
         <Properties Width="Scaled(@Size.IconSizeSm, 0.35)"
                     Background="@Color.PageRuleBrush"
                     CornerRadius="@Size.RadiusSm"
-                    Opacity="0"
-                    Transitions="Opacity(@Theme.AnimationNormalMs)" />
+                    Opacity="0.55"
+                    Transitions="Opacity(@Theme.AnimationNormalMs), Width(@Theme.AnimationNormalMs), CornerRadius(@Theme.AnimationNormalMs)" />
     </Style>
     <Style Selector="ScrollBar:horizontal[AllowAutoHide=True] /template/ Thumb#PART_Thumb">
         <Properties Height="Scaled(@Size.IconSizeSm, 0.35)"
                     Background="@Color.PageRuleBrush"
                     CornerRadius="@Size.RadiusSm"
-                    Opacity="0"
-                    Transitions="Opacity(@Theme.AnimationNormalMs)" />
-    </Style>
-    <Style Selector="ScrollBar[AllowAutoHide=True]:pointerover /template/ Thumb#PART_Thumb">
-        <Properties Opacity="0.65" />
-    </Style>
-    <Style Selector="ScrollBar[AllowAutoHide=True]:expanded /template/ Thumb#PART_Thumb">
-        <Properties Opacity="0.65" />
+                    Opacity="0.55"
+                    Transitions="Opacity(@Theme.AnimationNormalMs), Height(@Theme.AnimationNormalMs), CornerRadius(@Theme.AnimationNormalMs)" />
     </Style>
     <Style Selector="ScrollBar[AllowAutoHide=True] /template/ Thumb#PART_Thumb:pointerover">
         <Properties Opacity="0.9" />

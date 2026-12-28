@@ -7,6 +7,7 @@ using AngelSix.Themes.Prism;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using AvaloniaThemeLab.Showcase.Services;
 using AvaloniaThemeLab.Showcase.ViewModels;
 using AvaloniaThemeLab.Showcase.Views;
 using Microsoft.Extensions.DependencyInjection;
@@ -44,6 +45,7 @@ public partial class App : Application, IServiceHost
             .AddSingleton(PrismTheme.Current)
             .AddSingleton<DefaultTheme>()
             .AddSingleton<PencilTheme>()
+            .AddSingleton<BenchDemoDataSource>()
             .AddSingleton<MainWindowViewModel>()
             .BuildServiceProvider();
     }

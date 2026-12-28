@@ -79,6 +79,11 @@ Unlike chevrons (angled lines), these have a tail/shaft.
 
 ### More / ellipsis
 
+### Navigation & showcase glyphs
+
+Filled 24×24 icons for navigation rails, telemetry views, and material controls:
+`Chart`, `Droplet`, `Home`, `ListBullets`, `Sidebar`, `Sliders`, `Toggle`, `TypeText`.
+
 Three dots, each a full circle of four quarter arcs. The earlier form closed each
 dot onto a point a hundredth away from its start ("A 3 3 0 1 1 5 12.01"), which is the major arc of
 a 3.01 chord rather than a circle — it renders about a fifth smaller and off-centre.

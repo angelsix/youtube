@@ -48,8 +48,16 @@ public partial class PrismTheme : DefaultTheme
 
     public override BoxShadows HoverPanelShadow => GlassLiftShadow(true);
 
-    public override IllustrationPalette Illustration =>
-        new(new(ActiveAccentSeed()), new(AccentInfo), TitleInk, CardFill, EffectiveIsDark);
+    public override IllustrationPalette Illustration
+    {
+        get
+        {
+            var primary = ActiveAccentSeed();
+            var hsl = primary.ToHsl();
+            var partner = new HslColor(hsl.A, (hsl.H + VectorBackdrop.DefaultHueSpread) % 360.0, hsl.S, hsl.L).ToRgb();
+            return new(new(primary), new(partner), TitleInk, CardFill, EffectiveIsDark);
+        }
+    }
 
     #endregion Theme Overrides
 
@@ -123,6 +131,8 @@ public partial class PrismTheme : DefaultTheme
         AccentKind.Info => AccentInfo,
         AccentKind.Destructive => AccentDestructive,
         AccentKind.Subtle => AccentSubtle,
+        AccentKind.Neutral => AccentNeutral,
+        AccentKind.Surface => EffectiveIsDark ? AccentSurfaceDarkSeed : AccentSurface,
         _ => AccentPrimary
     };
 

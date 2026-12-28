@@ -5,8 +5,8 @@ using Avalonia.Threading;
 
 namespace AvaloniaThemeLab.Showcase.Services;
 
-/// <summary>Decoupled simulated hardware telemetry source that streams smooth live bench samples on a timer.</summary>
-public sealed class BenchDemoDataSource
+/// <summary>Decoupled simulated hardware telemetry source that streams rolling strip-chart samples on a timer.</summary>
+public sealed class BenchDemoDataSource : IDisposable
 {
     #region Fields
 
@@ -21,23 +21,13 @@ public sealed class BenchDemoDataSource
 
     #endregion Events
 
-    #region Properties
-
-    public bool IsRunning => _timer.IsEnabled;
-
-    #endregion Properties
-
     #region Constructors
 
     public BenchDemoDataSource(TimeSpan? interval = null)
     {
-        // StreamJBC-matched 500ms cadence paired with linear interpolation for continuous 60fps flow.
+        // 500ms cadence paired with horizontal strip-chart scrolling for continuous 60fps flow.
         _timer = new DispatcherTimer { Interval = interval ?? TimeSpan.FromMilliseconds(500) };
-        _timer.Tick += (_, _) =>
-        {
-            _step++;
-            Tick?.Invoke(_step);
-        };
+        _timer.Tick += OnTimerTick;
     }
 
     #endregion Constructors
@@ -54,6 +44,19 @@ public sealed class BenchDemoDataSource
     {
         if (_timer.IsEnabled)
             _timer.Stop();
+    }
+
+    public void Dispose()
+    {
+        _timer.Stop();
+        _timer.Tick -= OnTimerTick;
+        Tick = null;
+    }
+
+    private void OnTimerTick(object? sender, EventArgs e)
+    {
+        _step++;
+        Tick?.Invoke(_step);
     }
 
     public static (IReadOnlyList<double> Waveform, double LatestReading) NextFrame(

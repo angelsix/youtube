@@ -50,7 +50,7 @@ public sealed class PrismThemeAndShowcaseTests
     [AvaloniaFact]
     public void LineGraph_renders_sparkline_and_detailed_modes_and_updates_hover_readout()
     {
-        var sparkline = new LineGraph { Width = 80, Height = 30, ShowFill = false, Values = LineGraph.PreviewPositive };
+        var sparkline = new LineGraph { Width = 80, Height = 30, ShowFill = false, Values = LineGraphDesignData.PreviewPositive };
         var detailed = new LineGraph
         {
             Width = 420,
@@ -62,7 +62,7 @@ public sealed class PrismThemeAndShowcaseTests
             ShowReferenceLine = true,
             ShowHoverReadout = true,
             ReferenceValue = 3.29,
-            Values = LineGraph.PreviewDetailed
+            Values = LineGraphDesignData.PreviewDetailed
         };
 
         var window = new Window { Width = 520, Height = 300, Content = new StackPanel { Spacing = 16, Children = { sparkline, detailed } } };
@@ -103,8 +103,8 @@ public sealed class PrismThemeAndShowcaseTests
                 ShowEndDot = true,
                 UnitSuffix = "V",
                 WindowLabel = "10ms/div",
-                Values = LineGraph.PreviewDetailed,
-                SecondaryValues = LineGraph.PreviewPositive
+                Values = LineGraphDesignData.PreviewDetailed,
+                SecondaryValues = LineGraphDesignData.PreviewPositive
             };
             var window = new Window { Width = 460, Height = 240, Content = graph };
             try
@@ -178,13 +178,13 @@ public sealed class PrismThemeAndShowcaseTests
     {
         var panel = new Grid();
         SurfaceEffect.SetKind(panel, SurfaceEffectKind.Glass);
-        Assert.Single(panel.Children.OfType<SurfaceEffect.GlassSurfaceLayer>());
+        Assert.Single(panel.Children);
 
         SurfaceEffect.SetActive(panel, false);
-        Assert.Empty(panel.Children.OfType<SurfaceEffect.GlassSurfaceLayer>());
+        Assert.Empty(panel.Children);
 
         SurfaceEffect.SetActive(panel, true);
-        Assert.Single(panel.Children.OfType<SurfaceEffect.GlassSurfaceLayer>());
+        Assert.Single(panel.Children);
     }
 
     [AvaloniaFact]
@@ -270,7 +270,7 @@ public sealed class PrismThemeAndShowcaseTests
             DeltaText = "+0.08 (+2.43%)",
             Subtitle = "Power Supply · 1M",
             ReferenceValue = 3.29,
-            Series = LineGraph.PreviewDetailed
+            Series = LineGraphDesignData.PreviewDetailed
         };
 
         var window = new Window { Width = 640, Height = 420, Content = card };
@@ -290,6 +290,45 @@ public sealed class PrismThemeAndShowcaseTests
         {
             window.Close();
             window.Styles.Remove(theme);
+        }
+    }
+
+    [AvaloniaFact]
+    public void ToggleButton_keeps_visible_focus_border_and_CardSurface_detaches_glass_when_leaving_Raised()
+    {
+        var prism = new PrismTheme { IsDark = true, Animation = 0, LiquidGlass = true };
+        using var scope = TestTheme.Activate(prism, out _);
+
+        var toggle = new Avalonia.Controls.Primitives.ToggleButton { Content = "Focus me" };
+        var innerText = new TextBlock { Text = "Card body" };
+        var card = new Border { Child = innerText };
+        CardSurface.SetKind(card, CardKind.Raised);
+
+        var window = new Window
+        {
+            Width = 400,
+            Height = 240,
+            Content = new StackPanel { Spacing = 12, Children = { toggle, card } }
+        };
+        try
+        {
+            window.Show();
+            Pump(window);
+
+            toggle.Focus();
+            Pump(window);
+            Assert.True(toggle.BorderThickness.Left > 0, "Focused ToggleButton must retain a visible focus border.");
+
+            // CardSurface Raised attaches Glass; switching back to Standard detaches cleanly and restores original child.
+            Assert.Equal(SurfaceEffectKind.Glass, SurfaceEffect.GetKind(card));
+            CardSurface.SetKind(card, CardKind.Standard);
+            Pump(window);
+            Assert.Equal(SurfaceEffectKind.None, SurfaceEffect.GetKind(card));
+            Assert.Same(innerText, card.Child);
+        }
+        finally
+        {
+            window.Close();
         }
     }
 

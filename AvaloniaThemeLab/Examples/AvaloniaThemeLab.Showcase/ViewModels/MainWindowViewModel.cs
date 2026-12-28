@@ -42,6 +42,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     private readonly PencilTheme? _pencil;
     private readonly IReadOnlyList<ShowcasePageViewModel> _allPages;
     private readonly SurfacesPageViewModel _surfacesPage;
+    private readonly BenchMeterPageViewModel _benchMeterPage;
 
     #endregion Fields
 
@@ -123,6 +124,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         PrismTheme? prism = null,
         DefaultTheme? standard = null,
         PencilTheme? pencil = null,
+        BenchDemoDataSource? demoSource = null,
         bool autoStartDemo = true)
     {
         _context = context;
@@ -130,7 +132,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         _default = standard;
         _pencil = pencil;
 
-        var benchMeter = new BenchMeterPageViewModel(autoStartDemo);
+        _benchMeterPage = new BenchMeterPageViewModel(demoSource, autoStartDemo);
         _surfacesPage = new SurfacesPageViewModel(
             context,
             onGlassChanged: enabled => GlassEnabled = enabled,
@@ -146,11 +148,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             _surfacesPage,
             new DepthScalePageViewModel(context),
             new ColorRampsPageViewModel(context),
-            benchMeter,
+            _benchMeterPage,
             new BuildStudioPageViewModel()
         ];
 
-        SelectedPage = benchMeter;
+        SelectedPage = _benchMeterPage;
         UpdateSelectedFlags(SelectedPage);
         if (_context?.Active is DefaultTheme active)
         {
@@ -177,6 +179,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     {
         foreach (var page in _allPages)
             page.IsSelected = ReferenceEquals(page, selected);
+        _benchMeterPage.SetPageVisible(ReferenceEquals(selected, _benchMeterPage));
     }
 
     partial void OnIsDarkChanged(bool value)
@@ -478,29 +481,34 @@ public sealed partial class ProbePointViewModel : ViewModelBase
 
 public sealed partial class BenchMeterPageViewModel : ShowcasePageViewModel
 {
+    private readonly BenchDemoDataSource _demoSource;
+    private bool _isPageVisible = true;
+
     public static IReadOnlyList<string> MeterModes { get; } = ["DC V", "AC V", "Diode", "mA", "Ohm", "Hz"];
     public static IReadOnlyList<string> Timebases { get; } = ["1ms", "10ms", "100ms", "1s"];
     public static IReadOnlyList<GraphStyle> GraphStyles { get; } = [GraphStyle.Smooth, GraphStyle.Bars, GraphStyle.Dots, GraphStyle.Step];
 
-    private readonly BenchDemoDataSource _demoSource = new();
-    private IReadOnlyList<double>? _liveWaveform;
-    private double? _liveReading;
-
     public IReadOnlyList<ProbePointViewModel> Probes { get; }
     public string ProbeCountText => $"{Probes.Count} test points";
     public string MeterModeLabel => $"{SelectedMode} · {(HoldActive ? "HOLD" : LiveStreaming ? "LIVE AUTO" : "STATIC")}{(RelativeMode ? " · REL Δ" : "")}";
-    public double CurrentReadingValue => _liveReading ?? SelectedProbe.ReadingValue;
+    public double CurrentReadingValue => LiveReading ?? SelectedProbe.ReadingValue;
     public string DisplayReading => RelativeMode
         ? (CurrentReadingValue - SelectedProbe.Nominal).ToString("+0.000;-0.000;0.000", CultureInfo.InvariantCulture)
         : CurrentReadingValue.ToString("0.000", CultureInfo.InvariantCulture);
     public string ShortLiveValueText => $"{CurrentReadingValue.ToString("0.00", CultureInfo.InvariantCulture)} {SelectedProbe.Unit}";
     public double LiveLevelFraction => SelectedProbe.BarMaximum > 0 ? Math.Clamp(CurrentReadingValue / SelectedProbe.BarMaximum, 0.0, 1.0) : 0.0;
-    public IReadOnlyList<double> ActiveWaveform => _liveWaveform ?? SelectedProbe.WaveformFor(SelectedTimebase);
+    public IReadOnlyList<double> ActiveWaveform => LiveWaveform ?? SelectedProbe.WaveformFor(SelectedTimebase);
     public IReadOnlyList<double> ActiveSecondaryWaveform => SelectedProbe.SecondaryWaveform;
     public string ScopeSubtitle => $"{SelectedProbe.Name} · {SelectedTimebase}/div · {SelectedGraphStyle}";
     public string ScopeWindowLabel => $"{SelectedTimebase}/div · {ActiveWaveform.Count} pts";
     public double LoadLevel => Math.Clamp(0.28 + LiveLevelFraction * 0.58, 0.12, 0.96);
     public string LoadValueText => $"{Math.Round(LoadLevel * 24.0, 1).ToString("0.0", CultureInfo.InvariantCulture)} W";
+
+    [Observable, NotifyPropertyChangedFor(nameof(ActiveWaveform))]
+    public partial IReadOnlyList<double>? LiveWaveform { get; set; }
+
+    [Observable, NotifyPropertyChangedFor(nameof(CurrentReadingValue)), NotifyPropertyChangedFor(nameof(DisplayReading)), NotifyPropertyChangedFor(nameof(ShortLiveValueText)), NotifyPropertyChangedFor(nameof(LiveLevelFraction)), NotifyPropertyChangedFor(nameof(LoadLevel)), NotifyPropertyChangedFor(nameof(LoadValueText))]
+    public partial double? LiveReading { get; set; }
 
     [Observable, NotifyPropertyChangedFor(nameof(ActiveWaveform)), NotifyPropertyChangedFor(nameof(ActiveSecondaryWaveform)), NotifyPropertyChangedFor(nameof(ScopeSubtitle)), NotifyPropertyChangedFor(nameof(ScopeWindowLabel)), NotifyPropertyChangedFor(nameof(CurrentReadingValue)), NotifyPropertyChangedFor(nameof(DisplayReading)), NotifyPropertyChangedFor(nameof(ShortLiveValueText)), NotifyPropertyChangedFor(nameof(LiveLevelFraction)), NotifyPropertyChangedFor(nameof(LoadLevel)), NotifyPropertyChangedFor(nameof(LoadValueText))]
     public partial ProbePointViewModel SelectedProbe { get; set; }
@@ -523,8 +531,10 @@ public sealed partial class BenchMeterPageViewModel : ShowcasePageViewModel
     [Observable, NotifyPropertyChangedFor(nameof(MeterModeLabel))]
     public partial bool LiveStreaming { get; set; }
 
-    public BenchMeterPageViewModel(bool autoStartDemo = true) : base("Bench meter", "Showcase", nameof(ThemeIconGallery.Chart))
+    public BenchMeterPageViewModel(BenchDemoDataSource? demoSource = null, bool autoStartDemo = true)
+        : base("Bench meter", "Showcase", nameof(ThemeIconGallery.Chart))
     {
+        _demoSource = demoSource ?? new BenchDemoDataSource();
         Probes =
         [
             BuildWaveProbe("TP1", "3.3V Logic Rail", "DC V", "V", "0 – 5.00 V", 3.30, 5.0, true, GraphStyle.Smooth,
@@ -547,19 +557,20 @@ public sealed partial class BenchMeterPageViewModel : ShowcasePageViewModel
             LiveStreaming = true;
     }
 
+    public void SetPageVisible(bool visible)
+    {
+        _isPageVisible = visible;
+        SyncTimer();
+    }
+
     partial void OnLiveStreamingChanged(bool value)
     {
-        if (value)
+        if (!value)
         {
-            _demoSource.Start();
+            LiveWaveform = null;
+            LiveReading = null;
         }
-        else
-        {
-            _demoSource.Stop();
-            _liveWaveform = null;
-            _liveReading = null;
-            RaiseLiveProperties();
-        }
+        SyncTimer();
     }
 
     partial void OnSelectedModeChanged(string value)
@@ -571,8 +582,8 @@ public sealed partial class BenchMeterPageViewModel : ShowcasePageViewModel
 
     partial void OnSelectedProbeChanged(ProbePointViewModel value)
     {
-        _liveWaveform = null;
-        _liveReading = null;
+        LiveWaveform = null;
+        LiveReading = null;
         if (!string.Equals(SelectedMode, value.Mode, StringComparison.Ordinal))
             SelectedMode = value.Mode;
         SelectedGraphStyle = value.PreferredStyle;
@@ -580,31 +591,27 @@ public sealed partial class BenchMeterPageViewModel : ShowcasePageViewModel
 
     partial void OnSelectedTimebaseChanged(string value)
     {
-        _liveWaveform = null;
-        _liveReading = null;
+        LiveWaveform = null;
+        LiveReading = null;
+    }
+
+    private void SyncTimer()
+    {
+        if (_isPageVisible && LiveStreaming)
+            _demoSource.Start();
+        else
+            _demoSource.Stop();
     }
 
     private void OnDemoTick(int step)
     {
-        if (HoldActive)
+        if (HoldActive || !_isPageVisible)
             return;
 
         var baseline = SelectedProbe.WaveformFor(SelectedTimebase);
-        var (wave, latest) = BenchDemoDataSource.NextFrame(_liveWaveform ?? baseline, baseline, step);
-        _liveWaveform = wave;
-        _liveReading = latest;
-        RaiseLiveProperties();
-    }
-
-    private void RaiseLiveProperties()
-    {
-        OnPropertyChanged(nameof(ActiveWaveform));
-        OnPropertyChanged(nameof(CurrentReadingValue));
-        OnPropertyChanged(nameof(DisplayReading));
-        OnPropertyChanged(nameof(ShortLiveValueText));
-        OnPropertyChanged(nameof(LiveLevelFraction));
-        OnPropertyChanged(nameof(LoadLevel));
-        OnPropertyChanged(nameof(LoadValueText));
+        var (wave, latest) = BenchDemoDataSource.NextFrame(LiveWaveform ?? baseline, baseline, step);
+        LiveWaveform = wave;
+        LiveReading = latest;
     }
 
     private static ProbePointViewModel BuildWaveProbe(

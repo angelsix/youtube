@@ -22,6 +22,8 @@ public sealed partial class CardSurface
     {
         if (args.NewValue is CardKind kind && (kind == CardKind.Raised || kind == CardKind.Accent))
             SurfaceEffect.AttachThemeGlass(border);
+        else
+            SurfaceEffect.DetachThemeGlass(border);
     }
 
     #endregion Methods

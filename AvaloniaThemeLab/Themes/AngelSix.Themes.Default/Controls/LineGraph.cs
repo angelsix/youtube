@@ -37,6 +37,7 @@ public sealed partial class LineGraph : TemplatedControl
     private DispatcherTimer? _animTimer;
     private long _animStartTicks;
     private long _lastUpdateTicks;
+    private long _lastRenderTicks;
     private double _animDurationMs = 260;
     private double _scrollProgress;
     private bool _isScrolling;
@@ -49,23 +50,6 @@ public sealed partial class LineGraph : TemplatedControl
     #endregion Fields
 
     #region Properties
-
-    /// <summary>Built-in rising sample series for the gallery preview.</summary>
-    public static IReadOnlyList<double> PreviewPositive { get; } =
-        [3.27, 3.275, 3.285, 3.29, 3.282, 3.298, 3.312, 3.305, 3.322, 3.338, 3.345, 3.368];
-
-    /// <summary>Built-in falling sample series for the gallery preview.</summary>
-    public static IReadOnlyList<double> PreviewNegative { get; } =
-        [19.92, 19.90, 19.89, 19.91, 19.87, 19.86, 19.88, 19.84, 19.82, 19.80, 19.79, 19.76];
-
-    /// <summary>Built-in high-resolution sample series for the gallery preview.</summary>
-    public static IReadOnlyList<double> PreviewDetailed { get; } =
-    [
-        3.272, 3.278, 3.286, 3.281, 3.289, 3.297, 3.304, 3.298,
-        3.306, 3.314, 3.319, 3.311, 3.305, 3.312, 3.321, 3.329,
-        3.324, 3.318, 3.326, 3.335, 3.342, 3.336, 3.329, 3.338,
-        3.347, 3.354, 3.349, 3.342, 3.351, 3.360, 3.356, 3.365
-    ];
 
     [Styled(AffectsRender = true)]
     public partial IEnumerable<double>? Values { get; set; }
@@ -187,6 +171,22 @@ public sealed partial class LineGraph : TemplatedControl
         RefreshSamples(animate: _hasInitialPaint);
     }
 
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        if (_observedValues is null && Values is INotifyCollectionChanged observablePrimary)
+        {
+            _observedValues = observablePrimary;
+            _observedValues.CollectionChanged += OnValuesCollectionChanged;
+        }
+
+        if (_observedSecondary is null && SecondaryValues is INotifyCollectionChanged observableSecondary)
+        {
+            _observedSecondary = observableSecondary;
+            _observedSecondary.CollectionChanged += OnValuesCollectionChanged;
+        }
+    }
+
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         StopAnimation();
@@ -243,9 +243,15 @@ public sealed partial class LineGraph : TemplatedControl
         if (samples.Length < 2 || Bounds.Width <= 2 || Bounds.Height <= 2)
             return;
 
-        var plot = ComputePlotRect();
+        var theme = ThemeContext.Resolver?.Invoke()?.Active as DefaultTheme ?? DefaultTheme.Current;
+        var scale = Math.Max(0.5, theme.BaseSize);
+        var plot = ComputePlotRect(scale);
         if (plot.Width <= 2 || plot.Height <= 2)
             return;
+
+        var nowTicks = Stopwatch.GetTimestamp();
+        var dtSec = _lastRenderTicks > 0 ? Math.Clamp((nowTicks - _lastRenderTicks) / (double)Stopwatch.Frequency, 0.001, 0.1) : 0.016;
+        _lastRenderTicks = nowTicks;
 
         var rangeSource = _isScrolling && _scrollBuffer.Length >= 2 ? _scrollBuffer : samples;
         var (targetMin, targetMax) = ComputeRange(rangeSource);
@@ -257,9 +263,10 @@ public sealed partial class LineGraph : TemplatedControl
         }
         else
         {
-            // Gently damp range adjustments during live streaming so peaks entering/leaving never bounce the trace vertically.
-            _renderedMin += (targetMin - _renderedMin) * 0.08;
-            _renderedMax += (targetMax - _renderedMax) * 0.08;
+            // Time-based exponential range damping during live streaming so peaks entering/leaving never bounce vertically.
+            var alpha = 1.0 - Math.Exp(-dtSec * 6.0);
+            _renderedMin += (targetMin - _renderedMin) * alpha;
+            _renderedMax += (targetMax - _renderedMax) * alpha;
         }
 
         var min = _renderedMin;
@@ -268,9 +275,9 @@ public sealed partial class LineGraph : TemplatedControl
         if (span <= double.Epsilon)
             span = 1.0;
 
-        var theme = ThemeContext.Resolver?.Invoke()?.Active as DefaultTheme ?? DefaultTheme.Current;
-        var lineColor = ExtractColor(LineBrush, theme.AccentPrimary);
-        var secondaryColor = ExtractColor(SecondaryLineBrush, theme.AccentInfo);
+        var lineColor = ExtractColor(LineBrush, theme.HeadingInk);
+        var secondaryColor = ExtractColor(SecondaryLineBrush, theme.BodyInk);
+        var highlightCore = theme.CardFill;
         var gridColor = ExtractColor(GridBrush, theme.PageRule);
         var axisBrush = AxisForeground ?? Foreground ?? new SolidColorBrush(theme.BodyInk);
         var badgeBg = ReferenceBadgeBackground ?? new SolidColorBrush(theme.CardFill);
@@ -278,30 +285,31 @@ public sealed partial class LineGraph : TemplatedControl
         var typeface = new Typeface(FontFamily ?? FontFamily.Default);
 
         if (ShowGrid || ShowYAxis || ShowVerticalGrid)
-            DrawGridAndAxis(context, plot, min, span, gridColor, axisBrush, typeface);
+            DrawGridAndAxis(context, plot, min, span, gridColor, axisBrush, typeface, scale);
 
-        // Optional secondary trace (StreamJBC-style background area + thin curve)
+        // Optional secondary trace (background area + thin curve)
         var secondary = _renderedSecondary.Length >= 2 ? _renderedSecondary : _targetSecondary;
         if (secondary.Length >= 2)
             DrawSecondarySeries(context, plot, secondary, secondaryColor);
 
         if (ShowReferenceLine && ReferenceValue is { } refVal && refVal >= min && refVal <= max)
-            DrawReferenceRule(context, plot, refVal, min, span, lineColor, axisBrush, badgeBg, badgeBorder, typeface);
+            DrawReferenceRule(context, plot, refVal, min, span, lineColor, axisBrush, badgeBg, badgeBorder, typeface, scale);
 
         var points = _isScrolling && _scrollBuffer.Length >= 3
             ? MapScrollingPoints(plot, _scrollBuffer, _scrollProgress, min, span)
             : MapPoints(plot, samples, min, span);
 
-        var traceClip = new Rect(plot.Left, plot.Top - 12, plot.Width, plot.Height + 24);
+        var clipPad = 12 * scale;
+        var traceClip = new Rect(plot.Left, plot.Top - clipPad, plot.Width, plot.Height + clipPad * 2);
         using (context.PushClip(traceClip))
         {
             switch (GraphStyle)
             {
                 case GraphStyle.Bars:
-                    DrawBars(context, plot, points, lineColor);
+                    DrawBars(context, plot, points, lineColor, highlightCore, scale);
                     break;
                 case GraphStyle.Dots:
-                    DrawDots(context, points, lineColor);
+                    DrawDots(context, points, lineColor, highlightCore, scale);
                     break;
                 case GraphStyle.Step:
                     DrawStep(context, plot, points, lineColor);
@@ -317,17 +325,18 @@ public sealed partial class LineGraph : TemplatedControl
             var endPoint = _isScrolling
                 ? new Point(plot.Right, points[^2].Y + (points[^1].Y - points[^2].Y) * _scrollProgress)
                 : points[^1];
-            DrawGlowingDot(context, endPoint, lineColor, GraphStyle == GraphStyle.Step ? 4.0 : 4.2);
+            DrawGlowingDot(context, endPoint, lineColor, highlightCore, (GraphStyle == GraphStyle.Step ? 4.0 : 4.2) * scale);
         }
 
         if (!string.IsNullOrWhiteSpace(WindowLabel))
         {
-            var winText = new FormattedText(WindowLabel, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, Math.Max(9, FontSize * 0.85), axisBrush);
-            context.DrawText(winText, new Point(plot.Right - winText.Width, plot.Bottom + 4));
+            var winText = new FormattedText(WindowLabel, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, Math.Max(9 * scale, FontSize * 0.85), axisBrush);
+            context.DrawText(winText, new Point(plot.Right - winText.Width, plot.Bottom + 4 * scale));
         }
 
-        if (ShowHoverReadout && _hoveredIndex >= 0 && _hoveredIndex < points.Length)
-            DrawHoverOverlay(context, plot, points[_hoveredIndex], _targetSamples[_hoveredIndex], lineColor, axisBrush, badgeBg, badgeBorder, typeface);
+        var hoverSamples = _isScrolling && _scrollBuffer.Length == points.Length ? _scrollBuffer : _targetSamples;
+        if (ShowHoverReadout && _hoveredIndex >= 0 && _hoveredIndex < points.Length && _hoveredIndex < hoverSamples.Length)
+            DrawHoverOverlay(context, plot, points[_hoveredIndex], hoverSamples[_hoveredIndex], lineColor, highlightCore, axisBrush, badgeBg, badgeBorder, typeface, scale);
     }
 
     private void DrawSmooth(DrawingContext context, Rect plot, Point[] points, Color lineColor)
@@ -350,25 +359,25 @@ public sealed partial class LineGraph : TemplatedControl
         context.DrawGeometry(null, new Pen(new SolidColorBrush(lineColor), thickness, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), curve);
     }
 
-    private void DrawBars(DrawingContext context, Rect plot, Point[] points, Color lineColor)
+    private void DrawBars(DrawingContext context, Rect plot, Point[] points, Color lineColor, Color highlightCore, double scale)
     {
         var visibleCount = _isScrolling ? Math.Max(2, points.Length - 1) : points.Length;
         var slotW = plot.Width / Math.Max(1, visibleCount);
-        var barW = Math.Clamp(slotW * 0.66, 3.0, 26.0);
-        var radius = Math.Min(4.0, barW * 0.35);
+        var barW = Math.Clamp(slotW * 0.66, 3.0 * scale, 26.0 * scale);
+        var radius = Math.Min(4.0 * scale, barW * 0.35);
 
         for (var i = 0; i < points.Length; i++)
         {
             var centerX = points[i].X;
             var top = points[i].Y;
-            var height = Math.Max(3.0, plot.Bottom - top);
+            var height = Math.Max(3.0 * scale, plot.Bottom - top);
             var rect = new Rect(centerX - barW / 2, top, barW, height);
             var isHovered = i == _hoveredIndex;
 
             if (ShowGlow && (isHovered || i == points.Length - 1))
             {
-                var glowRect = rect.Inflate(2.5);
-                context.DrawRectangle(new SolidColorBrush(Color.FromArgb(46, lineColor.R, lineColor.G, lineColor.B)), null, glowRect, radius + 2, radius + 2);
+                var glowRect = rect.Inflate(2.5 * scale);
+                context.DrawRectangle(new SolidColorBrush(Color.FromArgb(46, lineColor.R, lineColor.G, lineColor.B)), null, glowRect, radius + 2 * scale, radius + 2 * scale);
             }
 
             var fill = new LinearGradientBrush
@@ -384,22 +393,22 @@ public sealed partial class LineGraph : TemplatedControl
             context.DrawRectangle(fill, null, rect, radius, radius);
 
             // Crisp luminous cap at top of each bar
-            var capRect = new Rect(rect.X, rect.Y, rect.Width, Math.Min(2.5, rect.Height));
-            context.DrawRectangle(new SolidColorBrush(Color.FromArgb(220, 255, 255, 255)), null, capRect, radius, radius);
+            var capRect = new Rect(rect.X, rect.Y, rect.Width, Math.Min(2.5 * scale, rect.Height));
+            context.DrawRectangle(new SolidColorBrush(Color.FromArgb(200, highlightCore.R, highlightCore.G, highlightCore.B)), null, capRect, radius, radius);
         }
     }
 
-    private void DrawDots(DrawingContext context, Point[] points, Color lineColor)
+    private void DrawDots(DrawingContext context, Point[] points, Color lineColor, Color highlightCore, double scale)
     {
         // Soft connecting guide curve so the trend stays readable
         var curve = BuildSmoothLineGeometry(points);
-        context.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromArgb(85, lineColor.R, lineColor.G, lineColor.B)), Math.Max(1.0, StrokeThickness * 0.65), lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), curve);
+        context.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromArgb(85, lineColor.R, lineColor.G, lineColor.B)), Math.Max(1.0 * scale, StrokeThickness * 0.65), lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), curve);
 
         for (var i = 0; i < points.Length; i++)
         {
             var isFocused = i == _hoveredIndex || (ShowEndDot && i == points.Length - 1);
-            var r = isFocused ? 4.8 : 3.2;
-            DrawGlowingDot(context, points[i], lineColor, r);
+            var r = (isFocused ? 4.8 : 3.2) * scale;
+            DrawGlowingDot(context, points[i], lineColor, highlightCore, r);
         }
     }
 
@@ -456,11 +465,11 @@ public sealed partial class LineGraph : TemplatedControl
         context.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromArgb(145, color.R, color.G, color.B)), Math.Max(1.2, StrokeThickness * 0.72), lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), curve);
     }
 
-    private static void DrawGlowingDot(DrawingContext context, Point center, Color color, double radius)
+    private static void DrawGlowingDot(DrawingContext context, Point center, Color color, Color highlightCore, double radius)
     {
         context.DrawEllipse(new SolidColorBrush(Color.FromArgb(42, color.R, color.G, color.B)), null, center, radius * 2.4, radius * 2.4);
         context.DrawEllipse(new SolidColorBrush(color), null, center, radius, radius);
-        context.DrawEllipse(new SolidColorBrush(Color.FromArgb(235, 255, 255, 255)), null, center, radius * 0.48, radius * 0.48);
+        context.DrawEllipse(new SolidColorBrush(Color.FromArgb(230, highlightCore.R, highlightCore.G, highlightCore.B)), null, center, radius * 0.48, radius * 0.48);
     }
 
     private static StreamGeometry BuildSmoothLineGeometry(Point[] points)
@@ -485,7 +494,7 @@ public sealed partial class LineGraph : TemplatedControl
         return geometry;
     }
 
-    /// <summary>StreamJBC-style midpoint quadratic Bézier spline for silky-smooth curves without overshoot spikes.</summary>
+    /// <summary>Midpoint quadratic Bézier spline for smooth curves without overshoot spikes.</summary>
     private static void AppendSmoothCurve(StreamGeometryContext g, Point[] points)
     {
         if (points.Length <= 1)
@@ -631,10 +640,9 @@ public sealed partial class LineGraph : TemplatedControl
     private void StartAnimation()
     {
         if (_animTimer is null)
-        {
             _animTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
-            _animTimer.Tick += OnAnimationTick;
-        }
+        _animTimer.Tick -= OnAnimationTick;
+        _animTimer.Tick += OnAnimationTick;
 
         if (!_animTimer.IsEnabled)
             _animTimer.Start();
@@ -642,8 +650,11 @@ public sealed partial class LineGraph : TemplatedControl
 
     private void StopAnimation()
     {
-        if (_animTimer is not null && _animTimer.IsEnabled)
+        if (_animTimer is not null)
+        {
             _animTimer.Stop();
+            _animTimer.Tick -= OnAnimationTick;
+        }
     }
 
     private void OnAnimationTick(object? sender, EventArgs e)
@@ -698,13 +709,13 @@ public sealed partial class LineGraph : TemplatedControl
         return result;
     }
 
-    private Rect ComputePlotRect()
+    private Rect ComputePlotRect(double scale = 1.0)
     {
         var suffixExtra = string.IsNullOrWhiteSpace(UnitSuffix) ? 0 : FontSize * 1.4;
-        var rightGutter = ShowYAxis || ShowReferenceLine ? Math.Max(54, FontSize * 4.6 + suffixExtra) : 2;
-        var topPad = ShowEndDot || ShowHoverReadout ? 12 : 2;
-        var bottomPad = !string.IsNullOrWhiteSpace(WindowLabel) ? Math.Max(20, FontSize * 1.7) : (ShowEndDot || ShowHoverReadout ? 10 : 2);
-        var leftPad = ShowHoverReadout ? 6 : 2;
+        var rightGutter = ShowYAxis || ShowReferenceLine ? Math.Max(54 * scale, FontSize * 4.6 + suffixExtra) : 2 * scale;
+        var topPad = ShowEndDot || ShowHoverReadout ? 12 * scale : 2 * scale;
+        var bottomPad = !string.IsNullOrWhiteSpace(WindowLabel) ? Math.Max(20 * scale, FontSize * 1.7) : (ShowEndDot || ShowHoverReadout ? 10 * scale : 2 * scale);
+        var leftPad = ShowHoverReadout ? 6 * scale : 2 * scale;
         return new Rect(leftPad, topPad, Math.Max(0, Bounds.Width - leftPad - rightGutter), Math.Max(0, Bounds.Height - topPad - bottomPad));
     }
 
@@ -730,10 +741,10 @@ public sealed partial class LineGraph : TemplatedControl
         return (min - pad, max + pad);
     }
 
-    private void DrawGridAndAxis(DrawingContext context, Rect plot, double min, double span, Color gridColor, IBrush axisBrush, Typeface typeface)
+    private void DrawGridAndAxis(DrawingContext context, Rect plot, double min, double span, Color gridColor, IBrush axisBrush, Typeface typeface, double scale)
     {
         var count = Math.Max(2, GridLines);
-        var gridPen = new Pen(new SolidColorBrush(Color.FromArgb(48, gridColor.R, gridColor.G, gridColor.B)), 1);
+        var gridPen = new Pen(new SolidColorBrush(Color.FromArgb(48, gridColor.R, gridColor.G, gridColor.B)), 1 * scale);
         for (var i = 0; i < count; i++)
         {
             var fraction = (double)i / (count - 1);
@@ -746,15 +757,15 @@ public sealed partial class LineGraph : TemplatedControl
             if (ShowYAxis)
             {
                 var text = FormatValue(val);
-                var label = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, Math.Max(9, FontSize * 0.88), axisBrush);
-                context.DrawText(label, new Point(plot.Right + 8, y - label.Height / 2));
+                var label = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, Math.Max(9 * scale, FontSize * 0.88), axisBrush);
+                context.DrawText(label, new Point(plot.Right + 8 * scale, y - label.Height / 2));
             }
         }
 
         if (ShowVerticalGrid)
         {
             var vCount = Math.Max(2, VerticalGridLines);
-            var vPen = new Pen(new SolidColorBrush(Color.FromArgb(34, gridColor.R, gridColor.G, gridColor.B)), 1);
+            var vPen = new Pen(new SolidColorBrush(Color.FromArgb(34, gridColor.R, gridColor.G, gridColor.B)), 1 * scale);
             for (var i = 0; i <= vCount; i++)
             {
                 var x = plot.Left + (double)i / vCount * plot.Width;
@@ -763,33 +774,33 @@ public sealed partial class LineGraph : TemplatedControl
         }
     }
 
-    private void DrawReferenceRule(DrawingContext context, Rect plot, double refVal, double min, double span, Color lineColor, IBrush axisBrush, IBrush badgeBg, IBrush badgeBorder, Typeface typeface)
+    private void DrawReferenceRule(DrawingContext context, Rect plot, double refVal, double min, double span, Color lineColor, IBrush axisBrush, IBrush badgeBg, IBrush badgeBorder, Typeface typeface, double scale)
     {
         var y = plot.Bottom - (refVal - min) / span * plot.Height;
-        var dashPen = new Pen(new SolidColorBrush(Color.FromArgb(145, lineColor.R, lineColor.G, lineColor.B)), 1, new DashStyle([4, 5], 0));
+        var dashPen = new Pen(new SolidColorBrush(Color.FromArgb(145, lineColor.R, lineColor.G, lineColor.B)), 1 * scale, new DashStyle([4 * scale, 5 * scale], 0));
         context.DrawLine(dashPen, new Point(plot.Left, y), new Point(plot.Right, y));
 
         var text = string.IsNullOrWhiteSpace(ReferenceLabel) ? FormatValue(refVal) : ReferenceLabel;
-        var formatted = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, Math.Max(9, FontSize * 0.86), axisBrush);
-        var pill = new Rect(plot.Right + 4, y - formatted.Height / 2 - 2, formatted.Width + 10, formatted.Height + 4);
-        context.DrawRectangle(badgeBg, new Pen(badgeBorder, 1), pill, 4, 4);
-        context.DrawText(formatted, new Point(pill.X + 5, pill.Y + 2));
+        var formatted = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, Math.Max(9 * scale, FontSize * 0.86), axisBrush);
+        var pill = new Rect(plot.Right + 4 * scale, y - formatted.Height / 2 - 2 * scale, formatted.Width + 10 * scale, formatted.Height + 4 * scale);
+        context.DrawRectangle(badgeBg, new Pen(badgeBorder, 1 * scale), pill, 4 * scale, 4 * scale);
+        context.DrawText(formatted, new Point(pill.X + 5 * scale, pill.Y + 2 * scale));
     }
 
-    private void DrawHoverOverlay(DrawingContext context, Rect plot, Point point, double value, Color lineColor, IBrush axisBrush, IBrush badgeBg, IBrush badgeBorder, Typeface typeface)
+    private void DrawHoverOverlay(DrawingContext context, Rect plot, Point point, double value, Color lineColor, Color highlightCore, IBrush axisBrush, IBrush badgeBg, IBrush badgeBorder, Typeface typeface, double scale)
     {
-        var guidePen = new Pen(new SolidColorBrush(Color.FromArgb(120, lineColor.R, lineColor.G, lineColor.B)), 1, new DashStyle([2, 3], 0));
+        var guidePen = new Pen(new SolidColorBrush(Color.FromArgb(120, lineColor.R, lineColor.G, lineColor.B)), 1 * scale, new DashStyle([2 * scale, 3 * scale], 0));
         context.DrawLine(guidePen, new Point(point.X, plot.Top), new Point(point.X, plot.Bottom));
-        DrawGlowingDot(context, point, lineColor, 4.5);
+        DrawGlowingDot(context, point, lineColor, highlightCore, 4.5 * scale);
 
-        var label = new FormattedText(FormatValue(value), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, Math.Max(10, FontSize * 0.92), axisBrush);
-        var pillW = label.Width + 12;
-        var pillH = label.Height + 6;
+        var label = new FormattedText(FormatValue(value), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, Math.Max(10 * scale, FontSize * 0.92), axisBrush);
+        var pillW = label.Width + 12 * scale;
+        var pillH = label.Height + 6 * scale;
         var pillX = Math.Clamp(point.X - pillW / 2, plot.Left, Math.Max(plot.Left, plot.Right - pillW));
-        var pillY = Math.Max(plot.Top, point.Y - pillH - 12);
+        var pillY = Math.Max(plot.Top, point.Y - pillH - 12 * scale);
         var pill = new Rect(pillX, pillY, pillW, pillH);
-        context.DrawRectangle(badgeBg, new Pen(badgeBorder, 1), pill, 5, 5);
-        context.DrawText(label, new Point(pill.X + 6, pill.Y + 3));
+        context.DrawRectangle(badgeBg, new Pen(badgeBorder, 1 * scale), pill, 5 * scale, 5 * scale);
+        context.DrawText(label, new Point(pill.X + 6 * scale, pill.Y + 3 * scale));
     }
 
     private string FormatValue(double value) =>

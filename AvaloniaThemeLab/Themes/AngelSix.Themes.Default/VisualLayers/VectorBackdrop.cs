@@ -10,7 +10,7 @@ using Avalonia.Threading;
 
 namespace AngelSix.Themes.Default;
 
-/// <summary>Generic, reusable animated ambient backdrop that parses any injected SVG markup or path data into a deterministic, slowly rotating 3D-tilted parallax vector scene driven by theme colours.</summary>
+/// <summary>Generic, reusable animated ambient backdrop that extrudes injected SVG polygon/coordinate-list contours into a deterministic, slowly rotating 3D-tilted parallax vector scene driven by theme colours.</summary>
 public sealed partial class VectorBackdrop : InteractiveLayer
 {
     #region Types
@@ -32,6 +32,9 @@ public sealed partial class VectorBackdrop : InteractiveLayer
 
     #region Fields
 
+    /// <summary>Default analogous hue spread in degrees shared between backdrop and glass partner glows.</summary>
+    public const double DefaultHueSpread = 22.0;
+
     /// <summary>Built-in 6-sided faceted crystal silhouette extruded into a closed 3D bipyramid when no custom <see cref="ShapeData"/> is supplied.</summary>
     public const string DefaultCrystalSvg =
         "<svg viewBox='0 0 100 100'><polygon points='50,4 86,28 92,62 50,96 14,72 8,36'/></svg>";
@@ -44,10 +47,14 @@ public sealed partial class VectorBackdrop : InteractiveLayer
     public const string DiamondSvg =
         "<svg viewBox='0 0 100 100'><polygon points='50,4 94,50 50,96 6,50'/></svg>";
 
-    private static readonly Regex PolygonPointsRegex = new(@"points\s*=\s*[""']([^""']+)[""']", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-    private static readonly Regex PathDataRegex = new(@"\bd\s*=\s*[""']([^""']+)[""']", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-    private static readonly Regex NumberRegex = new(@"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?", RegexOptions.Compiled);
+    private static readonly Regex polygonPointsRegex = new(@"points\s*=\s*[""']([^""']+)[""']", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex pathDataRegex = new(@"\bd\s*=\s*[""']([^""']+)[""']", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex numberRegex = new(@"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?", RegexOptions.Compiled);
 
+    private readonly TimeProvider _clock;
+    private readonly SolidColorBrush _reusableFill = new();
+    private readonly SolidColorBrush _reusableStroke = new();
+    private readonly Pen _reusablePen;
     private TopLevel? _topLevel;
     private DispatcherTimer? _ambientTimer;
     private long _lastTick;
@@ -59,13 +66,15 @@ public sealed partial class VectorBackdrop : InteractiveLayer
     private Color _primary;
     private Color _secondary;
     private Color _highlight;
+    private bool _colorsResolved;
+    private bool _isAttached;
     private PlacedShape[] _shapes = [];
 
     #endregion Fields
 
     #region Properties
 
-    /// <summary>Injected SVG markup (with polygon/path elements) or raw SVG path data to lift into an animated ambient backdrop.</summary>
+    /// <summary>Injected SVG polygon markup or coordinate-pair list to extrude into an animated 3D ambient backdrop.</summary>
     [Styled(AffectsRender = true, Default = DefaultCrystalSvg)]
     public partial string? ShapeData { get; set; }
 
@@ -82,7 +91,7 @@ public sealed partial class VectorBackdrop : InteractiveLayer
     public partial int InstanceCount { get; set; }
 
     /// <summary>Analogous hue spread in degrees between the primary accent and partner glow.</summary>
-    [Styled(AffectsRender = true, Default = 22.0)]
+    [Styled(AffectsRender = true, Default = DefaultHueSpread)]
     public partial double HueSpread { get; set; }
 
     /// <summary>Animation speed multiplier (0 disables ambient motion while keeping deterministic layout).</summary>
@@ -101,6 +110,8 @@ public sealed partial class VectorBackdrop : InteractiveLayer
 
     public VectorBackdrop(TimeProvider clock) : base(clock)
     {
+        _clock = clock;
+        _reusablePen = new Pen(_reusableStroke, 1.0, lineJoin: PenLineJoin.Round);
         AttachedToVisualTree += OnBackdropAttached;
         DetachedFromVisualTree += OnBackdropDetached;
         RebuildScene();
@@ -115,6 +126,14 @@ public sealed partial class VectorBackdrop : InteractiveLayer
     private void OnInstanceCountChanged() => RebuildScene();
     private void OnAccentNameChanged() => ResolveColors();
     private void OnHueSpreadChanged() => ResolveColors();
+    private void OnMotionSpeedChanged() => UpdateTimerState();
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsVisibleProperty)
+            UpdateTimerState();
+    }
 
     protected override void OnPaletteChanged()
     {
@@ -124,6 +143,7 @@ public sealed partial class VectorBackdrop : InteractiveLayer
 
     private void OnBackdropAttached(object? sender, VisualTreeAttachmentEventArgs e)
     {
+        _isAttached = true;
         _topLevel = TopLevel.GetTopLevel(this);
         if (_topLevel is not null)
         {
@@ -131,31 +151,47 @@ public sealed partial class VectorBackdrop : InteractiveLayer
             _topLevel.PointerExited += OnWindowPointerExited;
         }
 
-        _lastTick = Stopwatch.GetTimestamp();
-        var theme = ThemeContext.Resolver?.Invoke()?.Active as DefaultTheme ?? DefaultTheme.Current;
-        if (theme.Animation > 0 && MotionSpeed > 0)
-        {
-            // Gentle 20fps ambient cadence keeps GPU backdrop-blur compositing cool and lag-free.
-            _ambientTimer ??= new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
-            _ambientTimer.Tick -= OnAmbientTick;
-            _ambientTimer.Tick += OnAmbientTick;
-            _ambientTimer.Start();
-        }
+        ResolveColors();
+        UpdateTimerState();
     }
 
     private void OnBackdropDetached(object? sender, VisualTreeAttachmentEventArgs e)
     {
-        if (_ambientTimer is not null)
-        {
-            _ambientTimer.Stop();
-            _ambientTimer.Tick -= OnAmbientTick;
-        }
+        _isAttached = false;
+        StopAmbientTimer();
 
         if (_topLevel is not null)
         {
             _topLevel.PointerMoved -= OnWindowPointerMoved;
             _topLevel.PointerExited -= OnWindowPointerExited;
             _topLevel = null;
+        }
+    }
+
+    private void UpdateTimerState()
+    {
+        var theme = ThemeContext.Resolver?.Invoke()?.Active as DefaultTheme ?? DefaultTheme.Current;
+        var shouldRun = _isAttached && IsVisible && theme.Animation > 0 && MotionSpeed > 0;
+        if (!shouldRun)
+        {
+            StopAmbientTimer();
+            return;
+        }
+
+        _lastTick = _clock.GetTimestamp();
+        _ambientTimer ??= new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
+        _ambientTimer.Tick -= OnAmbientTick;
+        _ambientTimer.Tick += OnAmbientTick;
+        if (!_ambientTimer.IsEnabled)
+            _ambientTimer.Start();
+    }
+
+    private void StopAmbientTimer()
+    {
+        if (_ambientTimer is not null)
+        {
+            _ambientTimer.Stop();
+            _ambientTimer.Tick -= OnAmbientTick;
         }
     }
 
@@ -175,16 +211,21 @@ public sealed partial class VectorBackdrop : InteractiveLayer
 
     private void OnAmbientTick(object? sender, EventArgs e)
     {
-        if (!IsVisible || Bounds.Width <= 1 || Bounds.Height <= 1)
+        if (!IsVisible)
+        {
+            StopAmbientTimer();
+            return;
+        }
+
+        if (Bounds.Width <= 1 || Bounds.Height <= 1)
             return;
 
-        var now = Stopwatch.GetTimestamp();
-        var dt = Math.Clamp((now - _lastTick) / (double)Stopwatch.Frequency, 0.0, 0.06);
+        var now = _clock.GetTimestamp();
+        var dt = Math.Clamp((now - _lastTick) / (double)_clock.TimestampFrequency, 0.0, 0.06);
         _lastTick = now;
 
         _elapsedSeconds += dt * Math.Max(0, MotionSpeed);
 
-        // Crisp responsive pointer tracking when EnablePointerGlow is enabled.
         var damp = 1.0 - Math.Exp(-dt * 14.0);
         _smoothPointer = new Point(
             _smoothPointer.X + (_targetPointer.X - _smoothPointer.X) * damp,
@@ -289,15 +330,15 @@ public sealed partial class VectorBackdrop : InteractiveLayer
         var raw = new List<Point[]>();
 
         // 1. Extract <polygon points="x1,y1 x2,y2 ..."/>
-        foreach (Match m in PolygonPointsRegex.Matches(svg))
+        foreach (Match m in polygonPointsRegex.Matches(svg))
         {
             var pts = ParseNumberPairs(m.Groups[1].Value);
             if (pts.Length >= 3)
                 raw.Add(pts);
         }
 
-        // 2. Extract <path d="..."/> or raw SVG path string
-        var pathMatches = PathDataRegex.Matches(svg);
+        // 2. Extract <path d="..."/> or raw coordinate string
+        var pathMatches = pathDataRegex.Matches(svg);
         if (pathMatches.Count > 0)
         {
             foreach (Match m in pathMatches)
@@ -349,7 +390,7 @@ public sealed partial class VectorBackdrop : InteractiveLayer
 
     private static Point[] ParseNumberPairs(string text)
     {
-        var matches = NumberRegex.Matches(text);
+        var matches = numberRegex.Matches(text);
         var count = matches.Count / 2;
         var pts = new Point[count];
         for (var i = 0; i < count; i++)
@@ -364,7 +405,7 @@ public sealed partial class VectorBackdrop : InteractiveLayer
     private static Point[] ParsePathPoints(string pathData)
     {
         var pts = new List<Point>();
-        var matches = NumberRegex.Matches(pathData);
+        var matches = numberRegex.Matches(pathData);
         for (var i = 0; i + 1 < matches.Count; i += 2)
         {
             if (double.TryParse(matches[i].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var x) &&
@@ -394,6 +435,7 @@ public sealed partial class VectorBackdrop : InteractiveLayer
         var hsl = _primary.ToHsl();
         _secondary = new HslColor(hsl.A, (hsl.H + HueSpread + 360.0) % 360.0, hsl.S, hsl.L).ToRgb();
         _highlight = Palette.Dark ? theme.TitleInk : theme.SurfaceDefault;
+        _colorsResolved = true;
     }
 
     private static Color? ResolveAccentSeed(DefaultTheme theme, string? name) => name switch
@@ -406,7 +448,7 @@ public sealed partial class VectorBackdrop : InteractiveLayer
         "Info" => theme.AccentInfo,
         "Destructive" => theme.AccentDestructive,
         "Subtle" => theme.AccentSubtle,
-        "Neutral" => theme.AccentPrimary,
+        "Neutral" => theme.AccentNeutral,
         _ => null
     };
 
@@ -415,7 +457,8 @@ public sealed partial class VectorBackdrop : InteractiveLayer
         if (Bounds.Width <= 1 || Bounds.Height <= 1)
             return;
 
-        ResolveColors();
+        if (!_colorsResolved)
+            ResolveColors();
         if (_shapes.Length == 0)
             RebuildScene();
 
@@ -522,9 +565,9 @@ public sealed partial class VectorBackdrop : InteractiveLayer
                 g.EndFigure(true);
             }
 
-            var fill = new SolidColorBrush(Color.FromArgb(fillAlpha, shaded.R, shaded.G, shaded.B));
-            var pen = new Pen(new SolidColorBrush(Color.FromArgb(strokeAlpha, shaded.R, shaded.G, shaded.B)), 1.0, lineJoin: PenLineJoin.Round);
-            context.DrawGeometry(fill, pen, geo);
+            _reusableFill.Color = Color.FromArgb(fillAlpha, shaded.R, shaded.G, shaded.B);
+            _reusableStroke.Color = Color.FromArgb(strokeAlpha, shaded.R, shaded.G, shaded.B);
+            context.DrawGeometry(_reusableFill, _reusablePen, geo);
         }
     }
 
