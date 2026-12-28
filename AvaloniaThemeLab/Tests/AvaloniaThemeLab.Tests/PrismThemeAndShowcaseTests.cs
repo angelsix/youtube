@@ -24,6 +24,15 @@ public sealed class PrismThemeAndShowcaseTests
     [AvaloniaFact]
     public void Prism_theme_renders_distinct_light_and_dark_frames_pairwise_distinct_from_Default_and_Pencil()
     {
+        var prism = new PrismTheme();
+        var standard = new DefaultTheme();
+        var pencil = new PencilTheme();
+        Assert.NotEqual(standard.HeadingFontFamily, prism.HeadingFontFamily);
+        Assert.NotEqual(standard.Radius, prism.Radius);
+        Assert.True(prism.LiquidGlass);
+        Assert.False(standard.LiquidGlass);
+        Assert.False(pencil.LiquidGlass);
+
         var prismLight = CaptureThemeScene(new PrismTheme(), isDark: false);
         var prismDark = CaptureThemeScene(new PrismTheme(), isDark: true);
         var defaultDark = CaptureThemeScene(new DefaultTheme(), isDark: true);
