@@ -195,7 +195,7 @@ public sealed class PrismThemeAndShowcaseTests
         var pencil = new PencilTheme();
         using var scope = TestTheme.Activate(prism, out var context);
 
-        var vm = new ShowcaseVm.MainWindowViewModel(context, prism, standard, pencil);
+        var vm = new ShowcaseVm.MainWindowViewModel(context, prism, standard, pencil, autoStartDemo: false);
         var window = new ShowcaseView.MainWindow { DataContext = vm, Width = 1360, Height = 860 };
         window.Styles.Add(prism);
         try

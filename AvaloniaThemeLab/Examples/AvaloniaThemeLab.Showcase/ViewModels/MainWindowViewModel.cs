@@ -8,6 +8,7 @@ using AngelSix.ThemeEngine.Generated;
 using AngelSix.Themes.Default;
 using AngelSix.Themes.Pencil;
 using AngelSix.Themes.Prism;
+using AvaloniaThemeLab.Showcase.Services;
 
 namespace AvaloniaThemeLab.Showcase.ViewModels;
 
@@ -21,6 +22,7 @@ public abstract partial class ShowcasePageViewModel(
     [Property] string iconKey) : ViewModelBase
 {
     [Observable] public partial bool IsSelected { get; set; }
+    [Observable] public partial string? CollapsedTip { get; set; }
 }
 
 /// <summary>One titled navigation section in the sidebar, keeping headers outside selectable rows.</summary>
@@ -29,7 +31,7 @@ public sealed record ShowcaseNavGroup(string Title, IReadOnlyList<ShowcasePageVi
     public bool HasTitle => !string.IsNullOrEmpty(Title);
 }
 
-/// <summary>Main gallery shell: collapsible glass sidebar, live skin & mode switcher, live accent inheritance, and hosted visual-style pages.</summary>
+/// <summary>Main gallery shell: floating command bar, collapsible icon rail, global Liquid Glass &amp; finish controls, and live accent inheritance.</summary>
 public sealed partial class MainWindowViewModel : ViewModelBase
 {
     #region Fields
@@ -39,6 +41,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     private readonly DefaultTheme? _default;
     private readonly PencilTheme? _pencil;
     private readonly IReadOnlyList<ShowcasePageViewModel> _allPages;
+    private readonly SurfacesPageViewModel _surfacesPage;
 
     #endregion Fields
 
@@ -87,6 +90,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     [Observable, NotifyPropertyChangedFor(nameof(GlassLabel))]
     public partial bool GlassEnabled { get; set; } = true;
 
+    [Observable]
+    public partial bool CursorFollowEnabled { get; set; } = false;
+
+    [Observable]
+    public partial string ActiveBackdropShapeSvg { get; set; } = VectorBackdrop.DefaultCrystalSvg;
+
     [Observable, NotifyPropertyChangedFor(nameof(ModeLabel)), NotifyPropertyChangedFor(nameof(HeaderSubtitle))]
     public partial bool IsDark { get; set; } = true;
 
@@ -113,34 +122,42 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         ThemeContext? context = null,
         PrismTheme? prism = null,
         DefaultTheme? standard = null,
-        PencilTheme? pencil = null)
+        PencilTheme? pencil = null,
+        bool autoStartDemo = true)
     {
         _context = context;
         _prism = prism;
         _default = standard;
         _pencil = pencil;
 
-        var benchMeter = new BenchMeterPageViewModel();
+        var benchMeter = new BenchMeterPageViewModel(autoStartDemo);
+        _surfacesPage = new SurfacesPageViewModel(
+            context,
+            onGlassChanged: enabled => GlassEnabled = enabled,
+            onCursorFollowChanged: enabled => CursorFollowEnabled = enabled,
+            onShapeChanged: svg => ActiveBackdropShapeSvg = svg);
+
         _allPages =
         [
             new HomePageViewModel(),
             new ButtonsPageViewModel(),
             new FieldsPageViewModel(),
             new ListsPageViewModel(),
-            new SurfacesPageViewModel(),
+            _surfacesPage,
             new DepthScalePageViewModel(context),
             new ColorRampsPageViewModel(context),
             benchMeter,
             new BuildStudioPageViewModel()
         ];
 
-        SelectedPage = benchMeter; // Start on the original Bench Meter showcase
+        SelectedPage = benchMeter;
         UpdateSelectedFlags(SelectedPage);
         if (_context?.Active is DefaultTheme active)
         {
             active.IsDark = IsDark;
             active.DefaultAccent = ActiveAccentKind;
             GlassEnabled = active.LiquidGlass;
+            _surfacesPage.SyncFromShell(active.LiquidGlass, active.LiquidGlassFinish, CursorFollowEnabled);
         }
     }
 
@@ -149,6 +166,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     #region Methods
 
     partial void OnSelectedPageChanged(ShowcasePageViewModel value) => UpdateSelectedFlags(value);
+
+    partial void OnIsSidebarOpenChanged(bool value)
+    {
+        foreach (var page in _allPages)
+            page.CollapsedTip = value ? null : page.Name;
+    }
 
     private void UpdateSelectedFlags(ShowcasePageViewModel? selected)
     {
@@ -170,8 +193,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     partial void OnGlassEnabledChanged(bool value)
     {
-        if (_context?.Active is DefaultTheme active)
+        if (_context?.Active is DefaultTheme active && active.LiquidGlass != value)
             active.LiquidGlass = value;
+        _surfacesPage.SyncGlassFlag(value);
     }
 
     partial void OnSelectedSkinChanged(SkinChoice value)
@@ -198,6 +222,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
         _context.Active = next;
         GlassEnabled = next.LiquidGlass;
+        _surfacesPage.SyncFromShell(next.LiquidGlass, next.LiquidGlassFinish, CursorFollowEnabled);
     }
 
     private IReadOnlyList<ShowcasePageViewModel> FilterPages(string query) =>
@@ -226,8 +251,8 @@ public sealed partial class HomePageViewModel()
     public IReadOnlyList<HighlightItem> Highlights { get; } =
     [
         new("SKINS", "Prism, Default & Pencil", "One token class recolours every control, scrollbar, and ambient backdrop with zero extra tokens."),
-        new("ACCENTS", "Live hue inheritance", "Pick any accent swatch in the top bar and every control, card tint, badge, and prism glow follows immediately."),
-        new("WIDGETS", "Meters, Scopes & Surfaces", "Reusable digital multimeter readouts, interactive vector scopes, borderless liquid glass, and pipeline boards.")
+        new("ACCENTS", "Live hue inheritance", "Pick any accent swatch in the command bar and every control, card tint, badge, and vector glow follows immediately."),
+        new("WIDGETS", "Meters, Scopes & Glass", "Reusable digital multimeter readouts, interactive vector scopes, seamless GPU Liquid Glass, and hardware profiler consoles.")
     ];
 }
 
@@ -253,13 +278,19 @@ public sealed partial class FieldsPageViewModel()
 public sealed partial class ListsPageViewModel()
     : ShowcasePageViewModel("Lists & data", "Components", nameof(ThemeIconGallery.ListBullets))
 {
-    public IReadOnlyList<string> Items { get; } = ["Prism Theme", "Default Theme", "Pencil Theme", "MeterDisplay Widget", "LineGraph Control", "SurfaceEffect Glass"];
+    public IReadOnlyList<string> Items { get; } = ["Prism Theme", "Default Theme", "Pencil Theme", "MeterDisplay Widget", "LineGraph Control", "LevelTube Meter", "VectorBackdrop Layer"];
     [Observable] public partial string SelectedItem { get; set; } = "Prism Theme";
 }
 
-public sealed partial class SurfacesPageViewModel()
+public sealed partial class SurfacesPageViewModel(
+    ThemeContext? context = null,
+    Action<bool>? onGlassChanged = null,
+    Action<bool>? onCursorFollowChanged = null,
+    Action<string>? onShapeChanged = null)
     : ShowcasePageViewModel("Surfaces", "Effects", nameof(ThemeIconGallery.Droplet))
 {
+    private bool _syncing;
+
     public static IReadOnlyList<GlassFinish> Finishes { get; } = Enum.GetValues<GlassFinish>();
     public static IReadOnlyList<string> BackdropShapes { get; } = ["Crystal", "Hexagon", "Diamond"];
 
@@ -273,9 +304,54 @@ public sealed partial class SurfacesPageViewModel()
     [Observable] public partial GlassFinish SelectedFinish { get; set; } = GlassFinish.Liquid;
     [Observable, NotifyPropertyChangedFor(nameof(ActiveShapeSvg))] public partial string SelectedShape { get; set; } = "Crystal";
     [Observable] public partial bool GlassActive { get; set; } = true;
+    [Observable] public partial bool CursorFollow { get; set; } = false;
     [Observable] public partial double SignalGain { get; set; } = 64;
 
     public IRelayCommand ToggleGlassCommand => Command(() => GlassActive = !GlassActive);
+
+    public void SyncFromShell(bool glassEnabled, GlassFinish finish, bool cursorFollow)
+    {
+        _syncing = true;
+        GlassActive = glassEnabled;
+        SelectedFinish = finish;
+        CursorFollow = cursorFollow;
+        _syncing = false;
+    }
+
+    public void SyncGlassFlag(bool glassEnabled)
+    {
+        if (GlassActive == glassEnabled) return;
+        _syncing = true;
+        GlassActive = glassEnabled;
+        _syncing = false;
+    }
+
+    partial void OnGlassActiveChanged(bool value)
+    {
+        if (_syncing) return;
+        if (context?.Active is DefaultTheme active)
+            active.LiquidGlass = value;
+        onGlassChanged?.Invoke(value);
+    }
+
+    partial void OnSelectedFinishChanged(GlassFinish value)
+    {
+        if (_syncing) return;
+        if (context?.Active is DefaultTheme active)
+            active.LiquidGlassFinish = value;
+    }
+
+    partial void OnSelectedShapeChanged(string value)
+    {
+        if (_syncing) return;
+        onShapeChanged?.Invoke(ActiveShapeSvg);
+    }
+
+    partial void OnCursorFollowChanged(bool value)
+    {
+        if (_syncing) return;
+        onCursorFollowChanged?.Invoke(value);
+    }
 }
 
 public sealed partial class DepthScalePageViewModel(ThemeContext? context = null)
@@ -297,17 +373,31 @@ public sealed partial class DepthScalePageViewModel(ThemeContext? context = null
     }
 }
 
+public sealed record AccentPaletteItem(string Name, string Role, AccentKind Kind);
+
 public sealed partial class ColorRampsPageViewModel(ThemeContext? context = null)
     : ShowcasePageViewModel("Color ramps", "Effects", nameof(ThemeIconGallery.Sparkles))
 {
+    public IReadOnlyList<AccentPaletteItem> SemanticHues { get; } =
+    [
+        new("Primary", "Brand & primary actions", AccentKind.Primary),
+        new("Info", "Secondary telemetry & hints", AccentKind.Info),
+        new("Success", "In-spec & verified states", AccentKind.Success),
+        new("Warning", "Drift & caution signals", AccentKind.Warning),
+        new("Error", "Faults & validation", AccentKind.Error),
+        new("Destructive", "Dangerous operations", AccentKind.Destructive),
+        new("Subtle", "Low-emphasis highlights", AccentKind.Subtle),
+        new("Favourite", "Pinned & starred badges", AccentKind.Favourite)
+    ];
+
     public string AnimationLabel => $"Animation · {AnimationMs:0} ms";
-    public string HoverLabel => $"Hover scale · {HoverScale:0.00}x";
+    public string HoverLabel => $"Hover scale · {HoverScale:0.00}×";
 
     [Observable, NotifyPropertyChangedFor(nameof(AnimationLabel))]
     public partial double AnimationMs { get; set; } = 150;
 
     [Observable, NotifyPropertyChangedFor(nameof(HoverLabel))]
-    public partial double HoverScale { get; set; } = 1.05;
+    public partial double HoverScale { get; set; } = 1.025;
 
     partial void OnAnimationMsChanged(double value)
     {
@@ -388,28 +478,31 @@ public sealed partial class ProbePointViewModel : ViewModelBase
 
 public sealed partial class BenchMeterPageViewModel : ShowcasePageViewModel
 {
-    public static IReadOnlyList<string> MeterModes { get; } = ["DC V", "AC V", "Diode", "mA", "Ω", "Hz"];
+    public static IReadOnlyList<string> MeterModes { get; } = ["DC V", "AC V", "Diode", "mA", "Ohm", "Hz"];
     public static IReadOnlyList<string> Timebases { get; } = ["1ms", "10ms", "100ms", "1s"];
     public static IReadOnlyList<GraphStyle> GraphStyles { get; } = [GraphStyle.Smooth, GraphStyle.Bars, GraphStyle.Dots, GraphStyle.Step];
 
-    private readonly Avalonia.Threading.DispatcherTimer _liveTimer;
-    private int _livePhase;
-    private IReadOnlyList<double>? _liveOverrideWaveform;
+    private readonly BenchDemoDataSource _demoSource = new();
+    private IReadOnlyList<double>? _liveWaveform;
+    private double? _liveReading;
 
     public IReadOnlyList<ProbePointViewModel> Probes { get; }
     public string ProbeCountText => $"{Probes.Count} test points";
-    public string MeterModeLabel => $"{SelectedMode} · {(HoldActive ? "HOLD" : "AUTO RANGE")}{(RelativeMode ? " · REL Δ" : "")}";
+    public string MeterModeLabel => $"{SelectedMode} · {(HoldActive ? "HOLD" : LiveStreaming ? "LIVE AUTO" : "STATIC")}{(RelativeMode ? " · REL Δ" : "")}";
+    public double CurrentReadingValue => _liveReading ?? SelectedProbe.ReadingValue;
     public string DisplayReading => RelativeMode
-        ? (SelectedProbe.ReadingValue - SelectedProbe.Nominal).ToString("+0.000;-0.000;0.000", CultureInfo.InvariantCulture)
-        : SelectedProbe.ReadingText;
-    public IReadOnlyList<double> ActiveWaveform => _liveOverrideWaveform ?? SelectedProbe.WaveformFor(SelectedTimebase);
+        ? (CurrentReadingValue - SelectedProbe.Nominal).ToString("+0.000;-0.000;0.000", CultureInfo.InvariantCulture)
+        : CurrentReadingValue.ToString("0.000", CultureInfo.InvariantCulture);
+    public string ShortLiveValueText => $"{CurrentReadingValue.ToString("0.00", CultureInfo.InvariantCulture)} {SelectedProbe.Unit}";
+    public double LiveLevelFraction => SelectedProbe.BarMaximum > 0 ? Math.Clamp(CurrentReadingValue / SelectedProbe.BarMaximum, 0.0, 1.0) : 0.0;
+    public IReadOnlyList<double> ActiveWaveform => _liveWaveform ?? SelectedProbe.WaveformFor(SelectedTimebase);
     public IReadOnlyList<double> ActiveSecondaryWaveform => SelectedProbe.SecondaryWaveform;
     public string ScopeSubtitle => $"{SelectedProbe.Name} · {SelectedTimebase}/div · {SelectedGraphStyle}";
     public string ScopeWindowLabel => $"{SelectedTimebase}/div · {ActiveWaveform.Count} pts";
-    public double LoadLevel => Math.Clamp(0.28 + SelectedProbe.LevelFraction * 0.58, 0.12, 0.96);
+    public double LoadLevel => Math.Clamp(0.28 + LiveLevelFraction * 0.58, 0.12, 0.96);
     public string LoadValueText => $"{Math.Round(LoadLevel * 24.0, 1).ToString("0.0", CultureInfo.InvariantCulture)} W";
 
-    [Observable, NotifyPropertyChangedFor(nameof(ActiveWaveform)), NotifyPropertyChangedFor(nameof(ActiveSecondaryWaveform)), NotifyPropertyChangedFor(nameof(ScopeSubtitle)), NotifyPropertyChangedFor(nameof(ScopeWindowLabel)), NotifyPropertyChangedFor(nameof(DisplayReading)), NotifyPropertyChangedFor(nameof(LoadLevel)), NotifyPropertyChangedFor(nameof(LoadValueText))]
+    [Observable, NotifyPropertyChangedFor(nameof(ActiveWaveform)), NotifyPropertyChangedFor(nameof(ActiveSecondaryWaveform)), NotifyPropertyChangedFor(nameof(ScopeSubtitle)), NotifyPropertyChangedFor(nameof(ScopeWindowLabel)), NotifyPropertyChangedFor(nameof(CurrentReadingValue)), NotifyPropertyChangedFor(nameof(DisplayReading)), NotifyPropertyChangedFor(nameof(ShortLiveValueText)), NotifyPropertyChangedFor(nameof(LiveLevelFraction)), NotifyPropertyChangedFor(nameof(LoadLevel)), NotifyPropertyChangedFor(nameof(LoadValueText))]
     public partial ProbePointViewModel SelectedProbe { get; set; }
 
     [Observable, NotifyPropertyChangedFor(nameof(MeterModeLabel))]
@@ -427,10 +520,10 @@ public sealed partial class BenchMeterPageViewModel : ShowcasePageViewModel
     [Observable, NotifyPropertyChangedFor(nameof(MeterModeLabel)), NotifyPropertyChangedFor(nameof(DisplayReading))]
     public partial bool RelativeMode { get; set; }
 
-    [Observable]
+    [Observable, NotifyPropertyChangedFor(nameof(MeterModeLabel))]
     public partial bool LiveStreaming { get; set; }
 
-    public BenchMeterPageViewModel() : base("Bench meter", "Showcase", nameof(ThemeIconGallery.Chart))
+    public BenchMeterPageViewModel(bool autoStartDemo = true) : base("Bench meter", "Showcase", nameof(ThemeIconGallery.Chart))
     {
         Probes =
         [
@@ -444,26 +537,28 @@ public sealed partial class BenchMeterPageViewModel : ShowcasePageViewModel
                 i => 210.0 + 48.0 * (0.5 + 0.5 * Math.Sin(i * 0.48 - 0.6)) + (i % 4 == 0 ? 12.0 : 0.0)),
             BuildWaveProbe("TP5", "1kHz Clock Out", "Hz", "Hz", "0 – 2.00 kHz", 1000.0, 2000.0, true, GraphStyle.Step,
                 i => (i / 4) % 2 == 0 ? 1004.5 : 995.5),
-            BuildWaveProbe("TP6", "Coil Resistance", "Ω", "Ω", "0 – 100 Ω", 47.0, 100.0, false, GraphStyle.Smooth,
+            BuildWaveProbe("TP6", "Coil Resistance", "Ohm", "Ω", "0 – 100 Ω", 47.0, 100.0, false, GraphStyle.Smooth,
                 i => 46.6 + 0.95 * Math.Sin(i * 0.28) + (i / 31.0) * 0.45)
         ];
         SelectedProbe = Probes[0];
 
-        _liveTimer = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(450) };
-        _liveTimer.Tick += OnLiveTick;
+        _demoSource.Tick += OnDemoTick;
+        if (autoStartDemo)
+            LiveStreaming = true;
     }
 
     partial void OnLiveStreamingChanged(bool value)
     {
         if (value)
         {
-            _liveTimer.Start();
+            _demoSource.Start();
         }
         else
         {
-            _liveTimer.Stop();
-            _liveOverrideWaveform = null;
-            OnPropertyChanged(nameof(ActiveWaveform));
+            _demoSource.Stop();
+            _liveWaveform = null;
+            _liveReading = null;
+            RaiseLiveProperties();
         }
     }
 
@@ -476,7 +571,8 @@ public sealed partial class BenchMeterPageViewModel : ShowcasePageViewModel
 
     partial void OnSelectedProbeChanged(ProbePointViewModel value)
     {
-        _liveOverrideWaveform = null;
+        _liveWaveform = null;
+        _liveReading = null;
         if (!string.Equals(SelectedMode, value.Mode, StringComparison.Ordinal))
             SelectedMode = value.Mode;
         SelectedGraphStyle = value.PreferredStyle;
@@ -484,25 +580,31 @@ public sealed partial class BenchMeterPageViewModel : ShowcasePageViewModel
 
     partial void OnSelectedTimebaseChanged(string value)
     {
-        _liveOverrideWaveform = null;
+        _liveWaveform = null;
+        _liveReading = null;
     }
 
-    private void OnLiveTick(object? sender, EventArgs e)
+    private void OnDemoTick(int step)
     {
         if (HoldActive)
             return;
 
-        _livePhase++;
-        var baseSeries = SelectedProbe.WaveformFor(SelectedTimebase);
-        var shifted = new double[baseSeries.Count];
-        var span = Math.Max(0.005, (baseSeries.Max() - baseSeries.Min()) * 0.08);
-        for (var i = 0; i < baseSeries.Count; i++)
-        {
-            var src = baseSeries[(i + _livePhase) % baseSeries.Count];
-            shifted[i] = src + Math.Sin((i + _livePhase) * 0.55) * span;
-        }
-        _liveOverrideWaveform = shifted;
+        var baseline = SelectedProbe.WaveformFor(SelectedTimebase);
+        var (wave, latest) = BenchDemoDataSource.NextFrame(_liveWaveform ?? baseline, baseline, step);
+        _liveWaveform = wave;
+        _liveReading = latest;
+        RaiseLiveProperties();
+    }
+
+    private void RaiseLiveProperties()
+    {
         OnPropertyChanged(nameof(ActiveWaveform));
+        OnPropertyChanged(nameof(CurrentReadingValue));
+        OnPropertyChanged(nameof(DisplayReading));
+        OnPropertyChanged(nameof(ShortLiveValueText));
+        OnPropertyChanged(nameof(LiveLevelFraction));
+        OnPropertyChanged(nameof(LoadLevel));
+        OnPropertyChanged(nameof(LoadValueText));
     }
 
     private static ProbePointViewModel BuildWaveProbe(
@@ -530,49 +632,63 @@ public sealed partial class BenchMeterPageViewModel : ShowcasePageViewModel
     }
 }
 
-public sealed partial class BuildStageViewModel : ViewModelBase
+public sealed partial class FlashSlotViewModel : ViewModelBase
 {
-    public string Name { get; }
-    public string Detail { get; }
-    public string Duration { get; }
-    public double Progress { get; }
+    public string SlotCode { get; }
+    public string TargetName { get; }
+    public string CheckSummary { get; }
+    public string StatusBadge { get; }
+    public AccentKind StatusAccent { get; }
+    public double Completion { get; }
 
-    [Observable] public partial bool IsEnabled { get; set; }
+    [Observable] public partial bool IsArmed { get; set; }
 
-    public BuildStageViewModel(string name, string detail, string duration, double progress, bool enabled)
+    public FlashSlotViewModel(string slotCode, string targetName, string checkSummary, string statusBadge, AccentKind statusAccent, double completion, bool armed)
     {
-        Name = name;
-        Detail = detail;
-        Duration = duration;
-        Progress = progress;
-        IsEnabled = enabled;
+        SlotCode = slotCode;
+        TargetName = targetName;
+        CheckSummary = checkSummary;
+        StatusBadge = statusBadge;
+        StatusAccent = statusAccent;
+        Completion = completion;
+        IsArmed = armed;
     }
 }
 
 public sealed partial class BuildStudioPageViewModel : ShowcasePageViewModel
 {
-    public IReadOnlyList<BuildStageViewModel> Stages { get; }
-    public string BuildNumber => "Release #482";
-    public string BuildDelta => "Signed · STM32H7 rev B";
-    public string FlashUsage => "64.2%";
-    public string FlashDetail => "657 KB of 1024 KB used";
-    public string VerificationStatus => "42 / 42 pass";
-    public string VerificationDetail => "Hardware-in-loop bench verified";
+    public IReadOnlyList<FlashSlotViewModel> Slots { get; }
+    public IReadOnlyList<double> PowerProfileSeries { get; } =
+        [42, 68, 124, 185, 240, 228, 196, 162, 148, 210, 265, 242, 188, 134, 92, 64];
+    public IReadOnlyList<string> DiagnosticLog { get; } =
+    [
+        "[17:12:04] SWD probe connected @ 4.0 MHz · STM32H743 rev V",
+        "[17:12:05] Verified ECDSA-P256 bootloader signature (SHA-256 OK)",
+        "[17:12:07] Slot B1–B3 rail power-on current within 240 mA envelope",
+        "[17:12:09] SPI NOR flash CRC32 matched release image #482"
+    ];
 
-    [Observable] public partial string LastActionMessage { get; set; } = "Ready to flash target over SWD.";
+    public string TargetBoard => "STM32H7 · Rev B";
+    public string TargetDetail => "4-channel SWD gang programmer";
+    public string FirmwareImage => "v4.8.2-signed";
+    public string FirmwareDetail => "657 KB · CRC32 verified";
+    public string PassRate => "98.6% pass";
+    public string PassDetail => "142 of 144 boards this shift";
 
-    public IRelayCommand VerifyCommand => Command(() => LastActionMessage = "Running bench verification suite across 42 checks…");
-    public IRelayCommand FlashCommand => Command(() => LastActionMessage = "Flashing Release #482 to STM32H7 target at 4 MHz SWD…");
-    public IRelayCommand ExportCommand => Command(() => LastActionMessage = "Exported signed firmware bundle + BOM manifest.");
+    [Observable] public partial string LastActionMessage { get; set; } = "Idle · 3 of 4 slots armed for batch flash.";
+
+    public IRelayCommand VerifyCommand => Command(() => LastActionMessage = "Running HIL boundary-scan & rail checks across armed slots…");
+    public IRelayCommand FlashCommand => Command(() => LastActionMessage = "Flashing v4.8.2-signed at 4 MHz SWD across armed slots…");
+    public IRelayCommand ExportCommand => Command(() => LastActionMessage = "Exported signed firmware bundle + production test report.");
 
     public BuildStudioPageViewModel() : base("Build studio", "Showcase", nameof(ThemeIconGallery.Home))
     {
-        Stages =
+        Slots =
         [
-            new("Compile firmware", "arm-none-eabi-gcc -O2 · 0 warnings", "4.2 s", 100, true),
-            new("Static analysis", "MISRA C + stack depth verification", "2.8 s", 100, true),
-            new("Bench HIL suite", "Power rail + SPI flash + CAN loopback", "11.6 s", 84, true),
-            new("Sign & package", "ECDSA P-256 bootloader image", "0.9 s", 40, false)
+            new("B1", "Main Controller PCB", "3.3V · 184 mA · SWD OK", "VERIFIED", AccentKind.Success, 100, true),
+            new("B2", "Motor Driver Rev C", "12V · 246 mA · CAN OK", "FLASHING", AccentKind.Info, 76, true),
+            new("B3", "Sensor Mezzanine", "3.3V · 62 mA · ADC Cal", "QUEUED", AccentKind.Warning, 35, true),
+            new("B4", "Spare Test Fixture", "No target detected", "EMPTY", AccentKind.Neutral, 0, false)
         ];
     }
 }
