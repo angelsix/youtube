@@ -77,8 +77,19 @@ internal static class RegionSurface
         if (current is not null && !(current is ISolidColorBrush { Color.A: 0 }))
             return;
 
-        var surface = (MultiBinding)new SurfaceDefaultBrushExtension().ProvideValue(null!);
-        surface.Priority = BindingPriority.Template;
+        var surface = (BindingBase)new SurfaceDefaultBrushExtension().ProvideValue(null!);
+        switch (surface)
+        {
+            case CompiledBinding compiled:
+                compiled.Priority = BindingPriority.Template;
+                break;
+            case MultiBinding multi:
+                multi.Priority = BindingPriority.Template;
+                break;
+            case Binding binding:
+                binding.Priority = BindingPriority.Template;
+                break;
+        }
         painted.AddOrUpdate(control, control.Bind(Border.BackgroundProperty, surface));
     }
 
