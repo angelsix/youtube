@@ -1,0 +1,309 @@
+<!-- Theme Exception: WindowBounds: initial native-window dimensions are independent of content density. -->
+<Window xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:ui="using:AngelSix.Themes.Default"
+        xmlns:cj="using:AngelSix.Themes.CleanJuice"
+        xmlns:vm="using:AvaloniaThemeLab.CleanJuiceShowcase.ViewModels"
+        x:DataType="vm:MainWindowViewModel"
+        mc:Ignorable="d"
+        Design.DataContext="{DesignContext}"
+        Title="CleanJuice Smart Charger — AngelSix.Themes.CleanJuice"
+        Width="1360" Height="880">
+    <!-- Root shell binds Accent.Kind to the header accent picker so every CleanJuice surface, glow, and control updates live. -->
+    <Grid RowDefinitions="Auto,*" Accent.Kind="{Binding ActiveAccentKind}">
+        <!-- Reusable CleanJuice cyber-grid perspective floor and subtle lightning underlay. -->
+        <ui:Layers.Underlay>
+            <cj:CleanJuiceBackdrop Grid.RowSpan="2"
+                                   Palette="@Theme.Illustration"
+                                   MotionSpeed="{Binding BackdropMotionSpeed}" />
+        </ui:Layers.Underlay>
+
+        <!-- Command header: glowing CleanJuice brand mark, Core/Pro/Ultra tier pills, theme mode toggle, and accent swatches. -->
+        <Border Grid.Row="0"
+                Background="@Color.HeaderFillBrush"
+                BorderBrush="@Color.PageRuleBrush"
+                BorderThickness="Edges(Bottom: @Size.ThicknessSm)"
+                Padding="Edges(@Size.SpacingXxl, @Size.SpacingXl)">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="@Size.SpacingXxl">
+                <!-- CleanJuice brand wordmark with glowing lightning bolt -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="@Size.SpacingLg" VerticalAlignment="Center">
+                    <cj:GlowingIcon Icon="LightningBolt" IconSize="@Size.IconSizeLg" GlowBlur="14" />
+                    <StackPanel Spacing="@Size.SpacingSm">
+                        <TextBlock Text="CLEANJUICE AA"
+                                   FontFamily="@Theme.HeadingFontFamily"
+                                   FontSize="@Size.FontSizeXl"
+                                   FontWeight="@Theme.FontWeightBold"
+                                   Foreground="@Color.HeadingInkBrush" />
+                        <TextBlock Text="{Binding TierSummary}"
+                                   FontSize="@Size.FontSizeSm"
+                                   Foreground="@Color.DimTextDefault" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Interactive Core / Pro / Ultra tier selector pills -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="@Size.SpacingLg" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <cj:TierPill Tier="Core"
+                                 Label="CORE"
+                                 IsSelected="{Binding IsCoreSelected}"
+                                 ShowLiveDot="True"
+                                 Command="{Binding SelectTierCommand}"
+                                 CommandParameter="{x:Static cj:CleanJuiceTier.Core}" />
+                    <cj:TierPill Tier="Pro"
+                                 Label="PRO"
+                                 IsSelected="{Binding IsProSelected}"
+                                 ShowLiveDot="False"
+                                 ShowBolt="True"
+                                 Command="{Binding SelectTierCommand}"
+                                 CommandParameter="{x:Static cj:CleanJuiceTier.Pro}" />
+                    <cj:TierPill Tier="Ultra"
+                                 Label="ULTRA"
+                                 IsSelected="{Binding IsUltraSelected}"
+                                 ShowLiveDot="False"
+                                 ShowBolt="True"
+                                 Command="{Binding SelectTierCommand}"
+                                 CommandParameter="{x:Static cj:CleanJuiceTier.Ultra}" />
+                </StackPanel>
+
+                <!-- Theme polarity toggle and live accent swatch picker -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="@Size.SpacingLg" VerticalAlignment="Center">
+                    <Button Content="{Binding ModeLabel}"
+                            Command="{Binding ToggleModeCommand}"
+                            FontSize="@Size.FontSizeSm" />
+                    <!-- Theme Exception: Theme: LightDarkPreviewSwatches is a named theme supplied by the reusable preview control. -->
+                    <ListBox Theme="Resource(LightDarkPreviewSwatches)"
+                             ItemsSource="Static(vm:MainWindowViewModel.AccentChoices)"
+                             SelectedItem="{Binding SelectedAccent, Mode=TwoWay}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Main dashboard content: Live AA charging monitor left, electrical telemetry and themed controls showcase right. -->
+        <ScrollViewer Grid.Row="1"
+                      Background="Transparent"
+                      Padding="Edges(@Size.SpacingXxl)">
+            <Grid ColumnDefinitions="1.35*,*" ColumnSpacing="@Size.SpacingXxl" VerticalAlignment="Top">
+                <!-- Left column: Live AA charging dashboard -->
+                <Border Grid.Column="0" ui:CardSurface.Kind="Raised" Padding="@Size.CardPadding">
+                    <StackPanel Spacing="@Size.SpacingXxl">
+                        <!-- Live charge status bar -->
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="@Size.SpacingLg">
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="@Size.SpacingLg" VerticalAlignment="Center">
+                                <cj:GlowingIcon Icon="TelemetryPulse" IconSize="@Size.IconSizeMd" GlowBlur="10" />
+                                <TextBlock Text="{Binding ChargeStatusLabel}"
+                                           FontFamily="@Theme.HeadingFontFamily"
+                                           FontSize="@Size.FontSizeMd"
+                                           FontWeight="@Theme.FontWeightBold"
+                                           Foreground="@Color.HeadingInkBrush"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1"
+                                       Text="Elapsed 23m 18s · Limit 8h 36m"
+                                       FontSize="@Size.FontSizeSm"
+                                       Foreground="@Color.DimTextDefault"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+
+                        <!-- Pack heading and four AA battery cell readout cards -->
+                        <StackPanel Spacing="@Size.SpacingXl">
+                            <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingLg" VerticalAlignment="Bottom">
+                                <TextBlock Text="AA Battery Pack"
+                                           FontFamily="@Theme.HeadingFontFamily"
+                                           FontSize="@Size.FontSizeXl"
+                                           FontWeight="@Theme.FontWeightBold"
+                                           Foreground="@Color.TitleInkBrush" />
+                                <TextBlock Text="4 × NiMH · 2000 mAh"
+                                           FontSize="@Size.FontSizeSm"
+                                           Foreground="@Color.DimTextDefault"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <ItemsControl ItemsSource="{Binding Cells}" Background="Transparent" BorderThickness="0" Padding="0">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="4" ColumnSpacing="@Size.SpacingXl" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="vm:BatteryCellItemViewModel" x:DataType="vm:BatteryCellItemViewModel">
+                                        <cj:BatteryCellCard CellLabel="{Binding CellLabel}"
+                                                            ChargePercent="{Binding ChargePercent}"
+                                                            ChargeText="{Binding ChargeText}"
+                                                            TemperatureText="{Binding TemperatureText}"
+                                                            IsFastCharge="{Binding IsFastCharge}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <!-- Pack charge percentage and CleanJuice charging progress bar -->
+                        <StackPanel Spacing="@Size.SpacingLg">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="@Size.SpacingXl">
+                                <TextBlock Grid.Column="0"
+                                           Text="{Binding PackChargeHeadline}"
+                                           FontFamily="@Theme.HeadingFontFamily"
+                                           FontSize="Scaled(@Size.FontSizeXxl, 1.6)"
+                                           FontWeight="@Theme.FontWeightBold"
+                                           Foreground="@Color.HeadingInkBrush"
+                                           VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Spacing="@Size.SpacingMd" VerticalAlignment="Center">
+                                    <TextBlock Text="Pack charge · ~1h 40m remaining"
+                                               FontSize="@Size.FontSizeSm"
+                                               Foreground="@Color.DimTextDefault" />
+                                    <ProgressBar Minimum="0"
+                                                 Maximum="100"
+                                                 Value="{Binding PackChargePercent}"
+                                                 ShowProgressText="False"
+                                                 HorizontalAlignment="Stretch" />
+                                </StackPanel>
+                                <cj:GlowingIcon Grid.Column="2"
+                                                Accent.Kind="Success"
+                                                Icon="HealthShield"
+                                                IconSize="@Size.IconSizeXl"
+                                                GlowBlur="14"
+                                                VerticalAlignment="Center" />
+                            </Grid>
+
+                            <!-- Live charge simulation slider -->
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="@Size.SpacingLg">
+                                <TextBlock Grid.Column="0"
+                                           Text="Simulate charge"
+                                           FontSize="@Size.FontSizeSm"
+                                           Foreground="@Color.DimTextDefault"
+                                           VerticalAlignment="Center" />
+                                <Slider Grid.Column="1"
+                                        Minimum="0"
+                                        Maximum="100"
+                                        Value="{Binding PackChargePercent, Mode=TwoWay}"
+                                        HorizontalAlignment="Stretch" />
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- Charger controls footer -->
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="@Size.SpacingLg">
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="@Size.SpacingLg" VerticalAlignment="Center">
+                                <ToggleSwitch IsChecked="{Binding FastChargeEnabled, Mode=TwoWay}"
+                                              OnContent=""
+                                              OffContent=""
+                                              AutomationProperties.Name="Fast charge"
+                                              Accent.Kind="Destructive"
+                                              VerticalAlignment="Center" />
+                                <TextBlock Text="Fast charge"
+                                           FontSize="@Size.FontSizeMd"
+                                           Foreground="@Color.TitleInkBrush"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                            <ComboBox Grid.Column="2"
+                                      ItemsSource="Static(vm:MainWindowViewModel.ChargeCurrentSteps)"
+                                      SelectedItem="{Binding SelectedCurrentStep, Mode=TwoWay}"
+                                      VerticalAlignment="Center" />
+                            <Button Grid.Column="3"
+                                    Content="{Binding ChargeActionLabel}"
+                                    Command="{Binding ToggleChargingCommand}"
+                                    VerticalAlignment="Center" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Right column: Telemetry readout grid and core CleanJuice controls showcase -->
+                <StackPanel Grid.Column="1" Spacing="@Size.SpacingXxl">
+                    <!-- 2x2 electrical and thermal telemetry readout cards -->
+                    <ItemsControl ItemsSource="{Binding TelemetryMetrics}" Background="Transparent" BorderThickness="0" Padding="0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2" ColumnSpacing="@Size.SpacingXl" RowSpacing="@Size.SpacingXl" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:TelemetryMetricViewModel" x:DataType="vm:TelemetryMetricViewModel">
+                                <cj:TelemetryCard Label="{Binding Label}"
+                                                  Value="{Binding Value}"
+                                                  Unit="{Binding Unit}"
+                                                  Subtitle="{Binding Subtitle}"
+                                                  IconName="{Binding IconName}"
+                                                  ValueAccent="{Binding ValueAccent}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- CleanJuice theme controls & glowing icon accents showcase -->
+                    <Border ui:CardSurface.Kind="Raised" Padding="@Size.CardPadding">
+                        <StackPanel Spacing="@Size.SpacingXl">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="@Size.SpacingLg">
+                                <TextBlock Grid.Column="0"
+                                           Text="CLEANJUICE CONTROLS"
+                                           FontFamily="@Theme.HeadingFontFamily"
+                                           FontSize="@Size.FontSizeMd"
+                                           FontWeight="@Theme.FontWeightBold"
+                                           Foreground="@Color.TitleInkBrush"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1"
+                                           Text="Active accent"
+                                           FontSize="@Size.FontSizeSm"
+                                           Foreground="@Color.AccentInkDefault"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+
+                            <!-- Glowing CleanJuice icon accents -->
+                            <ItemsControl ItemsSource="Static(vm:MainWindowViewModel.ShowcaseIcons)" Background="Transparent" BorderThickness="0" Padding="0">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="6" ColumnSpacing="@Size.SpacingMd" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="vm:GlowingIconShowcaseItem" x:DataType="vm:GlowingIconShowcaseItem">
+                                        <StackPanel Spacing="@Size.SpacingSm" HorizontalAlignment="Center" Accent.Kind="{Binding Accent}">
+                                            <cj:GlowingIcon Icon="{Binding IconName}" IconSize="@Size.IconSizeLg" GlowBlur="12" />
+                                            <TextBlock Text="{Binding Label}"
+                                                       FontSize="@Size.FontSizeSm"
+                                                       Foreground="@Color.DimTextDefault"
+                                                       HorizontalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- Text field and thermal cut-off numeric stepper -->
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="@Size.SpacingLg">
+                                <TextBox Grid.Column="0"
+                                         Text="{Binding PackNote, Mode=TwoWay}"
+                                         PlaceholderText="Session note"
+                                         HorizontalAlignment="Stretch" />
+                                <NumericUpDown Grid.Column="1"
+                                               Value="{Binding ThermalCutoffC, Mode=TwoWay}"
+                                               Minimum="30"
+                                               Maximum="50"
+                                               FormatString="0 °C" />
+                            </Grid>
+
+                            <!-- Secondary emerald health bar -->
+                            <StackPanel Spacing="@Size.SpacingSm">
+                                <TextBlock Text="Cell health · 82%"
+                                           FontSize="@Size.FontSizeSm"
+                                           Foreground="@Color.DimTextDefault" />
+                                <ProgressBar Minimum="0"
+                                             Maximum="100"
+                                             Value="82"
+                                             Accent.Kind="Success"
+                                             HorizontalAlignment="Stretch" />
+                            </StackPanel>
+
+                            <!-- Checkboxes and action buttons -->
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="@Size.SpacingLg">
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="@Size.SpacingXl" VerticalAlignment="Center">
+                                    <CheckBox Content="Auto balance" IsChecked="{Binding AutoBalanceCells, Mode=TwoWay}" />
+                                    <CheckBox Content="Sounds" IsChecked="{Binding SoundFeedbackEnabled, Mode=TwoWay}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="@Size.SpacingMd" VerticalAlignment="Center">
+                                    <ToggleButton Content="Armed" IsChecked="True" />
+                                    <Button Content="Disabled" IsEnabled="False" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</Window>

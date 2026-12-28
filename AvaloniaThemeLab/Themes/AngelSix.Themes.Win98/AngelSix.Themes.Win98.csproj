@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>AngelSix.Themes.Win98</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <!-- Reproducible release builds that ship no debug symbols, so the packed assembly carries no build-machine file paths. -->
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=/_/</PathMap>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageId>AngelSix.Themes.Win98</PackageId>
+    <Version>$(AngelSixThemesWin98Version)</Version>
+    <Authors>AngelSix</Authors>
+    <Company>AngelSix</Company>
+    <Description>A pixel-authentic Windows 98 Avalonia 12 theme derived from AngelSix.Themes.Default, with crisp 0px corners, 3D raised and sunken bevels, dithered scrollbars, segmented progress bars, and classic window chrome. Replace &lt;DefaultTheme /&gt; with &lt;Win98Theme /&gt; in App.axaml.</Description>
+    <PackageTags>avalonia;theme;themes;styles;design-tokens;win98;retro;classic</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/angelsix/youtube</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/angelsix/youtube</PackageProjectUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <ProjectReference Include="../AngelSix.Themes.Default/AngelSix.Themes.Default.csproj" PrivateAssets="none" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Widgets/**/*.axaml.cs;Controls/**/*.axaml.cs">
+      <DependentUpon>%(Filename)</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+</Project>

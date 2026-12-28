@@ -1,0 +1,299 @@
+<!-- Theme Exception: WindowBounds: initial desktop showcase viewport dimensions. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:color="using:AngelSix.ThemeEngine.Colors"
+        xmlns:size="using:AngelSix.ThemeEngine.Sizes"
+        xmlns:theme="using:AngelSix.ThemeEngine.Generated"
+        xmlns:icons="using:AngelSix.ThemeEngine.Icons"
+        xmlns:sys7="using:AngelSix.Themes.System7.Widgets"
+        xmlns:vm="using:AvaloniaThemeLab.System7Showcase.ViewModels"
+        x:Class="AvaloniaThemeLab.System7Showcase.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Design.DataContext="{DesignContext}"
+        Title="System 7.5 — AngelSix.Themes.System7 Showcase"
+        Width="1120"
+        Height="740"
+        Background="{color:System7PaperBrush}">
+    <!-- Root Macintosh screen: top menu bar above the 50% stipple desktop -->
+    <Grid RowDefinitions="Auto,*">
+        <!-- Classic Macintosh menu bar with Apple menu, File/Edit/View/Special, and display invert toggle -->
+        <Border Grid.Row="0"
+                Background="{color:System7PaperBrush}"
+                BorderBrush="{color:System7BorderBrush}"
+                BorderThickness="{size:Edges Bottom={size:ThicknessSm}}">
+            <Grid ColumnDefinitions="*,Auto">
+                <Menu Grid.Column="0" BorderThickness="0">
+                    <MenuItem AutomationProperties.Name="Apple Menu">
+                        <MenuItem.Header>
+                            <PathIcon Data="{icons:AppleMark}"
+                                      Width="{size:IconSizeMd}"
+                                      Height="{size:IconSizeMd}"
+                                      Foreground="{color:System7InkBrush}" />
+                        </MenuItem.Header>
+                        <MenuItem Header="About This Macintosh…" Command="{Binding MenuActionCommand}" CommandParameter="About This Macintosh" />
+                        <Separator />
+                        <MenuItem Header="Control Panels" Command="{Binding MenuActionCommand}" CommandParameter="Control Panels" />
+                        <MenuItem Header="Calculator" Command="{Binding MenuActionCommand}" CommandParameter="Calculator" />
+                        <MenuItem Header="Scrapbook" Command="{Binding MenuActionCommand}" CommandParameter="Scrapbook" />
+                    </MenuItem>
+                    <MenuItem Header="File">
+                        <MenuItem Header="New Folder" InputGesture="Ctrl+N" Command="{Binding MenuActionCommand}" CommandParameter="New Folder" />
+                        <MenuItem Header="Open" InputGesture="Ctrl+O" Command="{Binding MenuActionCommand}" CommandParameter="Open" />
+                        <MenuItem Header="Print…" InputGesture="Ctrl+P" Command="{Binding MenuActionCommand}" CommandParameter="Print" />
+                        <Separator />
+                        <MenuItem Header="Close Window" InputGesture="Ctrl+W" Command="{Binding MenuActionCommand}" CommandParameter="Close Window" />
+                    </MenuItem>
+                    <MenuItem Header="Edit">
+                        <MenuItem Header="Undo" InputGesture="Ctrl+Z" Command="{Binding MenuActionCommand}" CommandParameter="Undo" />
+                        <Separator />
+                        <MenuItem Header="Cut" InputGesture="Ctrl+X" Command="{Binding MenuActionCommand}" CommandParameter="Cut" />
+                        <MenuItem Header="Copy" InputGesture="Ctrl+C" Command="{Binding MenuActionCommand}" CommandParameter="Copy" />
+                        <MenuItem Header="Paste" InputGesture="Ctrl+V" Command="{Binding MenuActionCommand}" CommandParameter="Paste" />
+                    </MenuItem>
+                    <MenuItem Header="View">
+                        <MenuItem Header="by Icon" Command="{Binding MenuActionCommand}" CommandParameter="View by Icon" />
+                        <MenuItem Header="by Name" Command="{Binding MenuActionCommand}" CommandParameter="View by Name" />
+                        <MenuItem Header="by Size" Command="{Binding MenuActionCommand}" CommandParameter="View by Size" />
+                    </MenuItem>
+                    <MenuItem Header="Special">
+                        <MenuItem Header="Clean Up Desktop" Command="{Binding MenuActionCommand}" CommandParameter="Clean Up Desktop" />
+                        <MenuItem Header="Empty Trash…" Command="{Binding EmptyTrashCommand}" />
+                        <Separator />
+                        <MenuItem Header="Restart" Command="{Binding MenuActionCommand}" CommandParameter="Restart" />
+                    </MenuItem>
+                </Menu>
+
+                <!-- Right-side menu bar status clock and screen invert toggle -->
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            Spacing="{size:SpacingLg}"
+                            VerticalAlignment="Center"
+                            Margin="{size:Edges Right={size:SpacingXl}}">
+                    <Button Content="{Binding ModeButtonLabel}"
+                            Command="{Binding ToggleModeCommand}"
+                            Padding="{size:Edges {size:SpacingLg}, {size:SpacingSm}}" />
+                    <TextBlock Text="10:42 AM"
+                               FontFamily="{theme:HeadingFontFamily}"
+                               FontSize="{size:FontSizeMd}"
+                               FontWeight="{theme:FontWeightBold}"
+                               Foreground="{color:System7InkBrush}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Classic 50% stipple desktop hosting the System 7 windows, alert dialog, and desktop icons -->
+        <sys7:System7DesktopBackdrop Grid.Row="1">
+            <Grid ColumnDefinitions="1.35*,1*,Auto"
+                  ColumnSpacing="{size:SpacingXxl}"
+                  Margin="{size:Edges {size:SpacingXxl}}">
+                <!-- Primary Control Panels window showcasing all skinned System 7 controls -->
+                <sys7:System7WindowFrame Grid.Column="0"
+                                         Title="Control Panels — System 7.5"
+                                         DetailsText="9 items  ·  12.4 MB in disk  ·  27.6 MB available"
+                                         VerticalAlignment="Top">
+                    <StackPanel Spacing="{size:SpacingXl}">
+                        <!-- Classic tabs separating General Controls and Memory notes -->
+                        <TabControl>
+                            <TabItem Header="General Controls">
+                                <StackPanel Spacing="{size:SpacingXl}" Margin="{size:Edges Top={size:SpacingXl}}">
+                                    <!-- Volume name text input and system font dropdown -->
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="{size:SpacingXl}">
+                                        <StackPanel Grid.Column="0" Spacing="{size:SpacingMd}">
+                                            <TextBlock Text="Startup Disk Name"
+                                                       FontFamily="{theme:HeadingFontFamily}"
+                                                       FontWeight="{theme:FontWeightBold}"
+                                                       FontSize="{size:FontSizeSm}"
+                                                       Foreground="{color:System7InkBrush}" />
+                                            <TextBox Text="{Binding VolumeName, Mode=TwoWay}"
+                                                     PlaceholderText="Enter disk name…"
+                                                     HorizontalAlignment="Stretch" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Spacing="{size:SpacingMd}">
+                                            <TextBlock Text="System Font"
+                                                       FontFamily="{theme:HeadingFontFamily}"
+                                                       FontWeight="{theme:FontWeightBold}"
+                                                       FontSize="{size:FontSizeSm}"
+                                                       Foreground="{color:System7InkBrush}" />
+                                            <ComboBox ItemsSource="{Binding FontChoices}"
+                                                      SelectedItem="{Binding SelectedFont, Mode=TwoWay}"
+                                                      HorizontalAlignment="Stretch" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Separator />
+
+                                    <!-- Classic 1-bit checkboxes and radio buttons side by side -->
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="{size:SpacingXl}">
+                                        <StackPanel Grid.Column="0" Spacing="{size:SpacingMd}">
+                                            <TextBlock Text="Desktop Options"
+                                                       FontFamily="{theme:HeadingFontFamily}"
+                                                       FontWeight="{theme:FontWeightBold}"
+                                                       FontSize="{size:FontSizeSm}"
+                                                       Foreground="{color:System7InkBrush}" />
+                                            <CheckBox Content="Show Desktop Pattern"
+                                                      IsChecked="{Binding ShowDesktopPattern, Mode=TwoWay}" />
+                                            <CheckBox Content="Balloon Help"
+                                                      IsChecked="{Binding EnableBalloonHelp, Mode=TwoWay}" />
+                                            <CheckBox Content="32-Bit Addressing"
+                                                      IsChecked="{Binding Enable32BitAddressing, Mode=TwoWay}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Spacing="{size:SpacingMd}">
+                                            <TextBlock Text="Monitor Depth"
+                                                       FontFamily="{theme:HeadingFontFamily}"
+                                                       FontWeight="{theme:FontWeightBold}"
+                                                       FontSize="{size:FontSizeSm}"
+                                                       Foreground="{color:System7InkBrush}" />
+                                            <RadioButton GroupName="MonitorDepth"
+                                                         Content="Black &amp; White (1-Bit)"
+                                                         IsChecked="{Binding IsMonochromeMode, Mode=TwoWay}" />
+                                            <RadioButton GroupName="MonitorDepth"
+                                                         Content="16 Grays"
+                                                         IsChecked="{Binding IsSixteenGraysMode, Mode=TwoWay}" />
+                                            <RadioButton GroupName="MonitorDepth"
+                                                         Content="256 Colors"
+                                                         IsChecked="{Binding IsColorMode, Mode=TwoWay}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </TabItem>
+
+                            <TabItem Header="Disk Cache">
+                                <StackPanel Spacing="{size:SpacingXl}" Margin="{size:Edges Top={size:SpacingXl}}">
+                                    <TextBlock Text="Disk Cache improves performance by storing recently used disk information in memory."
+                                               TextWrapping="Wrap"
+                                               Foreground="{color:System7InkBrush}" />
+                                    <TextBox Text="512 K"
+                                             PlaceholderText="Cache size…"
+                                             HorizontalAlignment="Stretch" />
+                                </StackPanel>
+                            </TabItem>
+                        </TabControl>
+
+                        <Separator />
+
+                        <!-- Scrollable Finder items list with checkered System 7 scrollbar and inverted selection -->
+                        <StackPanel Spacing="{size:SpacingMd}">
+                            <TextBlock Text="Macintosh HD Items"
+                                       FontFamily="{theme:HeadingFontFamily}"
+                                       FontWeight="{theme:FontWeightBold}"
+                                       FontSize="{size:FontSizeSm}"
+                                       Foreground="{color:System7InkBrush}" />
+                            <ListBox ItemsSource="{Binding FinderItems}"
+                                     SelectedItem="{Binding SelectedFinderItem, Mode=TwoWay}"
+                                     Height="{size:Scaled {size:ControlHeightLg}, 3.2}" />
+                        </StackPanel>
+
+                        <!-- Action buttons featuring classic double-outlined default OK button -->
+                        <StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Right"
+                                    Spacing="{size:SpacingXl}">
+                            <Button Content="Help" IsEnabled="False" />
+                            <Button Content="Defaults" Command="{Binding ResetDefaultsCommand}" />
+                            <Button Content="OK" IsDefault="True" Command="{Binding ApplyControlPanelCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                </sys7:System7WindowFrame>
+
+                <!-- Right column: classic double-bordered modal alert above About This Macintosh window -->
+                <StackPanel Grid.Column="1" Spacing="{size:SpacingXxl}" VerticalAlignment="Top">
+                    <!-- Iconic System 7 double-bordered modal alert dialog -->
+                    <sys7:System7AlertDialog Title="Empty Trash"
+                                             Message="Are you sure you want to permanently remove the 3 items in the Trash? You cannot undo this action.">
+                        <StackPanel Orientation="Horizontal" Spacing="{size:SpacingXl}">
+                            <Button Content="Cancel" Command="{Binding CancelAlertCommand}" />
+                            <Button Content="OK" IsDefault="True" Command="{Binding EmptyTrashCommand}" />
+                        </StackPanel>
+                    </sys7:System7AlertDialog>
+
+                    <!-- About This Macintosh mini-window with memory progress bar and live status -->
+                    <sys7:System7WindowFrame Title="About This Macintosh"
+                                             DetailsText="System Software 7.5.5  ·  Macintosh Quadra 700"
+                                             ShowZoomBox="False">
+                        <StackPanel Spacing="{size:SpacingXl}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{size:SpacingXl}">
+                                <PathIcon Grid.Column="0"
+                                          Data="{icons:HappyMac}"
+                                          Width="{size:IconSizeXl}"
+                                          Height="{size:IconSizeXl}"
+                                          Foreground="{color:System7InkBrush}"
+                                          VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Spacing="{size:SpacingSm}">
+                                    <TextBlock Text="Total Memory: 16,384 K"
+                                               FontFamily="{theme:HeadingFontFamily}"
+                                               FontWeight="{theme:FontWeightBold}"
+                                               Foreground="{color:System7InkBrush}" />
+                                    <TextBlock Text="Largest Unused Block: 9,840 K"
+                                               FontSize="{size:FontSizeSm}"
+                                               Foreground="{color:System7InkBrush}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Separator />
+
+                            <!-- Classic monochrome progress bar for System Software memory usage -->
+                            <StackPanel Spacing="{size:SpacingMd}">
+                                <TextBlock Text="System Software Memory Usage (68%)"
+                                           FontSize="{size:FontSizeSm}"
+                                           Foreground="{color:System7InkBrush}" />
+                                <ProgressBar Minimum="0"
+                                             Maximum="100"
+                                             Value="{Binding MemoryUsagePercent}" />
+                            </StackPanel>
+
+                            <!-- Live command feedback line -->
+                            <Border Background="{color:System7PaperBrush}"
+                                    BorderBrush="{color:System7BorderBrush}"
+                                    BorderThickness="{size:ThicknessSm}"
+                                    Padding="{size:Edges {size:SpacingLg}, {size:SpacingMd}}">
+                                <TextBlock Text="{Binding StatusMessage}"
+                                           FontSize="{size:FontSizeSm}"
+                                           Foreground="{color:System7InkBrush}"
+                                           TextWrapping="Wrap" />
+                            </Border>
+                        </StackPanel>
+                    </sys7:System7WindowFrame>
+                </StackPanel>
+
+                <!-- Classic Macintosh right-edge desktop icons -->
+                <ItemsControl Grid.Column="2"
+                              ItemsSource="{Binding DesktopItems}"
+                              Background="Transparent"
+                              BorderThickness="0"
+                              Padding="{size:Edges 0}"
+                              VerticalAlignment="Top">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="{size:SpacingXxl}" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DesktopIconItem">
+                            <StackPanel Spacing="{size:SpacingSm}" HorizontalAlignment="Center">
+                                <Border Background="{color:System7PaperBrush}"
+                                        BorderBrush="{color:System7BorderBrush}"
+                                        BorderThickness="{size:ThicknessSm}"
+                                        Padding="{size:Edges {size:SpacingMd}}"
+                                        HorizontalAlignment="Center">
+                                    <PathIcon Data="{icons:Lookup {Binding IconKey}}"
+                                              Width="{size:IconSizeXl}"
+                                              Height="{size:IconSizeXl}"
+                                              Foreground="{color:System7InkBrush}" />
+                                </Border>
+                                <Border Background="{color:System7PaperBrush}"
+                                        Padding="{size:Edges {size:SpacingMd}, {size:SpacingSm}}"
+                                        HorizontalAlignment="Center">
+                                    <TextBlock Text="{Binding Label}"
+                                               FontSize="{size:FontSizeSm}"
+                                               FontWeight="{theme:FontWeightBold}"
+                                               Foreground="{color:System7InkBrush}"
+                                               HorizontalAlignment="Center" />
+                                </Border>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+        </sys7:System7DesktopBackdrop>
+    </Grid>
+</Window>

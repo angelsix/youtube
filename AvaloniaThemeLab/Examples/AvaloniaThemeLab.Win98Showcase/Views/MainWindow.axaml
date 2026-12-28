@@ -1,0 +1,243 @@
+<!-- Theme Exception: WindowBounds: Initial desktop showcase dimensions for crisp Win98 layout. -->
+<Window xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:win98="using:AngelSix.Themes.Win98"
+        xmlns:vm="using:AvaloniaThemeLab.Win98Showcase.ViewModels"
+        x:Class="AvaloniaThemeLab.Win98Showcase.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Design.DataContext="{DesignContext}"
+        Title="AngelSix.Themes.Win98 — Windows 98 Showcase"
+        Background="@Color.Win98DesktopBrush"
+        Width="1120"
+        Height="720">
+
+    <!-- Classic Windows 98 teal desktop canvas hosting active System Properties, Explorer, and Notice windows -->
+    <Grid ColumnDefinitions="*,Auto"
+          ColumnSpacing="@Size.SpacingXxl"
+          Margin="Edges(@Size.SpacingXxl)">
+
+        <!-- Primary active window: System Properties showcasing tabs, menus, buttons, inputs, sliders, progress, and status bar -->
+        <win98:Win98WindowFrame Grid.Column="0"
+                                Title="System Properties — AngelSix.Themes.Win98"
+                                TitleIcon="@Icons.Win98Computer"
+                                IsActive="True">
+            <!-- Classic silver top menu bar with keyboard accelerators and dropdown submenus -->
+            <win98:Win98WindowFrame.MenuBar>
+                <Menu>
+                    <MenuItem Header="_File">
+                        <MenuItem Header="_Apply Settings" Command="{Binding ApplyCommand}" InputGesture="Ctrl+S" />
+                        <MenuItem Header="_Restore Defaults" Command="{Binding ResetCommand}" />
+                        <Separator />
+                        <MenuItem Header="E_xit" IsEnabled="False" />
+                    </MenuItem>
+                    <MenuItem Header="_Edit">
+                        <MenuItem Header="Cu_t" InputGesture="Ctrl+X" />
+                        <MenuItem Header="_Copy" InputGesture="Ctrl+C" />
+                        <MenuItem Header="_Paste" InputGesture="Ctrl+V" />
+                    </MenuItem>
+                    <MenuItem Header="_View">
+                        <MenuItem Header="Windows _Standard (Light)" Command="{Binding SelectLightCommand}" />
+                        <MenuItem Header="High Contrast _Slate (Dark)" Command="{Binding SelectDarkCommand}" />
+                    </MenuItem>
+                    <MenuItem Header="_Help">
+                        <MenuItem Header="_About AngelSix.Themes.Win98" Command="{Binding AcknowledgeNoticeCommand}" />
+                    </MenuItem>
+                </Menu>
+            </win98:Win98WindowFrame.MenuBar>
+
+            <!-- Window body: multi-tab property sheet plus bottom action button row -->
+            <Grid RowDefinitions="*,Auto" RowSpacing="@Size.SpacingLg">
+                <TabControl Grid.Row="0" SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}">
+                    <!-- Tab 1: Core Windows 98 interactive controls -->
+                    <TabItem Header="General">
+                        <StackPanel Spacing="@Size.SpacingLg">
+                            <!-- Display & Mode options group box -->
+                            <GroupBox Header="Appearance &amp; Options">
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="@Size.SpacingXxl">
+                                    <!-- CheckBoxes column -->
+                                    <StackPanel Grid.Column="0" Spacing="@Size.SpacingMd">
+                                        <CheckBox Content="Enable 3D raised bevels" IsChecked="{Binding EnableBevels, Mode=TwoWay}" />
+                                        <CheckBox Content="Use classic dithered scrollbars" IsChecked="{Binding EnableClassicDither, Mode=TwoWay}" />
+                                        <CheckBox Content="Hardware acceleration (locked)" IsChecked="True" IsEnabled="False" />
+                                    </StackPanel>
+                                    <!-- RadioButtons column switching Light/Dark palette live -->
+                                    <StackPanel Grid.Column="1" Spacing="@Size.SpacingMd">
+                                        <RadioButton GroupName="Win98Palette"
+                                                     Content="Windows Standard (Light)"
+                                                     IsChecked="{Binding IsLightScheme, Mode=TwoWay}"
+                                                     Command="{Binding SelectLightCommand}" />
+                                        <RadioButton GroupName="Win98Palette"
+                                                     Content="High Contrast Slate (Dark)"
+                                                     IsChecked="{Binding IsDarkScheme, Mode=TwoWay}"
+                                                     Command="{Binding SelectDarkCommand}" />
+                                        <RadioButton GroupName="Win98Palette"
+                                                     Content="Classic Monochrome (Disabled)"
+                                                     IsEnabled="False" />
+                                    </StackPanel>
+                                </Grid>
+                            </GroupBox>
+
+                            <!-- TextBox & ComboBox sunken inputs group box -->
+                            <GroupBox Header="System Paths &amp; Scheme">
+                                <Grid RowDefinitions="Auto,Auto,Auto"
+                                      ColumnDefinitions="Auto,*"
+                                      RowSpacing="@Size.SpacingMd"
+                                      ColumnSpacing="@Size.SpacingLg">
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Config file:" VerticalAlignment="Center" />
+                                    <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding ConfigPath, Mode=TwoWay}" HorizontalAlignment="Stretch" />
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="System root:" VerticalAlignment="Center" />
+                                    <TextBox Grid.Row="1" Grid.Column="1" Text="C:\WINDOWS\SYSTEM32 (Read-only)" IsReadOnly="True" HorizontalAlignment="Stretch" />
+
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Color scheme:" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Row="2" Grid.Column="1"
+                                              ItemsSource="{Binding ColorSchemes}"
+                                              SelectedItem="{Binding SelectedColorScheme, Mode=TwoWay}"
+                                              HorizontalAlignment="Stretch" />
+                                </Grid>
+                            </GroupBox>
+
+                            <!-- Slider & Segmented ProgressBar group box -->
+                            <GroupBox Header="Performance &amp; Copy Progress">
+                                <StackPanel Spacing="@Size.SpacingMd">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="@Size.SpacingLg">
+                                        <TextBlock Grid.Column="0" Text="Cache level:" VerticalAlignment="Center" />
+                                        <Slider Grid.Column="1"
+                                                Minimum="0"
+                                                Maximum="100"
+                                                Value="{Binding ProgressValue, Mode=TwoWay}"
+                                                TickFrequency="10"
+                                                TickPlacement="BottomRight"
+                                                HorizontalAlignment="Stretch" />
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding ProgressValue, StringFormat='{}{0:0}%'}"
+                                                   VerticalAlignment="Center"
+                                                   FontWeight="@Theme.FontWeightBold" />
+                                    </Grid>
+                                    <ProgressBar Minimum="0"
+                                                 Maximum="100"
+                                                 Value="{Binding ProgressValue}"
+                                                 HorizontalAlignment="Stretch" />
+                                </StackPanel>
+                            </GroupBox>
+                        </StackPanel>
+                    </TabItem>
+
+                    <!-- Tab 2: Device & Performance summary -->
+                    <TabItem Header="Hardware">
+                        <StackPanel Spacing="@Size.SpacingLg">
+                            <GroupBox Header="Registered System">
+                                <StackPanel Spacing="@Size.SpacingMd">
+                                    <TextBlock Text="AngelSix.ThemeEngine — Avalonia 12" FontWeight="@Theme.FontWeightBold" />
+                                    <TextBlock Text="Genuine Win98 Theme Subclass (DefaultTheme)" />
+                                    <TextBlock Text="64.0 MB RAM · 32-bit 3D Bevel Pipeline" />
+                                </StackPanel>
+                            </GroupBox>
+                            <GroupBox Header="Display Adapter">
+                                <StackPanel Spacing="@Size.SpacingMd">
+                                    <TextBlock Text="Resolution: 1120 × 720 · 0px Crisp Corners" />
+                                    <TextBlock Text="ScrollBars: 16px Dithered Track · Always Visible" />
+                                </StackPanel>
+                            </GroupBox>
+                        </StackPanel>
+                    </TabItem>
+
+                    <!-- Tab 3: About -->
+                    <TabItem Header="About">
+                        <StackPanel Spacing="@Size.SpacingLg">
+                            <TextBlock Text="AngelSix.Themes.Win98" FontWeight="@Theme.FontWeightBold" FontSize="@Size.FontSizeLg" />
+                            <TextBlock Text="Built cleanly on AngelSix.ThemeEngine and DefaultTheme with values-first tokens, 3D raised/sunken bevels, and zero hand-rolled template hacks." TextWrapping="Wrap" />
+                        </StackPanel>
+                    </TabItem>
+                </TabControl>
+
+                <!-- Bottom classic dialog button row: Default OK, Standard Apply, Reset, Disabled Help -->
+                <StackPanel Grid.Row="1"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            Spacing="@Size.SpacingLg">
+                    <Button Content="OK" win98:Win98Button.IsDefault="True" Command="{Binding ApplyCommand}" />
+                    <Button Content="Reset" Command="{Binding ResetCommand}" />
+                    <Button Content="Apply" Command="{Binding ApplyCommand}" />
+                    <Button Content="Help" IsEnabled="False" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Sunken multi-pane Windows 98 status bar -->
+            <win98:Win98WindowFrame.StatusBar>
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="@Size.SpacingSm">
+                    <win98:Win98StatusPane Grid.Column="0" Text="{Binding StatusMessage}" />
+                    <win98:Win98StatusPane Grid.Column="1" Text="{Binding SelectedColorScheme}" />
+                    <win98:Win98StatusPane Grid.Column="2" Text="Win98 · 100%" />
+                </Grid>
+            </win98:Win98WindowFrame.StatusBar>
+        </win98:Win98WindowFrame>
+
+        <!-- Right column: Explorer window (TreeView + scrollable ListBox) above an Inactive classic dialog -->
+        <Grid Grid.Column="1"
+              Width="@Size.SurfaceWidthLg"
+              RowDefinitions="*,Auto"
+              RowSpacing="@Size.SpacingXxl">
+
+            <!-- Explorer window demonstrating sunken TreeView, ListBox, and dithered 3D ScrollBar -->
+            <win98:Win98WindowFrame Grid.Row="0"
+                                    Title="Exploring — C:\WINDOWS"
+                                    TitleIcon="@Icons.Win98Folder"
+                                    IsActive="True">
+                <Grid RowDefinitions="*,*" RowSpacing="@Size.SpacingLg">
+                    <!-- Sunken TreeView -->
+                    <TreeView Grid.Row="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                        <TreeViewItem Header="My Computer" IsExpanded="True">
+                            <TreeViewItem Header="Local Disk (C:)" IsExpanded="True">
+                                <TreeViewItem Header="WINDOWS" IsSelected="True" />
+                                <TreeViewItem Header="Program Files" />
+                                <TreeViewItem Header="My Documents" />
+                            </TreeViewItem>
+                            <TreeViewItem Header="3½ Floppy (A:)" />
+                        </TreeViewItem>
+                    </TreeView>
+
+                    <!-- Sunken scrollable ListBox with always-visible classic Win98 dithered scrollbar -->
+                    <ListBox Grid.Row="1"
+                             ItemsSource="{Binding ExplorerFiles}"
+                             SelectedItem="{Binding SelectedFile, Mode=TwoWay}"
+                             ScrollViewer.VerticalScrollBarVisibility="Visible"
+                             HorizontalAlignment="Stretch"
+                             VerticalAlignment="Stretch" />
+                </Grid>
+
+                <win98:Win98WindowFrame.StatusBar>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="@Size.SpacingSm">
+                        <win98:Win98StatusPane Grid.Column="0" Text="12 object(s)" />
+                        <win98:Win98StatusPane Grid.Column="1" Text="{Binding SelectedFile}" />
+                    </Grid>
+                </win98:Win98WindowFrame.StatusBar>
+            </win98:Win98WindowFrame>
+
+            <!-- Inactive classic dialog demonstrating inactive gray gradient titlebar and alert layout -->
+            <win98:Win98WindowFrame Grid.Row="1"
+                                    Title="Windows 98 Notice"
+                                    IsActive="False"
+                                    ShowMinimize="False"
+                                    ShowMaximize="False">
+                <StackPanel Spacing="@Size.SpacingLg">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="@Size.SpacingXl">
+                        <PathIcon Grid.Column="0"
+                                  Data="@Icons.Win98AlertWarning"
+                                  Width="@Size.IconSizeXl"
+                                  Height="@Size.IconSizeXl"
+                                  Foreground="@Color.AccentWarningBrush"
+                                  VerticalAlignment="Top" />
+                        <TextBlock Grid.Column="1"
+                                   Text="Your Windows 98 ThemeEngine configuration is ready. Click OK to confirm classic 3D bevels."
+                                   TextWrapping="Wrap"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="@Size.SpacingLg">
+                        <Button Content="OK" win98:Win98Button.IsDefault="True" Command="{Binding AcknowledgeNoticeCommand}" />
+                        <Button Content="Cancel" Command="{Binding ResetCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </win98:Win98WindowFrame>
+        </Grid>
+    </Grid>
+</Window>

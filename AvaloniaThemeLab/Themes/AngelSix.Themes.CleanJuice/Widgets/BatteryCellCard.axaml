@@ -1,0 +1,55 @@
+<Widget xmlns:ui="using:AngelSix.Themes.Default"
+        xmlns:cj="using:AngelSix.Themes.CleanJuice">
+    <!-- Individual CleanJuice battery cell card with terminal cap, vertical glowing charge bar, and thermal readout. -->
+    <StackPanel Spacing="@Size.SpacingMd" HorizontalAlignment="Center">
+        <!-- Positive battery terminal cap -->
+        <Border Width="Scaled(@Size.SpacingXxl, 1.8)"
+                Height="@Size.SpacingMd"
+                CornerRadius="Corners(Radius: @Size.RadiusSm, Top: True)"
+                Background="@Color.AccentLineDefault"
+                HorizontalAlignment="Center" />
+        <!-- Cell casing housing the fast-charge bolt, vertical energy bar, and cell format label -->
+        <Border Background="@Color.SectionFillBrush"
+                BorderBrush="@Color.AccentLineDefault"
+                BorderThickness="@Size.ThicknessSm"
+                CornerRadius="@Size.RadiusMd"
+                Padding="Edges(@Size.SpacingMd)"
+                cj:CleanJuiceGlow.Enabled="True"
+                cj:CleanJuiceGlow.Blur="12">
+            <StackPanel Spacing="@Size.SpacingMd" HorizontalAlignment="Center">
+                <cj:GlowingIcon Accent.Kind="Destructive"
+                                Icon="LightningBolt"
+                                IconSize="@Size.IconSizeMd"
+                                GlowBlur="10"
+                                IsVisible="Parent.IsFastCharge"
+                                HorizontalAlignment="Center" />
+                <ProgressBar Orientation="Vertical"
+                             Minimum="0"
+                             Maximum="100"
+                             Value="Parent.ChargePercent"
+                             Width="Scaled(@Size.SpacingXxl, 3.2)"
+                             Height="Scaled(@Size.SpacingXxl, 5.5)"
+                             HorizontalAlignment="Center" />
+                <TextBlock Text="Parent.CellLabel"
+                           FontFamily="@Theme.HeadingFontFamily"
+                           FontSize="@Size.FontSizeSm"
+                           FontWeight="@Theme.FontWeightBold"
+                           Foreground="@Color.TitleInkBrush"
+                           HorizontalAlignment="Center" />
+            </StackPanel>
+        </Border>
+        <!-- Percentage and cell temperature telemetry below the cell -->
+        <StackPanel Spacing="@Size.SpacingSm" HorizontalAlignment="Center">
+            <TextBlock Text="Parent.ChargeText"
+                       FontFamily="@Theme.HeadingFontFamily"
+                       FontSize="@Size.FontSizeMd"
+                       FontWeight="@Theme.FontWeightBold"
+                       Foreground="@Color.TitleInkBrush"
+                       HorizontalAlignment="Center" />
+            <TextBlock Text="Parent.TemperatureText"
+                       FontSize="@Size.FontSizeSm"
+                       Foreground="@Color.AccentInkDefault"
+                       HorizontalAlignment="Center" />
+        </StackPanel>
+    </StackPanel>
+</Widget>

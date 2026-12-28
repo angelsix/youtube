@@ -1,0 +1,66 @@
+<Styles xmlns:win98="using:AngelSix.Themes.Win98">
+    <!-- Classic Windows 98 raised 3D bevel button: crisp 0px corners, no hover zoom, 1px pressed shift. -->
+    <Style Selector="Button">
+        <Properties Background="@Color.Win98FaceBrush"
+                    Foreground="@Color.TitleInkBrush"
+                    BorderBrush="Transparent"
+                    BorderThickness="0"
+                    CornerRadius="0"
+                    MinWidth="Scaled(75)"
+                    MinHeight="@Size.ControlHeightSm"
+                    Padding="@Size.ButtonPadding"
+                    RenderTransform="none" />
+    </Style>
+
+    <Style Selector="Button /template/ Border#PART_Border">
+        <Properties BoxShadow="@Theme.Win98RaisedBevel" />
+    </Style>
+
+    <!-- Default Enter button adds the outer 1px black frame around the raised bevel. -->
+    <Style Selector="Button[(win98|Win98Button.IsDefault)=True] /template/ Border#PART_Border">
+        <Properties BoxShadow="@Theme.Win98DefaultButtonBevel" />
+    </Style>
+
+    <!-- Subtle 1-step highlight on hover while preserving the crisp 3D bevel and zero zoom. -->
+    <Style Selector="Button:pointerover">
+        <Properties Background="@Color.Win98LightShadowBrush"
+                    Foreground="@Color.TitleInkBrush"
+                    RenderTransform="none" />
+    </Style>
+
+    <!-- Pressed button sinks the 3D bevel and shifts the label 1px down-right. -->
+    <Style Selector="Button:pressed">
+        <Properties Background="@Color.Win98FaceBrush"
+                    Foreground="@Color.TitleInkBrush"
+                    RenderTransform="none" />
+    </Style>
+
+    <Style Selector="Button:pressed /template/ Border#PART_Border">
+        <Properties BoxShadow="@Theme.Win98PressedBevel" />
+    </Style>
+
+    <Style Selector="Button:pressed /template/ DockPanel#PART_IconLayout">
+        <Properties RenderTransform="translate(1px, 1px)" />
+    </Style>
+
+    <!-- Keyboard focus renders a crisp 1px black inset frame. -->
+    <Style Selector="Button:focus-visible /template/ Border#PART_Border">
+        <Properties BorderBrush="@Color.Win98FocusInkBrush"
+                    BorderThickness="@Size.ThicknessSm" />
+    </Style>
+
+    <!-- Disabled button stays crisp with classic etched gray text and dimmed opacity for AVLG045. -->
+    <Style Selector="Button:disabled">
+        <Properties Opacity="@Size.DisabledOpacityChecked"
+                    Foreground="@Color.Win98DisabledInkBrush" />
+    </Style>
+
+    <!-- Compact 16x14 bevelled caption buttons for Win98 title bars. -->
+    <Style Selector="Button[(win98|Win98Button.IsTitleBarButton)=True]">
+        <Properties MinWidth="@Size.IconSizeMd"
+                    MinHeight="Scaled(14)"
+                    Width="@Size.IconSizeMd"
+                    Height="Scaled(14)"
+                    Padding="0" />
+    </Style>
+</Styles>

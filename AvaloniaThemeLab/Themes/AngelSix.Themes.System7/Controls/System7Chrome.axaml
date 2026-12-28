@@ -1,0 +1,190 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:color="using:AngelSix.ThemeEngine.Colors"
+                    xmlns:size="using:AngelSix.ThemeEngine.Sizes"
+                    xmlns:theme="using:AngelSix.ThemeEngine.Generated"
+                    xmlns:icons="using:AngelSix.ThemeEngine.Icons"
+                    xmlns:sys7="using:AngelSix.Themes.System7.Widgets"
+                    BindingFirst="true">
+
+    <!-- Classic System 7 active pinstripe title bar with close box, centered title cutout, and optional zoom box -->
+    <Skin Target="sys7:System7TitleBar">
+        <Properties Background="{color:System7PaperBrush}"
+                    Foreground="{color:System7InkBrush}"
+                    BorderBrush="{color:System7BorderBrush}"
+                    BorderThickness="{size:Edges Bottom={size:ThicknessSm}}"
+                    MinHeight="{size:IconSizeLg}"
+                    Padding="{size:Edges {size:SpacingMd}, {size:SpacingSm}}" />
+        <Template>
+            <Border Background="Template.Background"
+                    BorderBrush="Template.BorderBrush"
+                    BorderThickness="Template.BorderThickness"
+                    MinHeight="Template.MinHeight"
+                    Padding="Template.Padding">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <!-- Horizontal pinstripe lines spanning the active title bar -->
+                    <Border Grid.Column="0"
+                            Grid.ColumnSpan="3"
+                            Background="{color:System7TitlePinstripeBrush}"
+                            IsVisible="Template.IsActive"
+                            Margin="{size:Edges Vertical={size:SpacingSm}}" />
+
+                    <!-- Square close box with white gutter breaking the pinstripes -->
+                    <Border Grid.Column="0"
+                            Background="{color:System7PaperBrush}"
+                            Padding="{size:Edges Horizontal={size:SpacingSm}}"
+                            Margin="{size:Edges Left={size:SpacingMd}}"
+                            VerticalAlignment="Center"
+                            IsVisible="Template.ShowCloseBox">
+                        <Button Command="Template.CloseCommand"
+                                Width="{size:IconSizeSm}"
+                                Height="{size:IconSizeSm}"
+                                MinWidth="{size:IconSizeSm}"
+                                MinHeight="{size:IconSizeSm}"
+                                Padding="{size:Edges 0}"
+                                CornerRadius="0"
+                                Background="{color:System7PaperBrush}"
+                                BorderBrush="{color:System7BorderBrush}"
+                                BorderThickness="{size:ThicknessSm}"
+                                AutomationProperties.Name="Close window" />
+                    </Border>
+
+                    <!-- Centered window title on white cutout over the pinstripes -->
+                    <Border Grid.Column="1"
+                            Background="{color:System7PaperBrush}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Padding="{size:Edges {size:SpacingLg}, 0}">
+                        <TextBlock Text="Template.Title"
+                                   FontFamily="{theme:HeadingFontFamily}"
+                                   FontSize="{size:FontSizeMd}"
+                                   FontWeight="{theme:FontWeightBold}"
+                                   Foreground="Template.Foreground"
+                                   VerticalAlignment="Center" />
+                    </Border>
+
+                    <!-- Square zoom box on the right with white gutter -->
+                    <Border Grid.Column="2"
+                            Background="{color:System7PaperBrush}"
+                            Padding="{size:Edges Horizontal={size:SpacingSm}}"
+                            Margin="{size:Edges Right={size:SpacingMd}}"
+                            VerticalAlignment="Center"
+                            IsVisible="Template.ShowZoomBox">
+                        <PathIcon Data="{icons:ZoomBox}"
+                                  Width="{size:IconSizeSm}"
+                                  Height="{size:IconSizeSm}"
+                                  Foreground="Template.Foreground" />
+                    </Border>
+                </Grid>
+            </Border>
+        </Template>
+    </Skin>
+
+    <!-- Classic System 7 window frame with crisp 1px border, hard offset shadow, title bar, and optional details bar -->
+    <Skin Target="sys7:System7WindowFrame">
+        <Properties Background="{color:System7PaperBrush}"
+                    Foreground="{color:System7InkBrush}"
+                    BorderBrush="{color:System7BorderBrush}"
+                    BorderThickness="{size:ThicknessSm}"
+                    Padding="{size:Edges {size:SpacingXl}}" />
+        <Template>
+            <Border Background="Template.Background"
+                    BorderBrush="Template.BorderBrush"
+                    BorderThickness="Template.BorderThickness"
+                    CornerRadius="0"
+                    BoxShadow="{theme:System7WindowShadow}">
+                <Grid RowDefinitions="Auto,Auto,*">
+                    <sys7:System7TitleBar Grid.Row="0"
+                                          Title="Template.Title"
+                                          IsActive="Template.IsActive"
+                                          ShowCloseBox="Template.ShowCloseBox"
+                                          ShowZoomBox="Template.ShowZoomBox"
+                                          CloseCommand="Template.CloseCommand" />
+
+                    <Border Grid.Row="1"
+                            Background="Template.Background"
+                            BorderBrush="Template.BorderBrush"
+                            BorderThickness="{size:Edges Bottom={size:ThicknessSm}}"
+                            Padding="{size:Edges {size:SpacingXl}, {size:SpacingMd}}"
+                            IsVisible="Bind(Template.DetailsText, Converter: Static(StringConverters.IsNotNullOrEmpty))">
+                        <TextBlock Text="Template.DetailsText"
+                                   FontSize="{size:FontSizeSm}"
+                                   Foreground="Template.Foreground"
+                                   HorizontalAlignment="Center" />
+                    </Border>
+
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Grid.Row="2"
+                                      Content="Template.Content"
+                                      ContentTemplate="Template.ContentTemplate"
+                                      Padding="Template.Padding" />
+                </Grid>
+            </Border>
+        </Template>
+    </Skin>
+
+    <!-- Classic System 7 double-bordered modal alert dialog with alert icon, copy, and action buttons -->
+    <Skin Target="sys7:System7AlertDialog">
+        <Properties Background="{color:System7PaperBrush}"
+                    Foreground="{color:System7InkBrush}"
+                    BorderBrush="{color:System7BorderBrush}"
+                    BorderThickness="{size:ThicknessSm}"
+                    Padding="{size:Edges {size:SpacingXxl}}" />
+        <Template>
+            <Border Background="Template.Background"
+                    BorderBrush="Template.BorderBrush"
+                    BorderThickness="Template.BorderThickness"
+                    Padding="{size:Edges {size:SpacingSm}}"
+                    CornerRadius="0"
+                    BoxShadow="{theme:System7WindowShadow}">
+                <Border Background="Template.Background"
+                        BorderBrush="Template.BorderBrush"
+                        BorderThickness="{size:ThicknessLg}"
+                        Padding="Template.Padding"
+                        CornerRadius="0">
+                    <Grid RowDefinitions="Auto,Auto" RowSpacing="{size:SpacingXl}">
+                        <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="{size:SpacingXl}">
+                            <PathIcon Grid.Column="0"
+                                      Data="{icons:AlertCaution}"
+                                      Width="{size:IconSizeXl}"
+                                      Height="{size:IconSizeXl}"
+                                      Foreground="Template.Foreground"
+                                      VerticalAlignment="Top" />
+                            <StackPanel Grid.Column="1" Spacing="{size:SpacingMd}">
+                                <TextBlock Text="Template.Title"
+                                           FontFamily="{theme:HeadingFontFamily}"
+                                           FontSize="{size:FontSizeLg}"
+                                           FontWeight="{theme:FontWeightBold}"
+                                           Foreground="Template.Foreground"
+                                           TextWrapping="Wrap" />
+                                <TextBlock Text="Template.Message"
+                                           FontSize="{size:FontSizeMd}"
+                                           Foreground="Template.Foreground"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+
+                        <ContentPresenter Name="PART_ContentPresenter"
+                                          Grid.Row="1"
+                                          Content="Template.Content"
+                                          ContentTemplate="Template.ContentTemplate"
+                                          HorizontalAlignment="Right" />
+                    </Grid>
+                </Border>
+            </Border>
+        </Template>
+    </Skin>
+
+    <!-- Classic System 7 50% stipple desktop backdrop -->
+    <Skin Target="sys7:System7DesktopBackdrop">
+        <Properties Background="{color:System7DesktopBrush}" />
+        <Template>
+            <Border Background="Template.Background">
+                <ContentPresenter Name="PART_ContentPresenter"
+                                  Content="Template.Content"
+                                  ContentTemplate="Template.ContentTemplate" />
+            </Border>
+        </Template>
+    </Skin>
+
+</ResourceDictionary>

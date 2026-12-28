@@ -1,0 +1,75 @@
+<Widget xmlns:win98="using:AngelSix.Themes.Win98">
+    <!-- Classic Windows 98 window chrome with active/inactive blue gradient titlebar, bevelled caption buttons, optional menu and status bar. -->
+    <UserControl.Content>
+        <Border win98:Win98Bevel.Kind="Window" Padding="Edges(Scaled(3))">
+            <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="@Size.SpacingSm">
+                <!-- Titlebar row: inactive gradient sits behind active gradient so IsActive switches cleanly. -->
+                <Panel Grid.Row="0">
+                    <Border Background="@Color.Win98InactiveTitleBarBrush" />
+                    <Border Background="@Color.Win98TitleBarBrush" IsVisible="Parent.IsActive" />
+                    <Grid ColumnDefinitions="Auto,*,Auto"
+                          Margin="Edges(@Size.SpacingMd, Scaled(3))"
+                          ColumnSpacing="@Size.SpacingMd">
+                        <!-- Optional 14x14 window icon -->
+                        <PathIcon Grid.Column="0"
+                                  Data="Parent.TitleIcon"
+                                  IsVisible="Bind(Parent.TitleIcon, Converter: Static(ObjectConverters.IsNotNull))"
+                                  Width="Scaled(14)"
+                                  Height="Scaled(14)"
+                                  Foreground="@Color.Win98TitleInkBrush"
+                                  VerticalAlignment="Center" />
+                        <!-- Bold white window caption -->
+                        <TextBlock Grid.Column="1"
+                                   Text="Parent.Title"
+                                   FontWeight="@Theme.FontWeightBold"
+                                   FontSize="@Size.FontSizeMd"
+                                   Foreground="@Color.Win98TitleInkBrush"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" />
+                        <!-- Classic 16x14 raised bevel Minimize, Maximize, Close buttons -->
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="@Size.SpacingSm">
+                            <Button win98:Win98Button.IsTitleBarButton="True"
+                                    IsVisible="Parent.ShowMinimize"
+                                    Command="Parent.MinimizeCommand"
+                                    AutomationProperties.Name="Minimize">
+                                <PathIcon Data="@Icons.Win98Minimize" Width="Scaled(8)" Height="Scaled(8)" Foreground="@Color.TitleInkBrush" />
+                            </Button>
+                            <Button win98:Win98Button.IsTitleBarButton="True"
+                                    IsVisible="Parent.ShowMaximize"
+                                    Command="Parent.MaximizeCommand"
+                                    AutomationProperties.Name="Maximize">
+                                <PathIcon Data="@Icons.Win98Maximize" Width="Scaled(9)" Height="Scaled(9)" Foreground="@Color.TitleInkBrush" />
+                            </Button>
+                            <Button win98:Win98Button.IsTitleBarButton="True"
+                                    IsVisible="Parent.ShowClose"
+                                    Command="Parent.CloseCommand"
+                                    Margin="Edges(Left: @Size.SpacingSm)"
+                                    AutomationProperties.Name="Close">
+                                <PathIcon Data="@Icons.Win98Close" Width="Scaled(8)" Height="Scaled(7)" Foreground="@Color.TitleInkBrush" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Panel>
+
+                <!-- Optional menu bar slot -->
+                <ContentControl Grid.Row="1"
+                                Content="Parent.MenuBar"
+                                IsVisible="Bind(Parent.MenuBar, Converter: Static(ObjectConverters.IsNotNull))"
+                                HorizontalContentAlignment="Stretch" />
+
+                <!-- Window body content -->
+                <ContentControl Grid.Row="2"
+                                Content="Parent.Body"
+                                Margin="Edges(@Size.SpacingLg)"
+                                HorizontalContentAlignment="Stretch"
+                                VerticalContentAlignment="Stretch" />
+
+                <!-- Optional sunken status bar slot -->
+                <ContentControl Grid.Row="3"
+                                Content="Parent.StatusBar"
+                                IsVisible="Bind(Parent.StatusBar, Converter: Static(ObjectConverters.IsNotNull))"
+                                HorizontalContentAlignment="Stretch" />
+            </Grid>
+        </Border>
+    </UserControl.Content>
+</Widget>
