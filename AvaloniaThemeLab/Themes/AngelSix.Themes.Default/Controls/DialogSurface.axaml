@@ -1,0 +1,60 @@
+<Skin Target="DialogSurface">
+    <!-- Design preview: active dialog surface in light and dark. -->
+    <Preview Spacing="@Size.SpacingXl" HorizontalAlignment="Center">
+        <DialogSurface Header="Confirm action" Width="@Size.SurfaceWidthMd">
+            <StackPanel Spacing="@Size.SpacingXl">
+                <TextBlock Text="Dialog surfaces inherit the active theme's card fill, corner radius, shadow, and typography." TextWrapping="Wrap" Foreground="@Color.BodyInkBrush" />
+                <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingMd" HorizontalAlignment="Right">
+                    <Button Content="Cancel" />
+                    <Button Accent.Kind="Primary" Content="Confirm" />
+                </StackPanel>
+            </StackPanel>
+        </DialogSurface>
+    </Preview>
+
+    <Properties Background="@Color.CardFillBrush"
+                BorderBrush="@Color.PageRuleBrush"
+                BorderThickness="@Size.ThicknessSm"
+                CornerRadius="@Size.RadiusMd"
+                Padding="@Size.CardPadding"
+                MinWidth="@Size.SurfaceWidthSm"
+                ClipToBounds="@Theme.ControlClipToBounds" />
+
+    <Template>
+        <Border Background="Template.Background"
+                BorderBrush="Template.BorderBrush"
+                BorderThickness="Template.BorderThickness"
+                CornerRadius="Template.CornerRadius"
+                BoxShadow="@Theme.PanelShadow">
+            <Grid RowDefinitions="Auto,*">
+                <Border Name="PART_HeaderBar"
+                        Grid.Row="0"
+                        Background="@Color.HeaderFillBrush"
+                        BorderBrush="@Color.PageRuleBrush"
+                        BorderThickness="Edges(Bottom: @Size.ThicknessSmDouble)"
+                        CornerRadius="Corners(Radius: @Size.RadiusMd, TopLeft: True, TopRight: True)"
+                        Padding="Edges(@Size.SpacingXl, @Size.SpacingLg)">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="@Size.SpacingMd" VerticalAlignment="Center">
+                        <TextBlock Grid.Column="0"
+                                   Text="Template.Header"
+                                   FontFamily="@Theme.HeadingFontFamily"
+                                   FontSize="@Size.FontSizeMd"
+                                   FontWeight="@Theme.FontWeightSemiBold"
+                                   Foreground="@Color.TitleInkBrush"
+                                   VerticalAlignment="Center" />
+                        <Button Name="PART_CloseButton"
+                                Grid.Column="1"
+                                ButtonFace.Kind="Bare"
+                                Icon.Data="Icon(Close)"
+                                IsVisible="Template.ShowCloseButton"
+                                AutomationProperties.Name="Close dialog" />
+                    </Grid>
+                </Border>
+                <ContentPresenter Grid.Row="1"
+                                  Content="Template.Content"
+                                  ContentTemplate="Template.ContentTemplate"
+                                  Margin="Template.Padding" />
+            </Grid>
+        </Border>
+    </Template>
+</Skin>
