@@ -49,8 +49,8 @@ public sealed class Win98ThemeTests
         Assert.IsType<LinearGradientBrush>(win98.Win98TitleBarBrush);
         Assert.IsType<LinearGradientBrush>(win98.Win98InactiveTitleBarBrush);
         Assert.IsType<LinearGradientBrush>(win98.Win98StartBannerBrush);
-        Assert.IsType<DrawingBrush>(win98.Win98DitherTrackBrush);
-        Assert.IsType<DrawingBrush>(win98.Win98ProgressBlockBrush);
+        Assert.IsAssignableFrom<ITileBrush>(win98.Win98DitherTrackBrush);
+        Assert.IsAssignableFrom<ITileBrush>(win98.Win98ProgressBlockBrush);
         Assert.IsType<DrawingBrush>(win98.Win98SliderThumbBrush);
         Assert.IsType<DrawingBrush>(win98.Win98SliderVerticalThumbBrush);
 

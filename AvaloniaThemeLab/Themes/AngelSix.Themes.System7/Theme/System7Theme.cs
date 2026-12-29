@@ -2,6 +2,8 @@ using AngelSix.ThemeEngine;
 using AngelSix.Themes.Default;
 using Avalonia;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 
 namespace AngelSix.Themes.System7;
 
@@ -194,19 +196,24 @@ public partial class System7Theme : DefaultTheme
         _cachedPinstripeBrush = BuildPinstripeBrush(System7Paper, System7Ink);
     }
 
-    private static DrawingBrush BuildCheckerBrush(Color light, Color dark, double tileSize)
+    private static unsafe IBrush BuildCheckerBrush(Color light, Color dark, int tileSize)
     {
         var half = tileSize;
         var full = tileSize * 2;
-        var lightBrush = new SolidColorBrush(light);
-        var darkBrush = new SolidColorBrush(dark);
+        var bmp = new WriteableBitmap(new PixelSize(full, full), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
+        using (var fb = bmp.Lock())
+        {
+            var l = ToPremulBgra(light);
+            var d = ToPremulBgra(dark);
+            for (var y = 0; y < full; y++)
+            {
+                var row = (uint*)((byte*)fb.Address + y * fb.RowBytes);
+                for (var x = 0; x < full; x++)
+                    row[x] = ((x < half) == (y < half)) ? d : l;
+            }
+        }
 
-        var group = new DrawingGroup();
-        group.Children.Add(new GeometryDrawing { Brush = lightBrush, Geometry = new RectangleGeometry(new Rect(0, 0, full, full)) });
-        group.Children.Add(new GeometryDrawing { Brush = darkBrush, Geometry = new RectangleGeometry(new Rect(0, 0, half, half)) });
-        group.Children.Add(new GeometryDrawing { Brush = darkBrush, Geometry = new RectangleGeometry(new Rect(half, half, half, half)) });
-
-        return new DrawingBrush(group)
+        return new ImageBrush(bmp)
         {
             TileMode = TileMode.Tile,
             Stretch = Stretch.None,
@@ -215,22 +222,33 @@ public partial class System7Theme : DefaultTheme
         };
     }
 
-    private static DrawingBrush BuildPinstripeBrush(Color paper, Color ink)
+    private static unsafe IBrush BuildPinstripeBrush(Color paper, Color ink)
     {
-        var paperBrush = new SolidColorBrush(paper);
-        var inkBrush = new SolidColorBrush(ink);
+        var bmp = new WriteableBitmap(new PixelSize(1, 2), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
+        using (var fb = bmp.Lock())
+        {
+            var row0 = (uint*)fb.Address;
+            var row1 = (uint*)((byte*)fb.Address + fb.RowBytes);
+            row0[0] = ToPremulBgra(ink);
+            row1[0] = ToPremulBgra(paper);
+        }
 
-        var group = new DrawingGroup();
-        group.Children.Add(new GeometryDrawing { Brush = paperBrush, Geometry = new RectangleGeometry(new Rect(0, 0, 8, 2)) });
-        group.Children.Add(new GeometryDrawing { Brush = inkBrush, Geometry = new RectangleGeometry(new Rect(0, 0, 8, 1)) });
-
-        return new DrawingBrush(group)
+        return new ImageBrush(bmp)
         {
             TileMode = TileMode.Tile,
             Stretch = Stretch.None,
-            SourceRect = new RelativeRect(0, 0, 8, 2, RelativeUnit.Absolute),
-            DestinationRect = new RelativeRect(0, 0, 8, 2, RelativeUnit.Absolute)
+            SourceRect = new RelativeRect(0, 0, 1, 2, RelativeUnit.Absolute),
+            DestinationRect = new RelativeRect(0, 0, 1, 2, RelativeUnit.Absolute)
         };
+    }
+
+    private static uint ToPremulBgra(Color c)
+    {
+        var a = c.A;
+        var r = (byte)(c.R * a / 255);
+        var g = (byte)(c.G * a / 255);
+        var b = (byte)(c.B * a / 255);
+        return ((uint)a << 24) | ((uint)r << 16) | ((uint)g << 8) | b;
     }
 
     #endregion Methods

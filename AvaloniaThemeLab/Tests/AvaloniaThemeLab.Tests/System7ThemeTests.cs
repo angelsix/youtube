@@ -43,9 +43,9 @@ public sealed class System7ThemeTests
         Assert.Equal(Color.Parse("#000000"), system7.System7Ink);
         Assert.NotEqual(default, system7.PanelShadow);
         Assert.NotEqual(default, system7.System7DefaultButtonRing);
-        Assert.IsType<DrawingBrush>(system7.System7DesktopBrush);
-        Assert.IsType<DrawingBrush>(system7.System7ScrollTrackBrush);
-        Assert.IsType<DrawingBrush>(system7.System7TitlePinstripeBrush);
+        Assert.IsAssignableFrom<ITileBrush>(system7.System7DesktopBrush);
+        Assert.IsAssignableFrom<ITileBrush>(system7.System7ScrollTrackBrush);
+        Assert.IsAssignableFrom<ITileBrush>(system7.System7TitlePinstripeBrush);
 
         system7.IsDark = true;
         Assert.Equal(Color.Parse("#111111"), system7.System7Paper);

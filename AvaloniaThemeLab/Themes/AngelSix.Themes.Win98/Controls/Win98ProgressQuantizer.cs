@@ -72,8 +72,8 @@ public static class Win98ProgressQuantizer
         if (indicator is null)
             return;
 
-        // Only quantize when the Win98 segmented block brush is active on this ProgressBar.
-        if (bar.Foreground is not DrawingBrush)
+        // Only quantize when the Win98 segmented block tile brush is active on this ProgressBar.
+        if (bar.Foreground is not ITileBrush)
         {
             indicator.Clip = null;
             return;

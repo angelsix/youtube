@@ -1,6 +1,8 @@
 using AngelSix.ThemeEngine;
 using Avalonia;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 
 namespace AngelSix.Themes.Win98;
 
@@ -21,42 +23,34 @@ public partial class Win98Theme
 
     #region Bevel Shadows
 
-    /// <summary>Raised 3D button bevel: inset -1 -1 dark, inset 1 1 white, inset -2 -2 shadow, inset 2 2 light-shadow.</summary>
-    public BoxShadows Win98RaisedBevel => Bevel4(Win98DarkShadow, Win98Highlight, Win98Shadow, Win98LightShadow);
+    /// <summary>Raised 3D button bevel: crisp 2-pass inset highlight/shadow (half the Skia shadow passes of 4-layer bevels).</summary>
+    public BoxShadows Win98RaisedBevel => Bevel2(Win98DarkShadow, Win98Highlight);
 
     /// <summary>Default (Enter) button bevel: 1px outer black outline around a raised 3D bevel.</summary>
     public BoxShadows Win98DefaultButtonBevel => new(
         Inset(-1, -1, Win98DarkShadow),
         [
             Inset(1, 1, Win98DarkShadow),
-            Inset(-2, -2, Win98DarkShadow),
-            Inset(2, 2, Win98Highlight),
-            Inset(-3, -3, Win98Shadow),
-            Inset(3, 3, Win98LightShadow)
+            Inset(-2, -2, Win98Shadow),
+            Inset(2, 2, Win98Highlight)
         ]);
 
     /// <summary>Pressed 3D button bevel: inverted inset highlights and shadows.</summary>
-    public BoxShadows Win98PressedBevel => Bevel4(Win98Highlight, Win98DarkShadow, Win98LightShadow, Win98Shadow);
+    public BoxShadows Win98PressedBevel => Bevel2(Win98Highlight, Win98DarkShadow);
 
     /// <summary>Outer window/dialog/popup bevel: light-shadow outer top-left, white inner top-left, dark outer bottom-right.</summary>
     public BoxShadows Win98WindowBevel => Bevel4(Win98DarkShadow, Win98LightShadow, Win98Shadow, Win98Highlight);
 
-    /// <summary>Sunken input/list/tree/checkbox bevel: shadow outer top-left, dark inner top-left, white outer bottom-right.</summary>
-    public BoxShadows Win98SunkenBevel => Bevel4(Win98Highlight, Win98Shadow, Win98LightShadow, Win98DarkShadow);
+    /// <summary>Sunken input/list/tree/checkbox bevel: dark top-left, white bottom-right.</summary>
+    public BoxShadows Win98SunkenBevel => Bevel2(Win98Highlight, Win98Shadow);
 
     /// <summary>Subtle 1px sunken status-bar pane bevel.</summary>
-    public BoxShadows Win98StatusFieldBevel => new(
-        Inset(-1, -1, Win98Highlight),
-        [Inset(1, 1, Win98Shadow)]);
+    public BoxShadows Win98StatusFieldBevel => Bevel2(Win98Highlight, Win98Shadow);
 
     /// <summary>Raised tab-item top/left/right bevel (no bottom shadow so the active tab merges into the tab panel).</summary>
     public BoxShadows Win98TabBevel => new(
         Inset(-1, 0, Win98DarkShadow),
-        [
-            Inset(1, 1, Win98LightShadow),
-            Inset(-2, 0, Win98Shadow),
-            Inset(2, 2, Win98Highlight)
-        ]);
+        [Inset(1, 1, Win98Highlight)]);
 
     /// <summary>Top-edge raised highlight bevel for the classic bottom Windows 98 taskbar.</summary>
     public BoxShadows Win98TaskbarBevel => new(
@@ -155,6 +149,10 @@ public partial class Win98Theme
         Color = color
     };
 
+    private BoxShadows Bevel2(Color outerBottomRight, Color outerTopLeft) => new(
+        Inset(-1, -1, outerBottomRight),
+        [Inset(1, 1, outerTopLeft)]);
+
     private BoxShadows Bevel4(Color outerBottomRight, Color outerTopLeft, Color innerBottomRight, Color innerTopLeft) => new(
         Inset(-1, -1, outerBottomRight),
         [
@@ -163,46 +161,55 @@ public partial class Win98Theme
             Inset(2, 2, innerTopLeft)
         ]);
 
-    private IBrush CreateDitherBrush(Color light, Color dark)
+    private static unsafe IBrush CreateDitherBrush(Color light, Color dark)
     {
-        var pixel = Math.Max(1.0, BaseSize);
-        var tile = pixel * 2;
-        var lightBrush = new SolidColorBrush(light);
-        var darkBrush = new SolidColorBrush(dark);
-        var group = new DrawingGroup();
-        group.Children.Add(new GeometryDrawing { Brush = lightBrush, Geometry = new RectangleGeometry(new Rect(0, 0, tile, tile)) });
-        group.Children.Add(new GeometryDrawing { Brush = darkBrush, Geometry = new RectangleGeometry(new Rect(0, 0, pixel, pixel)) });
-        group.Children.Add(new GeometryDrawing { Brush = darkBrush, Geometry = new RectangleGeometry(new Rect(pixel, pixel, pixel, pixel)) });
-        return new DrawingBrush
+        var bmp = new WriteableBitmap(new PixelSize(2, 2), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
+        using (var fb = bmp.Lock())
         {
-            Drawing = group,
+            var p = (uint*)fb.Address;
+            var l = ToPremulBgra(light);
+            var d = ToPremulBgra(dark);
+            p[0] = d; p[1] = l;
+            p[2] = l; p[3] = d;
+        }
+        return new ImageBrush(bmp)
+        {
             TileMode = TileMode.Tile,
             Stretch = Stretch.None,
-            SourceRect = new RelativeRect(0, 0, tile, tile, RelativeUnit.Absolute),
-            DestinationRect = new RelativeRect(0, 0, tile, tile, RelativeUnit.Absolute)
+            SourceRect = new RelativeRect(0, 0, 2, 2, RelativeUnit.Absolute),
+            DestinationRect = new RelativeRect(0, 0, 2, 2, RelativeUnit.Absolute)
         };
     }
 
-    private IBrush CreateSegmentedProgressBrush(Color blockColor)
+    private unsafe IBrush CreateSegmentedProgressBrush(Color blockColor)
     {
-        var blockWidth = 8 * BaseSize;
-        var gap = 2 * BaseSize;
+        var blockWidth = Math.Max(1, (int)Math.Round(8 * BaseSize));
+        var gap = Math.Max(1, (int)Math.Round(2 * BaseSize));
         var stride = blockWidth + gap;
-        var height = 32 * BaseSize;
-        var group = new DrawingGroup();
-        group.Children.Add(new GeometryDrawing
+        var bmp = new WriteableBitmap(new PixelSize(stride, 1), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
+        using (var fb = bmp.Lock())
         {
-            Brush = new SolidColorBrush(blockColor),
-            Geometry = new RectangleGeometry(new Rect(0, 0, blockWidth, height))
-        });
-        return new DrawingBrush
+            var p = (uint*)fb.Address;
+            var c = ToPremulBgra(blockColor);
+            for (var x = 0; x < stride; x++)
+                p[x] = x < blockWidth ? c : 0u;
+        }
+        return new ImageBrush(bmp)
         {
-            Drawing = group,
             TileMode = TileMode.Tile,
             Stretch = Stretch.None,
-            SourceRect = new RelativeRect(0, 0, stride, height, RelativeUnit.Absolute),
-            DestinationRect = new RelativeRect(0, 0, stride, height, RelativeUnit.Absolute)
+            SourceRect = new RelativeRect(0, 0, stride, 1, RelativeUnit.Absolute),
+            DestinationRect = new RelativeRect(0, 0, stride, 1, RelativeUnit.Absolute)
         };
+    }
+
+    private static uint ToPremulBgra(Color c)
+    {
+        var a = c.A;
+        var r = (byte)(c.R * a / 255);
+        var g = (byte)(c.G * a / 255);
+        var b = (byte)(c.B * a / 255);
+        return ((uint)a << 24) | ((uint)r << 16) | ((uint)g << 8) | b;
     }
 
     private IBrush CreateSliderThumbBrush(bool vertical)
