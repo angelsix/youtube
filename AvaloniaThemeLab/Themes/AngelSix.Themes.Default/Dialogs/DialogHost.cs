@@ -163,14 +163,19 @@ public sealed partial class DialogHost
                 : new DialogSurface
                 {
                     Header = handle.ViewModel.Title,
+                    IconKey = handle.ViewModel.IconKey,
                     Content = content,
                     ShowCloseButton = handle.Options.ShowCloseButton,
+                    ShowMinimizeButton = handle.Options.ShowMinimizeButton,
+                    ShowMaximizeButton = handle.Options.ShowMaximizeButton,
                     IsDraggable = handle.Options.Draggable,
+                    IsResizable = handle.Options.Resizable && !handle.Options.Modal,
                     IsActive = handle.ViewModel.IsActive,
                     DataContext = handle.ViewModel
                 };
 
             surface.CloseRequested += () => _ = handle.TryCloseAsync(DialogOutcome.Dismissed);
+            surface.MinimizeRequested += () => handle.SetMinimized(true);
             surface.Activated += () => handle.BringToFront();
 
             var container = new Panel();
@@ -181,12 +186,95 @@ public sealed partial class DialogHost
             surface.RenderTransform = transform;
             surface.HorizontalAlignment = handle.Options.InitialX.HasValue ? HorizontalAlignment.Left : HorizontalAlignment.Center;
             surface.VerticalAlignment = handle.Options.InitialY.HasValue ? VerticalAlignment.Top : VerticalAlignment.Center;
+
+            double savedX = 0, savedY = 0, savedW = double.NaN, savedH = double.NaN;
+            var savedHAlign = surface.HorizontalAlignment;
+            var savedVAlign = surface.VerticalAlignment;
+
+            surface.MaximizeRequested += () =>
+            {
+                if (!surface.IsMaximized)
+                {
+                    savedX = transform.X;
+                    savedY = transform.Y;
+                    savedW = surface.Width;
+                    savedH = surface.Height;
+                    savedHAlign = surface.HorizontalAlignment;
+                    savedVAlign = surface.VerticalAlignment;
+
+                    surface.IsMaximized = true;
+                    surface.HorizontalAlignment = HorizontalAlignment.Stretch;
+                    surface.VerticalAlignment = VerticalAlignment.Stretch;
+                    surface.Width = double.NaN;
+                    surface.Height = double.NaN;
+                    transform.X = 0;
+                    transform.Y = 0;
+                }
+                else
+                {
+                    surface.IsMaximized = false;
+                    surface.HorizontalAlignment = savedHAlign;
+                    surface.VerticalAlignment = savedVAlign;
+                    surface.Width = savedW;
+                    surface.Height = savedH;
+                    transform.X = savedX;
+                    transform.Y = savedY;
+                }
+            };
+
             surface.DragDelta += delta =>
             {
-                if (!handle.Options.Draggable)
+                if (!handle.Options.Draggable || surface.IsMaximized)
                     return;
                 transform.X += delta.X;
                 transform.Y += delta.Y;
+            };
+
+            surface.ResizeDelta += (delta, edge) =>
+            {
+                if (!surface.IsResizable || surface.IsMaximized)
+                    return;
+
+                var minW = handle.Options.MinWidth ?? 180;
+                var minH = handle.Options.MinHeight ?? 120;
+                var currentW = double.IsNaN(surface.Width) ? surface.Bounds.Width : surface.Width;
+                var currentH = double.IsNaN(surface.Height) ? surface.Bounds.Height : surface.Height;
+
+                if (surface.HorizontalAlignment != HorizontalAlignment.Left)
+                {
+                    transform.X = surface.Bounds.X;
+                    surface.HorizontalAlignment = HorizontalAlignment.Left;
+                }
+
+                if (surface.VerticalAlignment != VerticalAlignment.Top)
+                {
+                    transform.Y = surface.Bounds.Y;
+                    surface.VerticalAlignment = VerticalAlignment.Top;
+                }
+
+                var newW = currentW;
+                var newH = currentH;
+
+                if (edge is DialogResizeEdge.Right or DialogResizeEdge.TopRight or DialogResizeEdge.BottomRight)
+                    newW = Math.Max(minW, currentW + delta.X);
+                else if (edge is DialogResizeEdge.Left or DialogResizeEdge.TopLeft or DialogResizeEdge.BottomLeft)
+                {
+                    var clamped = Math.Max(minW, currentW - delta.X);
+                    transform.X += currentW - clamped;
+                    newW = clamped;
+                }
+
+                if (edge is DialogResizeEdge.Bottom or DialogResizeEdge.BottomLeft or DialogResizeEdge.BottomRight)
+                    newH = Math.Max(minH, currentH + delta.Y);
+                else if (edge is DialogResizeEdge.Top or DialogResizeEdge.TopLeft or DialogResizeEdge.TopRight)
+                {
+                    var clamped = Math.Max(minH, currentH - delta.Y);
+                    transform.Y += currentH - clamped;
+                    newH = clamped;
+                }
+
+                surface.Width = newW;
+                surface.Height = newH;
             };
 
             container.Children.Add(surface);
@@ -222,6 +310,7 @@ public sealed partial class DialogHost
                 slot.Container.IsVisible = !handle.ViewModel.IsMinimized;
                 slot.Surface.IsActive = handle.ViewModel.IsActive;
                 slot.Surface.Header = handle.ViewModel.Title;
+                slot.Surface.IconKey = handle.ViewModel.IconKey;
             }
         }
 

@@ -1,7 +1,7 @@
 <Skin Target="DialogSurface" xmlns:win98="using:AngelSix.Themes.Win98">
     <!-- Design preview: active and inactive Windows 98 bevelled dialog surfaces. -->
     <Preview Spacing="@Size.SpacingXl" HorizontalAlignment="Center">
-        <DialogSurface Header="Windows 98 Dialog" Width="@Size.SurfaceWidthMd" IsActive="True">
+        <DialogSurface Header="Windows 98 Dialog" Width="@Size.SurfaceWidthMd" IsActive="True" ShowMinimizeButton="True" ShowMaximizeButton="True">
             <StackPanel Spacing="@Size.SpacingLg">
                 <TextBlock Text="Authentic Windows 98 bevelled chrome hosted by IDialogService." TextWrapping="Wrap" Foreground="@Color.BodyInkBrush" />
                 <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingMd" HorizontalAlignment="Right">
@@ -21,43 +21,85 @@
                 ClipToBounds="@Theme.ControlClipToBounds" />
 
     <Template>
-        <Border Background="Template.Background"
-                BorderBrush="Template.BorderBrush"
-                BorderThickness="Template.BorderThickness"
-                CornerRadius="Template.CornerRadius"
-                BoxShadow="@Theme.Win98WindowBevel"
-                Padding="Edges(Scaled(3))">
-            <Grid RowDefinitions="Auto,*" RowSpacing="@Size.SpacingSm">
-                <!-- Titlebar row: inactive grey gradient sits behind active navy-to-sky-blue gradient so IsActive switches cleanly. -->
-                <Panel Name="PART_HeaderBar" Grid.Row="0">
-                    <Border Background="@Color.Win98InactiveTitleBarBrush" />
-                    <Border Background="@Color.Win98TitleBarBrush" IsVisible="Template.IsActive" />
-                    <Grid ColumnDefinitions="*,Auto"
-                          Margin="Edges(@Size.SpacingMd, Scaled(3))"
-                          ColumnSpacing="@Size.SpacingMd">
-                        <TextBlock Grid.Column="0"
-                                   Text="Template.Header"
-                                   FontWeight="@Theme.FontWeightBold"
-                                   FontSize="@Size.FontSizeMd"
-                                   Foreground="@Color.Win98TitleInkBrush"
-                                   VerticalAlignment="Center"
-                                   TextTrimming="CharacterEllipsis" />
-                        <Button Name="PART_CloseButton"
-                                Grid.Column="1"
-                                win98:Win98Button.IsTitleBarButton="True"
-                                IsVisible="Template.ShowCloseButton"
-                                AutomationProperties.Name="Close dialog">
-                            <PathIcon Data="@Icons.Win98Close" Width="Scaled(8)" Height="Scaled(7)" Foreground="@Color.TitleInkBrush" />
-                        </Button>
-                    </Grid>
-                </Panel>
+        <Panel>
+            <Border Background="Template.Background"
+                    BorderBrush="Template.BorderBrush"
+                    BorderThickness="Template.BorderThickness"
+                    CornerRadius="Template.CornerRadius"
+                    BoxShadow="@Theme.Win98WindowBevel"
+                    Padding="Edges(Scaled(3))">
+                <Grid RowDefinitions="Auto,*" RowSpacing="@Size.SpacingSm">
+                    <!-- Titlebar row: inactive grey gradient sits behind active navy-to-sky-blue gradient so IsActive switches cleanly. -->
+                    <Panel Name="PART_HeaderBar" Grid.Row="0" Height="Scaled(20)">
+                        <Border Background="@Color.Win98InactiveTitleBarBrush" />
+                        <Border Background="@Color.Win98TitleBarBrush" IsVisible="Template.IsActive" />
+                        <Grid ColumnDefinitions="*,Auto"
+                              Margin="Edges(Left: @Size.SpacingMd, Top: Scaled(2), Right: Scaled(2), Bottom: Scaled(2))"
+                              ColumnSpacing="@Size.SpacingMd">
+                            <TextBlock Grid.Column="0"
+                                       Text="Template.Header"
+                                       FontWeight="@Theme.FontWeightBold"
+                                       FontSize="@Size.FontSizeMd"
+                                       Foreground="@Color.Win98TitleInkBrush"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" />
+                            <StackPanel Grid.Column="1"
+                                        Orientation="Horizontal"
+                                        Spacing="Scaled(1)"
+                                        VerticalAlignment="Center">
+                                <Button Name="PART_MinimizeButton"
+                                        win98:Win98Button.IsTitleBarButton="True"
+                                        IsVisible="Template.ShowMinimizeButton"
+                                        AutomationProperties.Name="Minimize">
+                                    <PathIcon Data="@Icons.Win98Minimize" Width="Scaled(8)" Height="Scaled(7)" Foreground="@Color.TitleInkBrush" />
+                                </Button>
+                                <Button Name="PART_MaximizeButton"
+                                        win98:Win98Button.IsTitleBarButton="True"
+                                        IsVisible="Template.ShowMaximizeButton"
+                                        AutomationProperties.Name="Maximize">
+                                    <PathIcon Data="@Icons.Win98Maximize" Width="Scaled(8)" Height="Scaled(7)" Foreground="@Color.TitleInkBrush" />
+                                </Button>
+                                <Button Name="PART_CloseButton"
+                                        win98:Win98Button.IsTitleBarButton="True"
+                                        IsVisible="Template.ShowCloseButton"
+                                        Margin="Edges(Left: Scaled(2))"
+                                        AutomationProperties.Name="Close dialog">
+                                    <PathIcon Data="@Icons.Win98Close" Width="Scaled(8)" Height="Scaled(7)" Foreground="@Color.TitleInkBrush" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Panel>
 
-                <!-- Dialog or floating window body content -->
-                <ContentPresenter Grid.Row="1"
-                                  Content="Template.Content"
-                                  ContentTemplate="Template.ContentTemplate"
-                                  Margin="Template.Padding" />
-            </Grid>
-        </Border>
+                    <!-- Dialog or floating window body content -->
+                    <ContentPresenter Grid.Row="1"
+                                      Content="Template.Content"
+                                      ContentTemplate="Template.ContentTemplate"
+                                      Margin="Template.Padding" />
+                </Grid>
+            </Border>
+
+            <!-- Interactive 8-edge and corner resize handles when IsResizable is true -->
+            <Border Name="PART_ResizeLeft" Background="Transparent" Width="Scaled(5)" HorizontalAlignment="Left" VerticalAlignment="Stretch" IsVisible="Template.IsResizable" />
+            <Border Name="PART_ResizeRight" Background="Transparent" Width="Scaled(5)" HorizontalAlignment="Right" VerticalAlignment="Stretch" IsVisible="Template.IsResizable" />
+            <Border Name="PART_ResizeTop" Background="Transparent" Height="Scaled(4)" HorizontalAlignment="Stretch" VerticalAlignment="Top" IsVisible="Template.IsResizable" />
+            <Border Name="PART_ResizeBottom" Background="Transparent" Height="Scaled(5)" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" IsVisible="Template.IsResizable" />
+            <Border Name="PART_ResizeTopLeft" Background="Transparent" Width="Scaled(8)" Height="Scaled(8)" HorizontalAlignment="Left" VerticalAlignment="Top" IsVisible="Template.IsResizable" />
+            <Border Name="PART_ResizeTopRight" Background="Transparent" Width="Scaled(8)" Height="Scaled(8)" HorizontalAlignment="Right" VerticalAlignment="Top" IsVisible="Template.IsResizable" />
+            <Border Name="PART_ResizeBottomLeft" Background="Transparent" Width="Scaled(8)" Height="Scaled(8)" HorizontalAlignment="Left" VerticalAlignment="Bottom" IsVisible="Template.IsResizable" />
+            <Border Name="PART_ResizeGrip"
+                    Background="Transparent"
+                    Width="Scaled(14)"
+                    Height="Scaled(14)"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom"
+                    Margin="Edges(Right: Scaled(2), Bottom: Scaled(2))"
+                    IsVisible="Template.IsResizable">
+                <Path Data="M 10,2 L 2,10 M 10,6 L 6,10 M 10,9 L 9,10"
+                      Stroke="@Color.Win98ShadowBrush"
+                      StrokeThickness="@Size.ThicknessSmDouble"
+                      HorizontalAlignment="Right"
+                      VerticalAlignment="Bottom" />
+            </Border>
+        </Panel>
     </Template>
 </Skin>

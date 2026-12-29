@@ -42,9 +42,7 @@ public sealed partial class TaskbarItemViewModel : ViewModelBase
     {
         Handle = handle;
         Title = FormatTaskbarTitle(handle.ViewModel.Title);
-        IconKey = handle.ViewModel is Win98AppDialogViewModel appVm
-            ? appVm.IconKey
-            : nameof(Win98Icons.Win98Computer);
+        IconKey = handle.ViewModel.IconKey ?? nameof(Win98Icons.Win98Computer);
         IsActive = handle.ViewModel.IsActive && !handle.ViewModel.IsMinimized;
     }
 
@@ -282,7 +280,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             {
                 Modal = false,
                 Draggable = true,
+                Resizable = true,
                 ShowCloseButton = true,
+                ShowMinimizeButton = true,
+                ShowMaximizeButton = true,
                 DismissOnEscape = false,
                 Backdrop = DialogBackdrop.None,
                 InitialX = initialX,

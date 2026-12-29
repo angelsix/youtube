@@ -1,6 +1,5 @@
 <!-- Theme Exception: WindowBounds: initial desktop showcase viewport dimensions. -->
 <Window xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:theme="using:AngelSix.ThemeEngine.Generated"
         xmlns:icons="using:AngelSix.ThemeEngine.Icons"
         xmlns:ui="using:AngelSix.Themes.Default"
         xmlns:sys7="using:AngelSix.Themes.System7.Widgets"
@@ -18,7 +17,7 @@
         <Border Grid.Row="0"
                 Background="@Color.System7PaperBrush"
                 BorderBrush="@Color.System7BorderBrush"
-                BorderThickness="{size:Edges Bottom=@Size.ThicknessSm}">
+                BorderThickness="Edges(Bottom: @Size.ThicknessSm)">
             <Grid ColumnDefinitions="*,Auto">
                 <Menu Grid.Column="0" BorderThickness="0">
                     <!-- Apple Menu: PathIcon inherits MenuItem Foreground so hover/open inverts cleanly to white on black -->
@@ -53,27 +52,31 @@
                         <MenuItem Header="by Name" Command="$MenuActionCommand" CommandParameter="View by Name" />
                         <MenuItem Header="by Size" Command="$MenuActionCommand" CommandParameter="View by Size" />
                     </MenuItem>
+                    <MenuItem Header="Label">
+                        <MenuItem Header="None" Command="$MenuActionCommand" CommandParameter="Label None" />
+                        <MenuItem Header="Essential" Command="$MenuActionCommand" CommandParameter="Label Essential" />
+                        <MenuItem Header="Personal" Command="$MenuActionCommand" CommandParameter="Label Personal" />
+                    </MenuItem>
                     <MenuItem Header="Special">
                         <MenuItem Header="Clean Up Desktop" Command="$CleanUpDesktopCommand" />
                         <MenuItem Header="Empty Trash…" Command="$EmptyTrashCommand" />
+                        <Separator />
+                        <MenuItem Header="$ModeButtonLabel" Command="$ToggleModeCommand" />
                         <Separator />
                         <MenuItem Header="Restart…" Command="$RestartCommand" />
                     </MenuItem>
                 </Menu>
 
-                <!-- Right-side menu bar status clock and screen invert toggle -->
+                <!-- Right-side menu bar status clock (no unauthentic bordered button in the classic System 7 menu bar) -->
                 <StackPanel Grid.Column="1"
                             Orientation="Horizontal"
                             Spacing="@Size.SpacingLg"
                             VerticalAlignment="Center"
-                            Margin="{size:Edges Right=@Size.SpacingXl}">
-                    <Button Content="$ModeButtonLabel"
-                            Command="$ToggleModeCommand"
-                            Padding="{size:Edges @Size.SpacingLg, @Size.SpacingSm}" />
+                            Margin="Edges(Right: @Size.SpacingXl)">
                     <TextBlock Text="10:42 AM"
-                               FontFamily="{theme:HeadingFontFamily}"
+                               FontFamily="@Theme.HeadingFontFamily"
                                FontSize="@Size.FontSizeMd"
-                               FontWeight="{theme:FontWeightBold}"
+                               FontWeight="@Theme.FontWeightBold"
                                Foreground="@Color.System7InkBrush"
                                VerticalAlignment="Center" />
                 </StackPanel>
@@ -84,49 +87,54 @@
         <sys7:System7DesktopBackdrop Grid.Row="1">
             <!-- Scoped DialogHost surface for all floating System 7 windows and modal alerts -->
             <Grid ui:DialogHost.Scope="Desktop">
-                <!-- Interactive right-edge Classic Mac desktop icons -->
+                <!-- Free-form draggable Classic Mac desktop icons on a Canvas (Trash anchored bottom-right like real System 7) -->
                 <ItemsControl ItemsSource="$DesktopItems"
                               Background="Transparent"
                               BorderThickness="0"
-                              Padding="{size:Edges 0}"
-                              HorizontalAlignment="Right"
-                              VerticalAlignment="Top"
-                              Margin="{size:Edges @Size.SpacingXl}">
+                              Padding="Edges(0)"
+                              HorizontalAlignment="Stretch"
+                              VerticalAlignment="Stretch">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <StackPanel Spacing="@Size.SpacingLg" />
+                            <Canvas />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
+                    <ItemsControl.Styles>
+                        <Style Selector="ItemsControl > ContentPresenter" x:DataType="vm:DesktopIconItem">
+                            <Setter Property="Canvas.Left" Value="$X" />
+                            <Setter Property="Canvas.Top" Value="$Y" />
+                        </Style>
+                    </ItemsControl.Styles>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:DesktopIconItem">
-                            <!-- Clickable desktop icon launching its window or modal dialog via IDialogService -->
-                            <Button Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenDesktopItemCommand}"
+                            <!-- Draggable desktop icon launching its window or modal dialog via IDialogService -->
+                            <Button ui:DesktopItemDrag.Enabled="True"
+                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenDesktopItemCommand}"
                                     CommandParameter="$Id"
                                     Background="Transparent"
                                     BorderThickness="0"
                                     CornerRadius="0"
+                                    Width="Scaled(96)"
                                     MinWidth="0"
                                     MinHeight="0"
-                                    Padding="{size:Edges 0}"
+                                    Padding="Edges(0)"
                                     HorizontalAlignment="Center"
                                     VerticalContentAlignment="Top">
                                 <StackPanel Spacing="@Size.SpacingSm" HorizontalAlignment="Center">
                                     <Border Background="@Color.System7PaperBrush"
-                                            BorderBrush="@Color.System7BorderBrush"
-                                            BorderThickness="@Size.ThicknessSm"
-                                            Padding="{size:Edges @Size.SpacingMd}"
+                                            Padding="Edges(@Size.SpacingSm)"
                                             HorizontalAlignment="Center">
                                         <PathIcon Data="{icons:Lookup {Binding IconKey}}"
-                                                  Width="@Size.IconSizeLg"
-                                                  Height="@Size.IconSizeLg"
+                                                  Width="@Size.IconSizeXl"
+                                                  Height="@Size.IconSizeXl"
                                                   Foreground="@Color.System7InkBrush" />
                                     </Border>
                                     <Border Background="@Color.System7PaperBrush"
-                                            Padding="{size:Edges @Size.SpacingMd, @Size.SpacingSm}"
+                                            Padding="Edges(@Size.SpacingMd, Scaled(1))"
                                             HorizontalAlignment="Center">
                                         <TextBlock Text="$Label"
                                                    FontSize="@Size.FontSizeSm"
-                                                   FontWeight="{theme:FontWeightBold}"
+                                                   FontWeight="@Theme.FontWeightBold"
                                                    Foreground="@Color.System7InkBrush"
                                                    HorizontalAlignment="Center" />
                                     </Border>
@@ -140,10 +148,10 @@
                 <Border Background="@Color.System7PaperBrush"
                         BorderBrush="@Color.System7BorderBrush"
                         BorderThickness="@Size.ThicknessSm"
-                        Padding="{size:Edges @Size.SpacingLg, @Size.SpacingSm}"
+                        Padding="Edges(@Size.SpacingLg, @Size.SpacingSm)"
                         HorizontalAlignment="Left"
                         VerticalAlignment="Bottom"
-                        Margin="{size:Edges @Size.SpacingXl}">
+                        Margin="Edges(@Size.SpacingXl)">
                     <TextBlock Text="$StatusMessage"
                                FontSize="@Size.FontSizeSm"
                                Foreground="@Color.System7InkBrush" />

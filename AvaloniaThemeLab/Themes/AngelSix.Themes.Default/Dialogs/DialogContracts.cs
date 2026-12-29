@@ -58,6 +58,19 @@ public sealed record DialogResult<TResult>(DialogOutcome Outcome, TResult? Value
     public static DialogResult<TResult> Rejected() => new(DialogOutcome.Rejected);
 }
 
+/// <summary>Edge or corner being dragged to resize a <see cref="DialogSurface"/>.</summary>
+public enum DialogResizeEdge
+{
+    Left,
+    Right,
+    Top,
+    Bottom,
+    TopLeft,
+    TopRight,
+    BottomLeft,
+    BottomRight
+}
+
 /// <summary>Behavioral and visual options for opening a dialog or floating window inside a <see cref="DialogHost"/>.</summary>
 public sealed record DialogOptions
 {
@@ -65,7 +78,10 @@ public sealed record DialogOptions
 
     public bool Modal { get; init; } = true;
     public bool Draggable { get; init; } = true;
+    public bool Resizable { get; init; } = true;
     public bool ShowCloseButton { get; init; } = true;
+    public bool ShowMinimizeButton { get; init; }
+    public bool ShowMaximizeButton { get; init; }
     public bool DismissOnBackdropClick { get; init; }
     public bool DismissOnEscape { get; init; } = true;
     public DialogBackdrop Backdrop { get; init; } = DialogBackdrop.Dim;
@@ -73,6 +89,8 @@ public sealed record DialogOptions
     public object? BackdropContent { get; init; }
     public double? InitialX { get; init; }
     public double? InitialY { get; init; }
+    public double? MinWidth { get; init; }
+    public double? MinHeight { get; init; }
 }
 
 /// <summary>Base ViewModel for any dialog or floating window hosted by <see cref="IDialogService"/>.</summary>
@@ -90,6 +108,9 @@ public abstract partial class DialogViewModelBase : ViewModelBase
 
     [Observable]
     public partial bool IsMinimized { get; set; }
+
+    [Observable]
+    public partial string? IconKey { get; set; }
 
     #endregion Properties
 

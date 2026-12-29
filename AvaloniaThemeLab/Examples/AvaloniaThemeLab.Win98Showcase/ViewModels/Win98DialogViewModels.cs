@@ -17,24 +17,28 @@ public enum AlertChoice
 /// <summary>Base ViewModel for floating Windows 98 desktop application windows hosted by <see cref="IDialogService"/>.</summary>
 public abstract partial class Win98AppDialogViewModel : DialogViewModel
 {
-    #region Observable Properties
-
-    [Observable]
-    public partial string IconKey { get; set; } = nameof(Win98Icons.Win98Computer);
-
-    #endregion Observable Properties
+    protected Win98AppDialogViewModel()
+    {
+        IconKey = nameof(Win98Icons.Win98Computer);
+    }
 }
 
 /// <summary>Classic Windows 98 modal alert / confirmation dialog ViewModel (OK/Cancel or Yes/No/Cancel).</summary>
 public sealed partial class AlertDialogViewModel : DialogViewModel<AlertChoice>
 {
+    #region Constructors
+
+    public AlertDialogViewModel()
+    {
+        IconKey = nameof(Win98Icons.Win98AlertWarning);
+    }
+
+    #endregion Constructors
+
     #region Observable Properties
 
     [Observable]
     public partial string Message { get; set; } = string.Empty;
-
-    [Observable]
-    public partial string IconKey { get; set; } = nameof(Win98Icons.Win98AlertWarning);
 
     [Observable]
     public partial bool ShowYesNo { get; set; }

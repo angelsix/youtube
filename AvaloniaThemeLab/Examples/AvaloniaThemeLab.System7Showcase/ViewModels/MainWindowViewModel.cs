@@ -9,8 +9,8 @@ using Avalonia.Threading;
 
 namespace AvaloniaThemeLab.System7Showcase.ViewModels;
 
-/// <summary>Interactive desktop icon entry shown along the right edge of the System 7 desktop.</summary>
-public sealed record DesktopIconItem(string Id, string Label, string IconKey);
+/// <summary>Interactive draggable desktop icon entry shown on the System 7 desktop canvas.</summary>
+public sealed record DesktopIconItem(string Id, string Label, string IconKey, double X = 0, double Y = 0);
 
 /// <summary>ViewModel driving the Classic Mac OS System 7 interactive desktop, menu bar, and <see cref="IDialogService"/> windows.</summary>
 public sealed partial class MainWindowViewModel : ViewModelBase
@@ -34,13 +34,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     public IReadOnlyList<DesktopIconItem> DesktopItems { get; } =
     [
-        new("MacintoshHD", "Macintosh HD", nameof(System7Icons.ClassicDisk)),
-        new("SystemFolder", "System Folder", nameof(System7Icons.ClassicFolder)),
-        new("ReadMe", "Read Me", nameof(System7Icons.ClassicDocument)),
-        new("SimpleText", "SimpleText", nameof(System7Icons.ClassicSimpleText)),
-        new("Calculator", "Calculator", nameof(System7Icons.ClassicCalculator)),
-        new("ControlPanels", "Control Panels", nameof(System7Icons.ClassicControlPanels)),
-        new("Trash", "Trash", nameof(System7Icons.ClassicTrash))
+        new("MacintoshHD", "Macintosh HD", nameof(System7Icons.ClassicDisk), 996, 16),
+        new("SystemFolder", "System Folder", nameof(System7Icons.ClassicFolder), 996, 94),
+        new("ReadMe", "Read Me", nameof(System7Icons.ClassicDocument), 996, 172),
+        new("SimpleText", "SimpleText", nameof(System7Icons.ClassicSimpleText), 996, 250),
+        new("Calculator", "Calculator", nameof(System7Icons.ClassicCalculator), 996, 328),
+        new("ControlPanels", "Control Panels", nameof(System7Icons.ClassicControlPanels), 996, 406),
+        new("Trash", "Trash", nameof(System7Icons.ClassicTrash), 996, 598)
     ];
 
     #endregion Properties
@@ -147,7 +147,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         _aboutHandle = _dialogs.Open<AboutMacintoshDialogViewModel>(
             scope: DesktopScope,
             configure: vm => vm.StatusMessage = StatusMessage,
-            options: BuildWindowOptions(initialX ?? NextCascadeX(180), initialY ?? NextCascadeY(44)));
+            options: BuildWindowOptions(initialX ?? NextCascadeX(180), initialY ?? NextCascadeY(44), resizable: false));
 
         UpdateStatus("Opened About This Macintosh.");
         return _aboutHandle;
@@ -164,7 +164,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
         _calculatorHandle = _dialogs.Open<CalculatorDialogViewModel>(
             scope: DesktopScope,
-            options: BuildWindowOptions(initialX ?? NextCascadeX(320), initialY ?? NextCascadeY(72)));
+            options: BuildWindowOptions(initialX ?? NextCascadeX(320), initialY ?? NextCascadeY(72), resizable: false));
 
         UpdateStatus("Opened Calculator desk accessory.");
         return _calculatorHandle;
@@ -360,11 +360,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     private double NextCascadeY(double baseY) => baseY + ((_cascadeOffset % 5) * 20);
 
-    private static DialogOptions BuildWindowOptions(double x, double y) => new()
+    private static DialogOptions BuildWindowOptions(double x, double y, bool resizable = true) => new()
     {
         Modal = false,
         Draggable = true,
+        Resizable = resizable,
         ShowCloseButton = true,
+        ShowMaximizeButton = resizable,
         DismissOnBackdropClick = false,
         DismissOnEscape = false,
         Backdrop = DialogBackdrop.None,
