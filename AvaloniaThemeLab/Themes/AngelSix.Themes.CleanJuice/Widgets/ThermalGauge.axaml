@@ -1,0 +1,43 @@
+<Widget xmlns:cj="using:AngelSix.Themes.CleanJuice">
+    <!-- Vertical segmented CleanJuice thermal gauge matching the live charge dashboard (blue -> cyan -> gold -> crimson). -->
+    <StackPanel Spacing="@Size.SpacingMd" HorizontalAlignment="Center">
+        <Border Background="@Color.HeaderFillBrush"
+                BorderBrush="@Color.PageRuleBrush"
+                BorderThickness="@Size.ThicknessSm"
+                CornerRadius="@Size.RadiusMd"
+                Padding="Edges(@Size.SpacingMd)"
+                Width="Scaled(@Size.SpacingXxl, 2.8)">
+            <ItemsControl ItemsSource="Parent.Segments" Background="Transparent" BorderThickness="0" Padding="0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="@Size.SpacingSm" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="cj:ThermalGaugeSegment" x:DataType="cj:ThermalGaugeSegment">
+                        <Panel Height="Scaled(@Size.SpacingLg, 1.35)" Opacity="$SegmentOpacity">
+                            <Border IsVisible="$IsCriticalBand"
+                                    Background="@Color.AccentErrorBrush"
+                                    CornerRadius="Scaled(@Size.RadiusSm, 0.4)" />
+                            <Border IsVisible="$IsWarmBand"
+                                    Background="@Color.AccentWarningBrush"
+                                    CornerRadius="Scaled(@Size.RadiusSm, 0.4)" />
+                            <Border IsVisible="$IsCoolBand"
+                                    Background="@Color.AccentPrimaryBrush"
+                                    CornerRadius="Scaled(@Size.RadiusSm, 0.4)" />
+                            <Border IsVisible="$IsColdBand"
+                                    Background="@Color.AccentInfoBrush"
+                                    CornerRadius="Scaled(@Size.RadiusSm, 0.4)" />
+                        </Panel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Border>
+        <TextBlock Text="TEMP"
+                   FontFamily="@Theme.HeadingFontFamily"
+                   FontSize="@Size.FontSizeSm"
+                   FontWeight="@Theme.FontWeightBold"
+                   Foreground="@Color.DimTextDefault"
+                   HorizontalAlignment="Center" />
+    </StackPanel>
+</Widget>

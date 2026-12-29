@@ -143,6 +143,9 @@ public sealed class CleanJuiceThemeTests
             Assert.Equal(4, window.GetVisualDescendants().OfType<BatteryCellCard>().Count());
             Assert.Equal(4, window.GetVisualDescendants().OfType<TelemetryCard>().Count());
             Assert.Equal(3, window.GetVisualDescendants().OfType<TierPill>().Count());
+            Assert.NotEmpty(window.GetVisualDescendants().OfType<PowerMeter>());
+            Assert.NotEmpty(window.GetVisualDescendants().OfType<ThermalGauge>());
+            Assert.NotEmpty(window.GetVisualDescendants().OfType<LineGraph>());
             Assert.NotEmpty(window.GetVisualDescendants().OfType<CleanJuiceBackdrop>());
 
             using var darkFrame = window.CaptureRenderedFrame();
@@ -171,6 +174,55 @@ public sealed class CleanJuiceThemeTests
             using var lightFrame = window.CaptureRenderedFrame();
             Assert.NotNull(lightFrame);
             Assert.True(MeanLuminance(SampleGrid(lightFrame!)) > 0.65);
+        }
+        finally
+        {
+            window.Close();
+            window.Styles.Remove(theme);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Core_Pro_Ultra_TierPills_have_zero_layout_shift_across_tier_switches()
+    {
+        var theme = new CleanJuiceTheme { IsDark = true, Animation = 0 };
+        using var scope = TestTheme.Activate(theme, out var context);
+
+        var vm = new CleanJuiceVm.MainWindowViewModel(context, theme)
+        {
+            BackdropMotionSpeed = 0
+        };
+        var window = new CleanJuiceView.MainWindow { DataContext = vm, Width = 1440, Height = 960 };
+        window.Styles.Add(theme);
+        try
+        {
+            window.Show();
+            Pump(window);
+
+            var pills = window.GetVisualDescendants().OfType<TierPill>().ToList();
+            Assert.Equal(3, pills.Count);
+
+            static (Point Origin, Size Size)[] MeasurePills(List<TierPill> tierPills, Window host) =>
+                [.. tierPills.Select(p => (p.TranslatePoint(default, host) ?? default, p.Bounds.Size))];
+
+            vm.SelectTierCommand.Execute(CleanJuiceTier.Core);
+            Pump(window);
+            var baseline = MeasurePills(pills, window);
+
+            foreach (var tier in new[] { CleanJuiceTier.Pro, CleanJuiceTier.Ultra, CleanJuiceTier.Core })
+            {
+                vm.SelectTierCommand.Execute(tier);
+                Pump(window);
+                var current = MeasurePills(pills, window);
+
+                for (var i = 0; i < pills.Count; i++)
+                {
+                    Assert.InRange(Math.Abs(current[i].Origin.X - baseline[i].Origin.X), 0, 0.01);
+                    Assert.InRange(Math.Abs(current[i].Origin.Y - baseline[i].Origin.Y), 0, 0.01);
+                    Assert.InRange(Math.Abs(current[i].Size.Width - baseline[i].Size.Width), 0, 0.01);
+                    Assert.InRange(Math.Abs(current[i].Size.Height - baseline[i].Size.Height), 0, 0.01);
+                }
+            }
         }
         finally
         {

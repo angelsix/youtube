@@ -1,44 +1,68 @@
 <Widget xmlns:ui="using:AngelSix.Themes.Default"
         xmlns:cj="using:AngelSix.Themes.CleanJuice">
-    <!-- Individual CleanJuice battery cell card with terminal cap, vertical glowing charge bar, and thermal readout. -->
+    <!-- CleanJuice AA battery cell matching the live charge app: metallic terminal cap, dark bolt header, full-height vertical fill, and telemetry readout. -->
     <StackPanel Spacing="@Size.SpacingMd" HorizontalAlignment="Center">
         <!-- Positive battery terminal cap -->
-        <Border Width="Scaled(@Size.SpacingXxl, 1.8)"
+        <Border Width="Scaled(@Size.SpacingXxl, 1.6)"
                 Height="@Size.SpacingMd"
                 CornerRadius="Corners(Radius: @Size.RadiusSm, Top: True)"
                 Background="@Color.AccentLineDefault"
                 HorizontalAlignment="Center" />
-        <!-- Cell casing housing the fast-charge bolt, vertical energy bar, and cell format label -->
+        <!-- Cell casing with glowing rim, dark top bolt band, and full-bleed vertical fill -->
         <Border Background="@Color.SectionFillBrush"
                 BorderBrush="@Color.AccentLineDefault"
                 BorderThickness="@Size.ThicknessSm"
                 CornerRadius="@Size.RadiusMd"
-                Padding="Edges(@Size.SpacingMd)"
+                Padding="0"
                 cj:CleanJuiceGlow.Enabled="True"
                 cj:CleanJuiceGlow.Blur="12">
-            <StackPanel Spacing="@Size.SpacingMd" HorizontalAlignment="Center">
-                <cj:GlowingIcon Accent.Kind="Destructive"
-                                Icon="LightningBolt"
-                                IconSize="@Size.IconSizeMd"
-                                GlowBlur="10"
-                                IsVisible="Parent.IsFastCharge"
-                                HorizontalAlignment="Center" />
-                <ProgressBar Orientation="Vertical"
-                             Minimum="0"
-                             Maximum="100"
-                             Value="Parent.ChargePercent"
-                             Width="Scaled(@Size.SpacingXxl, 3.2)"
-                             Height="Scaled(@Size.SpacingXxl, 5.5)"
-                             HorizontalAlignment="Center" />
-                <TextBlock Text="Parent.CellLabel"
-                           FontFamily="@Theme.HeadingFontFamily"
-                           FontSize="@Size.FontSizeSm"
-                           FontWeight="@Theme.FontWeightBold"
-                           Foreground="@Color.TitleInkBrush"
-                           HorizontalAlignment="Center" />
-            </StackPanel>
+            <Grid RowDefinitions="Auto,*" Width="Scaled(@Size.SpacingXxl, 4.8)">
+                <!-- Dark top band displaying fast-charge double bolts or standard charge bolt -->
+                <Border Grid.Row="0"
+                        Background="@Color.HeaderFillBrush"
+                        BorderBrush="@Color.PageRuleBrush"
+                        BorderThickness="Edges(Bottom: @Size.ThicknessSm)"
+                        CornerRadius="Corners(Radius: @Size.RadiusMd, Top: True)"
+                        Padding="Edges(@Size.SpacingMd, @Size.SpacingLg)">
+                    <Panel HorizontalAlignment="Center" VerticalAlignment="Center" Height="@Size.IconSizeMd">
+                        <cj:GlowingIcon Accent.Kind="Destructive"
+                                        Icon="FastChargeBolts"
+                                        IconSize="@Size.IconSizeMd"
+                                        GlowBlur="10"
+                                        IsVisible="Parent.IsFastCharge"
+                                        HorizontalAlignment="Center" />
+                        <cj:GlowingIcon Accent.Kind="Primary"
+                                        Icon="LightningBolt"
+                                        IconSize="@Size.IconSizeMd"
+                                        GlowBlur="10"
+                                        IsVisible="Parent.IsStandardCharge"
+                                        HorizontalAlignment="Center" />
+                    </Panel>
+                </Border>
+                <!-- Full-bleed vertical charge column with AA label overlaid at base -->
+                <Grid Grid.Row="1">
+                    <ProgressBar Orientation="Vertical"
+                                 Minimum="0"
+                                 Maximum="100"
+                                 Value="Parent.ChargePercent"
+                                 Width="Scaled(@Size.SpacingXxl, 4.8)"
+                                 Height="Scaled(@Size.SpacingXxl, 7.6)"
+                                 BorderThickness="0"
+                                 CornerRadius="Corners(Radius: @Size.RadiusMd, Bottom: True)"
+                                 Background="@Color.HeaderFillBrush"
+                                 HorizontalAlignment="Stretch" />
+                    <TextBlock Text="Parent.CellLabel"
+                               FontFamily="@Theme.HeadingFontFamily"
+                               FontSize="@Size.FontSizeSm"
+                               FontWeight="@Theme.FontWeightBold"
+                               Foreground="@Color.TitleInkBrush"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Bottom"
+                               Margin="Edges(Bottom: @Size.SpacingLg)" />
+                </Grid>
+            </Grid>
         </Border>
-        <!-- Percentage and cell temperature telemetry below the cell -->
+        <!-- Percentage and temperature telemetry directly below the cell -->
         <StackPanel Spacing="@Size.SpacingSm" HorizontalAlignment="Center">
             <TextBlock Text="Parent.ChargeText"
                        FontFamily="@Theme.HeadingFontFamily"

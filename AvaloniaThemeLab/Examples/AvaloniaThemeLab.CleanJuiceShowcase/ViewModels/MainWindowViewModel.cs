@@ -63,7 +63,19 @@ public sealed partial class TelemetryMetricViewModel : ViewModelBase
 /// <summary>Selectable icon showcase item displaying a glowing CleanJuice glyph.</summary>
 public sealed record GlowingIconShowcaseItem(string Label, string IconName, AccentKind Accent);
 
-/// <summary>ViewModel driving the CleanJuice charging dashboard and theme control showcase.</summary>
+/// <summary>Timestamped charger session event row displayed in the diagnostics panel.</summary>
+public sealed record SessionEventItem(string Timestamp, string Title, string Detail, AccentKind Accent);
+
+/// <summary>CleanJuice hardware edition card matching the Core / Pro / Ultra lineup on cleanjuice.retrosix.co.uk.</summary>
+public sealed record TierEditionItem(
+    CleanJuiceTier Tier,
+    string Name,
+    string PriceTag,
+    string Summary,
+    AccentKind Accent,
+    IReadOnlyList<string> Features);
+
+/// <summary>ViewModel driving the CleanJuice charging suite and theme control showcase.</summary>
 public sealed partial class MainWindowViewModel : ViewModelBase
 {
     #region Fields
@@ -80,19 +92,54 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             .Where(kind => kind != AccentKind.Surface && kind != AccentKind.Neutral)
             .Select(kind => new AccentHue(kind.ToString()))];
 
-    /// <summary>Available charge current steps in milliamps.</summary>
+    /// <summary>Available charge current steps in milliamps matching CleanJuice AA hardware.</summary>
     public static IReadOnlyList<string> ChargeCurrentSteps { get; } =
-        ["250 mA", "450 mA", "750 mA", "1000 mA"];
+        ["150 mA", "250 mA", "350 mA", "450 mA"];
 
     /// <summary>Glowing icon accent showcase items.</summary>
     public static IReadOnlyList<GlowingIconShowcaseItem> ShowcaseIcons { get; } =
     [
-        new("Energy", nameof(CleanJuiceIcons.LightningBolt), AccentKind.Destructive),
+        new("Energy", nameof(CleanJuiceIcons.FastChargeBolts), AccentKind.Destructive),
         new("Cells", nameof(CleanJuiceIcons.BatteryCell), AccentKind.Primary),
         new("Thermal", nameof(CleanJuiceIcons.Thermometer), AccentKind.Warning),
         new("USB-C", nameof(CleanJuiceIcons.UsbPlug), AccentKind.Info),
         new("Pulse", nameof(CleanJuiceIcons.TelemetryPulse), AccentKind.Success),
         new("Shield", nameof(CleanJuiceIcons.HealthShield), AccentKind.Subtle)
+    ];
+
+    /// <summary>Recent charger session events shown in the diagnostics card.</summary>
+    public static IReadOnlyList<SessionEventItem> SessionEvents { get; } =
+    [
+        new("07:07", "Thermal steady", "Pack 29.9 °C · cut-off 40 °C", AccentKind.Primary),
+        new("06:58", "Cell balance nominal", "4 × NiMH AA · ΔV spread 4 mV", AccentKind.Success),
+        new("06:45", "Fast charge engaged", "450 mA · USB-C PD 5.36 V", AccentKind.Destructive),
+        new("06:44", "Session #821 started", "Game Boy DMG · 2000 mAh pack", AccentKind.Info)
+    ];
+
+    /// <summary>CleanJuice Core / Pro / Ultra edition comparison cards.</summary>
+    public static IReadOnlyList<TierEditionItem> TierEditions { get; } =
+    [
+        new(
+            CleanJuiceTier.Core,
+            "CORE",
+            "Included",
+            "Live readings, charge control, history, event log and pack health.",
+            AccentKind.Primary,
+            ["Live voltage & temp graphs", "150–450 mA charge control", "On-charger history & events"]),
+        new(
+            CleanJuiceTier.Pro,
+            "PRO",
+            "Upgrade",
+            "Save four charge profiles, set early stop limits and custom light themes.",
+            AccentKind.Destructive,
+            ["Everything in Core", "Four custom charge profiles", "Stop early by % / time / °C"]),
+        new(
+            CleanJuiceTier.Ultra,
+            "ULTRA",
+            "Full suite",
+            "Pack library tracking wear, capacity and per-pack charge profiles.",
+            AccentKind.Warning,
+            ["Everything in Pro", "Pack library for 8 battery sets", "Capacity & wear tracking"])
     ];
 
     /// <summary>The active CleanJuice theme instance.</summary>
@@ -103,6 +150,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     /// <summary>Live electrical telemetry cards for the connected pack.</summary>
     public ObservableCollection<TelemetryMetricViewModel> TelemetryMetrics { get; } = [];
+
+    /// <summary>Live pack voltage samples (V) plotted on the charge curve LineGraph.</summary>
+    public ObservableCollection<double> VoltageCurve { get; } = [];
+
+    /// <summary>Live pack temperature samples (°C / 10 scaled to overlay nicely) plotted as secondary series.</summary>
+    public ObservableCollection<double> TemperatureCurve { get; } = [];
 
     /// <summary>Active accent hue bound to the root window shell.</summary>
     public AccentKind ActiveAccentKind => Enum.TryParse<AccentKind>(SelectedAccent.Name, out var kind) ? kind : AccentKind.Primary;
@@ -125,8 +178,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     /// <summary>Short summary caption for the selected CleanJuice tier.</summary>
     public string TierSummary => SelectedTier switch
     {
-        CleanJuiceTier.Pro => "Pro · Fast charge + thermal cut-off & charge history",
-        CleanJuiceTier.Ultra => "Ultra · Full diagnostics, health watch & custom profiles",
+        CleanJuiceTier.Pro => "Pro · Fast charge, custom profiles & thermal cut-off",
+        CleanJuiceTier.Ultra => "Ultra · Full diagnostics, pack library & health watch",
         _ => "Core · Live voltage, current & pack telemetry"
     };
 
@@ -134,7 +187,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     public string ChargeActionLabel => IsCharging ? "Pause charge" : "Start charge";
 
     /// <summary>Status banner headline.</summary>
-    public string ChargeStatusLabel => IsCharging ? "CHARGING · 4 × NIMH AA" : "STANDBY · PACK READY";
+    public string ChargeStatusLabel => IsCharging ? "CHARGING" : "STANDBY";
+
+    /// <summary>Fast-charge pill caption reflecting the thermal cut-off threshold.</summary>
+    public string FastChargeBadgeText => $"FAST CHARGE · UNTIL {ThermalCutoffC:0} °C";
+
+    /// <summary>Thermal cut-off as double for the segmented ThermalGauge.</summary>
+    public double ThermalCutoffDouble => (double)ThermalCutoffC;
 
     #endregion Properties
 
@@ -151,6 +210,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     [Observable]
     public partial double PackChargePercent { get; set; } = 66.0;
+
+    [Observable]
+    public partial double PackTemperatureC { get; set; } = 29.9;
 
     [Observable]
     public partial bool FastChargeEnabled { get; set; } = true;
@@ -180,7 +242,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     #region Commands
 
-    /// <summary>Toggles between dark cyber-navy and light lab-white palettes.</summary>
+    /// <summary>Toggles between dark obsidian-navy and light lab-white palettes.</summary>
     public ICommand ToggleModeCommand => Command(() => IsDark = !IsDark);
 
     /// <summary>Toggles live charging state.</summary>
@@ -202,6 +264,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
         SeedCells();
         SeedTelemetry();
+        SeedChargeCurves();
     }
 
     #endregion Constructors
@@ -239,6 +302,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(PackChargeHeadline));
         SyncCellsFromPackCharge(value);
+        SeedChargeCurves();
+    }
+
+    partial void OnThermalCutoffCChanged(decimal value)
+    {
+        OnPropertyChanged(nameof(FastChargeBadgeText));
+        OnPropertyChanged(nameof(ThermalCutoffDouble));
     }
 
     partial void OnFastChargeEnabledChanged(bool value)
@@ -290,7 +360,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             Value = "452",
             Unit = "mA",
             Subtitle = "Nominal · target 450 mA",
-            IconName = nameof(CleanJuiceIcons.LightningBolt),
+            IconName = nameof(CleanJuiceIcons.CurrentGauge),
             ValueAccent = AccentKind.Success
         });
         TelemetryMetrics.Add(new TelemetryMetricViewModel
@@ -298,7 +368,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             Label = "INPUT · 5 V USB",
             Value = "5.36",
             Unit = "V",
-            Subtitle = "Nominal · 4.75–5.70 V",
+            Subtitle = "USB-C PD · 4.75–5.70 V",
             IconName = nameof(CleanJuiceIcons.UsbPlug),
             ValueAccent = AccentKind.Primary
         });
@@ -320,6 +390,23 @@ public sealed partial class MainWindowViewModel : ViewModelBase
             IconName = nameof(CleanJuiceIcons.Thermometer),
             ValueAccent = AccentKind.Warning
         });
+    }
+
+    private void SeedChargeCurves()
+    {
+        VoltageCurve.Clear();
+        TemperatureCurve.Clear();
+        var endFrac = Math.Clamp(PackChargePercent / 100.0, 0.15, 1.0);
+        const int points = 24;
+        for (var i = 0; i < points; i++)
+        {
+            var t = i / (double)(points - 1) * endFrac;
+            // Realistic 4x NiMH AA charge voltage curve (4.85 V -> 5.65 V)
+            var v = 4.85 + 0.52 * Math.Pow(t, 0.65) + 0.24 * Math.Pow(t, 2.4);
+            var tempScaled = 4.92 + 0.36 * Math.Pow(t, 1.25);
+            VoltageCurve.Add(Math.Round(v, 3));
+            TemperatureCurve.Add(Math.Round(tempScaled, 3));
+        }
     }
 
     #endregion Methods

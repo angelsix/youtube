@@ -1,0 +1,31 @@
+<Widget xmlns:cj="using:AngelSix.Themes.CleanJuice">
+    <!-- CleanJuice 12-segment glowing hero charging bar matching cleanjuice.retrosix.co.uk .power-meter (cyan to emerald gradient). -->
+    <Border Accent.Kind="Primary"
+            Background="@Color.HeaderFillBrush"
+            BorderBrush="@Color.AccentLineDefault"
+            BorderThickness="@Size.ThicknessSm"
+            CornerRadius="@Size.RadiusSm"
+            Padding="Edges(@Size.SpacingMd)"
+            cj:CleanJuiceGlow.Enabled="True"
+            cj:CleanJuiceGlow.Blur="10">
+        <ItemsControl ItemsSource="Parent.Segments" Background="Transparent" BorderThickness="0" Padding="0">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="12" ColumnSpacing="@Size.SpacingMd" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="cj:PowerMeterSegment" x:DataType="cj:PowerMeterSegment">
+                    <Panel Height="Scaled(@Size.SpacingLg, 1.6)" Opacity="$SegmentOpacity">
+                        <Border IsVisible="$IsCyanBand"
+                                Background="@Color.AccentPrimaryBrush"
+                                CornerRadius="Scaled(@Size.RadiusSm, 0.5)" />
+                        <Border IsVisible="$IsEmeraldBand"
+                                Background="@Color.AccentSuccessBrush"
+                                CornerRadius="Scaled(@Size.RadiusSm, 0.5)" />
+                    </Panel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Border>
+</Widget>

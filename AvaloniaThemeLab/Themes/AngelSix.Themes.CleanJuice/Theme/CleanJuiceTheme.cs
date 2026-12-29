@@ -6,7 +6,7 @@ using Avalonia.Media;
 
 namespace AngelSix.Themes.CleanJuice;
 
-/// <summary>A cyber-energy hardware-tech theme inspired by RetroSix CleanJuice, pairing deep navy surfaces, electric cyan, emerald, fast-charge pink, and Ultra amber accents with glowing controls and crisp geometry.</summary>
+/// <summary>A cyber-energy hardware-tech theme matching RetroSix CleanJuice (cleanjuice.retrosix.co.uk), pairing obsidian-navy surfaces, electric cyan, emerald, fast-charge hot pink, and Ultra gold accents with glowing controls and crisp geometry.</summary>
 [Theme(FallbackHue = "Neutral")]
 public partial class CleanJuiceTheme : DefaultTheme
 {
@@ -18,27 +18,29 @@ public partial class CleanJuiceTheme : DefaultTheme
 
     public override double PlaceholderOpacity => 0.68;
 
-    public override FontFamily HeadingFontFamily => new("Avenir Next, Orbitron, Space Grotesk, Segoe UI Variable Display, $Default");
+    public override FontFamily HeadingFontFamily => new("Avenir Next, Orbitron, Eurostile, Space Grotesk, Segoe UI Variable Display, $Default");
 
-    public override Color SectionFill => EffectiveIsDark ? TintDark(Color.Parse("#0F1524"), 0.10) : SaturationRamp.Mix(Color.Parse("#EBF1F7"), ActiveAccentSeed(), 0.05);
+    // Exact cleanjuice.retrosix.co.uk dark obsidian-navy surface hierarchy:
+    // canvas #04080F, header/sidebar #03060B, card #080F17, elevated section #0E151F, crisp slate rule #212A35.
+    public override Color SectionFill => EffectiveIsDark ? TintSubtle(Color.Parse("#0E151F"), 0.03) : SaturationRamp.Mix(Color.Parse("#EBF0F6"), ActiveAccentSeed(), 0.04);
 
-    public override Color CardFill => EffectiveIsDark ? TintDark(Color.Parse("#131A2C"), 0.12) : SaturationRamp.Mix(Color.Parse("#FFFFFF"), ActiveAccentSeed(), 0.03);
+    public override Color CardFill => EffectiveIsDark ? TintSubtle(Color.Parse("#080F17"), 0.025) : SaturationRamp.Mix(Color.Parse("#FFFFFF"), ActiveAccentSeed(), 0.02);
 
-    public override Color HeaderFill => EffectiveIsDark ? TintDark(Color.Parse("#0D1220"), 0.10) : Color.Parse("#F4F7FB");
+    public override Color HeaderFill => EffectiveIsDark ? TintSubtle(Color.Parse("#03060B"), 0.02) : Color.Parse("#F5F8FC");
 
-    public override Color PageRule => EffectiveIsDark ? TintDark(Color.Parse("#26324B"), 0.24) : SaturationRamp.Mix(Color.Parse("#CFD9E6"), ActiveAccentSeed(), 0.14);
+    public override Color PageRule => EffectiveIsDark ? TintSubtle(Color.Parse("#212A35"), 0.08) : SaturationRamp.Mix(Color.Parse("#CBD5E1"), ActiveAccentSeed(), 0.12);
 
     public override Color HeadingInk => ActiveAccentSeed();
 
-    public override Color TitleInk => EffectiveIsDark ? Color.Parse("#F1F5FA") : Color.Parse("#0E1726");
+    public override Color TitleInk => EffectiveIsDark ? Color.Parse("#ECF3F8") : Color.Parse("#0B1220");
 
-    public override Color BodyInk => EffectiveIsDark ? Color.Parse("#9FB1C9") : Color.Parse("#334155");
+    public override Color BodyInk => EffectiveIsDark ? Color.Parse("#8D9AA8") : Color.Parse("#475569");
 
-    public override Color BannerFill => EffectiveIsDark ? TintDark(Color.Parse("#0E1422"), 0.08) : Color.Parse("#0C101B");
+    public override Color BannerFill => EffectiveIsDark ? Color.Parse("#060B12") : Color.Parse("#04080F");
 
-    public override Color BannerInk => Color.Parse("#F1F5FA");
+    public override Color BannerInk => Color.Parse("#ECF3F8");
 
-    public override double Radius => BaseSize * 1.1;
+    public override double Radius => BaseSize * 1.05;
 
     public override double ActionHeight => (ControlHeightMd + ControlHeightLg) / 2;
 
@@ -58,25 +60,27 @@ public partial class CleanJuiceTheme : DefaultTheme
     public CleanJuiceTheme()
     {
         FontFamily = new FontFamily("Avenir Next, Space Grotesk, SF Pro Display, Segoe UI, $Default");
-        // Deep cyber-navy dark canvas and crisp cool lab-white light canvas matching cleanjuice.retrosix.co.uk.
-        AccentSurface = Color.Parse("#F2F6FA");
-        AccentSurfaceDarkSeed = Color.Parse("#0C101B");
+        // Exact cleanjuice-bridge oklch-derived sRGB tokens: obsidian-navy dark canvas (#04080F) and clean lab-white light canvas (#F4F7FB).
+        AccentSurface = Color.Parse("#F4F7FB");
+        AccentSurfaceDarkSeed = Color.Parse("#04080F");
         AccentNeutral = Color.Parse("#1E293B");
-        AccentNeutralDarkSeed = Color.Parse("#D6E1F0");
-        // CleanJuice signature hues: electric cyan (Primary), nominal emerald (Success), Ultra gold (Warning/Favourite), fast-charge pink (Destructive), fault crimson (Error), telemetry blue (Info), cyber violet (Subtle).
-        AccentPrimary = Color.Parse("#17D8D6");
-        AccentSuccess = Color.Parse("#2BD97C");
-        AccentWarning = Color.Parse("#F0BE2E");
-        AccentFavourite = Color.Parse("#F0BE2E");
-        AccentDestructive = Color.Parse("#F25287");
-        AccentError = Color.Parse("#EA4650");
-        AccentInfo = Color.Parse("#4A98F8");
-        AccentSubtle = Color.Parse("#A978F2");
-        AccentFocus = Color.Parse("#22E5E0");
+        AccentNeutralDarkSeed = Color.Parse("#D8E2EE");
+        // CleanJuice signature hues from cleanjuice-bridge/src/styles.css:
+        // electric cyan (#22E7E2), emerald ok (#47E684), Ultra amber (#FDCA3A), fast-charge hot pink (#FF6FB1),
+        // fault crimson (#FB4165), telemetry info blue (#59AAF8), cyber violet (#B296FF).
+        AccentPrimary = Color.Parse("#22E7E2");
+        AccentSuccess = Color.Parse("#47E684");
+        AccentWarning = Color.Parse("#FDCA3A");
+        AccentFavourite = Color.Parse("#FDCA3A");
+        AccentDestructive = Color.Parse("#FF6FB1");
+        AccentError = Color.Parse("#FB4165");
+        AccentInfo = Color.Parse("#59AAF8");
+        AccentSubtle = Color.Parse("#B296FF");
+        AccentFocus = Color.Parse("#22E7E2");
         Animation = 160;
-        HoverScale = 1.025;
+        HoverScale = 1.02;
 
-        // Re-tint cards, rules, shadows, heading ink, and backdrop palette whenever DefaultAccent changes.
+        // Re-tint subtle rules, shadows, heading ink, and backdrop palette whenever DefaultAccent changes.
         PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(DefaultAccent))
@@ -97,18 +101,18 @@ public partial class CleanJuiceTheme : DefaultTheme
 
     #region Methods
 
-    private Color TintDark(Color neutral, double amount) => SaturationRamp.Mix(neutral, ActiveAccentSeed(), amount);
+    private Color TintSubtle(Color neutral, double amount) => SaturationRamp.Mix(neutral, ActiveAccentSeed(), amount);
 
     private BoxShadows EnergyGlowShadow(bool hovered)
     {
         var accent = ActiveAccentSeed();
         var glowAlpha = EffectiveIsDark
-            ? (hovered ? (byte)72 : (byte)42)
-            : (hovered ? (byte)40 : (byte)20);
+            ? (hovered ? (byte)64 : (byte)32)
+            : (hovered ? (byte)34 : (byte)16);
         return new BoxShadows(new BoxShadow
         {
             OffsetY = hovered ? SpacingMd : SpacingSm,
-            Blur = hovered ? SpacingXxl * 1.75 : SpacingXxl * 1.15,
+            Blur = hovered ? SpacingXxl * 1.9 : SpacingXxl * 1.25,
             Spread = -SpacingSm,
             Color = Color.FromArgb(glowAlpha, accent.R, accent.G, accent.B)
         });

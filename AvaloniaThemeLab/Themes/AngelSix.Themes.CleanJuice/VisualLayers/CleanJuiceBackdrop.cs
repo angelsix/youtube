@@ -7,7 +7,7 @@ using Avalonia.Threading;
 
 namespace AngelSix.Themes.CleanJuice;
 
-/// <summary>Reusable CleanJuice hero and viewport underlay rendering a faint engineering grid, a receding retro perspective cyber-grid floor, and subtle theme-colored animated lightning arcs.</summary>
+/// <summary>Reusable CleanJuice hero and viewport underlay rendering a subtle engineering grid, dual-tone cyber radial glow washes, a receding retro perspective cyber-grid floor, and subtle theme-colored lightning arcs.</summary>
 public sealed partial class CleanJuiceBackdrop : IllustratedLayer
 {
     #region Fields
@@ -34,7 +34,7 @@ public sealed partial class CleanJuiceBackdrop : IllustratedLayer
     [Styled(AffectsRender = true, Default = true)]
     public partial bool ShowEngineeringGrid { get; set; }
 
-    /// <summary>Whether subtle animated energy lightning arcs are rendered near the horizon.</summary>
+    /// <summary>Whether subtle animated energy lightning arcs are rendered near the margins.</summary>
     [Styled(AffectsRender = true, Default = true)]
     public partial bool ShowLightning { get; set; }
 
@@ -43,7 +43,7 @@ public sealed partial class CleanJuiceBackdrop : IllustratedLayer
     public partial int Seed { get; set; }
 
     /// <summary>Number of perspective grid columns spanning the floor.</summary>
-    [Styled(AffectsRender = true, Default = 14)]
+    [Styled(AffectsRender = true, Default = 16)]
     public partial int GridDensity { get; set; }
 
     /// <summary>Current elapsed animation time in seconds (exposed for deterministic testing).</summary>
@@ -157,7 +157,7 @@ public sealed partial class CleanJuiceBackdrop : IllustratedLayer
         var theme = ThemeContext.Resolver?.Invoke()?.Active as DefaultTheme ?? DefaultTheme.Current;
         var isDark = theme.EffectiveIsDark;
         var primary = Palette.Primary[0].A > 0 ? Palette.Primary[0] : theme.AccentPrimary;
-        var secondary = Palette.Secondary[0].A > 0 ? Palette.Secondary[0] : theme.AccentSuccess;
+        var secondary = theme.AccentSubtle.A > 0 ? theme.AccentSubtle : theme.AccentSuccess;
         var area = new Rect(0, 0, width, height);
 
         using var clip = context.PushClip(area);
@@ -171,20 +171,21 @@ public sealed partial class CleanJuiceBackdrop : IllustratedLayer
             DrawPerspectiveFloor(context, width, height, primary, isDark);
 
         if (ShowLightning)
-            DrawLightningArcs(context, width, height, primary, secondary, isDark);
+            DrawLightningArcs(context, width, height, primary, theme.AccentDestructive, isDark);
     }
 
-    private static void DrawAmbientEnergyWash(DrawingContext context, double width, double height, Color primary, Color secondary, bool isDark)
+    private static void DrawAmbientEnergyWash(DrawingContext context, double width, double height, Color primary, Color violet, bool isDark)
     {
+        // Matches cleanjuice-bridge body radial gradients: cyan at 85% -10%, violet at -10% 110%.
         var topGlow = new RadialGradientBrush
         {
-            Center = new RelativePoint(0.84, 0.06, RelativeUnit.Relative),
-            GradientOrigin = new RelativePoint(0.84, 0.06, RelativeUnit.Relative),
+            Center = new RelativePoint(0.85, 0.0, RelativeUnit.Relative),
+            GradientOrigin = new RelativePoint(0.85, 0.0, RelativeUnit.Relative),
             RadiusX = new RelativeScalar(0.55, RelativeUnit.Relative),
-            RadiusY = new RelativeScalar(0.45, RelativeUnit.Relative),
+            RadiusY = new RelativeScalar(0.42, RelativeUnit.Relative),
             GradientStops =
             [
-                new GradientStop(Color.FromArgb(isDark ? (byte)34 : (byte)22, primary.R, primary.G, primary.B), 0),
+                new GradientStop(Color.FromArgb(isDark ? (byte)30 : (byte)18, primary.R, primary.G, primary.B), 0),
                 new GradientStop(Color.FromArgb(0, primary.R, primary.G, primary.B), 1)
             ]
         };
@@ -192,14 +193,14 @@ public sealed partial class CleanJuiceBackdrop : IllustratedLayer
 
         var bottomGlow = new RadialGradientBrush
         {
-            Center = new RelativePoint(0.14, 0.92, RelativeUnit.Relative),
-            GradientOrigin = new RelativePoint(0.14, 0.92, RelativeUnit.Relative),
-            RadiusX = new RelativeScalar(0.50, RelativeUnit.Relative),
-            RadiusY = new RelativeScalar(0.40, RelativeUnit.Relative),
+            Center = new RelativePoint(0.05, 1.0, RelativeUnit.Relative),
+            GradientOrigin = new RelativePoint(0.05, 1.0, RelativeUnit.Relative),
+            RadiusX = new RelativeScalar(0.48, RelativeUnit.Relative),
+            RadiusY = new RelativeScalar(0.42, RelativeUnit.Relative),
             GradientStops =
             [
-                new GradientStop(Color.FromArgb(isDark ? (byte)24 : (byte)16, secondary.R, secondary.G, secondary.B), 0),
-                new GradientStop(Color.FromArgb(0, secondary.R, secondary.G, secondary.B), 1)
+                new GradientStop(Color.FromArgb(isDark ? (byte)24 : (byte)14, violet.R, violet.G, violet.B), 0),
+                new GradientStop(Color.FromArgb(0, violet.R, violet.G, violet.B), 1)
             ]
         };
         context.FillRectangle(bottomGlow, new Rect(0, 0, width, height));
@@ -207,8 +208,9 @@ public sealed partial class CleanJuiceBackdrop : IllustratedLayer
 
     private static void DrawEngineeringGrid(DrawingContext context, double width, double height, Color primary, bool isDark)
     {
-        const double step = 32.0;
-        var alpha = isDark ? (byte)16 : (byte)14;
+        // Faint 28px engineering grid matching cleanjuice-bridge's bg-grid utility.
+        const double step = 28.0;
+        var alpha = isDark ? (byte)12 : (byte)12;
         var pen = new Pen(new SolidColorBrush(Color.FromArgb(alpha, primary.R, primary.G, primary.B)), 1.0);
         var geom = new StreamGeometry();
         using (var gc = geom.Open())
@@ -233,16 +235,17 @@ public sealed partial class CleanJuiceBackdrop : IllustratedLayer
 
     private void DrawPerspectiveFloor(DrawingContext context, double width, double height, Color primary, bool isDark)
     {
-        var horizonY = height * 0.64;
+        // Receding retro perspective grid floor inspired by cleanjuice.retrosix.co.uk .power-hero-floor.
+        var horizonY = height * 0.62;
         var floorHeight = height - horizonY;
         if (floorHeight <= 8)
             return;
 
         var vanishX = width * 0.5;
-        var cols = Math.Clamp(GridDensity, 6, 32);
+        var cols = Math.Clamp(GridDensity, 8, 32);
         var halfCols = cols / 2;
 
-        // Subtle horizon glow band
+        // Soft horizon glow band
         var horizonBrush = new LinearGradientBrush
         {
             StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
@@ -250,22 +253,21 @@ public sealed partial class CleanJuiceBackdrop : IllustratedLayer
             GradientStops =
             [
                 new GradientStop(Color.FromArgb(0, primary.R, primary.G, primary.B), 0),
-                new GradientStop(Color.FromArgb(isDark ? (byte)28 : (byte)18, primary.R, primary.G, primary.B), 0.12),
+                new GradientStop(Color.FromArgb(isDark ? (byte)32 : (byte)18, primary.R, primary.G, primary.B), 0.14),
                 new GradientStop(Color.FromArgb(0, primary.R, primary.G, primary.B), 1)
             ]
         };
         context.FillRectangle(horizonBrush, new Rect(0, horizonY - 2, width, floorHeight + 2));
 
-        // Perspective radial lines converging toward the horizon vanishing point
-        var rayPen = new Pen(new SolidColorBrush(Color.FromArgb(isDark ? (byte)64 : (byte)42, primary.R, primary.G, primary.B)), 1.0);
+        var rayPen = new Pen(new SolidColorBrush(Color.FromArgb(isDark ? (byte)76 : (byte)46, primary.R, primary.G, primary.B)), 1.0);
         var rays = new StreamGeometry();
         using (var gc = rays.Open())
         {
             for (var i = -halfCols; i <= halfCols; i++)
             {
                 var norm = i / (double)halfCols;
-                var topX = vanishX + norm * width * 0.34;
-                var bottomX = vanishX + norm * width * 1.15;
+                var topX = vanishX + norm * width * 0.30;
+                var bottomX = vanishX + norm * width * 1.25;
                 gc.BeginFigure(new Point(topX, horizonY), false);
                 gc.LineTo(new Point(bottomX, height));
                 gc.EndFigure(false);
@@ -279,7 +281,7 @@ public sealed partial class CleanJuiceBackdrop : IllustratedLayer
             GradientStops =
             [
                 new GradientStop(Colors.Transparent, 0),
-                new GradientStop(Color.FromArgb(190, 0, 0, 0), 0.35),
+                new GradientStop(Color.FromArgb(205, 0, 0, 0), 0.32),
                 new GradientStop(Colors.Black, 1)
             ]
         };
@@ -288,39 +290,38 @@ public sealed partial class CleanJuiceBackdrop : IllustratedLayer
         {
             context.DrawGeometry(null, rayPen, rays);
 
-            // Perspective-spaced horizontal scan rows scrolling gently forward
-            const int rowCount = 9;
-            var scroll = (_elapsedSeconds * 0.35) % 1.0;
+            const int rowCount = 10;
+            var scroll = (_elapsedSeconds * 0.38) % 1.0;
             for (var r = 0; r < rowCount; r++)
             {
                 var t = (r + scroll) / rowCount;
                 var perspective = t * t;
                 var y = horizonY + perspective * floorHeight;
-                var lineAlpha = (byte)Math.Clamp((isDark ? 92 : 58) * (0.25 + 0.75 * perspective), 12, 120);
-                var rowPen = new Pen(new SolidColorBrush(Color.FromArgb(lineAlpha, primary.R, primary.G, primary.B)), 1.0 + perspective * 0.5);
+                var lineAlpha = (byte)Math.Clamp((isDark ? 102 : 62) * (0.25 + 0.75 * perspective), 14, 130);
+                var rowPen = new Pen(new SolidColorBrush(Color.FromArgb(lineAlpha, primary.R, primary.G, primary.B)), 1.0 + perspective * 0.55);
                 context.DrawLine(rowPen, new Point(0, y), new Point(width, y));
             }
         }
 
-        // Crisp horizon hairline
-        var horizonPen = new Pen(new SolidColorBrush(Color.FromArgb(isDark ? (byte)84 : (byte)52, primary.R, primary.G, primary.B)), 1.0);
+        // Crisp horizon energy seam
+        var horizonPen = new Pen(new SolidColorBrush(Color.FromArgb(isDark ? (byte)96 : (byte)56, primary.R, primary.G, primary.B)), 1.0);
         context.DrawLine(horizonPen, new Point(0, horizonY), new Point(width, horizonY));
     }
 
-    private void DrawLightningArcs(DrawingContext context, double width, double height, Color primary, Color secondary, bool isDark)
+    private void DrawLightningArcs(DrawingContext context, double width, double height, Color primary, Color fastPink, bool isDark)
     {
-        var horizonY = height * 0.64;
-        // Two subtle energy bolts flanking the viewport margins so they accent the frame without obscuring center text
-        var pulseA = 0.55 + 0.45 * Math.Sin(_elapsedSeconds * 2.4 + Seed);
-        var pulseB = 0.45 + 0.55 * Math.Sin(_elapsedSeconds * 3.1 + Seed * 1.7 + 1.2);
+        var horizonY = height * 0.62;
+        var pulseA = 0.60 + 0.40 * Math.Sin(_elapsedSeconds * 2.4 + Seed);
+        var pulseB = 0.50 + 0.50 * Math.Sin(_elapsedSeconds * 3.1 + Seed * 1.7 + 1.2);
 
-        DrawEnergyBolt(context, new Point(width * 0.88, height * 0.08), new Point(width * 0.76, horizonY * 0.88), primary, pulseA, Seed, isDark);
-        DrawEnergyBolt(context, new Point(width * 0.12, horizonY * 0.25), new Point(width * 0.22, horizonY * 0.94), secondary, pulseB, Seed + 19, isDark);
+        // Two subtle branched energy arcs along left/right margins that frame content without obscuring text.
+        DrawEnergyBolt(context, new Point(width * 0.92, height * 0.06), new Point(width * 0.80, horizonY * 0.90), primary, pulseA, Seed, isDark);
+        DrawEnergyBolt(context, new Point(width * 0.08, horizonY * 0.18), new Point(width * 0.18, horizonY * 0.94), fastPink, pulseB, Seed + 19, isDark);
     }
 
     private static void DrawEnergyBolt(DrawingContext context, Point start, Point end, Color color, double intensity, int seed, bool isDark)
     {
-        const int segments = 7;
+        const int segments = 8;
         var geom = new StreamGeometry();
         using (var gc = geom.Open())
         {
@@ -330,7 +331,7 @@ public sealed partial class CleanJuiceBackdrop : IllustratedLayer
                 var t = i / (double)segments;
                 var bx = start.X + (end.X - start.X) * t;
                 var by = start.Y + (end.Y - start.Y) * t;
-                var jitter = Math.Sin(seed * 13.7 + i * 4.3) * 26.0 * Math.Sin(t * Math.PI);
+                var jitter = Math.Sin(seed * 13.7 + i * 4.3) * 24.0 * Math.Sin(t * Math.PI);
                 gc.LineTo(new Point(bx + jitter, by));
             }
 
@@ -338,11 +339,11 @@ public sealed partial class CleanJuiceBackdrop : IllustratedLayer
             gc.EndFigure(false);
         }
 
-        var haloAlpha = (byte)Math.Clamp((isDark ? 48 : 28) * intensity, 8, 72);
-        var coreAlpha = (byte)Math.Clamp((isDark ? 120 : 75) * intensity, 18, 150);
+        var haloAlpha = (byte)Math.Clamp((isDark ? 56 : 30) * intensity, 10, 80);
+        var coreAlpha = (byte)Math.Clamp((isDark ? 145 : 85) * intensity, 24, 175);
 
-        context.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromArgb(haloAlpha, color.R, color.G, color.B)), 5.0, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), geom);
-        context.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromArgb(coreAlpha, color.R, color.G, color.B)), 1.4, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), geom);
+        context.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromArgb(haloAlpha, color.R, color.G, color.B)), 6.0, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), geom);
+        context.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromArgb(coreAlpha, color.R, color.G, color.B)), 1.5, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), geom);
     }
 
     #endregion Methods
