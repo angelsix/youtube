@@ -10,12 +10,13 @@ using AngelSix.Themes.Pencil;
 using AngelSix.Themes.Prism;
 using AngelSix.Themes.System7;
 using AngelSix.Themes.Win98;
+using Avalonia.Media;
 using Avalonia.Threading;
 
 namespace AvaloniaThemeLab.System7Showcase.ViewModels;
 
 /// <summary>Interactive draggable desktop icon entry shown on the System 7 desktop canvas.</summary>
-public sealed record DesktopIconItem(string Id, string Label, string IconKey, double X = 0, double Y = 0);
+public sealed record DesktopIconItem(string Id, string Label, string IconKey, Geometry IconData, double X = 0, double Y = 0);
 
 /// <summary>ViewModel driving the Classic Mac OS System 7 interactive desktop, menu bar, and <see cref="IDialogService"/> windows.</summary>
 public sealed partial class MainWindowViewModel : ViewModelBase
@@ -43,16 +44,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     public System7Theme Theme { get; }
 
-    public IReadOnlyList<DesktopIconItem> DesktopItems { get; } =
-    [
-        new("MacintoshHD", "Macintosh HD", nameof(System7Icons.ClassicDisk), 996, 16),
-        new("SystemFolder", "System Folder", nameof(System7Icons.ClassicFolder), 996, 94),
-        new("ReadMe", "Read Me", nameof(System7Icons.ClassicDocument), 996, 172),
-        new("SimpleText", "SimpleText", nameof(System7Icons.ClassicSimpleText), 996, 250),
-        new("Calculator", "Calculator", nameof(System7Icons.ClassicCalculator), 996, 328),
-        new("ControlPanels", "Control Panels", nameof(System7Icons.ClassicControlPanels), 996, 406),
-        new("Trash", "Trash", nameof(System7Icons.ClassicTrash), 996, 598)
-    ];
+    public IReadOnlyList<DesktopIconItem> DesktopItems { get; } = BuildDesktopItems();
 
     #endregion Properties
 
@@ -104,9 +96,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     public ICommand ToggleModeCommand => Command(() =>
     {
-        Theme.IsDark = !Theme.IsDark;
-        ModeButtonLabel = Theme.IsDark ? "Normal Screen" : "Invert Screen";
-        UpdateStatus(Theme.IsDark ? "Display inverted (Dark monochrome)." : "Display restored (Classic 1-bit white).");
+        var active = (_themeContext ?? ThemeContext.Resolver?.Invoke())?.Active as DefaultTheme ?? Theme;
+        active.IsDark = !active.IsDark;
+        ModeButtonLabel = active.IsDark ? "Normal Screen" : "Invert Screen";
+        UpdateStatus(active.IsDark ? "Display inverted (Dark monochrome)." : "Display restored (Classic 1-bit white).");
     });
 
     public ICommand MenuActionCommand => Command<string>(action =>
@@ -455,6 +448,21 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         InitialX = x,
         InitialY = y
     };
+
+    private static IReadOnlyList<DesktopIconItem> BuildDesktopItems()
+    {
+        var icons = new System7Icons();
+        return
+        [
+            new("MacintoshHD", "Macintosh HD", nameof(System7Icons.ClassicDisk), Geometry.Parse(icons.ClassicDisk), 996, 16),
+            new("SystemFolder", "System Folder", nameof(System7Icons.ClassicFolder), Geometry.Parse(icons.ClassicFolder), 996, 94),
+            new("ReadMe", "Read Me", nameof(System7Icons.ClassicDocument), Geometry.Parse(icons.ClassicDocument), 996, 172),
+            new("SimpleText", "SimpleText", nameof(System7Icons.ClassicSimpleText), Geometry.Parse(icons.ClassicSimpleText), 996, 250),
+            new("Calculator", "Calculator", nameof(System7Icons.ClassicCalculator), Geometry.Parse(icons.ClassicCalculator), 996, 328),
+            new("ControlPanels", "Control Panels", nameof(System7Icons.ClassicControlPanels), Geometry.Parse(icons.ClassicControlPanels), 996, 406),
+            new("Trash", "Trash", nameof(System7Icons.ClassicTrash), Geometry.Parse(icons.ClassicTrash), 996, 598)
+        ];
+    }
 
     private static DialogOptions BuildModalAlertOptions() => new()
     {

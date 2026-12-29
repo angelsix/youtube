@@ -1,8 +1,12 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
+using AngelSix.ThemeEngine;
 using AngelSix.Themes.Default;
+using AngelSix.Themes.Prism;
+using AngelSix.Themes.System7;
 using AngelSix.Themes.Win98;
 using Avalonia;
 using Avalonia.Controls;
@@ -357,6 +361,80 @@ public sealed class Win98ThemeTests
             window.Close();
             window.Styles.Remove(win98);
         }
+    }
+
+    [AvaloniaFact]
+    public void Win98_showcase_live_theme_switch_swaps_control_styles_cleanly()
+    {
+        var win98 = new Win98Theme { IsDark = false };
+        var system7 = new System7Theme();
+        var prism = new PrismTheme();
+        using var scope = TestTheme.Activate(win98, out var themeContext);
+
+        var services = new ServiceCollection()
+            .AddSingleton(themeContext);
+        Win98App.ConfigureServices(services, win98);
+        services.AddSingleton(system7);
+        services.AddSingleton(prism);
+        using var provider = services.BuildServiceProvider();
+
+        var vm = provider.GetRequiredService<Win98ShowcaseVm.MainWindowViewModel>();
+        var window = new Win98ShowcaseView.MainWindow { DataContext = vm, Width = 1240, Height = 780 };
+        window.Styles.Add(win98);
+
+        void OnContextChanged(object? s, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(ThemeContext.Active) && themeContext.Active is ThemeBase next)
+                Win98App.SwapThemeStyle(window.Styles, next, window);
+        }
+        themeContext.PropertyChanged += OnContextChanged;
+
+        try
+        {
+            window.Show();
+            Pump(window);
+            using var win98Frame = window.CaptureRenderedFrame();
+            Assert.NotNull(win98Frame);
+
+            vm.SelectThemeCommand.Execute("System7");
+            Pump(window);
+            Assert.Same(system7, themeContext.Active);
+            Assert.Contains(system7, window.Styles);
+            Assert.DoesNotContain(win98, window.Styles);
+            using var sys7Frame = window.CaptureRenderedFrame();
+            Assert.NotNull(sys7Frame);
+
+            vm.SelectThemeCommand.Execute("Prism");
+            Pump(window);
+            Assert.Same(prism, themeContext.Active);
+            Assert.Contains(prism, window.Styles);
+            using var prismFrame = window.CaptureRenderedFrame();
+            Assert.NotNull(prismFrame);
+
+            var outDir = Environment.GetEnvironmentVariable("PROOF_OUT_DIR");
+            if (!string.IsNullOrWhiteSpace(outDir))
+            {
+                Directory.CreateDirectory(outDir);
+                SavePng(sys7Frame!, Path.Combine(outDir, "win98_switched_to_sys7.png"));
+                SavePng(prismFrame!, Path.Combine(outDir, "win98_switched_to_prism.png"));
+            }
+
+            Assert.True(DifferenceRatio(SampleGrid(win98Frame!), SampleGrid(sys7Frame!)) > 0.30);
+            Assert.True(DifferenceRatio(SampleGrid(sys7Frame!), SampleGrid(prismFrame!)) > 0.20);
+        }
+        finally
+        {
+            themeContext.PropertyChanged -= OnContextChanged;
+            window.Close();
+        }
+    }
+
+    private static void SavePng(WriteableBitmap frame, string path)
+    {
+        using var stream = File.Create(path);
+#pragma warning disable CS0618
+        frame.Save(stream);
+#pragma warning restore CS0618
     }
 
     private static ServiceProvider BuildShowcaseServices(Win98Theme theme)

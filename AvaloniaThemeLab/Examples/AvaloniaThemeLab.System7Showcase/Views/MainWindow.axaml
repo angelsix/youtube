@@ -16,7 +16,7 @@
     <Grid RowDefinitions="Auto,*">
         <!-- Classic 19px Macintosh menu bar with Apple menu, File/Edit/View/Label/Special, and clock -->
         <Border Grid.Row="0"
-                Height="Scaled(20)"
+                MinHeight="Scaled(20)"
                 Background="@Color.System7PaperBrush"
                 BorderBrush="@Color.System7BorderBrush"
                 BorderThickness="Edges(Bottom: @Size.ThicknessSm)">
@@ -95,7 +95,7 @@
         </Border>
 
         <!-- Classic 50% stipple desktop hosting draggable stacking windows, modal alerts, and interactive desktop icons -->
-        <sys7:System7DesktopBackdrop Grid.Row="1">
+        <sys7:System7DesktopBackdrop Grid.Row="1" Background="@Color.System7DesktopBrush">
             <!-- Scoped DialogHost surface for all floating System 7 windows and modal alerts -->
             <Grid ui:DialogHost.Scope="Desktop">
                 <!-- Free-form draggable Classic Mac desktop icons on a Canvas (Trash anchored bottom-right like real System 7) -->
@@ -115,14 +115,19 @@
                             <Setter Property="Canvas.Left" Value="$X" />
                             <Setter Property="Canvas.Top" Value="$Y" />
                         </Style>
+                        <Style Selector="Button.desktop-icon /template/ Border">
+                            <Setter Property="BoxShadow" Value="0 0 0 0 Transparent" />
+                        </Style>
                     </ItemsControl.Styles>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:DesktopIconItem">
                             <!-- Draggable desktop icon launching its window or modal dialog via IDialogService -->
-                            <Button ui:DesktopItemDrag.Enabled="True"
+                            <Button Classes="desktop-icon"
+                                    ui:DesktopItemDrag.Enabled="True"
                                     Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenDesktopItemCommand}"
                                     CommandParameter="$Id"
                                     Background="Transparent"
+                                    BorderBrush="Transparent"
                                     BorderThickness="0"
                                     CornerRadius="0"
                                     Width="Scaled(96)"
@@ -135,7 +140,7 @@
                                     <Border Background="@Color.System7PaperBrush"
                                             Padding="Edges(@Size.SpacingSm)"
                                             HorizontalAlignment="Center">
-                                        <PathIcon Data="{icons:Lookup {Binding IconKey}}"
+                                        <PathIcon Data="$IconData"
                                                   Width="@Size.IconSizeXl"
                                                   Height="@Size.IconSizeXl"
                                                   Foreground="@Color.System7InkBrush" />

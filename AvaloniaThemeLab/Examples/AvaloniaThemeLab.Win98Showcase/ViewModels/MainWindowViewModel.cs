@@ -242,13 +242,15 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     public ICommand SelectLightCommand => Command(() =>
     {
-        Theme.IsDark = false;
+        var active = (_themeContext ?? ThemeContext.Resolver?.Invoke())?.Active as DefaultTheme ?? Theme;
+        active.IsDark = false;
         IsStartMenuOpen = false;
     });
 
     public ICommand SelectDarkCommand => Command(() =>
     {
-        Theme.IsDark = true;
+        var active = (_themeContext ?? ThemeContext.Resolver?.Invoke())?.Active as DefaultTheme ?? Theme;
+        active.IsDark = true;
         IsStartMenuOpen = false;
     });
 

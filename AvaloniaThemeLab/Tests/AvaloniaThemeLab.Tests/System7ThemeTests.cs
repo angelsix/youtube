@@ -1,12 +1,16 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
+using AngelSix.ThemeEngine;
+using AngelSix.Themes.CleanJuice;
 using AngelSix.Themes.Default;
 using AngelSix.Themes.Pencil;
 using AngelSix.Themes.Prism;
 using AngelSix.Themes.System7;
 using AngelSix.Themes.System7.Widgets;
+using AngelSix.Themes.Win98;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
@@ -315,6 +319,173 @@ public sealed class System7ThemeTests
         }
     }
 
+    [AvaloniaFact]
+    public void System7_activating_overlapping_window_repaints_full_body_immediately_without_dragging()
+    {
+        var system7 = new System7Theme();
+        using var scope = TestTheme.Activate(system7, out _);
+        Application.Current!.Styles.Add(system7);
+
+        var dialogViews = new DialogViewRegistry()
+            .Map<System7ShowcaseVm.AlertDialogViewModel, System7ShowcaseView.AlertDialogView>()
+            .Map<System7ShowcaseVm.SimpleTextDialogViewModel, System7ShowcaseView.SimpleTextView>()
+            .Map<System7ShowcaseVm.CalculatorDialogViewModel, System7ShowcaseView.CalculatorView>()
+            .Map<System7ShowcaseVm.ControlPanelsDialogViewModel, System7ShowcaseView.ControlPanelsView>()
+            .Map<System7ShowcaseVm.AboutMacintoshDialogViewModel, System7ShowcaseView.AboutMacintoshView>()
+            .Map<System7ShowcaseVm.FinderFolderDialogViewModel, System7ShowcaseView.FinderFolderView>();
+
+        using var services = new ServiceCollection()
+            .AddSingleton(system7)
+            .AddSingleton(dialogViews)
+            .AddSingleton<IDialogService, DialogService>()
+            .AddTransient<System7ShowcaseVm.AlertDialogViewModel>()
+            .AddTransient<System7ShowcaseVm.SimpleTextDialogViewModel>()
+            .AddTransient<System7ShowcaseVm.CalculatorDialogViewModel>()
+            .AddTransient<System7ShowcaseVm.ControlPanelsDialogViewModel>()
+            .AddTransient<System7ShowcaseVm.AboutMacintoshDialogViewModel>()
+            .AddTransient<System7ShowcaseVm.FinderFolderDialogViewModel>()
+            .AddSingleton<System7ShowcaseVm.MainWindowViewModel>()
+            .BuildServiceProvider();
+
+        var dialogService = services.GetRequiredService<IDialogService>();
+        var vm = services.GetRequiredService<System7ShowcaseVm.MainWindowViewModel>();
+        var window = new System7ShowcaseView.MainWindow { DataContext = vm, Width = 1120, Height = 740 };
+
+        try
+        {
+            window.Show();
+            var desktopHost = window.GetVisualDescendants().OfType<Grid>()
+                .First(g => DialogHost.GetScope(g) == System7ShowcaseVm.MainWindowViewModel.DesktopScope);
+            DialogHost.SetService(desktopHost, dialogService);
+
+            // Overlap Calculator (left edge x=380, y=260) behind Control Panels (x=20, y=20, width ~520)
+            var calcHandle = vm.OpenCalculator(initialX: 380, initialY: 260);
+            var cpHandle = vm.OpenControlPanels(initialX: 20, initialY: 20);
+            cpHandle.BringToFront();
+            Pump(window);
+
+            using var beforeFrame = window.CaptureRenderedFrame();
+            Assert.NotNull(beforeFrame);
+
+            // Now activate Calculator WITHOUT dragging — its entire body must immediately paint over Control Panels
+            calcHandle.BringToFront();
+            Pump(window);
+
+            using var afterFrame = window.CaptureRenderedFrame();
+            Assert.NotNull(afterFrame);
+
+            var outDir = Environment.GetEnvironmentVariable("PROOF_OUT_DIR");
+            if (!string.IsNullOrWhiteSpace(outDir))
+            {
+                Directory.CreateDirectory(outDir);
+                SavePng(beforeFrame!, Path.Combine(outDir, "sys7_zorder_before.png"));
+                SavePng(afterFrame!, Path.Combine(outDir, "sys7_zorder_after.png"));
+            }
+
+            // Sample the overlapping body region (x: 385..510, y: 310..500 — well below the 19px title bar)
+            var bodyDiff = RegionDifferenceRatio(beforeFrame!, afterFrame!, 385, 310, 125, 190);
+            Assert.True(bodyDiff > 0.08, $"Expected overlapping Calculator body to repaint immediately on activation (diff={bodyDiff:P2}).");
+        }
+        finally
+        {
+            window.Close();
+            Application.Current!.Styles.Remove(system7);
+        }
+    }
+
+    [AvaloniaFact]
+    public void System7_showcase_live_theme_switch_swaps_control_styles_cleanly()
+    {
+        var system7 = new System7Theme();
+        var win98 = new Win98Theme();
+        var prism = new PrismTheme();
+        using var scope = TestTheme.Activate(system7, out var themeContext);
+
+        var dialogViews = new DialogViewRegistry()
+            .Map<System7ShowcaseVm.AlertDialogViewModel, System7ShowcaseView.AlertDialogView>()
+            .Map<System7ShowcaseVm.SimpleTextDialogViewModel, System7ShowcaseView.SimpleTextView>()
+            .Map<System7ShowcaseVm.CalculatorDialogViewModel, System7ShowcaseView.CalculatorView>()
+            .Map<System7ShowcaseVm.ControlPanelsDialogViewModel, System7ShowcaseView.ControlPanelsView>()
+            .Map<System7ShowcaseVm.AboutMacintoshDialogViewModel, System7ShowcaseView.AboutMacintoshView>()
+            .Map<System7ShowcaseVm.FinderFolderDialogViewModel, System7ShowcaseView.FinderFolderView>();
+
+        using var services = new ServiceCollection()
+            .AddSingleton(themeContext)
+            .AddSingleton(system7)
+            .AddSingleton(win98)
+            .AddSingleton(prism)
+            .AddSingleton<DefaultTheme>()
+            .AddSingleton<PencilTheme>()
+            .AddSingleton<CleanJuiceTheme>()
+            .AddSingleton(dialogViews)
+            .AddSingleton<IDialogService, DialogService>()
+            .AddTransient<System7ShowcaseVm.AlertDialogViewModel>()
+            .AddTransient<System7ShowcaseVm.SimpleTextDialogViewModel>()
+            .AddTransient<System7ShowcaseVm.CalculatorDialogViewModel>()
+            .AddTransient<System7ShowcaseVm.ControlPanelsDialogViewModel>()
+            .AddTransient<System7ShowcaseVm.AboutMacintoshDialogViewModel>()
+            .AddTransient<System7ShowcaseVm.FinderFolderDialogViewModel>()
+            .AddSingleton<System7ShowcaseVm.MainWindowViewModel>()
+            .BuildServiceProvider();
+
+        var dialogService = services.GetRequiredService<IDialogService>();
+        var vm = services.GetRequiredService<System7ShowcaseVm.MainWindowViewModel>();
+        var window = new System7ShowcaseView.MainWindow { DataContext = vm, Width = 1120, Height = 740 };
+        window.Styles.Add(system7);
+
+        void OnContextChanged(object? s, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(ThemeContext.Active) && themeContext.Active is ThemeBase next)
+                AvaloniaThemeLab.System7Showcase.App.SwapThemeStyle(window.Styles, next, window);
+        }
+        themeContext.PropertyChanged += OnContextChanged;
+
+        try
+        {
+            window.Show();
+            var desktopHost = window.GetVisualDescendants().OfType<Grid>()
+                .First(g => DialogHost.GetScope(g) == System7ShowcaseVm.MainWindowViewModel.DesktopScope);
+            DialogHost.SetService(desktopHost, dialogService);
+            vm.OpenStartupWindows();
+            Pump(window);
+
+            using var sys7Frame = window.CaptureRenderedFrame();
+            Assert.NotNull(sys7Frame);
+
+            vm.SelectThemeCommand.Execute("Win98");
+            Pump(window);
+            Assert.Same(win98, themeContext.Active);
+            Assert.Contains(win98, window.Styles);
+            Assert.DoesNotContain(system7, window.Styles);
+            using var win98Frame = window.CaptureRenderedFrame();
+            Assert.NotNull(win98Frame);
+
+            vm.SelectThemeCommand.Execute("Prism");
+            Pump(window);
+            Assert.Same(prism, themeContext.Active);
+            Assert.Contains(prism, window.Styles);
+            using var prismFrame = window.CaptureRenderedFrame();
+            Assert.NotNull(prismFrame);
+
+            var outDir = Environment.GetEnvironmentVariable("PROOF_OUT_DIR");
+            if (!string.IsNullOrWhiteSpace(outDir))
+            {
+                Directory.CreateDirectory(outDir);
+                SavePng(sys7Frame!, Path.Combine(outDir, "sys7_native.png"));
+                SavePng(win98Frame!, Path.Combine(outDir, "sys7_switched_to_win98.png"));
+                SavePng(prismFrame!, Path.Combine(outDir, "sys7_switched_to_prism.png"));
+            }
+
+            Assert.True(DifferenceRatio(SampleGrid(sys7Frame!), SampleGrid(win98Frame!)) > 0.30);
+            Assert.True(DifferenceRatio(SampleGrid(win98Frame!), SampleGrid(prismFrame!)) > 0.20);
+        }
+        finally
+        {
+            themeContext.PropertyChanged -= OnContextChanged;
+            window.Close();
+        }
+    }
+
     private static uint[] CaptureThemeScene(DefaultTheme theme, bool isDark)
     {
         theme.IsDark = isDark;
@@ -390,6 +561,36 @@ public sealed class System7ThemeTests
             total += (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255.0;
         }
         return total / pixels.Length;
+    }
+
+    private static void SavePng(WriteableBitmap frame, string path)
+    {
+        using var stream = File.Create(path);
+#pragma warning disable CS0618
+        frame.Save(stream);
+#pragma warning restore CS0618
+    }
+
+    private static double RegionDifferenceRatio(WriteableBitmap first, WriteableBitmap second, int x0, int y0, int w, int h)
+    {
+        using var lock1 = first.Lock();
+        using var lock2 = second.Lock();
+        var maxX = Math.Min(x0 + w, Math.Min(first.PixelSize.Width, second.PixelSize.Width));
+        var maxY = Math.Min(y0 + h, Math.Min(first.PixelSize.Height, second.PixelSize.Height));
+        var total = 0;
+        var diff = 0;
+        for (var y = y0; y < maxY; y += 2)
+        {
+            var r1 = y * lock1.RowBytes;
+            var r2 = y * lock2.RowBytes;
+            for (var x = x0; x < maxX; x += 2)
+            {
+                total++;
+                if (Marshal.ReadInt32(lock1.Address, r1 + x * 4) != Marshal.ReadInt32(lock2.Address, r2 + x * 4))
+                    diff++;
+            }
+        }
+        return total == 0 ? 0 : (double)diff / total;
     }
 
     private static double DifferenceRatio(uint[] first, uint[] second)

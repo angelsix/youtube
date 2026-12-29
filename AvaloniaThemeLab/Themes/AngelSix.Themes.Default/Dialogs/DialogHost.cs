@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 
 namespace AngelSix.Themes.Default;
 
@@ -302,15 +303,43 @@ public sealed partial class DialogHost
 
         public void SyncStack(IReadOnlyList<IDialogHandle> orderedHandles)
         {
+            var stackChanged = false;
             foreach (var handle in orderedHandles)
             {
                 if (!_slots.TryGetValue(handle, out var slot))
                     continue;
+
+                var visible = !handle.ViewModel.IsMinimized;
+                var zChanged = slot.Container.ZIndex != handle.ZIndex;
+                var visibilityChanged = slot.Container.IsVisible != visible;
+                var activeChanged = slot.Surface.IsActive != handle.ViewModel.IsActive;
+
                 slot.Container.ZIndex = handle.ZIndex;
-                slot.Container.IsVisible = !handle.ViewModel.IsMinimized;
+                slot.Container.IsVisible = visible;
                 slot.Surface.IsActive = handle.ViewModel.IsActive;
                 slot.Surface.Header = handle.ViewModel.Title;
                 slot.Surface.IconKey = handle.ViewModel.IconKey;
+
+                if (zChanged || visibilityChanged || activeChanged)
+                {
+                    stackChanged = true;
+                    slot.Container.InvalidateVisual();
+                    InvalidateDialogVisuals(slot.Surface);
+                }
+            }
+
+            if (stackChanged)
+                InvalidateVisual();
+        }
+
+        private static void InvalidateDialogVisuals(Visual root)
+        {
+            root.InvalidateVisual();
+            foreach (var child in root.GetVisualChildren())
+            {
+                child.InvalidateVisual();
+                foreach (var grandChild in child.GetVisualChildren())
+                    grandChild.InvalidateVisual();
             }
         }
 
