@@ -15,12 +15,12 @@ public partial class System7Theme : DefaultTheme
 
     public override bool AutoHideScrollBars => false;
 
-    public override FontFamily HeadingFontFamily => new("Dogica Pixel, Chicago, Geneva, Charcoal, $Default");
+    public override FontFamily HeadingFontFamily => new("Geneva, Charcoal, Helvetica, $Default");
 
-    public override FontFamily CaptionFontFamily => new("Dogica Pixel, Geneva, Chicago, $Default");
+    public override FontFamily CaptionFontFamily => new("Geneva, Charcoal, Helvetica, $Default");
 
-    /// <summary>Tuned so FontSizeSm lands on Dogica Pixel's exact 8px native bitmap grid with zero clipped descenders.</summary>
-    public override double FontSize => BaseSize * (9.5 / 14.0);
+    /// <summary>Authentic Classic Mac 12pt Geneva sizing with crisp 1-bit aliased rendering and clean multi-line metrics.</summary>
+    public override double FontSize => BaseSize * 0.85;
 
     public override double Radius => BaseSize * 0.45;
 
@@ -148,7 +148,7 @@ public partial class System7Theme : DefaultTheme
 
     public System7Theme()
     {
-        FontFamily = new FontFamily("Dogica Pixel, Geneva, Chicago, Charcoal, $Default");
+        FontFamily = new FontFamily("Geneva, Charcoal, Helvetica, $Default");
         AccentSurface = Color.Parse("#FFFFFF");
         AccentSurfaceDarkSeed = Color.Parse("#111111");
         AccentNeutral = Color.Parse("#000000");
