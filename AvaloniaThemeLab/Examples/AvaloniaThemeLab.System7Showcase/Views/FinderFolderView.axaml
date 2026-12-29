@@ -2,9 +2,10 @@
              xmlns:vm="using:AvaloniaThemeLab.System7Showcase.ViewModels"
              x:Class="AvaloniaThemeLab.System7Showcase.Views.FinderFolderView"
              x:DataType="vm:FinderFolderDialogViewModel"
-             Width="@Size.SurfaceWidthMd">
+             MinWidth="Scaled(280)"
+             MinHeight="Scaled(220)">
     <!-- Classic Finder folder or Read Me document window -->
-    <Grid RowDefinitions="Auto,*">
+    <Grid RowDefinitions="Auto,*,Auto">
         <!-- Finder item count details bar -->
         <Border Grid.Row="0"
                 Background="@Color.System7PaperBrush"
@@ -14,22 +15,28 @@
             <TextBlock Text="$DetailsText"
                        FontSize="@Size.FontSizeSm"
                        Foreground="@Color.System7InkBrush"
-                       HorizontalAlignment="Center" />
+                       HorizontalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
         </Border>
 
         <!-- Folder contents list and summary note -->
-        <StackPanel Grid.Row="1" Spacing="@Size.SpacingXl" Margin="Edges(@Size.SpacingXl)">
-            <TextBlock Text="$SummaryNote"
+        <Grid Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="@Size.SpacingLg" Margin="Edges(@Size.SpacingXl)">
+            <TextBlock Grid.Row="0"
+                       Text="$SummaryNote"
                        TextWrapping="Wrap"
                        Foreground="@Color.System7InkBrush" />
 
-            <ListBox ItemsSource="$Items"
+            <ListBox Grid.Row="1"
+                     ItemsSource="$Items"
                      SelectedItem="Bind(SelectedItem, Mode: TwoWay)"
-                     Height="Scaled(@Size.ControlHeightLg, 3)" />
+                     MinHeight="Scaled(@Size.ControlHeightLg, 3)" />
+        </Grid>
 
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="Close" IsDefault="True" Command="$CloseWindowCommand" />
-            </StackPanel>
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="Edges(Left: @Size.SpacingXl, Top: 0, Right: Scaled(26), Bottom: @Size.SpacingXl)">
+            <Button Content="Close" IsDefault="True" Command="$CloseWindowCommand" />
         </StackPanel>
     </Grid>
 </UserControl>

@@ -16,7 +16,17 @@ using Avalonia.Threading;
 namespace AvaloniaThemeLab.System7Showcase.ViewModels;
 
 /// <summary>Interactive draggable desktop icon entry shown on the System 7 desktop canvas.</summary>
-public sealed record DesktopIconItem(string Id, string Label, string IconKey, Geometry IconData, double X = 0, double Y = 0);
+public sealed partial class DesktopIconItem(string id, string label, string iconKey, Geometry iconData, double x = 0, double y = 0) : ViewModelBase
+{
+    public string Id { get; } = id;
+    public string Label { get; } = label;
+    public string IconKey { get; } = iconKey;
+    public Geometry IconData { get; } = iconData;
+    public double X { get; } = x;
+    public double Y { get; } = y;
+
+    [Observable] public partial bool IsSelected { get; set; }
+}
 
 /// <summary>ViewModel driving the Classic Mac OS System 7 interactive desktop, menu bar, and <see cref="IDialogService"/> windows.</summary>
 public sealed partial class MainWindowViewModel : ViewModelBase
@@ -81,6 +91,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     public ICommand OpenSystemFolderCommand => Command(() => OpenSystemFolder());
 
     public ICommand OpenReadMeCommand => Command(() => OpenReadMe());
+
+    public ICommand SelectDesktopItemCommand => Command<string>(SelectDesktopItem);
 
     public ICommand OpenDesktopItemCommand => AsyncCommand<string>(OpenDesktopItemAsync);
 
@@ -159,7 +171,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         _controlPanelsHandle = _dialogs.Open<ControlPanelsDialogViewModel>(
             scope: DesktopScope,
             configure: vm => vm.StatusCallback = UpdateStatus,
-            options: BuildWindowOptions(initialX ?? NextCascadeX(32), initialY ?? NextCascadeY(28)));
+            options: BuildWindowOptions(initialX ?? NextCascadeX(32), initialY ?? NextCascadeY(28), minWidth: 460, minHeight: 420));
 
         UpdateStatus("Opened Control Panels — System 7.5.");
         return _controlPanelsHandle;
@@ -204,7 +216,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     {
         var handle = _dialogs.Open<SimpleTextDialogViewModel>(
             scope: DesktopScope,
-            options: BuildWindowOptions(initialX ?? NextCascadeX(120), initialY ?? NextCascadeY(60)));
+            options: BuildWindowOptions(initialX ?? NextCascadeX(120), initialY ?? NextCascadeY(60), minWidth: 320, minHeight: 240));
 
         UpdateStatus("Opened SimpleText.");
         return handle;
@@ -307,8 +319,18 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         }
     }
 
+    private void SelectDesktopItem(string? id)
+    {
+        foreach (var item in DesktopItems)
+            item.IsSelected = string.Equals(item.Id, id, System.StringComparison.Ordinal);
+
+        if (!string.IsNullOrWhiteSpace(id))
+            UpdateStatus($"Selected {DesktopItems.FirstOrDefault(i => i.IsSelected)?.Label ?? id}. Double-click to open.");
+    }
+
     private async Task OpenDesktopItemAsync(string? id)
     {
+        SelectDesktopItem(id);
         switch (id)
         {
             case "MacintoshHD": OpenMacintoshHd(); break;
@@ -435,7 +457,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     private double NextCascadeY(double baseY) => baseY + ((_cascadeOffset % 5) * 20);
 
-    private static DialogOptions BuildWindowOptions(double x, double y, bool resizable = true) => new()
+    private static DialogOptions BuildWindowOptions(
+        double x,
+        double y,
+        bool resizable = true,
+        double? minWidth = 300,
+        double? minHeight = 220) => new()
     {
         Modal = false,
         Draggable = true,
@@ -446,7 +473,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         DismissOnEscape = false,
         Backdrop = DialogBackdrop.None,
         InitialX = x,
-        InitialY = y
+        InitialY = y,
+        MinWidth = minWidth,
+        MinHeight = minHeight
     };
 
     private static IReadOnlyList<DesktopIconItem> BuildDesktopItems()
@@ -471,7 +500,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         ShowCloseButton = false,
         DismissOnBackdropClick = false,
         DismissOnEscape = true,
-        Backdrop = DialogBackdrop.Dim
+        Backdrop = DialogBackdrop.None
     };
 
     #endregion Methods

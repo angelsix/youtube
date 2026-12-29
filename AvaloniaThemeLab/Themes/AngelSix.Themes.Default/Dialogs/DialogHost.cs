@@ -175,6 +175,11 @@ public sealed partial class DialogHost
                     DataContext = handle.ViewModel
                 };
 
+            if (handle.Options.MinWidth.HasValue)
+                surface.MinWidth = handle.Options.MinWidth.Value;
+            if (handle.Options.MinHeight.HasValue)
+                surface.MinHeight = handle.Options.MinHeight.Value;
+
             surface.CloseRequested += () => _ = handle.TryCloseAsync(DialogOutcome.Dismissed);
             surface.MinimizeRequested += () => handle.SetMinimized(true);
             surface.Activated += () => handle.BringToFront();
@@ -236,8 +241,8 @@ public sealed partial class DialogHost
                 if (!surface.IsResizable || surface.IsMaximized)
                     return;
 
-                var minW = handle.Options.MinWidth ?? 180;
-                var minH = handle.Options.MinHeight ?? 120;
+                var minW = Math.Max(handle.Options.MinWidth ?? 220, double.IsNaN(surface.MinWidth) ? 0 : surface.MinWidth);
+                var minH = Math.Max(handle.Options.MinHeight ?? 140, double.IsNaN(surface.MinHeight) ? 0 : surface.MinHeight);
                 var currentW = double.IsNaN(surface.Width) ? surface.Bounds.Width : surface.Width;
                 var currentH = double.IsNaN(surface.Height) ? surface.Bounds.Height : surface.Height;
 

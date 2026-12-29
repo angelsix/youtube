@@ -118,13 +118,21 @@
                         <Style Selector="Button.desktop-icon /template/ Border">
                             <Setter Property="BoxShadow" Value="0 0 0 0 Transparent" />
                         </Style>
+                        <Style Selector="Border.desktop-label-selected">
+                            <Setter Property="Background" Value="@Color.System7InkBrush" />
+                        </Style>
+                        <Style Selector="Border.desktop-label-selected TextBlock">
+                            <Setter Property="Foreground" Value="@Color.System7PaperBrush" />
+                        </Style>
                     </ItemsControl.Styles>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:DesktopIconItem">
-                            <!-- Draggable desktop icon launching its window or modal dialog via IDialogService -->
+                            <!-- Draggable desktop icon: single-click selects, double-click opens via IDialogService -->
                             <Button Classes="desktop-icon"
                                     ui:DesktopItemDrag.Enabled="True"
-                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenDesktopItemCommand}"
+                                    ui:DesktopItemDrag.DoubleClickCommand="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenDesktopItemCommand}"
+                                    ui:DesktopItemDrag.DoubleClickParameter="$Id"
+                                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectDesktopItemCommand}"
                                     CommandParameter="$Id"
                                     Background="Transparent"
                                     BorderBrush="Transparent"
@@ -145,7 +153,8 @@
                                                   Height="@Size.IconSizeXl"
                                                   Foreground="@Color.System7InkBrush" />
                                     </Border>
-                                    <Border Background="@Color.System7PaperBrush"
+                                    <Border Classes.desktop-label-selected="$IsSelected"
+                                            Background="@Color.System7PaperBrush"
                                             Padding="Edges(@Size.SpacingMd, Scaled(1))"
                                             HorizontalAlignment="Center">
                                         <TextBlock Text="$Label"

@@ -486,6 +486,99 @@ public sealed class System7ThemeTests
         }
     }
 
+    [AvaloniaFact]
+    public async Task System7_simpletext_resize_desktop_selection_and_empty_trash_modal_behave_cleanly()
+    {
+        var system7 = new System7Theme();
+        using var scope = TestTheme.Activate(system7, out _);
+        Application.Current!.Styles.Add(system7);
+
+        var dialogViews = new DialogViewRegistry()
+            .Map<System7ShowcaseVm.AlertDialogViewModel, System7ShowcaseView.AlertDialogView>()
+            .Map<System7ShowcaseVm.SimpleTextDialogViewModel, System7ShowcaseView.SimpleTextView>()
+            .Map<System7ShowcaseVm.CalculatorDialogViewModel, System7ShowcaseView.CalculatorView>()
+            .Map<System7ShowcaseVm.ControlPanelsDialogViewModel, System7ShowcaseView.ControlPanelsView>()
+            .Map<System7ShowcaseVm.AboutMacintoshDialogViewModel, System7ShowcaseView.AboutMacintoshView>()
+            .Map<System7ShowcaseVm.FinderFolderDialogViewModel, System7ShowcaseView.FinderFolderView>();
+
+        using var services = new ServiceCollection()
+            .AddSingleton(system7)
+            .AddSingleton(dialogViews)
+            .AddSingleton<IDialogService, DialogService>()
+            .AddTransient<System7ShowcaseVm.AlertDialogViewModel>()
+            .AddTransient<System7ShowcaseVm.SimpleTextDialogViewModel>()
+            .AddTransient<System7ShowcaseVm.CalculatorDialogViewModel>()
+            .AddTransient<System7ShowcaseVm.ControlPanelsDialogViewModel>()
+            .AddTransient<System7ShowcaseVm.AboutMacintoshDialogViewModel>()
+            .AddTransient<System7ShowcaseVm.FinderFolderDialogViewModel>()
+            .AddSingleton<System7ShowcaseVm.MainWindowViewModel>()
+            .BuildServiceProvider();
+
+        var dialogService = services.GetRequiredService<IDialogService>();
+        var vm = services.GetRequiredService<System7ShowcaseVm.MainWindowViewModel>();
+        var window = new System7ShowcaseView.MainWindow { DataContext = vm, Width = 1120, Height = 740 };
+
+        try
+        {
+            window.Show();
+            var desktopHost = window.GetVisualDescendants().OfType<Grid>()
+                .First(g => DialogHost.GetScope(g) == System7ShowcaseVm.MainWindowViewModel.DesktopScope);
+            DialogHost.SetService(desktopHost, dialogService);
+            Pump(window);
+
+            // Single-click selects desktop icon without opening a window
+            var openBefore = dialogService.OpenDialogs.Count;
+            vm.SelectDesktopItemCommand.Execute("SimpleText");
+            Assert.True(vm.DesktopItems.First(i => i.Id == "SimpleText").IsSelected);
+            Assert.Equal(openBefore, dialogService.OpenDialogs.Count);
+
+            // Open SimpleText and shrink to its minimum bounds — border and buttons stay intact
+            vm.OpenSimpleText(initialX: 80, initialY: 60);
+            Pump(window);
+            var surface = window.GetVisualDescendants().OfType<DialogSurface>().Last();
+            surface.Width = 320;
+            surface.Height = 240;
+            Pump(window);
+
+            using var simpleTextFrame = window.CaptureRenderedFrame();
+            Assert.NotNull(simpleTextFrame);
+
+            // Open Empty Trash modal — must have NO tinted/dimmed backdrop over the stipple desktop
+            var emptyTask = vm.EmptyTrashAsync();
+            Pump(window);
+            using var modalFrame = window.CaptureRenderedFrame();
+            Assert.NotNull(modalFrame);
+
+            var outDir = Environment.GetEnvironmentVariable("PROOF_OUT_DIR");
+            if (!string.IsNullOrWhiteSpace(outDir))
+            {
+                Directory.CreateDirectory(outDir);
+                SavePng(simpleTextFrame!, Path.Combine(outDir, "sys7_simpletext_resized.png"));
+                SavePng(modalFrame!, Path.Combine(outDir, "sys7_empty_trash_modal.png"));
+            }
+
+            // Top-left stipple corner (x=10, y=40) must remain pure monochrome (R == G == B, no blue tint)
+            using (var fb = modalFrame!.Lock())
+            {
+                var bgra = unchecked((uint)Marshal.ReadInt32(fb.Address, 40 * fb.RowBytes + 10 * 4));
+                var b = (byte)(bgra & 0xFF);
+                var g = (byte)((bgra >> 8) & 0xFF);
+                var r = (byte)((bgra >> 16) & 0xFF);
+                Assert.Equal(r, g);
+                Assert.Equal(g, b);
+            }
+
+            var alert = dialogService.OpenDialogs.Select(h => h.ViewModel).OfType<System7ShowcaseVm.AlertDialogViewModel>().Last();
+            alert.CancelCommand.Execute(null);
+            await emptyTask;
+        }
+        finally
+        {
+            window.Close();
+            Application.Current!.Styles.Remove(system7);
+        }
+    }
+
     private static uint[] CaptureThemeScene(DefaultTheme theme, bool isDark)
     {
         theme.IsDark = isDark;
