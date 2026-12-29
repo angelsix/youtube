@@ -15,9 +15,12 @@ public partial class System7Theme : DefaultTheme
 
     public override bool AutoHideScrollBars => false;
 
-    public override FontFamily HeadingFontFamily => new("Geneva, Charcoal, Helvetica, $Default");
+    public override FontFamily HeadingFontFamily => new("Dogica Pixel, Chicago, Geneva, Charcoal, $Default");
 
-    public override FontFamily CaptionFontFamily => new("Geneva, Chicago, Helvetica, $Default");
+    public override FontFamily CaptionFontFamily => new("Dogica Pixel, Geneva, Chicago, $Default");
+
+    /// <summary>Tuned so FontSizeSm lands on Dogica Pixel's exact 8px native bitmap grid with zero clipped descenders.</summary>
+    public override double FontSize => BaseSize * (9.5 / 14.0);
 
     public override double Radius => BaseSize * 0.45;
 
@@ -124,16 +127,16 @@ public partial class System7Theme : DefaultTheme
             }
         ]);
 
-    /// <summary>Classic 50% stipple desktop pattern.</summary>
+    /// <summary>Classic 50% 1-bit stipple desktop pattern (#000000 / #FFFFFF checkerboard matching real System 7).</summary>
     public IBrush System7DesktopBrush => BuildCheckerBrush(
         System7Paper,
-        EffectiveIsDark ? Color.Parse("#2B2B2B") : Color.Parse("#BDBDBD"),
+        EffectiveIsDark ? Color.Parse("#333333") : Color.Parse("#000000"),
         tileSize: 2);
 
-    /// <summary>Classic 50% checkerboard scrollbar track pattern.</summary>
+    /// <summary>Classic 50% 1-bit checkerboard scrollbar track pattern.</summary>
     public IBrush System7ScrollTrackBrush => BuildCheckerBrush(
         System7Paper,
-        EffectiveIsDark ? Color.Parse("#5A5A5A") : Color.Parse("#9E9E9E"),
+        EffectiveIsDark ? Color.Parse("#666666") : Color.Parse("#000000"),
         tileSize: 2);
 
     /// <summary>Classic 6-stripe horizontal pinstripe pattern for active System 7 title bars.</summary>
@@ -145,7 +148,7 @@ public partial class System7Theme : DefaultTheme
 
     public System7Theme()
     {
-        FontFamily = new FontFamily("Geneva, Chicago, Charcoal, Helvetica, $Default");
+        FontFamily = new FontFamily("Dogica Pixel, Geneva, Chicago, Charcoal, $Default");
         AccentSurface = Color.Parse("#FFFFFF");
         AccentSurfaceDarkSeed = Color.Parse("#111111");
         AccentNeutral = Color.Parse("#000000");

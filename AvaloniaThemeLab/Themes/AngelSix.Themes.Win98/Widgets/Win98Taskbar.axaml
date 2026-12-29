@@ -2,21 +2,22 @@
     <!-- Classic Windows 98 bottom bevelled taskbar with Start button, divider, live window buttons, and sunken system tray clock. -->
     <Content>
         <Border win98:Win98Bevel.Kind="Taskbar"
-                Height="Scaled(30)"
-                Padding="Edges(@Size.SpacingMd, Scaled(3))">
+                Height="Scaled(28)"
+                Padding="Edges(@Size.SpacingMd, Scaled(2))">
             <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="@Size.SpacingMd">
-                <!-- Raised Start button (sinks when Start Menu is open) with Windows flag and bold Start label -->
+                <!-- Raised Start button (sinks when Start Menu is open) with 4-color Windows 98 flag and bold Start label -->
                 <Button Grid.Column="0"
                         win98:Win98Button.IsTaskbarButton="True"
                         win98:Win98Button.IsTaskbarActive="Parent.IsStartMenuOpen"
                         Command="Parent.StartCommand"
                         AutomationProperties.Name="Start">
                     <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingMd" VerticalAlignment="Center">
-                        <PathIcon Data="@Icons.Win98WindowsFlag"
-                                  Width="Scaled(14)"
-                                  Height="Scaled(14)"
-                                  Foreground="@Color.Win98SelectionFillBrush"
-                                  VerticalAlignment="Center" />
+                        <UniformGrid Columns="2" Rows="2" Width="Scaled(14)" Height="Scaled(12)" ColumnSpacing="Scaled(1)" RowSpacing="Scaled(1)" VerticalAlignment="Center">
+                            <Border Background="@Color.AccentDestructiveBrush" />
+                            <Border Background="@Color.AccentSuccessBrush" />
+                            <Border Background="@Color.AccentInfoBrush" />
+                            <Border Background="@Color.AccentFavouriteBrush" />
+                        </UniformGrid>
                         <TextBlock Text="Start"
                                    FontWeight="@Theme.FontWeightBold"
                                    FontSize="@Size.FontSizeMd"

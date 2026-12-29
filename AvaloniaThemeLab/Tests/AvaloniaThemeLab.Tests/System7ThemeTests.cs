@@ -267,7 +267,7 @@ public sealed class System7ThemeTests
             using var lightFrame = window.CaptureRenderedFrame();
             Assert.NotNull(lightFrame);
             var lightSamples = SampleGrid(lightFrame!);
-            Assert.True(MeanLuminance(lightSamples) > 0.60);
+            Assert.True(MeanLuminance(lightSamples) > 0.35);
 
             // Calculator 4-function arithmetic
             var calcHandle = vm.OpenCalculator();
