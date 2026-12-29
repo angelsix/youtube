@@ -141,15 +141,13 @@ public sealed partial class VectorBackdrop : InteractiveLayer
         InvalidateVisual();
     }
 
+    private void OnEnablePointerGlowChanged() => SyncPointerSubscriptions();
+
     private void OnBackdropAttached(object? sender, VisualTreeAttachmentEventArgs e)
     {
         _isAttached = true;
         _topLevel = TopLevel.GetTopLevel(this);
-        if (_topLevel is not null)
-        {
-            _topLevel.PointerMoved += OnWindowPointerMoved;
-            _topLevel.PointerExited += OnWindowPointerExited;
-        }
+        SyncPointerSubscriptions();
 
         ResolveColors();
         UpdateTimerState();
@@ -168,6 +166,25 @@ public sealed partial class VectorBackdrop : InteractiveLayer
         }
     }
 
+    private void SyncPointerSubscriptions()
+    {
+        if (_topLevel is null)
+            return;
+
+        _topLevel.PointerMoved -= OnWindowPointerMoved;
+        _topLevel.PointerExited -= OnWindowPointerExited;
+        if (_isAttached && EnablePointerGlow)
+        {
+            _topLevel.PointerMoved += OnWindowPointerMoved;
+            _topLevel.PointerExited += OnWindowPointerExited;
+        }
+        else
+        {
+            _pointerInside = false;
+            _pointerEnergy = 0;
+        }
+    }
+
     private void UpdateTimerState()
     {
         var theme = ThemeContext.Resolver?.Invoke()?.Active as DefaultTheme ?? DefaultTheme.Current;
@@ -179,7 +196,8 @@ public sealed partial class VectorBackdrop : InteractiveLayer
         }
 
         _lastTick = _clock.GetTimestamp();
-        _ambientTimer ??= new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
+        // Gentle 10fps ambient drift keeps GPU backdrop-blur compositing cool and hover-responsive on all GPUs.
+        _ambientTimer ??= new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
         _ambientTimer.Tick -= OnAmbientTick;
         _ambientTimer.Tick += OnAmbientTick;
         if (!_ambientTimer.IsEnabled)

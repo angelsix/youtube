@@ -253,34 +253,43 @@ public sealed partial class SurfaceEffect
 
     #region Types
 
-    /// <summary>GPU-accelerated Skia backdrop blur, normal-map optical lens displacement, and crisp Fresnel rim.</summary>
-    private sealed class LiquidGlassDrawOperation(
-        Rect bounds,
-        double radius,
-        GlassFinish finish,
-        double glassAmount,
-        Color solidCardFill,
-        Color solidBorderColor,
-        Color neutralBase,
-        Color accentPrimary,
-        Color accentPartner,
-        Color specularLight,
-        bool isDark) : ICustomDrawOperation
+    /// <summary>GPU-accelerated Skia backdrop blur with cached image filters, crisp Fresnel rim, and structural equality for compositor caching.</summary>
+    private sealed record LiquidGlassDrawOperation(
+        Rect Bounds,
+        double Radius,
+        GlassFinish Finish,
+        double GlassAmount,
+        Color SolidCardFill,
+        Color SolidBorderColor,
+        Color NeutralBase,
+        Color AccentPrimary,
+        Color AccentPartner,
+        Color SpecularLight,
+        bool IsDark) : ICustomDrawOperation
     {
-        // Cached once per process: wide 22% smooth parabolic lens normal map for organic optical bending.
-        private static readonly Lazy<SKImage> lensNormalMap = new(BuildLensNormalMap);
-
-        public Rect Bounds => bounds;
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<(int BlurTenths, int SatHundredths), SKImageFilter> filterCache = new();
 
         public void Dispose() { }
 
         public bool HitTest(Point p) => false;
 
-        public bool Equals(ICustomDrawOperation? other) => false;
+        public bool Equals(ICustomDrawOperation? other) =>
+            other is LiquidGlassDrawOperation o
+            && Bounds == o.Bounds
+            && Math.Abs(Radius - o.Radius) < 0.01
+            && Finish == o.Finish
+            && Math.Abs(GlassAmount - o.GlassAmount) < 0.002
+            && SolidCardFill == o.SolidCardFill
+            && SolidBorderColor == o.SolidBorderColor
+            && NeutralBase == o.NeutralBase
+            && AccentPrimary == o.AccentPrimary
+            && AccentPartner == o.AccentPartner
+            && SpecularLight == o.SpecularLight
+            && IsDark == o.IsDark;
 
         public void Render(ImmediateDrawingContext context)
         {
-            if (bounds.Width <= 2 || bounds.Height <= 2)
+            if (Bounds.Width <= 2 || Bounds.Height <= 2)
                 return;
 
             var leaseFeature = context.TryGetFeature<ISkiaSharpApiLeaseFeature>();
@@ -291,98 +300,61 @@ public sealed partial class SurfaceEffect
             var canvas = lease.SkCanvas;
 
             var skRect = new SKRect(
-                (float)bounds.X,
-                (float)bounds.Y,
-                (float)bounds.Right,
-                (float)bounds.Bottom);
-            var r = (float)Math.Min(radius, Math.Min(skRect.Width, skRect.Height) * 0.5);
+                (float)Bounds.X,
+                (float)Bounds.Y,
+                (float)Bounds.Right,
+                (float)Bounds.Bottom);
+            var r = (float)Math.Min(Radius, Math.Min(skRect.Width, skRect.Height) * 0.5);
             using var outerRRect = new SKRoundRect(skRect, r, r);
 
-            var (blurSigma, satBoost, topAlpha, botAlpha, dispScale, hasGrain) = finish switch
+            // GPU-friendly blur sigmas (5–14px) with cached SKImageFilter and zero displacement-map readback stalls.
+            var (blurSigma, satBoost, topAlpha, botAlpha, hasLensRim) = Finish switch
             {
-                GlassFinish.Prism => isDark
-                    ? (9.5f, 1.42f, (byte)56, (byte)80, 22f, false)
-                    : (9.5f, 1.24f, (byte)162, (byte)184, 22f, false),
-                GlassFinish.Smoke => isDark
-                    ? (20f, 1.18f, (byte)132, (byte)162, 0f, false)
-                    : (20f, 1.12f, (byte)196, (byte)214, 0f, false),
-                GlassFinish.Frosted => isDark
-                    ? (26f, 1.14f, (byte)112, (byte)138, 0f, true)
-                    : (26f, 1.10f, (byte)204, (byte)222, 0f, true),
-                GlassFinish.Clear => isDark
-                    ? (6f, 1.32f, (byte)34, (byte)52, 24f, false)
-                    : (6f, 1.18f, (byte)138, (byte)162, 24f, false),
-                // Default: Natural seamless Liquid Glass — wide 20px optical curvature, soft feathered volume, zero 1px bright border.
-                _ => isDark
-                    ? (11f, 1.34f, (byte)58, (byte)82, 22f, false)
-                    : (11f, 1.20f, (byte)172, (byte)194, 22f, false)
+                GlassFinish.Prism => IsDark
+                    ? (7.5f, 1.38f, (byte)56, (byte)80, true)
+                    : (7.5f, 1.22f, (byte)162, (byte)184, true),
+                GlassFinish.Smoke => IsDark
+                    ? (12f, 1.16f, (byte)132, (byte)162, false)
+                    : (12f, 1.10f, (byte)196, (byte)214, false),
+                GlassFinish.Frosted => IsDark
+                    ? (14f, 1.12f, (byte)112, (byte)138, false)
+                    : (14f, 1.08f, (byte)204, (byte)222, false),
+                GlassFinish.Clear => IsDark
+                    ? (5f, 1.28f, (byte)34, (byte)52, true)
+                    : (5f, 1.16f, (byte)138, (byte)162, true),
+                _ => IsDark
+                    ? (8.5f, 1.32f, (byte)58, (byte)82, true)
+                    : (8.5f, 1.18f, (byte)172, (byte)194, true)
             };
 
-            var t = Math.Clamp((float)glassAmount, 0f, 1f);
-            var hasLens = dispScale > 0.1f && t > 0.02f;
+            var t = Math.Clamp((float)GlassAmount, 0f, 1f);
 
             // Fast path when fully solid (t == 0): draw exact solid CardFill + PageRule border with zero GPU blur cost.
             if (t <= 0.005f)
             {
-                using var solidFill = new SKPaint { IsAntialias = true, Color = new SKColor(solidCardFill.R, solidCardFill.G, solidCardFill.B, 255) };
+                using var solidFill = new SKPaint { IsAntialias = true, Color = new SKColor(SolidCardFill.R, SolidCardFill.G, SolidCardFill.B, 255) };
                 canvas.DrawRoundRect(outerRRect, solidFill);
                 var solidEdge = new SKRect(skRect.Left + 0.5f, skRect.Top + 0.5f, skRect.Right - 0.5f, skRect.Bottom - 0.5f);
                 using var solidEdgeRR = new SKRoundRect(solidEdge, Math.Max(0, r - 0.5f), Math.Max(0, r - 0.5f));
-                using var solidPen = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 1f, Color = new SKColor(solidBorderColor.R, solidBorderColor.G, solidBorderColor.B, solidBorderColor.A) };
+                using var solidPen = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 1f, Color = new SKColor(SolidBorderColor.R, SolidBorderColor.G, SolidBorderColor.B, SolidBorderColor.A) };
                 canvas.DrawRoundRect(solidEdgeRR, solidPen);
                 return;
             }
 
-            // 0. Soft deep ambient elevation shadow so the glass floats organically above the scene.
-            using (var bleedPaint = new SKPaint
-            {
-                IsAntialias = true,
-                Style = SKPaintStyle.Fill,
-                Color = isDark
-                    ? new SKColor(0, 0, 0, (byte)(74 * t))
-                    : new SKColor(accentPrimary.R, accentPrimary.G, accentPrimary.B, (byte)(22 * t)),
-                MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 16f)
-            })
-            {
-                var shadowRect = new SKRect(skRect.Left, skRect.Top + 4f, skRect.Right, skRect.Bottom + 8f);
-                using var shadowRRect = new SKRoundRect(shadowRect, r + 2f, r + 2f);
-                canvas.DrawRoundRect(shadowRRect, bleedPaint);
-            }
-
-            // 1. Single-pass GPU backdrop blur + gentle vibrancy + wide smooth normal-map lens displacement (scaled smoothly by t).
+            // 1. Single cached GPU backdrop blur + vibrancy pass (no per-frame SKImageFilter or displacement readback).
             canvas.Save();
             canvas.ClipRoundRect(outerRRect, SKClipOperation.Intersect, true);
             {
-                var activeBlur = Math.Max(0.5f, blurSigma * t);
-                var activeSat = 1f + (satBoost - 1f) * t;
-                using var blur = SKImageFilter.CreateBlur(activeBlur, activeBlur, SKShaderTileMode.Clamp);
-                using var sat = SKColorFilter.CreateColorMatrix(BuildSaturationMatrix(activeSat));
-                using var vibrantBlur = SKImageFilter.CreateColorFilter(sat, blur);
-
-                if (hasLens && skRect.Width > 32 && skRect.Height > 32)
-                {
-                    var mapImg = lensNormalMap.Value;
-                    var srcRect = new SKRect(0, 0, mapImg.Width, mapImg.Height);
-                    using var mapFilter = SKImageFilter.CreateImage(mapImg, srcRect, skRect, new SKSamplingOptions(SKFilterMode.Linear));
-                    using var displaced = SKImageFilter.CreateDisplacementMapEffect(
-                        SKColorChannel.R,
-                        SKColorChannel.G,
-                        dispScale * t,
-                        mapFilter,
-                        vibrantBlur);
-                    canvas.SaveLayer(new SKCanvasSaveLayerRec { Bounds = skRect, Backdrop = displaced });
-                    canvas.Restore();
-                }
-                else
-                {
-                    canvas.SaveLayer(new SKCanvasSaveLayerRec { Bounds = skRect, Backdrop = vibrantBlur });
-                    canvas.Restore();
-                }
+                var blurTenths = Math.Max(5, (int)MathF.Round(blurSigma * t * 10f));
+                var satHundredths = (int)MathF.Round((1f + (satBoost - 1f) * t) * 100f);
+                var filter = GetOrCreateBackdropFilter(blurTenths, satHundredths);
+                canvas.SaveLayer(new SKCanvasSaveLayerRec { Bounds = skRect, Backdrop = filter });
+                canvas.Restore();
             }
 
-            // 2. Seamless cross-fade body: interpolates smoothly from 100% opaque solidCardFill (t=0) to translucent neutralBase (t=1) — NEVER drops through 0% alpha!
-            var blendTopColor = MixColor(solidCardFill, neutralBase, t);
-            var blendBotColor = MixColor(solidCardFill, neutralBase, t);
+            // 2. Seamless cross-fade body: interpolates smoothly from opaque SolidCardFill (t=0) to translucent NeutralBase (t=1).
+            var blendTopColor = MixColor(SolidCardFill, NeutralBase, t);
+            var blendBotColor = MixColor(SolidCardFill, NeutralBase, t);
             var effTopAlpha = (byte)Math.Clamp((int)MathF.Round(255f + (topAlpha - 255f) * t), 0, 255);
             var effBotAlpha = (byte)Math.Clamp((int)MathF.Round(255f + (botAlpha - 255f) * t), 0, 255);
             using (var bodyPaint = new SKPaint { IsAntialias = true })
@@ -399,19 +371,8 @@ public sealed partial class SurfaceEffect
                 canvas.DrawRoundRect(outerRRect, bodyPaint);
             }
 
-            // 3. Optional optical micro-grain for Frosted Satin finish.
-            if (hasGrain)
-            {
-                using var grainPaint = new SKPaint
-                {
-                    Color = new SKColor(specularLight.R, specularLight.G, specularLight.B, isDark ? (byte)11 : (byte)16),
-                    Shader = SKShader.CreatePerlinNoiseFractalNoise(0.85f, 0.85f, 2, 0f)
-                };
-                canvas.DrawRoundRect(outerRRect, grainPaint);
-            }
-
-            // 4. Subtle internal bottom-right convex lens depth shadow (clipped sharply inside the glass silhouette — zero fuzzy outer halo).
-            if (hasLens)
+            // 3. Lightweight inner refractive rim sheen (pure GPU gradient stroke, zero SKMaskFilter blur passes).
+            if (hasLensRim)
             {
                 var innerDepthRect = new SKRect(skRect.Left + 1.5f, skRect.Top + 1.5f, skRect.Right - 1.5f, skRect.Bottom - 1.5f);
                 using var innerDepthRRect = new SKRoundRect(innerDepthRect, Math.Max(0, r - 1.5f), Math.Max(0, r - 1.5f));
@@ -419,15 +380,14 @@ public sealed partial class SurfaceEffect
                 {
                     IsAntialias = true,
                     Style = SKPaintStyle.Stroke,
-                    StrokeWidth = 4.0f,
-                    MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 3.0f),
+                    StrokeWidth = 2.0f,
                     Shader = SKShader.CreateLinearGradient(
                         new SKPoint(innerDepthRect.Left, innerDepthRect.Top),
                         new SKPoint(innerDepthRect.Right, innerDepthRect.Bottom),
                         [
-                            new SKColor(accentPrimary.R, accentPrimary.G, accentPrimary.B, isDark ? (byte)28 : (byte)18),
+                            new SKColor(AccentPrimary.R, AccentPrimary.G, AccentPrimary.B, (byte)((IsDark ? 28 : 18) * t)),
                             SKColors.Transparent,
-                            new SKColor(0, 0, 0, isDark ? (byte)76 : (byte)22)
+                            new SKColor(0, 0, 0, (byte)((IsDark ? 56 : 18) * t))
                         ],
                         [0f, 0.45f, 1f],
                         SKShaderTileMode.Clamp)
@@ -437,7 +397,7 @@ public sealed partial class SurfaceEffect
 
             canvas.Restore();
 
-            // 5. Crisp, unblurred, low-key physical glass rim (sharp silhouette, never fuzzy Gaussian blur, never harsh bright white).
+            // 4. Crisp, unblurred, low-key physical glass rim.
             var edgeRect = new SKRect(skRect.Left + 0.5f, skRect.Top + 0.5f, skRect.Right - 0.5f, skRect.Bottom - 0.5f);
             using var edgeRRect = new SKRoundRect(edgeRect, Math.Max(0, r - 0.5f), Math.Max(0, r - 0.5f));
             using var rimPaint = new SKPaint
@@ -445,14 +405,14 @@ public sealed partial class SurfaceEffect
                 IsAntialias = true,
                 Style = SKPaintStyle.Stroke,
                 StrokeWidth = 1.0f,
-                Shader = finish == GlassFinish.Prism
+                Shader = Finish == GlassFinish.Prism
                     ? SKShader.CreateLinearGradient(
                         new SKPoint(edgeRect.Left, edgeRect.Top),
                         new SKPoint(edgeRect.Right, edgeRect.Bottom),
                         [
-                            new SKColor(accentPrimary.R, accentPrimary.G, accentPrimary.B, isDark ? (byte)96 : (byte)110),
-                            new SKColor(specularLight.R, specularLight.G, specularLight.B, isDark ? (byte)24 : (byte)52),
-                            new SKColor(accentPartner.R, accentPartner.G, accentPartner.B, isDark ? (byte)84 : (byte)96)
+                            new SKColor(AccentPrimary.R, AccentPrimary.G, AccentPrimary.B, (byte)((IsDark ? 96 : 110) * t)),
+                            new SKColor(SpecularLight.R, SpecularLight.G, SpecularLight.B, (byte)((IsDark ? 24 : 52) * t)),
+                            new SKColor(AccentPartner.R, AccentPartner.G, AccentPartner.B, (byte)((IsDark ? 84 : 96) * t))
                         ],
                         [0f, 0.5f, 1f],
                         SKShaderTileMode.Clamp)
@@ -460,10 +420,10 @@ public sealed partial class SurfaceEffect
                         new SKPoint(edgeRect.Left, edgeRect.Top),
                         new SKPoint(edgeRect.Right, edgeRect.Bottom),
                         [
-                            new SKColor(specularLight.R, specularLight.G, specularLight.B, isDark ? (byte)58 : (byte)165),
-                            new SKColor(accentPrimary.R, accentPrimary.G, accentPrimary.B, isDark ? (byte)32 : (byte)58),
-                            new SKColor(specularLight.R, specularLight.G, specularLight.B, isDark ? (byte)14 : (byte)32),
-                            new SKColor(accentPartner.R, accentPartner.G, accentPartner.B, isDark ? (byte)48 : (byte)85)
+                            new SKColor(SpecularLight.R, SpecularLight.G, SpecularLight.B, (byte)((IsDark ? 58 : 165) * t)),
+                            new SKColor(AccentPrimary.R, AccentPrimary.G, AccentPrimary.B, (byte)((IsDark ? 32 : 58) * t)),
+                            new SKColor(SpecularLight.R, SpecularLight.G, SpecularLight.B, (byte)((IsDark ? 14 : 32) * t)),
+                            new SKColor(AccentPartner.R, AccentPartner.G, AccentPartner.B, (byte)((IsDark ? 48 : 85) * t))
                         ],
                         [0f, 0.30f, 0.68f, 1f],
                         SKShaderTileMode.Clamp)
@@ -471,34 +431,15 @@ public sealed partial class SurfaceEffect
             canvas.DrawRoundRect(edgeRRect, rimPaint);
         }
 
-        /// <summary>Builds a wide, smooth zero-seam parabolic lens normal map (22% outer curvature tapering smoothly to 0).</summary>
-        private static SKImage BuildLensNormalMap()
-        {
-            const int size = 96;
-            const float bevel = 0.22f;
-            using var bitmap = new SKBitmap(size, size, SKColorType.Rgba8888, SKAlphaType.Opaque);
-            for (var y = 0; y < size; y++)
+        private static SKImageFilter GetOrCreateBackdropFilter(int blurTenths, int satHundredths) =>
+            filterCache.GetOrAdd((blurTenths, satHundredths), static key =>
             {
-                var v = (y + 0.5f) / size;
-                var dyEdge = MathF.Min(v, 1f - v);
-                var ny = v < 0.5f ? -1f : 1f;
-
-                for (var x = 0; x < size; x++)
-                {
-                    var u = (x + 0.5f) / size;
-                    var dxEdge = MathF.Min(u, 1f - u);
-                    var nx = u < 0.5f ? -1f : 1f;
-
-                    var sx = dxEdge < bevel ? MathF.Pow(1f - dxEdge / bevel, 2.4f) : 0f;
-                    var sy = dyEdge < bevel ? MathF.Pow(1f - dyEdge / bevel, 2.4f) : 0f;
-
-                    var rByte = (byte)Math.Clamp((int)MathF.Round(128f + nx * sx * 127f), 0, 255);
-                    var gByte = (byte)Math.Clamp((int)MathF.Round(128f + ny * sy * 127f), 0, 255);
-                    bitmap.SetPixel(x, y, new SKColor(rByte, gByte, 128, 255));
-                }
-            }
-            return SKImage.FromPixelCopy(bitmap.Info, bitmap.GetPixels(), bitmap.RowBytes);
-        }
+                var sigma = key.BlurTenths / 10f;
+                var sat = key.SatHundredths / 100f;
+                using var blur = SKImageFilter.CreateBlur(sigma, sigma, SKShaderTileMode.Clamp);
+                using var satFilter = SKColorFilter.CreateColorMatrix(BuildSaturationMatrix(sat));
+                return SKImageFilter.CreateColorFilter(satFilter, blur);
+            });
 
         private static Color MixColor(Color a, Color b, float t) =>
             Color.FromRgb(

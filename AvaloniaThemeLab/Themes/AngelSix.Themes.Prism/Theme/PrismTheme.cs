@@ -10,6 +10,8 @@ namespace AngelSix.Themes.Prism;
 [Theme(FallbackHue = "Neutral")]
 public partial class PrismTheme : DefaultTheme
 {
+    private static readonly FontFamily headingFont = new("Avenir Next, Space Grotesk, Segoe UI Variable Display, $Default");
+
     #region Theme Overrides
 
     public override bool AutoHideScrollBars => true;
@@ -17,7 +19,7 @@ public partial class PrismTheme : DefaultTheme
     public override double PlaceholderOpacity => 0.72;
 
     // Distinct geometric display typography so Prism feels unmistakably different from Default (Inter) and Pencil (Fraunces/DM Sans).
-    public override FontFamily HeadingFontFamily => new("Avenir Next, Space Grotesk, Segoe UI Variable Display, $Default");
+    public override FontFamily HeadingFontFamily => headingFont;
 
     public override Color SectionFill => EffectiveIsDark ? TintDark(Color.Parse("#151326"), 0.14) : SaturationRamp.Mix(Color.Parse("#ECEAF8"), ActiveAccentSeed(), 0.06);
 
