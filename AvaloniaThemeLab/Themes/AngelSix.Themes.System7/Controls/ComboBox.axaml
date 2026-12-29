@@ -6,25 +6,22 @@
                     BorderBrush="{color:System7BorderBrush}"
                     BorderThickness="{size:ThicknessSm}"
                     CornerRadius="0"
+                    FontFamily="{theme:HeadingFontFamily}"
                     FontWeight="{theme:FontWeightBold}" />
     </Style>
     <Style Selector="ComboBox /template/ Border#Background">
         <Properties CornerRadius="0"
+                    BorderThickness="{size:ThicknessSm}"
                     BoxShadow="{theme:System7MenuShadow}" />
     </Style>
-    <Style Selector="ComboBox:pointerover /template/ Border#Background">
+    <!-- Constant 1px border across hover, focus, and press to prevent layout shift. -->
+    <Style Selector="ComboBox:pointerover /template/ Border#Background,
+                     ComboBox:focus /template/ Border#Background,
+                     ComboBox:focus-visible /template/ Border#Background,
+                     ComboBox:pressed /template/ Border#Background">
         <Properties Background="{color:System7PaperBrush}"
                     BorderBrush="{color:System7BorderBrush}"
-                    BorderThickness="{size:ThicknessMd}" />
-    </Style>
-    <Style Selector="ComboBox:focus /template/ Border#Background, ComboBox:focus-visible /template/ Border#Background">
-        <Properties BorderBrush="{color:System7BorderBrush}"
-                    BorderThickness="{size:ThicknessMd}" />
-    </Style>
-    <Style Selector="ComboBox:pressed /template/ Border#Background">
-        <Properties Background="{color:System7PaperBrush}"
-                    BorderBrush="{color:System7BorderBrush}"
-                    BorderThickness="{size:ThicknessMd}" />
+                    BorderThickness="{size:ThicknessSm}" />
     </Style>
     <Style Selector="ComboBox /template/ PathIcon#DropDown">
         <Properties Data="{icons:DropDownArrow}"
@@ -45,17 +42,19 @@
     <Style Selector="ComboBoxItem">
         <Properties Background="{color:System7PaperBrush}"
                     Foreground="{color:System7InkBrush}"
+                    BorderThickness="0"
                     CornerRadius="0" />
     </Style>
-    <Style Selector="ComboBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Properties Background="{color:System7InkBrush}"
-                    Foreground="{color:System7PaperBrush}" />
+    <Style Selector="ComboBoxItem:pointerover,
+                     ComboBoxItem:selected,
+                     ComboBoxItem:selected:pointerover,
+                     ComboBoxItem:pressed">
+        <Properties Foreground="{color:System7PaperBrush}" />
     </Style>
-    <Style Selector="ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-        <Properties Background="{color:System7InkBrush}"
-                    Foreground="{color:System7PaperBrush}" />
-    </Style>
-    <Style Selector="ComboBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector="ComboBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                     ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter,
+                     ComboBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                     ComboBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
         <Properties Background="{color:System7InkBrush}"
                     Foreground="{color:System7PaperBrush}" />
     </Style>

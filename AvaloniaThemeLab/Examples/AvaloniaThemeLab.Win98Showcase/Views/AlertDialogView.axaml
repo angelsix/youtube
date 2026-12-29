@@ -1,0 +1,43 @@
+<UserControl xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:icons="using:AngelSix.ThemeEngine.Icons"
+             xmlns:win98="using:AngelSix.Themes.Win98"
+             xmlns:vm="using:AvaloniaThemeLab.Win98Showcase.ViewModels"
+             x:Class="AvaloniaThemeLab.Win98Showcase.Views.AlertDialogView"
+             x:DataType="vm:AlertDialogViewModel"
+             Width="Scaled(340)">
+    <!-- Classic Windows 98 modal alert / confirmation dialog (OK/Cancel or Yes/No/Cancel) -->
+    <StackPanel Spacing="@Size.SpacingLg">
+        <!-- Alert icon and message -->
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="@Size.SpacingLg">
+            <PathIcon Grid.Column="0"
+                      Data="{icons:Lookup {Binding IconKey}}"
+                      Width="@Size.IconSizeXl"
+                      Height="@Size.IconSizeXl"
+                      Foreground="@Color.AccentWarningBrush"
+                      VerticalAlignment="Top" />
+            <TextBlock Grid.Column="1"
+                       Text="$Message"
+                       TextWrapping="Wrap"
+                       VerticalAlignment="Center"
+                       Foreground="@Color.BodyInkBrush" />
+        </Grid>
+
+        <!-- Action buttons row -->
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="@Size.SpacingMd">
+            <Button Content="Yes"
+                    IsVisible="$ShowYesNo"
+                    win98:Win98Button.IsDefault="True"
+                    Command="$YesCommand" />
+            <Button Content="No"
+                    IsVisible="$ShowYesNo"
+                    Command="$NoCommand" />
+            <Button Content="OK"
+                    IsVisible="$ShowOk"
+                    win98:Win98Button.IsDefault="True"
+                    Command="$OkCommand" />
+            <Button Content="Cancel"
+                    IsVisible="$ShowCancel"
+                    Command="$CancelCommand" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

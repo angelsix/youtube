@@ -6,31 +6,57 @@
                     BorderBrush="{color:System7BorderBrush}"
                     BorderThickness="{size:Edges Bottom={size:ThicknessSm}}"
                     CornerRadius="0"
+                    FontFamily="{theme:HeadingFontFamily}"
                     FontWeight="{theme:FontWeightBold}" />
     </Style>
 
-    <!-- Classic System 7 menu items: sharp 0px corners, 1-bit black inversion on hover/open/selected. -->
+    <!-- Classic System 7 menu items: sharp 0px corners, 1-bit black inversion on hover/open/selected/pressed. -->
     <Style Selector="MenuItem">
         <Properties Foreground="{color:System7InkBrush}"
-                    CornerRadius="0" />
+                    CornerRadius="0"
+                    BorderThickness="0" />
     </Style>
-    <Style Selector="MenuItem:pointerover /template/ Border#PART_LayoutRoot">
-        <Properties Background="{color:System7InkBrush}" />
+    <Style Selector="MenuItem /template/ TextBlock#PART_InputGestureText">
+        <Properties Foreground="{color:System7InkBrush}" />
     </Style>
-    <Style Selector="MenuItem:pointerover">
+    <Style Selector="MenuItem /template/ Path#PART_ChevronPath">
+        <Properties Fill="{color:System7InkBrush}" />
+    </Style>
+    <Style Selector="MenuItem:pointerover /template/ Border#PART_LayoutRoot,
+                     MenuItem:selected /template/ Border#PART_LayoutRoot,
+                     MenuItem:selected:pointerover /template/ Border#PART_LayoutRoot,
+                     MenuItem:selected:pressed /template/ Border#PART_LayoutRoot,
+                     MenuItem:pressed /template/ Border#PART_LayoutRoot,
+                     MenuItem:open /template/ Border#PART_LayoutRoot,
+                     MenuItem:open:pointerover /template/ Border#PART_LayoutRoot">
+        <Properties Background="{color:System7InkBrush}"
+                    BorderBrush="Transparent"
+                    BorderThickness="0" />
+    </Style>
+    <Style Selector="MenuItem:pointerover,
+                     MenuItem:selected,
+                     MenuItem:selected:pointerover,
+                     MenuItem:selected:pressed,
+                     MenuItem:pressed,
+                     MenuItem:open,
+                     MenuItem:open:pointerover">
         <Properties Foreground="{color:System7PaperBrush}" />
     </Style>
-    <Style Selector="MenuItem:selected /template/ Border#PART_LayoutRoot">
-        <Properties Background="{color:System7InkBrush}" />
-    </Style>
-    <Style Selector="MenuItem:selected">
+    <Style Selector="MenuItem:pointerover /template/ TextBlock#PART_InputGestureText,
+                     MenuItem:selected /template/ TextBlock#PART_InputGestureText,
+                     MenuItem:pressed /template/ TextBlock#PART_InputGestureText,
+                     MenuItem:open /template/ TextBlock#PART_InputGestureText">
         <Properties Foreground="{color:System7PaperBrush}" />
     </Style>
-    <Style Selector="MenuItem:open /template/ Border#PART_LayoutRoot">
-        <Properties Background="{color:System7InkBrush}" />
+    <Style Selector="MenuItem:pointerover /template/ Path#PART_ChevronPath,
+                     MenuItem:selected /template/ Path#PART_ChevronPath,
+                     MenuItem:pressed /template/ Path#PART_ChevronPath,
+                     MenuItem:open /template/ Path#PART_ChevronPath">
+        <Properties Fill="{color:System7PaperBrush}" />
     </Style>
-    <Style Selector="MenuItem:open">
-        <Properties Foreground="{color:System7PaperBrush}" />
+    <Style Selector="MenuItem:focus-visible /template/ Border#PART_LayoutRoot">
+        <Properties BorderBrush="Transparent"
+                    BorderThickness="0" />
     </Style>
 
     <!-- Dropdown menu popup frame: crisp 1px black border, sharp corners, hard 2px offset shadow. -->

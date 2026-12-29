@@ -1,5 +1,7 @@
 <!-- Theme Exception: WindowBounds: Initial desktop showcase dimensions for crisp Win98 desktop experience. -->
 <Window xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:icons="using:AngelSix.ThemeEngine.Icons"
+        xmlns:ui="using:AngelSix.Themes.Default"
         xmlns:win98="using:AngelSix.Themes.Win98"
         xmlns:vm="using:AvaloniaThemeLab.Win98Showcase.ViewModels"
         x:Class="AvaloniaThemeLab.Win98Showcase.Views.MainWindow"
@@ -10,400 +12,104 @@
         Width="1240"
         Height="780">
 
-    <!-- Full Windows 98 desktop shell: teal desktop canvas above the classic bottom taskbar -->
+    <!-- Full Windows 98 desktop shell: teal desktop canvas hosting IDialogService above the classic bottom taskbar -->
     <Grid RowDefinitions="*,Auto">
-        <!-- Interactive #008080 teal desktop workspace with right-click desktop context menu -->
-        <Panel Grid.Row="0" Background="@Color.Win98DesktopBrush">
+        <!-- Interactive #008080 teal desktop workspace with DialogHost Scope="Desktop" and right-click context menu -->
+        <Panel Grid.Row="0"
+               Background="@Color.Win98DesktopBrush"
+               ui:DialogHost.Scope="Desktop"
+               ui:DialogHost.Service="$Dialogs">
             <Panel.ContextMenu>
                 <ContextMenu>
-                    <MenuItem Header="Arrange _Icons" Command="{Binding ArrangeDesktopIconsCommand}" />
-                    <MenuItem Header="R_efresh" Command="{Binding RefreshDesktopCommand}" />
+                    <MenuItem Header="Arrange _Icons" Command="$ArrangeDesktopIconsCommand" />
+                    <MenuItem Header="R_efresh" Command="$RefreshDesktopCommand" />
                     <Separator />
                     <MenuItem Header="_New">
-                        <MenuItem Header="_Text Document" Command="{Binding NewTextDocumentCommand}" />
+                        <MenuItem Header="_Text Document" Command="$NewTextDocumentCommand" />
+                    </MenuItem>
+                    <MenuItem Header="_Launch">
+                        <MenuItem Header="_Minesweeper" Command="$OpenMinesweeperCommand" />
+                        <MenuItem Header="_Internet Explorer" Command="$OpenInternetExplorerCommand" />
+                        <MenuItem Header="Windows _Explorer" Command="$OpenExplorerCommand" />
+                        <MenuItem Header="_Run..." Command="$OpenRunDialogCommand" />
                     </MenuItem>
                     <Separator />
-                    <MenuItem Header="P_roperties" Command="{Binding OpenSystemPropertiesCommand}" />
+                    <MenuItem Header="P_roperties" Command="$OpenSystemPropertiesCommand" />
                 </ContextMenu>
             </Panel.ContextMenu>
 
-            <!-- Desktop icon column alongside open interactive Windows 98 windows -->
-            <Grid ColumnDefinitions="Auto,*,Auto"
-                  ColumnSpacing="@Size.SpacingXl"
-                  Margin="Edges(@Size.SpacingXl)">
+            <!-- Left desktop icons column: My Computer, My Documents, Recycle Bin, Internet Explorer, Minesweeper, Notepad, System Properties -->
+            <StackPanel HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Spacing="@Size.SpacingMd"
+                        Margin="Edges(@Size.SpacingLg)">
+                <Button win98:Win98Button.IsDesktopIcon="True"
+                        win98:Win98Button.IsDesktopIconSelected="$IsMyComputerSelected"
+                        Command="$OpenExplorerCommand">
+                    <StackPanel Spacing="@Size.SpacingSm" HorizontalAlignment="Center">
+                        <PathIcon Data="@Icons.Win98Computer" Width="@Size.IconSizeXl" Height="@Size.IconSizeXl" Foreground="@Color.Win98TitleInkBrush" HorizontalAlignment="Center" />
+                        <TextBlock Text="My Computer" FontSize="@Size.FontSizeSm" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
 
-                <!-- Left desktop icons column: My Computer, My Documents, Recycle Bin, Notepad, System Properties -->
-                <StackPanel Grid.Column="0" Spacing="@Size.SpacingLg" VerticalAlignment="Top">
-                    <Button win98:Win98Button.IsDesktopIcon="True"
-                            win98:Win98Button.IsDesktopIconSelected="{Binding IsMyComputerSelected}"
-                            Command="{Binding OpenExplorerCommand}">
-                        <StackPanel Spacing="@Size.SpacingSm" HorizontalAlignment="Center">
-                            <PathIcon Data="@Icons.Win98Computer" Width="@Size.IconSizeXl" Height="@Size.IconSizeXl" Foreground="@Color.Win98TitleInkBrush" HorizontalAlignment="Center" />
-                            <TextBlock Text="My Computer" FontSize="@Size.FontSizeSm" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
+                <Button win98:Win98Button.IsDesktopIcon="True"
+                        win98:Win98Button.IsDesktopIconSelected="$IsMyDocumentsSelected"
+                        Command="$OpenMyDocumentsCommand">
+                    <StackPanel Spacing="@Size.SpacingSm" HorizontalAlignment="Center">
+                        <PathIcon Data="@Icons.Win98Folder" Width="@Size.IconSizeXl" Height="@Size.IconSizeXl" Foreground="@Color.AccentFavouriteBrush" HorizontalAlignment="Center" />
+                        <TextBlock Text="My Documents" FontSize="@Size.FontSizeSm" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
 
-                    <Button win98:Win98Button.IsDesktopIcon="True"
-                            win98:Win98Button.IsDesktopIconSelected="{Binding IsMyDocumentsSelected}"
-                            Command="{Binding OpenMyDocumentsCommand}">
-                        <StackPanel Spacing="@Size.SpacingSm" HorizontalAlignment="Center">
-                            <PathIcon Data="@Icons.Win98Folder" Width="@Size.IconSizeXl" Height="@Size.IconSizeXl" Foreground="@Color.AccentFavouriteBrush" HorizontalAlignment="Center" />
-                            <TextBlock Text="My Documents" FontSize="@Size.FontSizeSm" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
+                <Button win98:Win98Button.IsDesktopIcon="True"
+                        win98:Win98Button.IsDesktopIconSelected="$IsRecycleBinSelected"
+                        Command="$OpenRecycleBinCommand">
+                    <StackPanel Spacing="@Size.SpacingSm" HorizontalAlignment="Center">
+                        <PathIcon Data="@Icons.Win98RecycleBin" Width="@Size.IconSizeXl" Height="@Size.IconSizeXl" Foreground="@Color.Win98TitleInkBrush" HorizontalAlignment="Center" />
+                        <TextBlock Text="Recycle Bin" FontSize="@Size.FontSizeSm" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
 
-                    <Button win98:Win98Button.IsDesktopIcon="True"
-                            win98:Win98Button.IsDesktopIconSelected="{Binding IsRecycleBinSelected}"
-                            Command="{Binding OpenRecycleBinCommand}">
-                        <StackPanel Spacing="@Size.SpacingSm" HorizontalAlignment="Center">
-                            <PathIcon Data="@Icons.Win98RecycleBin" Width="@Size.IconSizeXl" Height="@Size.IconSizeXl" Foreground="@Color.Win98TitleInkBrush" HorizontalAlignment="Center" />
-                            <TextBlock Text="Recycle Bin" FontSize="@Size.FontSizeSm" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
+                <Button win98:Win98Button.IsDesktopIcon="True"
+                        win98:Win98Button.IsDesktopIconSelected="$IsInternetExplorerSelected"
+                        Command="$OpenInternetExplorerCommand">
+                    <StackPanel Spacing="@Size.SpacingSm" HorizontalAlignment="Center">
+                        <PathIcon Data="@Icons.Win98Internet" Width="@Size.IconSizeXl" Height="@Size.IconSizeXl" Foreground="@Color.Win98TitleInkBrush" HorizontalAlignment="Center" />
+                        <TextBlock Text="Internet Explorer" FontSize="@Size.FontSizeSm" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
 
-                    <Button win98:Win98Button.IsDesktopIcon="True"
-                            win98:Win98Button.IsDesktopIconSelected="{Binding IsNotepadIconSelected}"
-                            Command="{Binding OpenNotepadCommand}">
-                        <StackPanel Spacing="@Size.SpacingSm" HorizontalAlignment="Center">
-                            <PathIcon Data="@Icons.Win98Notepad" Width="@Size.IconSizeXl" Height="@Size.IconSizeXl" Foreground="@Color.Win98TitleInkBrush" HorizontalAlignment="Center" />
-                            <TextBlock Text="Notepad" FontSize="@Size.FontSizeSm" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
+                <Button win98:Win98Button.IsDesktopIcon="True"
+                        win98:Win98Button.IsDesktopIconSelected="$IsMinesweeperSelected"
+                        Command="$OpenMinesweeperCommand">
+                    <StackPanel Spacing="@Size.SpacingSm" HorizontalAlignment="Center">
+                        <PathIcon Data="@Icons.Win98Mine" Width="@Size.IconSizeXl" Height="@Size.IconSizeXl" Foreground="@Color.Win98TitleInkBrush" HorizontalAlignment="Center" />
+                        <TextBlock Text="Minesweeper" FontSize="@Size.FontSizeSm" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
 
-                    <Button win98:Win98Button.IsDesktopIcon="True"
-                            win98:Win98Button.IsDesktopIconSelected="{Binding IsSystemPropertiesIconSelected}"
-                            Command="{Binding OpenSystemPropertiesCommand}">
-                        <StackPanel Spacing="@Size.SpacingSm" HorizontalAlignment="Center">
-                            <PathIcon Data="@Icons.Win98Settings" Width="@Size.IconSizeXl" Height="@Size.IconSizeXl" Foreground="@Color.Win98TitleInkBrush" HorizontalAlignment="Center" />
-                            <TextBlock Text="System Properties" FontSize="@Size.FontSizeSm" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
+                <Button win98:Win98Button.IsDesktopIcon="True"
+                        win98:Win98Button.IsDesktopIconSelected="$IsNotepadIconSelected"
+                        Command="$OpenNotepadCommand">
+                    <StackPanel Spacing="@Size.SpacingSm" HorizontalAlignment="Center">
+                        <PathIcon Data="@Icons.Win98Notepad" Width="@Size.IconSizeXl" Height="@Size.IconSizeXl" Foreground="@Color.Win98TitleInkBrush" HorizontalAlignment="Center" />
+                        <TextBlock Text="Notepad" FontSize="@Size.FontSizeSm" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
 
-                <!-- Center primary window: System Properties showcasing General, Device Manager, Performance, and About tabs -->
-                <win98:Win98WindowFrame Grid.Column="1"
-                                        Title="System Properties — AngelSix.Themes.Win98"
-                                        TitleIcon="@Icons.Win98Computer"
-                                        IsVisible="{Binding IsSystemPropertiesVisible}"
-                                        IsActive="{Binding IsSystemPropertiesActive}"
-                                        MinimizeCommand="{Binding MinimizeSystemPropertiesCommand}"
-                                        CloseCommand="{Binding CloseSystemPropertiesCommand}">
-                    <!-- Classic silver top menu bar with keyboard accelerators and dropdown submenus -->
-                    <win98:Win98WindowFrame.MenuBar>
-                        <Menu>
-                            <MenuItem Header="_File">
-                                <MenuItem Header="_Apply Settings" Command="{Binding ApplyCommand}" InputGesture="Ctrl+S" />
-                                <MenuItem Header="_Restore Defaults" Command="{Binding ResetCommand}" />
-                                <Separator />
-                                <MenuItem Header="E_xit" Command="{Binding CloseSystemPropertiesCommand}" />
-                            </MenuItem>
-                            <MenuItem Header="_Edit">
-                                <MenuItem Header="Cu_t" InputGesture="Ctrl+X" />
-                                <MenuItem Header="_Copy" InputGesture="Ctrl+C" />
-                                <MenuItem Header="_Paste" InputGesture="Ctrl+V" />
-                            </MenuItem>
-                            <MenuItem Header="_View">
-                                <MenuItem Header="Windows _Standard (Light)" Command="{Binding SelectLightCommand}" />
-                                <MenuItem Header="High Contrast _Slate (Dark)" Command="{Binding SelectDarkCommand}" />
-                            </MenuItem>
-                            <MenuItem Header="_Help">
-                                <MenuItem Header="_About AngelSix.Themes.Win98" Command="{Binding OpenRunDialogCommand}" />
-                            </MenuItem>
-                        </Menu>
-                    </win98:Win98WindowFrame.MenuBar>
+                <Button win98:Win98Button.IsDesktopIcon="True"
+                        win98:Win98Button.IsDesktopIconSelected="$IsSystemPropertiesIconSelected"
+                        Command="$OpenSystemPropertiesCommand">
+                    <StackPanel Spacing="@Size.SpacingSm" HorizontalAlignment="Center">
+                        <PathIcon Data="@Icons.Win98Settings" Width="@Size.IconSizeXl" Height="@Size.IconSizeXl" Foreground="@Color.Win98TitleInkBrush" HorizontalAlignment="Center" />
+                        <TextBlock Text="System Properties" FontSize="@Size.FontSizeSm" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
 
-                    <!-- Window body: multi-tab property sheet plus bottom action button row -->
-                    <Grid RowDefinitions="*,Auto" RowSpacing="@Size.SpacingLg">
-                        <TabControl Grid.Row="0" SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}">
-                            <!-- Tab 1: General controls, inputs, Cache slider, and quantized whole-chunk ProgressBar -->
-                            <TabItem Header="General">
-                                <StackPanel Spacing="@Size.SpacingLg">
-                                    <!-- Display & Mode options group box -->
-                                    <GroupBox Header="Appearance &amp; Options">
-                                        <Grid ColumnDefinitions="*,*" ColumnSpacing="@Size.SpacingXl">
-                                            <!-- CheckBoxes column -->
-                                            <StackPanel Grid.Column="0" Spacing="@Size.SpacingMd">
-                                                <CheckBox Content="Enable 3D raised bevels" IsChecked="{Binding EnableBevels, Mode=TwoWay}" />
-                                                <CheckBox Content="Use classic dithered scrollbars" IsChecked="{Binding EnableClassicDither, Mode=TwoWay}" />
-                                                <CheckBox Content="Hardware acceleration (locked)" IsChecked="True" IsEnabled="False" />
-                                            </StackPanel>
-                                            <!-- RadioButtons column switching Light/Dark palette live -->
-                                            <StackPanel Grid.Column="1" Spacing="@Size.SpacingMd">
-                                                <RadioButton GroupName="Win98Palette"
-                                                             Content="Windows Standard (Light)"
-                                                             IsChecked="{Binding IsLightScheme, Mode=TwoWay}"
-                                                             Command="{Binding SelectLightCommand}" />
-                                                <RadioButton GroupName="Win98Palette"
-                                                             Content="High Contrast Slate (Dark)"
-                                                             IsChecked="{Binding IsDarkScheme, Mode=TwoWay}"
-                                                             Command="{Binding SelectDarkCommand}" />
-                                                <RadioButton GroupName="Win98Palette"
-                                                             Content="Classic Monochrome (Disabled)"
-                                                             IsEnabled="False" />
-                                            </StackPanel>
-                                        </Grid>
-                                    </GroupBox>
-
-                                    <!-- TextBox & ComboBox sunken inputs group box -->
-                                    <GroupBox Header="System Paths &amp; Scheme">
-                                        <Grid RowDefinitions="Auto,Auto,Auto"
-                                              ColumnDefinitions="Auto,*"
-                                              RowSpacing="@Size.SpacingMd"
-                                              ColumnSpacing="@Size.SpacingLg">
-                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Config file:" VerticalAlignment="Center" />
-                                            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding ConfigPath, Mode=TwoWay}" HorizontalAlignment="Stretch" />
-
-                                            <TextBlock Grid.Row="1" Grid.Column="0" Text="System root:" VerticalAlignment="Center" />
-                                            <TextBox Grid.Row="1" Grid.Column="1" Text="C:\WINDOWS\SYSTEM32 (Read-only)" IsReadOnly="True" HorizontalAlignment="Stretch" />
-
-                                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Color scheme:" VerticalAlignment="Center" />
-                                            <ComboBox Grid.Row="2" Grid.Column="1"
-                                                      ItemsSource="{Binding ColorSchemes}"
-                                                      SelectedItem="{Binding SelectedColorScheme, Mode=TwoWay}"
-                                                      HorizontalAlignment="Stretch" />
-                                        </Grid>
-                                    </GroupBox>
-
-                                    <!-- Slider & Segmented whole-chunk ProgressBar group box -->
-                                    <GroupBox Header="Performance &amp; Copy Progress">
-                                        <StackPanel Spacing="@Size.SpacingMd">
-                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="@Size.SpacingLg">
-                                                <TextBlock Grid.Column="0" Text="Cache level:" VerticalAlignment="Center" />
-                                                <Slider Grid.Column="1"
-                                                        Minimum="0"
-                                                        Maximum="100"
-                                                        Value="{Binding ProgressValue, Mode=TwoWay}"
-                                                        TickFrequency="10"
-                                                        TickPlacement="BottomRight"
-                                                        HorizontalAlignment="Stretch" />
-                                                <TextBlock Grid.Column="2"
-                                                           Text="{Binding ProgressValue, StringFormat='{}{0:0}%'}"
-                                                           VerticalAlignment="Center"
-                                                           FontWeight="@Theme.FontWeightBold" />
-                                            </Grid>
-                                            <ProgressBar Minimum="0"
-                                                         Maximum="100"
-                                                         Value="{Binding ProgressValue}"
-                                                         HorizontalAlignment="Stretch" />
-                                        </StackPanel>
-                                    </GroupBox>
-                                </StackPanel>
-                            </TabItem>
-
-                            <!-- Tab 2: Device Manager hardware TreeView -->
-                            <TabItem Header="Device Manager">
-                                <StackPanel Spacing="@Size.SpacingLg">
-                                    <TextBlock Text="View devices by type:" />
-                                    <TreeView Height="Scaled(240)">
-                                        <TreeViewItem Header="Computer" IsExpanded="True">
-                                            <TreeViewItem Header="Display adapters" IsExpanded="True">
-                                                <TreeViewItem Header="Standard PCI Graphics Adapter (VGA)" IsSelected="True" />
-                                            </TreeViewItem>
-                                            <TreeViewItem Header="Disk drives" IsExpanded="True">
-                                                <TreeViewItem Header="GENERIC IDE DISK TYPE47" />
-                                            </TreeViewItem>
-                                            <TreeViewItem Header="Sound, video and game controllers">
-                                                <TreeViewItem Header="Creative Sound Blaster 16" />
-                                            </TreeViewItem>
-                                        </TreeViewItem>
-                                    </TreeView>
-                                </StackPanel>
-                            </TabItem>
-
-                            <!-- Tab 3: Performance settings -->
-                            <TabItem Header="Performance">
-                                <StackPanel Spacing="@Size.SpacingLg">
-                                    <GroupBox Header="Performance Status">
-                                        <StackPanel Spacing="@Size.SpacingMd">
-                                            <TextBlock Text="Memory: 64.0 MB of RAM" />
-                                            <TextBlock Text="System Resources: 84% free" />
-                                            <TextBlock Text="File System: 32-bit" />
-                                            <TextBlock Text="Virtual Memory: 32-bit" />
-                                        </StackPanel>
-                                    </GroupBox>
-                                    <GroupBox Header="Cache &amp; Disk Buffer">
-                                        <StackPanel Spacing="@Size.SpacingMd">
-                                            <Slider Minimum="0" Maximum="100" Value="{Binding ProgressValue, Mode=TwoWay}" TickFrequency="10" TickPlacement="BottomRight" />
-                                            <ProgressBar Minimum="0" Maximum="100" Value="{Binding ProgressValue}" />
-                                        </StackPanel>
-                                    </GroupBox>
-                                </StackPanel>
-                            </TabItem>
-
-                            <!-- Tab 4: About -->
-                            <TabItem Header="About">
-                                <StackPanel Spacing="@Size.SpacingLg">
-                                    <TextBlock Text="AngelSix.Themes.Win98" FontWeight="@Theme.FontWeightBold" FontSize="@Size.FontSizeLg" />
-                                    <TextBlock Text="Built cleanly on AngelSix.ThemeEngine and DefaultTheme with authentic Windows 98 3D bevels, whole-chunk segmented progress bars, pointed slider thumbs, and reusable desktop chrome." TextWrapping="Wrap" />
-                                </StackPanel>
-                            </TabItem>
-                        </TabControl>
-
-                        <!-- Bottom classic dialog button row: Default OK, Reset, Apply, Disabled Help -->
-                        <StackPanel Grid.Row="1"
-                                    Orientation="Horizontal"
-                                    HorizontalAlignment="Right"
-                                    Spacing="@Size.SpacingLg">
-                            <Button Content="OK" win98:Win98Button.IsDefault="True" Command="{Binding ApplyCommand}" />
-                            <Button Content="Reset" Command="{Binding ResetCommand}" />
-                            <Button Content="Apply" Command="{Binding ApplyCommand}" />
-                            <Button Content="Help" IsEnabled="False" />
-                        </StackPanel>
-                    </Grid>
-
-                    <!-- Sunken multi-pane Windows 98 status bar -->
-                    <win98:Win98WindowFrame.StatusBar>
-                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="@Size.SpacingSm">
-                            <win98:Win98StatusPane Grid.Column="0" Text="{Binding StatusMessage}" />
-                            <win98:Win98StatusPane Grid.Column="1" Text="{Binding SelectedColorScheme}" />
-                            <win98:Win98StatusPane Grid.Column="2" Text="Win98 · 100%" />
-                        </Grid>
-                    </win98:Win98WindowFrame.StatusBar>
-                </win98:Win98WindowFrame>
-
-                <!-- Right column: Windows Explorer, Notepad, and Notice Dialog -->
-                <Grid Grid.Column="2"
-                      Width="@Size.SurfaceWidthLg"
-                      RowDefinitions="*,Auto,Auto"
-                      RowSpacing="@Size.SpacingLg">
-
-                    <!-- Windows Explorer window with classic MenuBar, Toolbar, TreeView, ListBox, and StatusBar -->
-                    <win98:Win98WindowFrame Grid.Row="0"
-                                            Title="Exploring — C:\WINDOWS"
-                                            TitleIcon="@Icons.Win98Folder"
-                                            IsVisible="{Binding IsExplorerVisible}"
-                                            IsActive="{Binding IsExplorerActive}"
-                                            MinimizeCommand="{Binding MinimizeExplorerCommand}"
-                                            CloseCommand="{Binding CloseExplorerCommand}">
-                        <win98:Win98WindowFrame.MenuBar>
-                            <StackPanel Spacing="@Size.SpacingSm">
-                                <Menu>
-                                    <MenuItem Header="_File">
-                                        <MenuItem Header="_New Text Document" Command="{Binding NewTextDocumentCommand}" />
-                                        <Separator />
-                                        <MenuItem Header="_Close" Command="{Binding CloseExplorerCommand}" />
-                                    </MenuItem>
-                                    <MenuItem Header="_Edit">
-                                        <MenuItem Header="Cu_t" InputGesture="Ctrl+X" />
-                                        <MenuItem Header="_Copy" InputGesture="Ctrl+C" />
-                                    </MenuItem>
-                                    <MenuItem Header="_View">
-                                        <MenuItem Header="_Refresh" Command="{Binding RefreshDesktopCommand}" />
-                                    </MenuItem>
-                                </Menu>
-                                <!-- Classic raised toolbar strip -->
-                                <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingSm" Margin="Edges(@Size.SpacingSm, 0)">
-                                    <Button Content="Up" MinWidth="Scaled(44)" Command="{Binding RefreshDesktopCommand}" />
-                                    <Button Content="Notepad" MinWidth="Scaled(62)" Command="{Binding OpenNotepadCommand}" />
-                                    <Button Content="Props" MinWidth="Scaled(52)" Command="{Binding OpenSystemPropertiesCommand}" />
-                                </StackPanel>
-                            </StackPanel>
-                        </win98:Win98WindowFrame.MenuBar>
-
-                        <Grid RowDefinitions="*,*" RowSpacing="@Size.SpacingMd">
-                            <!-- Sunken folder TreeView -->
-                            <TreeView Grid.Row="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                                <TreeViewItem Header="My Computer" IsExpanded="True">
-                                    <TreeViewItem Header="Local Disk (C:)" IsExpanded="True">
-                                        <TreeViewItem Header="WINDOWS" IsSelected="True" />
-                                        <TreeViewItem Header="Program Files" />
-                                        <TreeViewItem Header="My Documents" />
-                                    </TreeViewItem>
-                                    <TreeViewItem Header="3½ Floppy (A:)" />
-                                </TreeViewItem>
-                            </TreeView>
-
-                            <!-- Sunken scrollable file ListBox with always-visible classic Win98 dithered scrollbar -->
-                            <ListBox Grid.Row="1"
-                                     ItemsSource="{Binding ExplorerFiles}"
-                                     SelectedItem="{Binding SelectedFile, Mode=TwoWay}"
-                                     ScrollViewer.VerticalScrollBarVisibility="Visible"
-                                     HorizontalAlignment="Stretch"
-                                     VerticalAlignment="Stretch" />
-                        </Grid>
-
-                        <win98:Win98WindowFrame.StatusBar>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="@Size.SpacingSm">
-                                <win98:Win98StatusPane Grid.Column="0" Text="12 object(s)" />
-                                <win98:Win98StatusPane Grid.Column="1" Text="{Binding SelectedFile}" />
-                            </Grid>
-                        </win98:Win98WindowFrame.StatusBar>
-                    </win98:Win98WindowFrame>
-
-                    <!-- Interactive Notepad window with Menu, editable multi-line TextBox, Word Wrap toggle, and live status bar -->
-                    <win98:Win98WindowFrame Grid.Row="1"
-                                            Title="Untitled - Notepad"
-                                            TitleIcon="@Icons.Win98Notepad"
-                                            IsVisible="{Binding IsNotepadVisible}"
-                                            IsActive="{Binding IsNotepadActive}"
-                                            MinimizeCommand="{Binding MinimizeNotepadCommand}"
-                                            CloseCommand="{Binding CloseNotepadCommand}">
-                        <win98:Win98WindowFrame.MenuBar>
-                            <Menu>
-                                <MenuItem Header="_File">
-                                    <MenuItem Header="_New" Command="{Binding NewTextDocumentCommand}" InputGesture="Ctrl+N" />
-                                    <Separator />
-                                    <MenuItem Header="E_xit" Command="{Binding CloseNotepadCommand}" />
-                                </MenuItem>
-                                <MenuItem Header="_Edit">
-                                    <MenuItem Header="_Word Wrap" Command="{Binding ToggleNotepadWordWrapCommand}" />
-                                </MenuItem>
-                                <MenuItem Header="_Search">
-                                    <MenuItem Header="_Find..." IsEnabled="False" />
-                                </MenuItem>
-                                <MenuItem Header="_Help">
-                                    <MenuItem Header="_About Notepad" Command="{Binding OpenRunDialogCommand}" />
-                                </MenuItem>
-                            </Menu>
-                        </win98:Win98WindowFrame.MenuBar>
-
-                        <TextBox Text="{Binding NotepadText, Mode=TwoWay}"
-                                 AcceptsReturn="True"
-                                 win98:Win98TextBox.WordWrap="{Binding NotepadWordWrap}"
-                                 Height="Scaled(112)"
-                                 VerticalContentAlignment="Top"
-                                 ScrollViewer.VerticalScrollBarVisibility="Visible" />
-
-                        <win98:Win98WindowFrame.StatusBar>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="@Size.SpacingSm">
-                                <win98:Win98StatusPane Grid.Column="0" Text="{Binding NotepadWordWrapLabel}" />
-                                <win98:Win98StatusPane Grid.Column="1" Text="{Binding NotepadStats}" />
-                            </Grid>
-                        </win98:Win98WindowFrame.StatusBar>
-                    </win98:Win98WindowFrame>
-
-                    <!-- Classic Windows 98 Notice / Alert Dialog -->
-                    <win98:Win98WindowFrame Grid.Row="2"
-                                            Title="{Binding NoticeTitle}"
-                                            IsVisible="{Binding IsNoticeVisible}"
-                                            IsActive="{Binding IsNoticeActive}"
-                                            ShowMinimize="False"
-                                            ShowMaximize="False"
-                                            CloseCommand="{Binding CloseNoticeCommand}">
-                        <StackPanel Spacing="@Size.SpacingMd">
-                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="@Size.SpacingLg">
-                                <PathIcon Grid.Column="0"
-                                          Data="@Icons.Win98AlertWarning"
-                                          Width="@Size.IconSizeXl"
-                                          Height="@Size.IconSizeXl"
-                                          Foreground="@Color.AccentWarningBrush"
-                                          VerticalAlignment="Top" />
-                                <TextBlock Grid.Column="1"
-                                           Text="{Binding NoticeMessage}"
-                                           TextWrapping="Wrap"
-                                           VerticalAlignment="Center" />
-                            </Grid>
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="@Size.SpacingLg">
-                                <Button Content="OK" win98:Win98Button.IsDefault="True" Command="{Binding AcknowledgeNoticeCommand}" />
-                                <Button Content="Cancel" Command="{Binding CloseNoticeCommand}" />
-                            </StackPanel>
-                        </StackPanel>
-                    </win98:Win98WindowFrame>
-                </Grid>
-            </Grid>
-
-            <!-- Reusable Windows 98 Start Menu anchored bottom-left above the Start button -->
-            <win98:Win98StartMenu IsVisible="{Binding IsStartMenuOpen}"
+            <!-- Reusable Windows 98 Start Menu anchored bottom-left above the Start button and above floating windows -->
+            <win98:Win98StartMenu IsVisible="$IsStartMenuOpen"
+                                  ZIndex="2000"
                                   HorizontalAlignment="Left"
                                   VerticalAlignment="Bottom"
                                   Margin="Edges(Left: @Size.SpacingSm)">
@@ -418,32 +124,41 @@
                             <PathIcon Data="@Icons.Win98Folder" Width="@Size.IconSizeMd" Height="@Size.IconSizeMd" />
                         </MenuItem.Icon>
                         <MenuItem Header="_Accessories">
-                            <MenuItem Header="_Notepad" Command="{Binding OpenNotepadCommand}" />
+                            <MenuItem Header="_Notepad" Command="$OpenNotepadCommand" />
                         </MenuItem>
-                        <MenuItem Header="Windows _Explorer" Command="{Binding OpenExplorerCommand}" />
+                        <MenuItem Header="_Games">
+                            <MenuItem Header="_Minesweeper" Command="$OpenMinesweeperCommand" />
+                        </MenuItem>
+                        <MenuItem Header="_Internet Explorer" Command="$OpenInternetExplorerCommand" />
+                        <MenuItem Header="Windows _Explorer" Command="$OpenExplorerCommand" />
                     </MenuItem>
-                    <MenuItem Header="Windows _Explorer" Command="{Binding OpenExplorerCommand}">
+                    <MenuItem Header="_Minesweeper" Command="$OpenMinesweeperCommand">
+                        <MenuItem.Icon>
+                            <PathIcon Data="@Icons.Win98Mine" Width="@Size.IconSizeMd" Height="@Size.IconSizeMd" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="_Internet Explorer" Command="$OpenInternetExplorerCommand">
+                        <MenuItem.Icon>
+                            <PathIcon Data="@Icons.Win98Internet" Width="@Size.IconSizeMd" Height="@Size.IconSizeMd" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="Windows _Explorer" Command="$OpenExplorerCommand">
                         <MenuItem.Icon>
                             <PathIcon Data="@Icons.Win98Computer" Width="@Size.IconSizeMd" Height="@Size.IconSizeMd" />
                         </MenuItem.Icon>
                     </MenuItem>
-                    <MenuItem Header="_System Properties" Command="{Binding OpenSystemPropertiesCommand}">
+                    <MenuItem Header="_System Properties" Command="$OpenSystemPropertiesCommand">
                         <MenuItem.Icon>
                             <PathIcon Data="@Icons.Win98Settings" Width="@Size.IconSizeMd" Height="@Size.IconSizeMd" />
                         </MenuItem.Icon>
                     </MenuItem>
-                    <MenuItem Header="_Display Properties" Command="{Binding OpenSystemPropertiesCommand}">
-                        <MenuItem.Icon>
-                            <PathIcon Data="@Icons.Win98Computer" Width="@Size.IconSizeMd" Height="@Size.IconSizeMd" />
-                        </MenuItem.Icon>
-                    </MenuItem>
-                    <MenuItem Header="_Run..." Command="{Binding OpenRunDialogCommand}">
+                    <MenuItem Header="_Run..." Command="$OpenRunDialogCommand">
                         <MenuItem.Icon>
                             <PathIcon Data="@Icons.Win98Run" Width="@Size.IconSizeMd" Height="@Size.IconSizeMd" />
                         </MenuItem.Icon>
                     </MenuItem>
                     <Separator />
-                    <MenuItem Header="Sh_ut Down..." Command="{Binding OpenShutDownDialogCommand}">
+                    <MenuItem Header="Sh_ut Down..." Command="$OpenShutDownDialogCommand">
                         <MenuItem.Icon>
                             <PathIcon Data="@Icons.Win98Shutdown" Width="@Size.IconSizeMd" Height="@Size.IconSizeMd" />
                         </MenuItem.Icon>
@@ -452,45 +167,41 @@
             </win98:Win98StartMenu>
         </Panel>
 
-        <!-- Reusable Windows 98 bottom Taskbar with Start button, live open-window buttons, and sunken clock tray -->
+        <!-- Reusable Windows 98 bottom Taskbar with Start button, live IDialogService open-window buttons, and sunken clock tray -->
         <win98:Win98Taskbar Grid.Row="1"
-                            StartCommand="{Binding ToggleStartMenuCommand}"
-                            IsStartMenuOpen="{Binding IsStartMenuOpen}"
-                            ClockText="{Binding ClockText}">
-            <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingMd">
-                <Button win98:Win98Button.IsTaskbarButton="True"
-                        win98:Win98Button.IsTaskbarActive="{Binding IsSystemPropertiesActive}"
-                        IsVisible="{Binding IsSystemPropertiesOpen}"
-                        Command="{Binding ToggleSystemPropertiesTaskbarCommand}"
-                        Width="Scaled(155)">
-                    <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingMd" VerticalAlignment="Center">
-                        <PathIcon Data="@Icons.Win98Computer" Width="@Size.IconSizeSm" Height="@Size.IconSizeSm" Foreground="@Color.TitleInkBrush" />
-                        <TextBlock Text="System Properties" FontSize="@Size.FontSizeSm" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                    </StackPanel>
-                </Button>
-
-                <Button win98:Win98Button.IsTaskbarButton="True"
-                        win98:Win98Button.IsTaskbarActive="{Binding IsExplorerActive}"
-                        IsVisible="{Binding IsExplorerOpen}"
-                        Command="{Binding ToggleExplorerTaskbarCommand}"
-                        Width="Scaled(145)">
-                    <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingMd" VerticalAlignment="Center">
-                        <PathIcon Data="@Icons.Win98Folder" Width="@Size.IconSizeSm" Height="@Size.IconSizeSm" Foreground="@Color.TitleInkBrush" />
-                        <TextBlock Text="Exploring — WINDOWS" FontSize="@Size.FontSizeSm" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                    </StackPanel>
-                </Button>
-
-                <Button win98:Win98Button.IsTaskbarButton="True"
-                        win98:Win98Button.IsTaskbarActive="{Binding IsNotepadActive}"
-                        IsVisible="{Binding IsNotepadOpen}"
-                        Command="{Binding ToggleNotepadTaskbarCommand}"
-                        Width="Scaled(130)">
-                    <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingMd" VerticalAlignment="Center">
-                        <PathIcon Data="@Icons.Win98Notepad" Width="@Size.IconSizeSm" Height="@Size.IconSizeSm" Foreground="@Color.TitleInkBrush" />
-                        <TextBlock Text="Untitled - Notepad" FontSize="@Size.FontSizeSm" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                    </StackPanel>
-                </Button>
-            </StackPanel>
+                            StartCommand="$ToggleStartMenuCommand"
+                            IsStartMenuOpen="$IsStartMenuOpen"
+                            ClockText="$ClockText">
+            <ItemsControl ItemsSource="$TaskbarItems" Background="Transparent">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingMd" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TaskbarItemViewModel">
+                        <Button win98:Win98Button.IsTaskbarButton="True"
+                                win98:Win98Button.IsTaskbarActive="$IsActive"
+                                Command="$ToggleCommand"
+                                Width="Scaled(156)"
+                                HorizontalContentAlignment="Stretch">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="@Size.SpacingMd" VerticalAlignment="Center">
+                                <PathIcon Grid.Column="0"
+                                          Data="{icons:Lookup {Binding IconKey}}"
+                                          Width="@Size.IconSizeSm"
+                                          Height="@Size.IconSizeSm"
+                                          Foreground="@Color.TitleInkBrush"
+                                          VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1"
+                                           Text="$Title"
+                                           FontSize="@Size.FontSizeSm"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
         </win98:Win98Taskbar>
     </Grid>
 </Window>

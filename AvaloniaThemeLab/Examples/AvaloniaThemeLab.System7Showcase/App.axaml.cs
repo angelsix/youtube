@@ -1,6 +1,7 @@
 using System;
 using AngelSix.Mvvm;
 using AngelSix.ThemeEngine;
+using AngelSix.Themes.Default;
 using AngelSix.Themes.System7;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -37,9 +38,25 @@ public partial class App : Application, IServiceHost
         _themeContext = ReferenceEquals(active?.Active, System7Theme.Current)
             ? active : new ThemeContext(System7Theme.Current);
 
+        var dialogViews = new DialogViewRegistry()
+            .Map<AlertDialogViewModel, AlertDialogView>()
+            .Map<SimpleTextDialogViewModel, SimpleTextView>()
+            .Map<CalculatorDialogViewModel, CalculatorView>()
+            .Map<ControlPanelsDialogViewModel, ControlPanelsView>()
+            .Map<AboutMacintoshDialogViewModel, AboutMacintoshView>()
+            .Map<FinderFolderDialogViewModel, FinderFolderView>();
+
         Services = new ServiceCollection()
             .AddSingleton(_themeContext)
             .AddSingleton(System7Theme.Current)
+            .AddSingleton(dialogViews)
+            .AddSingleton<IDialogService, DialogService>()
+            .AddTransient<AlertDialogViewModel>()
+            .AddTransient<SimpleTextDialogViewModel>()
+            .AddTransient<CalculatorDialogViewModel>()
+            .AddTransient<ControlPanelsDialogViewModel>()
+            .AddTransient<AboutMacintoshDialogViewModel>()
+            .AddTransient<FinderFolderDialogViewModel>()
             .AddSingleton<MainWindowViewModel>()
             .BuildServiceProvider();
     }

@@ -1,0 +1,59 @@
+<UserControl xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:win98="using:AngelSix.Themes.Win98"
+             xmlns:vm="using:AvaloniaThemeLab.Win98Showcase.ViewModels"
+             x:Class="AvaloniaThemeLab.Win98Showcase.Views.ExplorerView"
+             x:DataType="vm:ExplorerViewModel"
+             Width="Scaled(470)"
+             Height="Scaled(330)">
+    <!-- Classic Windows Explorer: menu bar, toolbar, folder tree + file list split, sunken status bar -->
+    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="@Size.SpacingMd">
+        <!-- Explorer menu bar -->
+        <Menu Grid.Row="0">
+            <MenuItem Header="_File">
+                <MenuItem Header="_Open Selected" Command="$OpenSelectedFileCommand" />
+                <MenuItem Header="_New Text Document" Command="$LaunchNotepadCommand" />
+                <Separator />
+                <MenuItem Header="_Close" Command="$CloseExplorerCommand" />
+            </MenuItem>
+            <MenuItem Header="_Tools">
+                <MenuItem Header="_Minesweeper" Command="$LaunchMinesweeperCommand" />
+                <MenuItem Header="_Internet Explorer" Command="$LaunchInternetExplorerCommand" />
+                <MenuItem Header="_System Properties" Command="$LaunchSystemPropertiesCommand" />
+            </MenuItem>
+        </Menu>
+
+        <!-- Classic raised Explorer toolbar -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="@Size.SpacingSm">
+            <Button Content="Up" MinWidth="Scaled(44)" Command="$UpCommand" />
+            <Button Content="Open" MinWidth="Scaled(54)" win98:Win98Button.IsDefault="True" Command="$OpenSelectedFileCommand" />
+            <Button Content="Notepad" MinWidth="Scaled(64)" Command="$LaunchNotepadCommand" />
+            <Button Content="IE" MinWidth="Scaled(42)" Command="$LaunchInternetExplorerCommand" />
+            <Button Content="Mines" MinWidth="Scaled(56)" Command="$LaunchMinesweeperCommand" />
+        </StackPanel>
+
+        <!-- Dual-pane folder tree and scrollable file list -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,1.4*" ColumnSpacing="@Size.SpacingMd">
+            <!-- Left pane: selectable folders list styled as classic Explorer tree -->
+            <ListBox Grid.Column="0"
+                     ItemsSource="$Folders"
+                     SelectedItem="Bind(SelectedFolder, Mode: TwoWay)"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                     HorizontalAlignment="Stretch"
+                     VerticalAlignment="Stretch" />
+
+            <!-- Right pane: scrollable files list with classic dithered scrollbar -->
+            <ListBox Grid.Column="1"
+                     ItemsSource="$CurrentFiles"
+                     SelectedItem="Bind(SelectedFile, Mode: TwoWay)"
+                     ScrollViewer.VerticalScrollBarVisibility="Visible"
+                     HorizontalAlignment="Stretch"
+                     VerticalAlignment="Stretch" />
+        </Grid>
+
+        <!-- Sunken two-pane Explorer status bar -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="@Size.SpacingSm">
+            <win98:Win98StatusPane Grid.Column="0" Text="$ObjectCountText" />
+            <win98:Win98StatusPane Grid.Column="1" Text="$SelectedFile" />
+        </Grid>
+    </Grid>
+</UserControl>

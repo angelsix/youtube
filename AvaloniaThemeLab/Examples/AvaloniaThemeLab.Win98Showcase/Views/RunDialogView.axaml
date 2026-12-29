@@ -1,0 +1,41 @@
+<UserControl xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:win98="using:AngelSix.Themes.Win98"
+             xmlns:vm="using:AvaloniaThemeLab.Win98Showcase.ViewModels"
+             x:Class="AvaloniaThemeLab.Win98Showcase.Views.RunDialogView"
+             x:DataType="vm:RunDialogViewModel"
+             Width="Scaled(350)">
+    <!-- Classic Windows 98 modal Run... dialog -->
+    <StackPanel Spacing="@Size.SpacingLg">
+        <!-- Icon and instructions row -->
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="@Size.SpacingLg">
+            <PathIcon Grid.Column="0"
+                      Data="@Icons.Win98Run"
+                      Width="@Size.IconSizeXl"
+                      Height="@Size.IconSizeXl"
+                      Foreground="@Color.Win98SelectionFillBrush"
+                      VerticalAlignment="Top" />
+            <TextBlock Grid.Column="1"
+                       Text="Type the name of a program (winmine, iexplore, notepad, explorer, sysdm.cpl), and Windows will open it for you."
+                       TextWrapping="Wrap"
+                       Foreground="@Color.BodyInkBrush" />
+        </Grid>
+
+        <!-- Editable Open: command field -->
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="@Size.SpacingLg">
+            <TextBlock Grid.Column="0" Text="Open:" VerticalAlignment="Center" />
+            <ComboBox Grid.Column="1"
+                      ItemsSource="$QuickCommands"
+                      SelectedItem="Bind(CommandText, Mode: TwoWay)"
+                      HorizontalAlignment="Stretch" />
+        </Grid>
+
+        <!-- Direct command entry TextBox -->
+        <TextBox Text="Bind(CommandText, Mode: TwoWay)" HorizontalAlignment="Stretch" />
+
+        <!-- OK and Cancel dialog buttons -->
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="@Size.SpacingMd">
+            <Button Content="OK" win98:Win98Button.IsDefault="True" Command="$RunCommand" />
+            <Button Content="Cancel" Command="$CancelCommand" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

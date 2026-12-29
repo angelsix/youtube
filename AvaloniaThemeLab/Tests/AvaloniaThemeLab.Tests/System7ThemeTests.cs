@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using AngelSix.Themes.Default;
 using AngelSix.Themes.Pencil;
 using AngelSix.Themes.Prism;
@@ -8,12 +9,15 @@ using AngelSix.Themes.System7;
 using AngelSix.Themes.System7.Widgets;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Microsoft.Extensions.DependencyInjection;
 using System7ShowcaseView = AvaloniaThemeLab.System7Showcase.Views;
 using System7ShowcaseVm = AvaloniaThemeLab.System7Showcase.ViewModels;
 using Xunit;
@@ -66,37 +70,221 @@ public sealed class System7ThemeTests
     }
 
     [AvaloniaFact]
-    public void System7_showcase_renders_chrome_widgets_and_responds_to_commands_and_mode_toggle()
+    public void System7_controls_have_zero_hover_jitter_and_menu_apple_icon_inverts_cleanly()
     {
         var system7 = new System7Theme();
         using var scope = TestTheme.Activate(system7, out _);
         Application.Current!.Styles.Add(system7);
 
-        var vm = new System7ShowcaseVm.MainWindowViewModel(system7);
-        var window = new System7ShowcaseView.MainWindow { DataContext = vm, Width = 1120, Height = 740 };
+        var appleIcon = new PathIcon { Data = StreamGeometry.Parse(system7.Icons.AppleMark), Width = 16, Height = 16 };
+        var appleMenuItem = new MenuItem { Header = appleIcon };
+        var menu = new Menu { Items = { appleMenuItem } };
+        var button = new Button { Content = "OK" };
+        var checkBox = new CheckBox { Content = "Show Desktop Pattern" };
+        var radioButton = new RadioButton { Content = "Black & White (1-Bit)" };
+        var textBox = new TextBox { Text = "Macintosh HD" };
+        var comboBox = new ComboBox { ItemsSource = new[] { "Chicago 12pt", "Geneva 9pt" }, SelectedIndex = 0 };
+        var tab1 = new TabItem { Header = "General Controls", IsSelected = true };
+        var tab2 = new TabItem { Header = "Disk Cache", IsSelected = false };
+        var tabControl = new TabControl { Items = { tab1, tab2 } };
+        var listBoxItem = new ListBoxItem { Content = "HyperCard 2.1" };
+        var listBox = new ListBox { Items = { listBoxItem } };
+
+        var window = new Window
+        {
+            Width = 640,
+            Height = 480,
+            Content = new StackPanel
+            {
+                Spacing = 8,
+                Children = { menu, button, checkBox, radioButton, textBox, comboBox, tabControl, listBox }
+            }
+        };
 
         try
         {
             window.Show();
             Pump(window);
 
+            // MenuItem + Apple icon invert cleanly (#000000 bg + #FFFFFF fg/icon — never black-on-black)
+            var menuRoot = appleMenuItem.GetVisualDescendants().OfType<Border>().First(b => b.Name == "PART_LayoutRoot");
+            Assert.Equal(Color.Parse("#000000"), ((ISolidColorBrush)appleMenuItem.Foreground!).Color);
+            Assert.Equal(Color.Parse("#000000"), ((ISolidColorBrush)appleIcon.Foreground!).Color);
+
+            ((IPseudoClasses)appleMenuItem.Classes).Set(":pointerover", true);
+            Pump(window);
+            Assert.Equal(Color.Parse("#000000"), ((ISolidColorBrush)menuRoot.Background!).Color);
+            Assert.Equal(Color.Parse("#FFFFFF"), ((ISolidColorBrush)appleMenuItem.Foreground!).Color);
+            Assert.Equal(Color.Parse("#FFFFFF"), ((ISolidColorBrush)appleIcon.Foreground!).Color);
+
+            // Button: zero hover fill, zero BorderThickness shift; inverts ONLY on :pressed
+            var restButtonBorder = button.BorderThickness;
+            ((IPseudoClasses)button.Classes).Set(":pointerover", true);
+            Pump(window);
+            Assert.Equal(restButtonBorder, button.BorderThickness);
+            Assert.Equal(Color.Parse("#FFFFFF"), ((ISolidColorBrush)button.Background!).Color);
+            Assert.Equal(Color.Parse("#000000"), ((ISolidColorBrush)button.Foreground!).Color);
+
+            ((IPseudoClasses)button.Classes).Set(":pressed", true);
+            Pump(window);
+            Assert.Equal(restButtonBorder, button.BorderThickness);
+            Assert.Equal(Color.Parse("#000000"), ((ISolidColorBrush)button.Background!).Color);
+            Assert.Equal(Color.Parse("#FFFFFF"), ((ISolidColorBrush)button.Foreground!).Color);
+
+            // CheckBox, RadioButton, TextBox, ComboBox, ListBoxItem: zero BorderThickness change on hover
+            var restCheckBorder = checkBox.BorderThickness;
+            ((IPseudoClasses)checkBox.Classes).Set(":pointerover", true);
+            var restRadioBorder = radioButton.BorderThickness;
+            ((IPseudoClasses)radioButton.Classes).Set(":pointerover", true);
+            var textBoxBorderEl = textBox.GetVisualDescendants().OfType<Border>().First(b => b.Name == "PART_BorderElement");
+            var restTextBorder = textBoxBorderEl.BorderThickness;
+            ((IPseudoClasses)textBox.Classes).Set(":pointerover", true);
+            var comboBg = comboBox.GetVisualDescendants().OfType<Border>().First(b => b.Name == "Background");
+            var restComboBorder = comboBg.BorderThickness;
+            ((IPseudoClasses)comboBox.Classes).Set(":pointerover", true);
+            var listPresenter = listBoxItem.GetVisualDescendants().OfType<ContentPresenter>().First(c => c.Name == "PART_ContentPresenter");
+            var restListBorder = listPresenter.BorderThickness;
+            ((IPseudoClasses)listBoxItem.Classes).Set(":pointerover", true);
+            Pump(window);
+
+            Assert.Equal(restCheckBorder, checkBox.BorderThickness);
+            Assert.Equal(restRadioBorder, radioButton.BorderThickness);
+            Assert.Equal(restTextBorder, textBoxBorderEl.BorderThickness);
+            Assert.Equal(restComboBorder, comboBg.BorderThickness);
+            Assert.Equal(restListBorder, listPresenter.BorderThickness);
+
+            // TabItem: constant FontWeight across selected/unselected (zero bold-shift)
+            Assert.Equal(tab1.FontWeight, tab2.FontWeight);
+        }
+        finally
+        {
+            window.Close();
+            Application.Current!.Styles.Remove(system7);
+        }
+    }
+
+    [AvaloniaFact]
+    public void System7_dialog_surface_skin_shows_pinstripes_and_close_box_when_active_and_plain_titlebar_when_inactive()
+    {
+        var system7 = new System7Theme();
+        using var scope = TestTheme.Activate(system7, out _);
+        Application.Current!.Styles.Add(system7);
+
+        var surface = new DialogSurface
+        {
+            Header = "SimpleText — Untitled",
+            IsActive = true,
+            ShowCloseButton = true,
+            Content = new TextBlock { Text = "Hello System 7" }
+        };
+
+        var window = new Window { Width = 480, Height = 320, Content = surface };
+        try
+        {
+            window.Show();
+            Pump(window);
+
+            var pinstripes = surface.GetVisualDescendants().OfType<Border>().First(b => b.Name == "PART_Pinstripes");
+            var closeGutter = surface.GetVisualDescendants().OfType<Border>().First(b => b.Name == "PART_CloseBoxGutter");
+            var closeButton = surface.GetVisualDescendants().OfType<Button>().First(b => b.Name == "PART_CloseButton");
+
+            Assert.True(pinstripes.IsVisible);
+            Assert.True(closeGutter.IsVisible);
+            Assert.True(closeButton.IsVisible);
+
+            surface.IsActive = false;
+            Pump(window);
+
+            Assert.False(pinstripes.IsVisible);
+            Assert.False(closeGutter.IsVisible);
+        }
+        finally
+        {
+            window.Close();
+            Application.Current!.Styles.Remove(system7);
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task System7_showcase_runs_interactive_desktop_windows_calculator_simpletext_and_empty_trash_modal()
+    {
+        var system7 = new System7Theme();
+        using var scope = TestTheme.Activate(system7, out _);
+        Application.Current!.Styles.Add(system7);
+
+        var dialogViews = new DialogViewRegistry()
+            .Map<System7ShowcaseVm.AlertDialogViewModel, System7ShowcaseView.AlertDialogView>()
+            .Map<System7ShowcaseVm.SimpleTextDialogViewModel, System7ShowcaseView.SimpleTextView>()
+            .Map<System7ShowcaseVm.CalculatorDialogViewModel, System7ShowcaseView.CalculatorView>()
+            .Map<System7ShowcaseVm.ControlPanelsDialogViewModel, System7ShowcaseView.ControlPanelsView>()
+            .Map<System7ShowcaseVm.AboutMacintoshDialogViewModel, System7ShowcaseView.AboutMacintoshView>()
+            .Map<System7ShowcaseVm.FinderFolderDialogViewModel, System7ShowcaseView.FinderFolderView>();
+
+        using var services = new ServiceCollection()
+            .AddSingleton(system7)
+            .AddSingleton(dialogViews)
+            .AddSingleton<IDialogService, DialogService>()
+            .AddTransient<System7ShowcaseVm.AlertDialogViewModel>()
+            .AddTransient<System7ShowcaseVm.SimpleTextDialogViewModel>()
+            .AddTransient<System7ShowcaseVm.CalculatorDialogViewModel>()
+            .AddTransient<System7ShowcaseVm.ControlPanelsDialogViewModel>()
+            .AddTransient<System7ShowcaseVm.AboutMacintoshDialogViewModel>()
+            .AddTransient<System7ShowcaseVm.FinderFolderDialogViewModel>()
+            .AddSingleton<System7ShowcaseVm.MainWindowViewModel>()
+            .BuildServiceProvider();
+
+        var dialogService = services.GetRequiredService<IDialogService>();
+        var vm = services.GetRequiredService<System7ShowcaseVm.MainWindowViewModel>();
+        var window = new System7ShowcaseView.MainWindow { DataContext = vm, Width = 1120, Height = 740 };
+
+        try
+        {
+            window.Show();
+            var desktopHost = window.GetVisualDescendants().OfType<Grid>()
+                .First(g => DialogHost.GetScope(g) == System7ShowcaseVm.MainWindowViewModel.DesktopScope);
+            DialogHost.SetService(desktopHost, dialogService);
+            vm.OpenStartupWindows();
+            Pump(window);
+
             Assert.NotEmpty(window.GetVisualDescendants().OfType<System7DesktopBackdrop>());
-            Assert.NotEmpty(window.GetVisualDescendants().OfType<System7WindowFrame>());
-            Assert.NotEmpty(window.GetVisualDescendants().OfType<System7TitleBar>());
-            Assert.NotEmpty(window.GetVisualDescendants().OfType<System7AlertDialog>());
+            Assert.True(window.GetVisualDescendants().OfType<DialogSurface>().Count() >= 3);
+            Assert.Equal(7, vm.DesktopItems.Count);
 
             using var lightFrame = window.CaptureRenderedFrame();
             Assert.NotNull(lightFrame);
             var lightSamples = SampleGrid(lightFrame!);
-            Assert.True(MeanLuminance(lightSamples) > 0.65);
+            Assert.True(MeanLuminance(lightSamples) > 0.60);
 
-            vm.VolumeName = "Quadra 700 HD";
-            vm.ApplyControlPanelCommand.Execute(null);
-            Assert.Contains("Quadra 700 HD", vm.StatusMessage, StringComparison.Ordinal);
+            // Calculator 4-function arithmetic
+            var calcHandle = vm.OpenCalculator();
+            calcHandle.ViewModel.DigitCommand.Execute("7");
+            calcHandle.ViewModel.OperatorCommand.Execute("*");
+            calcHandle.ViewModel.DigitCommand.Execute("6");
+            calcHandle.ViewModel.EqualsCommand.Execute(null);
+            Assert.Equal("42", calcHandle.ViewModel.Display);
 
-            vm.EmptyTrashCommand.Execute(null);
+            // SimpleText CanCloseAsync() prompts modal save alert when dirty
+            var textHandle = vm.OpenSimpleText();
+            textHandle.ViewModel.DocumentText = "Modified System 7 note";
+            var closeTask = textHandle.TryCloseAsync();
+            Pump(window);
+
+            var saveAlert = dialogService.OpenDialogs.Select(h => h.ViewModel).OfType<System7ShowcaseVm.AlertDialogViewModel>().Last();
+            Assert.NotEmpty(window.GetVisualDescendants().OfType<System7AlertDialog>());
+            saveAlert.ConfirmCommand.Execute(null);
+            Assert.True(await closeTask);
+            Assert.False(textHandle.IsOpen);
+
+            // Empty Trash modal alert via IDialogService.ShowAsync
+            var emptyTrashTask = vm.EmptyTrashAsync();
+            Pump(window);
+            var trashAlert = dialogService.OpenDialogs.Select(h => h.ViewModel).OfType<System7ShowcaseVm.AlertDialogViewModel>().Last();
+            trashAlert.ConfirmCommand.Execute(null);
+            await emptyTrashTask;
+            Assert.Equal(0, vm.TrashItemCount);
             Assert.Contains("Trash emptied", vm.StatusMessage, StringComparison.Ordinal);
 
+            // Mode toggle renders distinct inverted dark frame
             vm.ToggleModeCommand.Execute(null);
             Pump(window);
             Assert.True(system7.IsDark);

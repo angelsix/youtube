@@ -1,0 +1,20 @@
+# 0024 Migrate Win98 and System 7 showcases from monolithic MainWindowViewModel to per-app DialogViewModels
+
+Status: Accepted
+Date: 2026-12-29
+
+## Context
+
+Win98Showcase and System7Showcase previously hosted all window state inline on MainWindowViewModel. Upgrading both showcases to full interactive OS desktops backed by IDialogService, DialogHost, and DialogSurface split each application window into its own DI-resolved DialogViewModel subclass.
+
+## Decision
+
+Replace monolithic showcase window properties and commands on MainWindowViewModel with dedicated DialogViewModel subclasses (MinesweeperViewModel, InternetExplorerViewModel, NotepadViewModel, ExplorerViewModel, SystemPropertiesViewModel, CalculatorDialogViewModel, ControlPanelsDialogViewModel, SimpleTextDialogViewModel, AboutMacintoshDialogViewModel, FinderFolderDialogViewModel, AlertDialogViewModel) and updated tests. Removed symbols: MainWindowViewModel.AcknowledgeNoticeCommand, MainWindowViewModel.ActiveWindow, MainWindowViewModel.ApplyCommand, MainWindowViewModel.ApplyControlPanelCommand, MainWindowViewModel.CancelAlertCommand, MainWindowViewModel.CloseExplorerCommand, MainWindowViewModel.CloseNotepadCommand, MainWindowViewModel.CloseNoticeCommand, MainWindowViewModel.CloseSystemPropertiesCommand, MainWindowViewModel.ColorSchemes, MainWindowViewModel.ConfigPath, MainWindowViewModel.Enable32BitAddressing, MainWindowViewModel.EnableBalloonHelp, MainWindowViewModel.EnableBevels, MainWindowViewModel.EnableClassicDither, MainWindowViewModel.ExplorerFiles, MainWindowViewModel.FinderItems, MainWindowViewModel.FontChoices, MainWindowViewModel.IsColorMode, MainWindowViewModel.IsDarkScheme, MainWindowViewModel.IsExplorerActive, MainWindowViewModel.IsExplorerMinimized, MainWindowViewModel.IsExplorerOpen, MainWindowViewModel.IsExplorerVisible, MainWindowViewModel.IsLightScheme, MainWindowViewModel.IsMonochromeMode, MainWindowViewModel.IsNotepadActive, MainWindowViewModel.IsNotepadMinimized, MainWindowViewModel.IsNotepadOpen, MainWindowViewModel.IsNotepadVisible, MainWindowViewModel.IsNoticeActive, MainWindowViewModel.IsNoticeMinimized, MainWindowViewModel.IsNoticeOpen, MainWindowViewModel.IsNoticeVisible, MainWindowViewModel.IsSixteenGraysMode, MainWindowViewModel.IsSystemPropertiesActive, MainWindowViewModel.IsSystemPropertiesMinimized, MainWindowViewModel.IsSystemPropertiesOpen, MainWindowViewModel.IsSystemPropertiesVisible, MainWindowViewModel.MemoryUsagePercent, MainWindowViewModel.MinimizeExplorerCommand, MainWindowViewModel.MinimizeNotepadCommand, MainWindowViewModel.MinimizeSystemPropertiesCommand, MainWindowViewModel.NotepadStats, MainWindowViewModel.NotepadText, MainWindowViewModel.NotepadWordWrap, MainWindowViewModel.NotepadWordWrapLabel, MainWindowViewModel.NoticeMessage, MainWindowViewModel.NoticeTitle, MainWindowViewModel.ProgressValue, MainWindowViewModel.ResetCommand, MainWindowViewModel.ResetDefaultsCommand, MainWindowViewModel.SelectedColorScheme, MainWindowViewModel.SelectedFile, MainWindowViewModel.SelectedFinderItem, MainWindowViewModel.SelectedFont, MainWindowViewModel.SelectedTabIndex, MainWindowViewModel.ShowDesktopPattern, MainWindowViewModel.StatusMessage, MainWindowViewModel.ToggleExplorerTaskbarCommand, MainWindowViewModel.ToggleNotepadTaskbarCommand, MainWindowViewModel.ToggleNotepadWordWrapCommand, MainWindowViewModel.ToggleSystemPropertiesTaskbarCommand, MainWindowViewModel.VolumeName, System7ThemeTests.System7_showcase_renders_chrome_widgets_and_responds_to_commands_and_mode_toggle, Win98ThemeTests.Win98Showcase_renders_distinct_light_and_dark_frames_and_supports_desktop_interaction.
+
+## Alternatives considered
+
+Keep duplicating per-app window fields on MainWindowViewModel alongside DialogHost.
+
+## Consequences
+
+Each OS app is independently testable, resolves through scoped DI, supports async modal results and CanCloseAsync guards, and eliminates dead properties on MainWindowViewModel.

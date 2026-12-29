@@ -1,28 +1,40 @@
 <Styles>
-    <!-- Classic System 7 tabs: sharp square corners, 1px black border, inverted active tab. -->
+    <!-- Classic System 7 tabs: sharp square corners, constant 1px black border, constant bold weight (zero tab-switch shift). -->
     <Style Selector="TabItem">
         <Properties Background="{color:System7PaperBrush}"
                     Foreground="{color:System7InkBrush}"
                     BorderBrush="{color:System7BorderBrush}"
                     BorderThickness="{size:ThicknessSm}"
                     CornerRadius="0"
+                    FontFamily="{theme:HeadingFontFamily}"
                     FontSize="{size:FontSizeMd}"
                     FontWeight="{theme:FontWeightBold}"
                     MinHeight="{size:ControlHeightSm}"
                     Padding="{size:Edges {size:SpacingXl}, {size:SpacingMd}}" />
     </Style>
+    <!-- No hover fill or border change on unselected tabs. -->
     <Style Selector="TabItem:pointerover /template/ Border#PART_LayoutRoot">
-        <Properties Background="{color:System7PaperBrush}" />
+        <Properties Background="{color:System7PaperBrush}"
+                    TextElement.Foreground="{color:System7InkBrush}" />
+    </Style>
+    <Style Selector="TabItem:pressed /template/ Border#PART_LayoutRoot">
+        <Properties Background="{color:System7InkBrush}"
+                    TextElement.Foreground="{color:System7PaperBrush}" />
+    </Style>
+    <Style Selector="TabItem:focus /template/ Border#PART_LayoutRoot, TabItem:focus-visible /template/ Border#PART_LayoutRoot">
+        <Properties BorderBrush="{color:System7BorderBrush}"
+                    BorderThickness="{size:ThicknessSm}" />
     </Style>
     <Style Selector="TabItem:selected">
         <Properties Background="{color:System7InkBrush}"
-                    Foreground="{color:System7PaperBrush}" />
+                    Foreground="{color:System7PaperBrush}"
+                    FontWeight="{theme:FontWeightBold}" />
     </Style>
-    <Style Selector="TabItem:selected /template/ Border#PART_LayoutRoot">
-        <Properties Background="{color:System7InkBrush}" />
-    </Style>
-    <Style Selector="TabItem:selected:pointerover /template/ Border#PART_LayoutRoot">
-        <Properties Background="{color:System7InkBrush}" />
+    <Style Selector="TabItem:selected /template/ Border#PART_LayoutRoot,
+                     TabItem:selected:pointerover /template/ Border#PART_LayoutRoot,
+                     TabItem:selected:pressed /template/ Border#PART_LayoutRoot">
+        <Properties Background="{color:System7InkBrush}"
+                    TextElement.Foreground="{color:System7PaperBrush}" />
     </Style>
     <Style Selector="TabItem /template/ Border#PART_SelectedPipe">
         <Properties Background="{color:System7InkBrush}"

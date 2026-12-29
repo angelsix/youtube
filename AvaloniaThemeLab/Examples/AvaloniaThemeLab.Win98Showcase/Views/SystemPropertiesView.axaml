@@ -1,0 +1,161 @@
+<UserControl xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:win98="using:AngelSix.Themes.Win98"
+             xmlns:vm="using:AvaloniaThemeLab.Win98Showcase.ViewModels"
+             x:Class="AvaloniaThemeLab.Win98Showcase.Views.SystemPropertiesView"
+             x:DataType="vm:SystemPropertiesViewModel"
+             Width="Scaled(470)">
+    <!-- Classic Windows 98 System Properties: tabs cutting cleanly into panel with zero bold-shift, whole-chunk progress bar, pointed slider -->
+    <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="@Size.SpacingMd">
+        <!-- Classic menu bar -->
+        <Menu Grid.Row="0">
+            <MenuItem Header="_File">
+                <MenuItem Header="_Apply Settings" Command="$ApplyCommand" InputGesture="Ctrl+S" />
+                <MenuItem Header="_Restore Defaults" Command="$ResetCommand" />
+                <Separator />
+                <MenuItem Header="E_xit" Command="$ClosePropertiesCommand" />
+            </MenuItem>
+            <MenuItem Header="_View">
+                <MenuItem Header="Windows _Standard (Light)" Command="$SelectLightCommand" />
+                <MenuItem Header="High Contrast _Slate (Dark)" Command="$SelectDarkCommand" />
+            </MenuItem>
+        </Menu>
+
+        <!-- Multi-tab property sheet -->
+        <TabControl Grid.Row="1" SelectedIndex="Bind(SelectedTabIndex, Mode: TwoWay)">
+            <!-- Tab 1: General controls, inputs, Cache slider, and quantized whole-chunk ProgressBar -->
+            <TabItem Header="General">
+                <StackPanel Spacing="@Size.SpacingMd">
+                    <!-- Display & Mode options group box -->
+                    <GroupBox Header="Appearance &amp; Options">
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="@Size.SpacingLg">
+                            <StackPanel Grid.Column="0" Spacing="@Size.SpacingSm">
+                                <CheckBox Content="Enable 3D raised bevels" IsChecked="Bind(EnableBevels, Mode: TwoWay)" />
+                                <CheckBox Content="Classic dithered scrollbars" IsChecked="Bind(EnableClassicDither, Mode: TwoWay)" />
+                                <CheckBox Content="Hardware accel (locked)" IsChecked="True" IsEnabled="False" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="@Size.SpacingSm">
+                                <RadioButton GroupName="Win98Palette"
+                                             Content="Windows Standard (Light)"
+                                             IsChecked="Bind(IsLightScheme, Mode: TwoWay)"
+                                             Command="$SelectLightCommand" />
+                                <RadioButton GroupName="Win98Palette"
+                                             Content="High Contrast Slate (Dark)"
+                                             IsChecked="Bind(IsDarkScheme, Mode: TwoWay)"
+                                             Command="$SelectDarkCommand" />
+                                <RadioButton GroupName="Win98Palette"
+                                             Content="Classic Mono (Disabled)"
+                                             IsEnabled="False" />
+                            </StackPanel>
+                        </Grid>
+                    </GroupBox>
+
+                    <!-- TextBox & ComboBox sunken inputs group box -->
+                    <GroupBox Header="System Paths &amp; Scheme">
+                        <Grid RowDefinitions="Auto,Auto"
+                              ColumnDefinitions="Auto,*"
+                              RowSpacing="@Size.SpacingMd"
+                              ColumnSpacing="@Size.SpacingLg">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Config file:" VerticalAlignment="Center" />
+                            <TextBox Grid.Row="0" Grid.Column="1" Text="Bind(ConfigPath, Mode: TwoWay)" HorizontalAlignment="Stretch" />
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Color scheme:" VerticalAlignment="Center" />
+                            <ComboBox Grid.Row="1" Grid.Column="1"
+                                      ItemsSource="$ColorSchemes"
+                                      SelectedItem="Bind(SelectedColorScheme, Mode: TwoWay)"
+                                      HorizontalAlignment="Stretch" />
+                        </Grid>
+                    </GroupBox>
+
+                    <!-- Pointed Slider & Whole-Chunk Segmented ProgressBar group box -->
+                    <GroupBox Header="Performance &amp; Copy Progress">
+                        <StackPanel Spacing="@Size.SpacingMd">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="@Size.SpacingLg">
+                                <TextBlock Grid.Column="0" Text="Cache level:" VerticalAlignment="Center" />
+                                <Slider Grid.Column="1"
+                                        Minimum="0"
+                                        Maximum="100"
+                                        Value="Bind(ProgressValue, Mode: TwoWay)"
+                                        TickFrequency="10"
+                                        TickPlacement="BottomRight"
+                                        HorizontalAlignment="Stretch" />
+                                <TextBlock Grid.Column="2"
+                                           Text="{Binding ProgressValue, StringFormat='{}{0:0}%'}"
+                                           VerticalAlignment="Center"
+                                           FontWeight="@Theme.FontWeightBold" />
+                            </Grid>
+                            <ProgressBar Minimum="0"
+                                         Maximum="100"
+                                         Value="$ProgressValue"
+                                         HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </GroupBox>
+                </StackPanel>
+            </TabItem>
+
+            <!-- Tab 2: Device Manager hardware TreeView -->
+            <TabItem Header="Device Manager">
+                <StackPanel Spacing="@Size.SpacingMd">
+                    <TextBlock Text="View devices by type:" />
+                    <TreeView Height="Scaled(210)">
+                        <TreeViewItem Header="Computer" IsExpanded="True">
+                            <TreeViewItem Header="Display adapters" IsExpanded="True">
+                                <TreeViewItem Header="Standard PCI Graphics Adapter (VGA)" IsSelected="True" />
+                            </TreeViewItem>
+                            <TreeViewItem Header="Disk drives" IsExpanded="True">
+                                <TreeViewItem Header="GENERIC IDE DISK TYPE47" />
+                            </TreeViewItem>
+                            <TreeViewItem Header="Sound, video and game controllers">
+                                <TreeViewItem Header="Creative Sound Blaster 16" />
+                            </TreeViewItem>
+                        </TreeViewItem>
+                    </TreeView>
+                </StackPanel>
+            </TabItem>
+
+            <!-- Tab 3: Performance settings -->
+            <TabItem Header="Performance">
+                <StackPanel Spacing="@Size.SpacingMd">
+                    <GroupBox Header="Performance Status">
+                        <StackPanel Spacing="@Size.SpacingSm">
+                            <TextBlock Text="Memory: 64.0 MB of RAM" />
+                            <TextBlock Text="System Resources: 84% free" />
+                            <TextBlock Text="File System: 32-bit" />
+                            <TextBlock Text="Virtual Memory: 32-bit" />
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="Cache &amp; Disk Buffer">
+                        <StackPanel Spacing="@Size.SpacingMd">
+                            <Slider Minimum="0" Maximum="100" Value="Bind(ProgressValue, Mode: TwoWay)" TickFrequency="10" TickPlacement="BottomRight" />
+                            <ProgressBar Minimum="0" Maximum="100" Value="$ProgressValue" />
+                        </StackPanel>
+                    </GroupBox>
+                </StackPanel>
+            </TabItem>
+
+            <!-- Tab 4: About -->
+            <TabItem Header="About">
+                <StackPanel Spacing="@Size.SpacingMd">
+                    <TextBlock Text="AngelSix.Themes.Win98" FontWeight="@Theme.FontWeightBold" FontSize="@Size.FontSizeLg" />
+                    <TextBlock Text="Built on AngelSix.ThemeEngine, DefaultTheme, and the scoped DI + MVVM IDialogService with authentic Windows 98 3D bevels, whole-chunk segmented progress bars, and pointed slider thumbs." TextWrapping="Wrap" />
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+
+        <!-- Bottom classic dialog button row -->
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Spacing="@Size.SpacingMd">
+            <Button Content="OK" win98:Win98Button.IsDefault="True" Command="$OkCommand" />
+            <Button Content="Reset" Command="$ResetCommand" />
+            <Button Content="Apply" Command="$ApplyCommand" />
+            <Button Content="Help" IsEnabled="False" />
+        </StackPanel>
+
+        <!-- Sunken status bar -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="@Size.SpacingSm">
+            <win98:Win98StatusPane Grid.Column="0" Text="$StatusMessage" />
+            <win98:Win98StatusPane Grid.Column="1" Text="$SelectedColorScheme" />
+        </Grid>
+    </Grid>
+</UserControl>

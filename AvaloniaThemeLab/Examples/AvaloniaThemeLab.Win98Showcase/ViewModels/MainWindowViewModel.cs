@@ -1,58 +1,88 @@
 using System;
-using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
 using System.Windows.Input;
 using AngelSix.Mvvm;
+using AngelSix.Themes.Default;
 using AngelSix.Themes.Win98;
+using Avalonia.Threading;
 
 namespace AvaloniaThemeLab.Win98Showcase.ViewModels;
 
-/// <summary>ViewModel for the interactive Windows 98 desktop showcase.</summary>
-public partial class MainWindowViewModel : ViewModelBase
+/// <summary>Live taskbar button item synchronized with an open floating <see cref="IDialogHandle"/>.</summary>
+public sealed partial class TaskbarItemViewModel : ViewModelBase
 {
+    #region Properties
+
+    public IDialogHandle Handle { get; }
+
+    public string Title { get; }
+
+    public string IconKey { get; }
+
+    public bool IsActive { get; }
+
+    #endregion Properties
+
+    #region Commands
+
+    public ICommand ToggleCommand => Command(() =>
+    {
+        if (Handle.ViewModel.IsActive && !Handle.ViewModel.IsMinimized)
+            Handle.SetMinimized(true);
+        else
+            Handle.BringToFront();
+    });
+
+    #endregion Commands
+
+    #region Constructors
+
+    public TaskbarItemViewModel(IDialogHandle handle)
+    {
+        Handle = handle;
+        Title = FormatTaskbarTitle(handle.ViewModel.Title);
+        IconKey = handle.ViewModel is Win98AppDialogViewModel appVm
+            ? appVm.IconKey
+            : nameof(Win98Icons.Win98Computer);
+        IsActive = handle.ViewModel.IsActive && !handle.ViewModel.IsMinimized;
+    }
+
+    #endregion Constructors
+
+    #region Methods
+
+    private static string FormatTaskbarTitle(string fullTitle)
+    {
+        if (fullTitle.Contains("Internet Explorer", StringComparison.Ordinal))
+            return "Internet Explorer";
+        if (fullTitle.StartsWith("System Properties", StringComparison.Ordinal))
+            return "System Properties";
+        return fullTitle;
+    }
+
+    #endregion Methods
+}
+
+/// <summary>ViewModel for the interactive Windows 98 desktop shell powered by <see cref="IDialogService"/>.</summary>
+public sealed partial class MainWindowViewModel : ViewModelBase
+{
+    #region Fields
+
+    public const string DesktopScope = "Desktop";
+
+    private int _cascadeOffset;
+    private bool _defaultWorkspaceOpened;
+
+    #endregion Fields
+
     #region Properties
 
     public Win98Theme Theme { get; }
 
-    public IReadOnlyList<string> ColorSchemes { get; } =
-    [
-        "Windows Standard",
-        "Rainy Day",
-        "Spruce",
-        "Desert",
-        "High Contrast Slate"
-    ];
+    public IDialogService Dialogs { get; }
 
-    public IReadOnlyList<string> ExplorerFiles { get; } =
-    [
-        "AUTOEXEC.BAT",
-        "CONFIG.SYS",
-        "COMMAND.COM",
-        "EXPLORER.EXE",
-        "NOTEPAD.EXE",
-        "CALC.EXE",
-        "MSPAINT.EXE",
-        "SOL.EXE",
-        "WINMINE.EXE",
-        "SYSTEM.INI",
-        "WIN.INI",
-        "README.TXT"
-    ];
-
-    public bool IsSystemPropertiesVisible => IsSystemPropertiesOpen && !IsSystemPropertiesMinimized;
-
-    public bool IsSystemPropertiesActive => IsSystemPropertiesVisible && ActiveWindow == "SystemProperties";
-
-    public bool IsExplorerVisible => IsExplorerOpen && !IsExplorerMinimized;
-
-    public bool IsExplorerActive => IsExplorerVisible && ActiveWindow == "Explorer";
-
-    public bool IsNotepadVisible => IsNotepadOpen && !IsNotepadMinimized;
-
-    public bool IsNotepadActive => IsNotepadVisible && ActiveWindow == "Notepad";
-
-    public bool IsNoticeVisible => IsNoticeOpen && !IsNoticeMinimized;
-
-    public bool IsNoticeActive => IsNoticeVisible && ActiveWindow == "Notice";
+    public ObservableCollection<TaskbarItemViewModel> TaskbarItems { get; } = [];
 
     public bool IsMyComputerSelected => SelectedDesktopIcon == "MyComputer";
 
@@ -60,55 +90,17 @@ public partial class MainWindowViewModel : ViewModelBase
 
     public bool IsRecycleBinSelected => SelectedDesktopIcon == "RecycleBin";
 
+    public bool IsInternetExplorerSelected => SelectedDesktopIcon == "InternetExplorer";
+
+    public bool IsMinesweeperSelected => SelectedDesktopIcon == "Minesweeper";
+
     public bool IsNotepadIconSelected => SelectedDesktopIcon == "Notepad";
 
     public bool IsSystemPropertiesIconSelected => SelectedDesktopIcon == "SystemProperties";
 
-    public string NotepadStats
-    {
-        get
-        {
-            var text = NotepadText ?? string.Empty;
-            var lines = text.Length == 0 ? 1 : text.Split('\n').Length;
-            return $"Ln {lines}, Chars {text.Length}";
-        }
-    }
-
-    public string NotepadWordWrapLabel => NotepadWordWrap ? "Word Wrap: On" : "Word Wrap: Off";
-
     #endregion Properties
 
     #region Observable Properties
-
-    [Observable]
-    public partial string ConfigPath { get; set; } = @"C:\WINDOWS\SYSTEM32\WIN98.INI";
-
-    [Observable]
-    public partial string SelectedColorScheme { get; set; } = "Windows Standard";
-
-    [Observable]
-    public partial string SelectedFile { get; set; } = "EXPLORER.EXE";
-
-    [Observable]
-    public partial bool EnableBevels { get; set; } = true;
-
-    [Observable]
-    public partial bool EnableClassicDither { get; set; } = true;
-
-    [Observable]
-    public partial bool IsLightScheme { get; set; } = true;
-
-    [Observable]
-    public partial bool IsDarkScheme { get; set; }
-
-    [Observable]
-    public partial double ProgressValue { get; set; } = 68;
-
-    [Observable]
-    public partial string StatusMessage { get; set; } = "Ready — AngelSix.Themes.Win98 active";
-
-    [Observable]
-    public partial int SelectedTabIndex { get; set; }
 
     [Observable]
     public partial bool IsStartMenuOpen { get; set; }
@@ -117,357 +109,260 @@ public partial class MainWindowViewModel : ViewModelBase
     public partial string ClockText { get; set; } = "9:41 AM";
 
     [Observable]
-    public partial string ActiveWindow { get; set; } = "SystemProperties";
-
-    [Observable]
     public partial string SelectedDesktopIcon { get; set; } = "MyComputer";
-
-    [Observable]
-    public partial bool IsSystemPropertiesOpen { get; set; } = true;
-
-    [Observable]
-    public partial bool IsSystemPropertiesMinimized { get; set; }
-
-    [Observable]
-    public partial bool IsExplorerOpen { get; set; } = true;
-
-    [Observable]
-    public partial bool IsExplorerMinimized { get; set; }
-
-    [Observable]
-    public partial bool IsNotepadOpen { get; set; } = true;
-
-    [Observable]
-    public partial bool IsNotepadMinimized { get; set; }
-
-    [Observable]
-    public partial bool IsNoticeOpen { get; set; } = true;
-
-    [Observable]
-    public partial bool IsNoticeMinimized { get; set; }
-
-    [Observable]
-    public partial string NoticeTitle { get; set; } = "Windows 98 Notice";
-
-    [Observable]
-    public partial string NoticeMessage { get; set; } = "Your Windows 98 ThemeEngine configuration is ready. Click OK to confirm classic 3D bevels.";
-
-    [Observable]
-    public partial string NotepadText { get; set; } = "Welcome to Windows 98 Notepad!\r\n\r\nBuilt with AngelSix.Themes.Win98:\r\n- Crisp 0px bevels and MS Sans Serif typography\r\n- Whole-chunk segmented progress bars\r\n- Classic Start Menu, Taskbar, and Desktop Context Menu";
-
-    [Observable]
-    public partial bool NotepadWordWrap { get; set; } = true;
 
     #endregion Observable Properties
 
     #region Commands
 
-    public ICommand ApplyCommand => Command(() =>
-        StatusMessage = $"Applied scheme '{SelectedColorScheme}' ({ProgressValue:0}%)");
+    public ICommand ToggleStartMenuCommand => Command(() => IsStartMenuOpen = !IsStartMenuOpen);
 
-    public ICommand ResetCommand => Command(() =>
+    public ICommand OpenMinesweeperCommand => Command(() =>
     {
-        ConfigPath = @"C:\WINDOWS\SYSTEM32\WIN98.INI";
-        SelectedColorScheme = "Windows Standard";
-        ProgressValue = 68;
-        EnableBevels = true;
-        EnableClassicDither = true;
-        Theme.IsDark = false;
-        IsLightScheme = true;
-        IsDarkScheme = false;
-        StatusMessage = "Restored Windows 98 defaults";
-    });
-
-    public ICommand SelectLightCommand => Command(() =>
-    {
-        Theme.IsDark = false;
-        IsLightScheme = true;
-        IsDarkScheme = false;
-        StatusMessage = "Switched to Windows Standard (Light)";
-    });
-
-    public ICommand SelectDarkCommand => Command(() =>
-    {
-        Theme.IsDark = true;
-        IsLightScheme = false;
-        IsDarkScheme = true;
-        StatusMessage = "Switched to High Contrast Slate (Dark)";
-    });
-
-    public ICommand ToggleStartMenuCommand => Command(() =>
-        IsStartMenuOpen = !IsStartMenuOpen);
-
-    public ICommand OpenSystemPropertiesCommand => Command(() =>
-    {
-        SelectedDesktopIcon = "SystemProperties";
-        IsSystemPropertiesOpen = true;
-        IsSystemPropertiesMinimized = false;
-        ActiveWindow = "SystemProperties";
+        SelectedDesktopIcon = "Minesweeper";
         IsStartMenuOpen = false;
-        StatusMessage = "Opened System Properties";
+        OpenFloatingWindow<MinesweeperViewModel>(initialX: 160 + NextCascade(), initialY: 48 + NextCascade());
     });
 
-    public ICommand MinimizeSystemPropertiesCommand => Command(() =>
+    public ICommand OpenInternetExplorerCommand => Command(() =>
     {
-        IsSystemPropertiesMinimized = true;
-        SelectNextActiveWindow("SystemProperties");
-    });
-
-    public ICommand CloseSystemPropertiesCommand => Command(() =>
-    {
-        IsSystemPropertiesOpen = false;
-        IsSystemPropertiesMinimized = false;
-        SelectNextActiveWindow("SystemProperties");
-    });
-
-    public ICommand ToggleSystemPropertiesTaskbarCommand => Command(() =>
-    {
+        SelectedDesktopIcon = "InternetExplorer";
         IsStartMenuOpen = false;
-        if (IsSystemPropertiesActive)
-        {
-            IsSystemPropertiesMinimized = true;
-            SelectNextActiveWindow("SystemProperties");
-        }
-        else
-        {
-            IsSystemPropertiesOpen = true;
-            IsSystemPropertiesMinimized = false;
-            ActiveWindow = "SystemProperties";
-        }
-    });
-
-    public ICommand OpenExplorerCommand => Command(() =>
-    {
-        SelectedDesktopIcon = "MyComputer";
-        IsExplorerOpen = true;
-        IsExplorerMinimized = false;
-        ActiveWindow = "Explorer";
-        IsStartMenuOpen = false;
-        StatusMessage = "Opened Windows Explorer";
-    });
-
-    public ICommand OpenMyDocumentsCommand => Command(() =>
-    {
-        SelectedDesktopIcon = "MyDocuments";
-        IsExplorerOpen = true;
-        IsExplorerMinimized = false;
-        ActiveWindow = "Explorer";
-        IsStartMenuOpen = false;
-        SelectedFile = "README.TXT";
-        StatusMessage = "Opened My Documents";
-    });
-
-    public ICommand OpenRecycleBinCommand => Command(() =>
-    {
-        SelectedDesktopIcon = "RecycleBin";
-        NoticeTitle = "Recycle Bin";
-        NoticeMessage = "Recycle Bin is empty (0 objects).";
-        IsNoticeOpen = true;
-        IsNoticeMinimized = false;
-        ActiveWindow = "Notice";
-        IsStartMenuOpen = false;
-    });
-
-    public ICommand MinimizeExplorerCommand => Command(() =>
-    {
-        IsExplorerMinimized = true;
-        SelectNextActiveWindow("Explorer");
-    });
-
-    public ICommand CloseExplorerCommand => Command(() =>
-    {
-        IsExplorerOpen = false;
-        IsExplorerMinimized = false;
-        SelectNextActiveWindow("Explorer");
-    });
-
-    public ICommand ToggleExplorerTaskbarCommand => Command(() =>
-    {
-        IsStartMenuOpen = false;
-        if (IsExplorerActive)
-        {
-            IsExplorerMinimized = true;
-            SelectNextActiveWindow("Explorer");
-        }
-        else
-        {
-            IsExplorerOpen = true;
-            IsExplorerMinimized = false;
-            ActiveWindow = "Explorer";
-        }
+        OpenFloatingWindow<InternetExplorerViewModel>(initialX: 190 + NextCascade(), initialY: 36 + NextCascade());
     });
 
     public ICommand OpenNotepadCommand => Command(() =>
     {
         SelectedDesktopIcon = "Notepad";
-        IsNotepadOpen = true;
-        IsNotepadMinimized = false;
-        ActiveWindow = "Notepad";
         IsStartMenuOpen = false;
-        StatusMessage = "Opened Notepad";
+        OpenFloatingWindow<NotepadViewModel>(initialX: 220 + NextCascade(), initialY: 72 + NextCascade());
     });
 
     public ICommand NewTextDocumentCommand => Command(() =>
     {
-        NotepadText = string.Empty;
-        IsNotepadOpen = true;
-        IsNotepadMinimized = false;
-        ActiveWindow = "Notepad";
+        SelectedDesktopIcon = "Notepad";
         IsStartMenuOpen = false;
-        StatusMessage = "Created New Text Document in Notepad";
+        OpenFloatingWindow<NotepadViewModel>(
+            configure: vm => vm.LoadDocument("Untitled", string.Empty),
+            initialX: 240 + NextCascade(),
+            initialY: 84 + NextCascade());
     });
 
-    public ICommand ToggleNotepadWordWrapCommand => Command(() =>
+    public ICommand OpenExplorerCommand => Command(() =>
     {
-        NotepadWordWrap = !NotepadWordWrap;
-        StatusMessage = NotepadWordWrap ? "Notepad Word Wrap enabled" : "Notepad Word Wrap disabled";
+        SelectedDesktopIcon = "MyComputer";
+        IsStartMenuOpen = false;
+        OpenFloatingWindow<ExplorerViewModel>(initialX: 140 + NextCascade(), initialY: 44 + NextCascade());
     });
 
-    public ICommand MinimizeNotepadCommand => Command(() =>
+    public ICommand OpenMyDocumentsCommand => Command(() =>
     {
-        IsNotepadMinimized = true;
-        SelectNextActiveWindow("Notepad");
+        SelectedDesktopIcon = "MyDocuments";
+        IsStartMenuOpen = false;
+        OpenFloatingWindow<ExplorerViewModel>(
+            configure: vm => vm.SelectFolder(@"C:\My Documents"),
+            initialX: 155 + NextCascade(),
+            initialY: 56 + NextCascade());
     });
 
-    public ICommand CloseNotepadCommand => Command(() =>
+    public ICommand OpenSystemPropertiesCommand => Command(() =>
     {
-        IsNotepadOpen = false;
-        IsNotepadMinimized = false;
-        SelectNextActiveWindow("Notepad");
+        SelectedDesktopIcon = "SystemProperties";
+        IsStartMenuOpen = false;
+        OpenFloatingWindow<SystemPropertiesViewModel>(initialX: 116 + NextCascade(), initialY: 26 + NextCascade());
     });
 
-    public ICommand ToggleNotepadTaskbarCommand => Command(() =>
+    public ICommand OpenRunDialogCommand => AsyncCommand(async () =>
     {
         IsStartMenuOpen = false;
-        if (IsNotepadActive)
-        {
-            IsNotepadMinimized = true;
-            SelectNextActiveWindow("Notepad");
-        }
-        else
-        {
-            IsNotepadOpen = true;
-            IsNotepadMinimized = false;
-            ActiveWindow = "Notepad";
-        }
+        var result = await Dialogs.ShowAsync<RunDialogViewModel, string>(scope: DesktopScope);
+        if (!result.IsConfirmed || string.IsNullOrWhiteSpace(result.Value))
+            return;
+
+        LaunchCommandByName(result.Value);
     });
 
-    public ICommand OpenRunDialogCommand => Command(() =>
+    public ICommand OpenRecycleBinCommand => AsyncCommand(async () =>
     {
-        NoticeTitle = "Run";
-        NoticeMessage = "Type the name of a program, folder, or document, and Windows 98 will open it for you.";
-        IsNoticeOpen = true;
-        IsNoticeMinimized = false;
-        ActiveWindow = "Notice";
+        SelectedDesktopIcon = "RecycleBin";
+        IsStartMenuOpen = false;
+        await Dialogs.ShowAsync<AlertDialogViewModel, AlertChoice>(
+            scope: DesktopScope,
+            configure: vm =>
+            {
+                vm.Title = "Recycle Bin";
+                vm.IconKey = nameof(Win98Icons.Win98AlertInfo);
+                vm.Message = "Recycle Bin is empty (0 objects).";
+                vm.ShowYesNo = false;
+                vm.ShowCancel = false;
+            });
+    });
+
+    public ICommand OpenShutDownDialogCommand => AsyncCommand(async () =>
+    {
+        IsStartMenuOpen = false;
+        await Dialogs.ShowAsync<AlertDialogViewModel, AlertChoice>(
+            scope: DesktopScope,
+            configure: vm =>
+            {
+                vm.Title = "Shut Down Windows";
+                vm.IconKey = nameof(Win98Icons.Win98AlertWarning);
+                vm.Message = "Are you sure you want to shut down Windows 98?\n\nClick OK to acknowledge or Cancel to return to the desktop.";
+                vm.ShowYesNo = false;
+                vm.ShowCancel = true;
+            });
+    });
+
+    public ICommand SelectLightCommand => Command(() =>
+    {
+        Theme.IsDark = false;
         IsStartMenuOpen = false;
     });
 
-    public ICommand OpenShutDownDialogCommand => Command(() =>
+    public ICommand SelectDarkCommand => Command(() =>
     {
-        NoticeTitle = "Shut Down Windows";
-        NoticeMessage = "Are you sure you want to shut down Windows 98? Click OK to acknowledge or Cancel to return to the desktop.";
-        IsNoticeOpen = true;
-        IsNoticeMinimized = false;
-        ActiveWindow = "Notice";
+        Theme.IsDark = true;
         IsStartMenuOpen = false;
-    });
-
-    public ICommand AcknowledgeNoticeCommand => Command(() =>
-    {
-        StatusMessage = "Dialog acknowledged (OK)";
-        IsNoticeOpen = false;
-        IsNoticeMinimized = false;
-        SelectNextActiveWindow("Notice");
-    });
-
-    public ICommand CloseNoticeCommand => Command(() =>
-    {
-        IsNoticeOpen = false;
-        IsNoticeMinimized = false;
-        SelectNextActiveWindow("Notice");
     });
 
     public ICommand ArrangeDesktopIconsCommand => Command(() =>
     {
         SelectedDesktopIcon = "MyComputer";
         IsStartMenuOpen = false;
-        StatusMessage = "Arranged desktop icons by name";
     });
 
     public ICommand RefreshDesktopCommand => Command(() =>
     {
         IsStartMenuOpen = false;
-        StatusMessage = "Desktop refreshed";
+        SyncTaskbarItems();
     });
 
     #endregion Commands
 
     #region Constructors
 
-    public MainWindowViewModel(Win98Theme theme)
+    public MainWindowViewModel(Win98Theme theme, IDialogService dialogs)
     {
         Theme = theme;
-        IsLightScheme = !theme.IsDark;
-        IsDarkScheme = theme.IsDark;
+        Dialogs = dialogs;
+        Dialogs.OpenDialogsChanged += SyncTaskbarItems;
+
+        Dispatcher.UIThread.Post(EnsureDefaultWorkspaceOpen, DispatcherPriority.Loaded);
     }
 
     #endregion Constructors
 
     #region Methods
 
-    partial void OnIsSystemPropertiesOpenChanged(bool value) => NotifyWindowStates();
+    /// <summary>Opens the initial staggered Windows 98 desktop apps once the Desktop DialogHost scope is ready.</summary>
+    public void EnsureDefaultWorkspaceOpen()
+    {
+        if (_defaultWorkspaceOpened || Dialogs.OpenDialogs.Count > 0)
+            return;
 
-    partial void OnIsSystemPropertiesMinimizedChanged(bool value) => NotifyWindowStates();
+        var probe = OpenFloatingWindow<SystemPropertiesViewModel>(initialX: 104, initialY: 10);
+        if (probe.IsRejected)
+            return;
 
-    partial void OnIsExplorerOpenChanged(bool value) => NotifyWindowStates();
+        _defaultWorkspaceOpened = true;
+        OpenFloatingWindow<InternetExplorerViewModel>(initialX: 604, initialY: 10);
+        OpenFloatingWindow<NotepadViewModel>(initialX: 104, initialY: 486);
+        OpenFloatingWindow<MinesweeperViewModel>(initialX: 604, initialY: 382);
+    }
 
-    partial void OnIsExplorerMinimizedChanged(bool value) => NotifyWindowStates();
+    public IDialogHandle<TViewModel, object?> OpenFloatingWindow<TViewModel>(
+        Action<TViewModel>? configure = null,
+        double? initialX = null,
+        double? initialY = null)
+        where TViewModel : DialogViewModel =>
+        Dialogs.Open<TViewModel>(
+            scope: DesktopScope,
+            configure: configure,
+            options: new DialogOptions
+            {
+                Modal = false,
+                Draggable = true,
+                ShowCloseButton = true,
+                DismissOnEscape = false,
+                Backdrop = DialogBackdrop.None,
+                InitialX = initialX,
+                InitialY = initialY
+            });
 
-    partial void OnIsNotepadOpenChanged(bool value) => NotifyWindowStates();
+    public void LaunchCommandByName(string commandText)
+    {
+        var normalized = commandText.Trim().ToLowerInvariant();
+        if (normalized.Contains("mine"))
+        {
+            OpenMinesweeperCommand.Execute(null);
+            return;
+        }
 
-    partial void OnIsNotepadMinimizedChanged(bool value) => NotifyWindowStates();
+        if (normalized.Contains("iexplore") || normalized == "ie" || normalized.StartsWith("http"))
+        {
+            OpenFloatingWindow<InternetExplorerViewModel>(
+                configure: vm =>
+                {
+                    if (normalized.StartsWith("http"))
+                        vm.Navigate(commandText);
+                },
+                initialX: 190 + NextCascade(),
+                initialY: 36 + NextCascade());
+            return;
+        }
 
-    partial void OnIsNoticeOpenChanged(bool value) => NotifyWindowStates();
+        if (normalized.Contains("notepad"))
+        {
+            OpenNotepadCommand.Execute(null);
+            return;
+        }
 
-    partial void OnIsNoticeMinimizedChanged(bool value) => NotifyWindowStates();
+        if (normalized.Contains("explorer"))
+        {
+            OpenExplorerCommand.Execute(null);
+            return;
+        }
 
-    partial void OnActiveWindowChanged(string value) => NotifyWindowStates();
+        if (normalized.Contains("sysdm") || normalized.Contains("sysprop") || normalized.Contains("properties"))
+        {
+            OpenSystemPropertiesCommand.Execute(null);
+            return;
+        }
+
+        _ = Dialogs.ShowAsync<AlertDialogViewModel, AlertChoice>(
+            scope: DesktopScope,
+            configure: vm =>
+            {
+                vm.Title = commandText;
+                vm.IconKey = nameof(Win98Icons.Win98AlertWarning);
+                vm.Message = $"Cannot find the file '{commandText}' (or one of its components). Try winmine, iexplore, notepad, explorer, or sysdm.cpl.";
+                vm.ShowYesNo = false;
+                vm.ShowCancel = false;
+            });
+    }
 
     partial void OnSelectedDesktopIconChanged(string value)
     {
         OnPropertyChanged(nameof(IsMyComputerSelected));
         OnPropertyChanged(nameof(IsMyDocumentsSelected));
         OnPropertyChanged(nameof(IsRecycleBinSelected));
+        OnPropertyChanged(nameof(IsInternetExplorerSelected));
+        OnPropertyChanged(nameof(IsMinesweeperSelected));
         OnPropertyChanged(nameof(IsNotepadIconSelected));
         OnPropertyChanged(nameof(IsSystemPropertiesIconSelected));
     }
 
-    partial void OnNotepadTextChanged(string value) => OnPropertyChanged(nameof(NotepadStats));
-
-    partial void OnNotepadWordWrapChanged(bool value) => OnPropertyChanged(nameof(NotepadWordWrapLabel));
-
-    private void NotifyWindowStates()
+    private int NextCascade()
     {
-        OnPropertyChanged(nameof(IsSystemPropertiesVisible));
-        OnPropertyChanged(nameof(IsSystemPropertiesActive));
-        OnPropertyChanged(nameof(IsExplorerVisible));
-        OnPropertyChanged(nameof(IsExplorerActive));
-        OnPropertyChanged(nameof(IsNotepadVisible));
-        OnPropertyChanged(nameof(IsNotepadActive));
-        OnPropertyChanged(nameof(IsNoticeVisible));
-        OnPropertyChanged(nameof(IsNoticeActive));
+        _cascadeOffset = (_cascadeOffset + 24) % 120;
+        return _cascadeOffset;
     }
 
-    private void SelectNextActiveWindow(string closingKey)
+    private void SyncTaskbarItems()
     {
-        if (ActiveWindow != closingKey)
-            return;
-
-        if (IsSystemPropertiesVisible) ActiveWindow = "SystemProperties";
-        else if (IsExplorerVisible) ActiveWindow = "Explorer";
-        else if (IsNotepadVisible) ActiveWindow = "Notepad";
-        else if (IsNoticeVisible) ActiveWindow = "Notice";
-        else ActiveWindow = string.Empty;
+        TaskbarItems.Clear();
+        foreach (var handle in Dialogs.OpenDialogs.Where(h => !h.Options.Modal))
+            TaskbarItems.Add(new TaskbarItemViewModel(handle));
     }
 
     #endregion Methods

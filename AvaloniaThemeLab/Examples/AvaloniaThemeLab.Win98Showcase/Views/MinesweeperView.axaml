@@ -1,0 +1,123 @@
+<UserControl xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:win98="using:AngelSix.Themes.Win98"
+             xmlns:vm="using:AvaloniaThemeLab.Win98Showcase.ViewModels"
+             x:Class="AvaloniaThemeLab.Win98Showcase.Views.MinesweeperView"
+             x:DataType="vm:MinesweeperViewModel"
+             Width="Scaled(256)">
+    <!-- Playable Windows 98 Minesweeper: menu bar, LED counters + smiley reset, 9x9 bevelled grid, status strip -->
+    <StackPanel Spacing="@Size.SpacingMd">
+        <!-- Classic Game and Help menu bar -->
+        <Menu>
+            <MenuItem Header="_Game">
+                <MenuItem Header="_New" Command="$ResetGameCommand" InputGesture="F2" />
+                <MenuItem Header="_Toggle Flag Mode" Command="$ToggleFlagModeCommand" />
+                <Separator />
+                <MenuItem Header="E_xit" Command="$CloseGameCommand" />
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="9x9 Beginner (10 Mines)" IsEnabled="False" />
+            </MenuItem>
+        </Menu>
+
+        <!-- Sunken scoreboard bar with red 7-segment LED mine counter, classic smiley reset button, and LED timer -->
+        <Border win98:Win98Bevel.Kind="Sunken"
+                Background="@Color.Win98FaceBrush"
+                Padding="Edges(@Size.SpacingMd)">
+            <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+                <!-- Remaining mines red LED display -->
+                <Border Grid.Column="0"
+                        win98:Win98Bevel.Kind="StatusField"
+                        Background="@Color.Win98LedBackgroundBrush"
+                        Padding="Edges(@Size.SpacingMd, @Size.SpacingSm)">
+                    <TextBlock Text="$MineCounterDisplay"
+                               FontFamily="@Theme.Win98LedFontFamily"
+                               FontSize="@Size.FontSizeLg"
+                               FontWeight="@Theme.FontWeightBold"
+                               Foreground="@Color.Win98LedForegroundBrush" />
+                </Border>
+
+                <!-- Classic smiley reset button (:), :O, X(, B)) -->
+                <Button Grid.Column="1"
+                        Command="$ResetGameCommand"
+                        Content="$SmileyFace"
+                        MinWidth="Scaled(34)"
+                        MinHeight="Scaled(28)"
+                        Width="Scaled(34)"
+                        Height="Scaled(28)"
+                        Padding="0"
+                        FontWeight="@Theme.FontWeightBold"
+                        HorizontalAlignment="Center"
+                        AutomationProperties.Name="Reset Minesweeper" />
+
+                <!-- Elapsed seconds red LED display -->
+                <Border Grid.Column="2"
+                        win98:Win98Bevel.Kind="StatusField"
+                        Background="@Color.Win98LedBackgroundBrush"
+                        Padding="Edges(@Size.SpacingMd, @Size.SpacingSm)">
+                    <TextBlock Text="$TimerDisplay"
+                               FontFamily="@Theme.Win98LedFontFamily"
+                               FontSize="@Size.FontSizeLg"
+                               FontWeight="@Theme.FontWeightBold"
+                               Foreground="@Color.Win98LedForegroundBrush" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Sunken 9x9 minefield grid -->
+        <Border win98:Win98Bevel.Kind="Sunken"
+                Background="@Color.Win98FaceBrush"
+                Padding="Edges(Scaled(2))"
+                HorizontalAlignment="Center">
+            <ItemsControl ItemsSource="$Cells">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="9" Columns="9" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:MineCellViewModel">
+                        <Button win98:Win98Button.IsMineCell="True"
+                                win98:Win98Button.IsMineCellRevealed="$IsRevealed"
+                                win98:Win98Button.IsMineCellExploded="$IsExploded"
+                                win98:Win98Button.RightClickCommand="$RightClickCommand"
+                                Command="$ClickCommand">
+                            <Panel>
+                                <TextBlock Text="$NumberText"
+                                           IsVisible="$ShowNumber"
+                                           Foreground="@Color.Win98SelectionFillBrush"
+                                           FontWeight="@Theme.FontWeightBold"
+                                           FontSize="@Size.FontSizeSm"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                                <PathIcon Data="@Icons.Win98Flag"
+                                          IsVisible="$ShowFlag"
+                                          Width="@Size.IconSizeSm"
+                                          Height="@Size.IconSizeSm"
+                                          Foreground="@Color.AccentDestructiveBrush"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" />
+                                <PathIcon Data="@Icons.Win98Mine"
+                                          IsVisible="$ShowMine"
+                                          Width="@Size.IconSizeSm"
+                                          Height="@Size.IconSizeSm"
+                                          Foreground="@Color.TitleInkBrush"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" />
+                            </Panel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Border>
+
+        <!-- Sunken footer status and trackpad-friendly Flag Mode toggle -->
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="@Size.SpacingSm">
+            <win98:Win98StatusPane Grid.Column="0" Text="$StatusText" />
+            <Button Grid.Column="1"
+                    Content="$FlagModeLabel"
+                    Command="$ToggleFlagModeCommand"
+                    MinWidth="Scaled(78)"
+                    MinHeight="@Size.ControlHeightSm" />
+        </Grid>
+    </StackPanel>
+</UserControl>

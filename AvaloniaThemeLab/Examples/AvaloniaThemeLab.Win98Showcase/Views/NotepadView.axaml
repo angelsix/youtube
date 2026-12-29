@@ -1,0 +1,47 @@
+<UserControl xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:win98="using:AngelSix.Themes.Win98"
+             xmlns:vm="using:AvaloniaThemeLab.Win98Showcase.ViewModels"
+             x:Class="AvaloniaThemeLab.Win98Showcase.Views.NotepadView"
+             x:DataType="vm:NotepadViewModel"
+             Width="Scaled(470)"
+             Height="Scaled(210)">
+    <!-- Classic Windows 98 Notepad: File/Edit/Search/Help menu bar, editable multi-line editor, sunken live status bar -->
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="@Size.SpacingSm">
+        <!-- Notepad classic menu bar -->
+        <Menu Grid.Row="0">
+            <MenuItem Header="_File">
+                <MenuItem Header="_New" Command="$NewDocumentCommand" InputGesture="Ctrl+N" />
+                <MenuItem Header="_Save" Command="$SaveCommand" InputGesture="Ctrl+S" />
+                <Separator />
+                <MenuItem Header="E_xit" Command="$ExitCommand" />
+            </MenuItem>
+            <MenuItem Header="_Edit">
+                <MenuItem Header="_Word Wrap" Command="$ToggleWordWrapCommand" />
+                <MenuItem Header="Time/_Date" Command="$InsertTimeDateCommand" InputGesture="F5" />
+            </MenuItem>
+            <MenuItem Header="_Search">
+                <MenuItem Header="_Find..." IsEnabled="False" />
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="_About Notepad" Command="$AboutCommand" />
+            </MenuItem>
+        </Menu>
+
+        <!-- Sunken multi-line editable Notepad text field -->
+        <TextBox Grid.Row="1"
+                 Text="Bind(Text, Mode: TwoWay)"
+                 AcceptsReturn="True"
+                 win98:Win98TextBox.WordWrap="$WordWrap"
+                 HorizontalAlignment="Stretch"
+                 VerticalAlignment="Stretch"
+                 VerticalContentAlignment="Top"
+                 ScrollViewer.VerticalScrollBarVisibility="Visible" />
+
+        <!-- Sunken status strip showing Word Wrap, Dirty state, and live line/char counts -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="@Size.SpacingSm">
+            <win98:Win98StatusPane Grid.Column="0" Text="$WordWrapLabel" />
+            <win98:Win98StatusPane Grid.Column="1" Text="$DirtyLabel" />
+            <win98:Win98StatusPane Grid.Column="2" Text="$StatsText" />
+        </Grid>
+    </Grid>
+</UserControl>

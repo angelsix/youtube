@@ -173,7 +173,7 @@ public sealed partial class DialogHost
             surface.CloseRequested += () => _ = handle.TryCloseAsync(DialogOutcome.Dismissed);
             surface.Activated += () => handle.BringToFront();
 
-            var container = new Panel { IsHitTestVisible = handle.Options.Modal };
+            var container = new Panel();
             if (backdropLayer is not null)
                 container.Children.Add(backdropLayer);
 

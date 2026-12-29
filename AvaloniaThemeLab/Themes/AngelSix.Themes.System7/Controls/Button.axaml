@@ -1,34 +1,33 @@
 <Styles>
-    <!-- Classic System 7 push button: crisp 1px border, pill-rounded corners, bold label, no hover zoom. -->
+    <!-- Classic System 7 push button: crisp 1px border, pill-rounded corners, bold label, zero hover fill or jitter. -->
     <Style Selector="Button">
         <Properties Background="{color:System7PaperBrush}"
                     Foreground="{color:System7InkBrush}"
                     BorderBrush="{color:System7BorderBrush}"
                     BorderThickness="{size:ThicknessSm}"
                     CornerRadius="{size:RadiusSm}"
+                    FontFamily="{theme:HeadingFontFamily}"
                     FontWeight="{theme:FontWeightBold}"
                     MinWidth="{size:ControlMinWidth}"
                     MinHeight="{size:ControlHeightSm}"
                     RenderTransform="none" />
     </Style>
 
-    <!-- Classic System 7 hover reinforces the 1-bit outline without scale or modern wash. -->
+    <!-- Authentic System 7: no hover fill, no scale, and never mutates BorderThickness (zero jitter). -->
     <Style Selector="Button:pointerover">
         <Properties Background="{color:System7PaperBrush}"
                     Foreground="{color:System7InkBrush}"
                     BorderBrush="{color:System7BorderBrush}"
-                    BorderThickness="{size:ThicknessMd}"
                     RenderTransform="none" />
     </Style>
 
-    <!-- Classic keyboard focus reinforces the 1-bit outline. -->
+    <!-- Keyboard focus keeps the button's rest border thickness (zero jitter). -->
     <Style Selector="Button:focus /template/ Border#PART_Border, Button:focus-visible /template/ Border#PART_Border">
-        <Properties BorderBrush="{color:System7BorderBrush}"
-                    BorderThickness="{size:ThicknessMd}" />
+        <Properties BorderBrush="{color:System7BorderBrush}" />
     </Style>
 
-    <!-- Classic 1-bit inversion on press: solid black fill with crisp white text. -->
-    <Style Selector="Button:pressed">
+    <!-- Classic 1-bit inversion ONLY on press: solid black fill with crisp white text. -->
+    <Style Selector="Button:pressed, Button:pressed:pointerover">
         <Properties Background="{color:System7InkBrush}"
                     Foreground="{color:System7PaperBrush}"
                     BorderBrush="{color:System7BorderBrush}"

@@ -72,5 +72,23 @@ public class Win98Icons : ThemeIconGallery
     /// <summary>Classic system tray speaker icon.</summary>
     public virtual string Win98Speaker => "M2,6 H5 L9,2 V14 L5,10 H2 Z M11,5 A4,4 0 0 1 11,11 M13,3 A7,7 0 0 1 13,13";
 
+    /// <summary>Classic Minesweeper naval mine icon.</summary>
+    public virtual string Win98Mine => "M7,1 H9 V3 H11 V4 H12 V2 H13 V5 H15 V7 H13 V9 H15 V11 H13 V14 H12 V12 H11 V13 H9 V15 H7 V13 H5 V12 H4 V14 H3 V11 H1 V9 H3 V7 H1 V5 H3 V2 H4 V4 H5 V3 H7 Z M5,5 H7 V7 H5 Z";
+
+    /// <summary>Classic Minesweeper warning flag icon.</summary>
+    public virtual string Win98Flag => "M7,1 H9 V12 H12 V14 H4 V12 H7 Z M7,2 L2,5 L7,8 Z";
+
+    /// <summary>Classic Internet Explorer globe and orbit icon.</summary>
+    public virtual string Win98Internet => "M8,1 A7,7 0 1 1 7.99,1 Z M3,8 H13 M8,1 V15 M4,4 Q8,6 12,4 M4,12 Q8,10 12,12";
+
+    /// <summary>Classic browser Refresh circular arrow icon.</summary>
+    public virtual string Win98Refresh => "M8,2 A6,6 0 1 0 14,8 H12 A4,4 0 1 1 8,4 V7 L12,3.5 L8,0 Z";
+
+    /// <summary>Classic browser Home house icon.</summary>
+    public virtual string Win98Home => "M8,1 L1,8 H3 V15 H7 V10 H9 V15 H13 V8 H15 Z";
+
+    /// <summary>Classic browser Stop octagon icon.</summary>
+    public virtual string Win98Stop => "M5,1 H11 L15,5 V11 L11,15 H5 L1,11 V5 Z M5,5 L11,11 M11,5 L5,11";
+
     #endregion Properties
 }

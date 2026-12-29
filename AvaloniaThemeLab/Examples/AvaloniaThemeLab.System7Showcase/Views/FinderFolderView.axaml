@@ -1,0 +1,35 @@
+<UserControl xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AvaloniaThemeLab.System7Showcase.ViewModels"
+             x:Class="AvaloniaThemeLab.System7Showcase.Views.FinderFolderView"
+             x:DataType="vm:FinderFolderDialogViewModel"
+             Width="@Size.SurfaceWidthMd">
+    <!-- Classic Finder folder or Read Me document window -->
+    <Grid RowDefinitions="Auto,*">
+        <!-- Finder item count details bar -->
+        <Border Grid.Row="0"
+                Background="@Color.System7PaperBrush"
+                BorderBrush="@Color.System7BorderBrush"
+                BorderThickness="{size:Edges Bottom=@Size.ThicknessSm}"
+                Padding="{size:Edges @Size.SpacingXl, @Size.SpacingMd}">
+            <TextBlock Text="$DetailsText"
+                       FontSize="@Size.FontSizeSm"
+                       Foreground="@Color.System7InkBrush"
+                       HorizontalAlignment="Center" />
+        </Border>
+
+        <!-- Folder contents list and summary note -->
+        <StackPanel Grid.Row="1" Spacing="@Size.SpacingXl" Margin="{size:Edges @Size.SpacingXl}">
+            <TextBlock Text="$SummaryNote"
+                       TextWrapping="Wrap"
+                       Foreground="@Color.System7InkBrush" />
+
+            <ListBox ItemsSource="$Items"
+                     SelectedItem="Bind(SelectedItem, Mode: TwoWay)"
+                     Height="{size:Scaled @Size.ControlHeightLg, 3}" />
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Close" IsDefault="True" Command="$CloseWindowCommand" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</UserControl>

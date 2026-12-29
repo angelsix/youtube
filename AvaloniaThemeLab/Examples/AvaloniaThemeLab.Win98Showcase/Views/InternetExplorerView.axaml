@@ -1,0 +1,137 @@
+<UserControl xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:win98="using:AngelSix.Themes.Win98"
+             xmlns:vm="using:AvaloniaThemeLab.Win98Showcase.ViewModels"
+             x:Class="AvaloniaThemeLab.Win98Showcase.Views.InternetExplorerView"
+             x:DataType="vm:InternetExplorerViewModel"
+             Width="Scaled(540)"
+             Height="Scaled(332)">
+    <!-- Classic Internet Explorer 4/5 browser: menu bar, navigation toolbar, address bar, built-in 1998 web canvas, sunken status bar -->
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="@Size.SpacingMd">
+        <!-- Classic IE menu bar -->
+        <Menu Grid.Row="0">
+            <MenuItem Header="_File">
+                <MenuItem Header="_Home Page" Command="$HomeCommand" />
+                <Separator />
+                <MenuItem Header="_Close" Command="$CloseBrowserCommand" />
+            </MenuItem>
+            <MenuItem Header="_View">
+                <MenuItem Header="_Refresh" Command="$RefreshCommand" InputGesture="F5" />
+                <MenuItem Header="_Stop" Command="$StopCommand" />
+            </MenuItem>
+            <MenuItem Header="_Favorites">
+                <MenuItem Header="AngelSix Home (1998)" Command="$NavigateLinkCommand" CommandParameter="http://home.angelsix.com" />
+                <MenuItem Header="98.css Design System" Command="$NavigateLinkCommand" CommandParameter="http://98.css.local" />
+                <MenuItem Header="RetroSix CleanJuice" Command="$NavigateLinkCommand" CommandParameter="http://cleanjuice.retrosix.co.uk" />
+            </MenuItem>
+        </Menu>
+
+        <!-- Classic raised toolbar: Back, Forward, Stop, Refresh, Home -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="@Size.SpacingSm">
+            <Button Command="$BackCommand" IsEnabled="$CanGoBack" MinWidth="Scaled(62)">
+                <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingSm" VerticalAlignment="Center">
+                    <PathIcon Data="@Icons.Win98ArrowLeft" Width="Scaled(8)" Height="Scaled(8)" Foreground="@Color.TitleInkBrush" />
+                    <TextBlock Text="Back" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Button Command="$ForwardCommand" IsEnabled="$CanGoForward" MinWidth="Scaled(72)">
+                <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingSm" VerticalAlignment="Center">
+                    <TextBlock Text="Forward" VerticalAlignment="Center" />
+                    <PathIcon Data="@Icons.Win98ArrowRight" Width="Scaled(8)" Height="Scaled(8)" Foreground="@Color.TitleInkBrush" />
+                </StackPanel>
+            </Button>
+            <Button Command="$StopCommand" MinWidth="Scaled(58)">
+                <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingSm" VerticalAlignment="Center">
+                    <PathIcon Data="@Icons.Win98Stop" Width="@Size.IconSizeSm" Height="@Size.IconSizeSm" Foreground="@Color.AccentDestructiveBrush" />
+                    <TextBlock Text="Stop" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Button Command="$RefreshCommand" MinWidth="Scaled(72)">
+                <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingSm" VerticalAlignment="Center">
+                    <PathIcon Data="@Icons.Win98Refresh" Width="@Size.IconSizeSm" Height="@Size.IconSizeSm" Foreground="@Color.AccentSuccessBrush" />
+                    <TextBlock Text="Refresh" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Button Command="$HomeCommand" MinWidth="Scaled(64)">
+                <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingSm" VerticalAlignment="Center">
+                    <PathIcon Data="@Icons.Win98Home" Width="@Size.IconSizeSm" Height="@Size.IconSizeSm" Foreground="@Color.Win98SelectionFillBrush" />
+                    <TextBlock Text="Home" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
+
+        <!-- Classic Address bar with editable URL field and Go button -->
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="@Size.SpacingMd">
+            <TextBlock Grid.Column="0" Text="Address" VerticalAlignment="Center" Foreground="@Color.TitleInkBrush" />
+            <TextBox Grid.Column="1" Text="Bind(AddressText, Mode: TwoWay)" HorizontalAlignment="Stretch" />
+            <Button Grid.Column="2" Content="Go" MinWidth="Scaled(44)" win98:Win98Button.IsDefault="True" Command="$GoCommand" />
+        </Grid>
+
+        <!-- Sunken white 1998 web viewport with page heading, highlights, and navigable hyperlinks -->
+        <Border Grid.Row="3" win98:Win98Bevel.Kind="Sunken" Padding="Edges(@Size.SpacingXl)">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="@Size.SpacingLg">
+                    <!-- Classic 1998 page header banner -->
+                    <Border Background="@Color.Win98TitleBarBrush" Padding="Edges(@Size.SpacingLg, @Size.SpacingMd)">
+                        <StackPanel Spacing="@Size.SpacingSm">
+                            <TextBlock Text="$PageHeading"
+                                       FontSize="@Size.FontSizeLg"
+                                       FontWeight="@Theme.FontWeightBold"
+                                       Foreground="@Color.Win98TitleInkBrush"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Text="$PageTagline"
+                                       FontSize="@Size.FontSizeSm"
+                                       Foreground="@Color.Win98TitleInactiveInkBrush"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Body paragraph -->
+                    <TextBlock Text="$PageBody"
+                               Foreground="@Color.BodyInkBrush"
+                               TextWrapping="Wrap" />
+
+                    <!-- Bullet highlights list -->
+                    <GroupBox Header="Highlights">
+                        <ItemsControl ItemsSource="$PageHighlights">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding ., StringFormat='• {0}'}"
+                                               Foreground="@Color.BodyInkBrush"
+                                               TextWrapping="Wrap"
+                                               Margin="Edges(0, @Size.SpacingSm)" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </GroupBox>
+
+                    <!-- Navigable 1998 hyperlinks -->
+                    <StackPanel Spacing="@Size.SpacingSm">
+                        <TextBlock Text="Links on this page:" FontWeight="@Theme.FontWeightBold" Foreground="@Color.TitleInkBrush" />
+                        <ItemsControl ItemsSource="$PageLinks">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal"
+                                               ItemSpacing="@Size.SpacingMd"
+                                               LineSpacing="@Size.SpacingSm" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:WebLinkItem">
+                                    <Button Content="$Label"
+                                            Command="{Binding $parent[UserControl].((vm:InternetExplorerViewModel)DataContext).NavigateLinkCommand}"
+                                            CommandParameter="$Url" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Classic IE sunken two-pane status bar -->
+        <Grid Grid.Row="4" ColumnDefinitions="*,Auto" ColumnSpacing="@Size.SpacingSm">
+            <win98:Win98StatusPane Grid.Column="0" Text="$StatusText" />
+            <win98:Win98StatusPane Grid.Column="1" Text="$ZoneText" />
+        </Grid>
+    </Grid>
+</UserControl>

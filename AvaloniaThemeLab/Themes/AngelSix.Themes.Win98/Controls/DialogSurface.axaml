@@ -1,0 +1,63 @@
+<Skin Target="DialogSurface" xmlns:win98="using:AngelSix.Themes.Win98">
+    <!-- Design preview: active and inactive Windows 98 bevelled dialog surfaces. -->
+    <Preview Spacing="@Size.SpacingXl" HorizontalAlignment="Center">
+        <DialogSurface Header="Windows 98 Dialog" Width="@Size.SurfaceWidthMd" IsActive="True">
+            <StackPanel Spacing="@Size.SpacingLg">
+                <TextBlock Text="Authentic Windows 98 bevelled chrome hosted by IDialogService." TextWrapping="Wrap" Foreground="@Color.BodyInkBrush" />
+                <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingMd" HorizontalAlignment="Right">
+                    <Button Content="OK" win98:Win98Button.IsDefault="True" />
+                    <Button Content="Cancel" />
+                </StackPanel>
+            </StackPanel>
+        </DialogSurface>
+    </Preview>
+
+    <Properties Background="@Color.Win98FaceBrush"
+                BorderBrush="Transparent"
+                BorderThickness="0"
+                CornerRadius="0"
+                Padding="Edges(@Size.SpacingLg)"
+                MinWidth="@Size.SurfaceWidthSm"
+                ClipToBounds="@Theme.ControlClipToBounds" />
+
+    <Template>
+        <Border Background="Template.Background"
+                BorderBrush="Template.BorderBrush"
+                BorderThickness="Template.BorderThickness"
+                CornerRadius="Template.CornerRadius"
+                BoxShadow="@Theme.Win98WindowBevel"
+                Padding="Edges(Scaled(3))">
+            <Grid RowDefinitions="Auto,*" RowSpacing="@Size.SpacingSm">
+                <!-- Titlebar row: inactive grey gradient sits behind active navy-to-sky-blue gradient so IsActive switches cleanly. -->
+                <Panel Name="PART_HeaderBar" Grid.Row="0">
+                    <Border Background="@Color.Win98InactiveTitleBarBrush" />
+                    <Border Background="@Color.Win98TitleBarBrush" IsVisible="Template.IsActive" />
+                    <Grid ColumnDefinitions="*,Auto"
+                          Margin="Edges(@Size.SpacingMd, Scaled(3))"
+                          ColumnSpacing="@Size.SpacingMd">
+                        <TextBlock Grid.Column="0"
+                                   Text="Template.Header"
+                                   FontWeight="@Theme.FontWeightBold"
+                                   FontSize="@Size.FontSizeMd"
+                                   Foreground="@Color.Win98TitleInkBrush"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" />
+                        <Button Name="PART_CloseButton"
+                                Grid.Column="1"
+                                win98:Win98Button.IsTitleBarButton="True"
+                                IsVisible="Template.ShowCloseButton"
+                                AutomationProperties.Name="Close dialog">
+                            <PathIcon Data="@Icons.Win98Close" Width="Scaled(8)" Height="Scaled(7)" Foreground="@Color.TitleInkBrush" />
+                        </Button>
+                    </Grid>
+                </Panel>
+
+                <!-- Dialog or floating window body content -->
+                <ContentPresenter Grid.Row="1"
+                                  Content="Template.Content"
+                                  ContentTemplate="Template.ContentTemplate"
+                                  Margin="Template.Padding" />
+            </Grid>
+        </Border>
+    </Template>
+</Skin>

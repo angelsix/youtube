@@ -126,6 +126,17 @@ public partial class Win98Theme : DefaultTheme
     [ThemeFallback(nameof(AccentFocus))]
     public Color Win98FocusInk => EffectiveIsDark ? Color.Parse("#FFFFFF") : Color.Parse("#000000");
 
+    /// <summary>Classic Minesweeper LED counter background (#000000).</summary>
+    [ThemeFallback(nameof(Win98DarkShadow))]
+    public Color Win98LedBackground => Color.Parse("#000000");
+
+    /// <summary>Classic Minesweeper 7-segment red LED foreground (#FF0000).</summary>
+    [ThemeFallback(nameof(AccentDestructive))]
+    public Color Win98LedForeground => Color.Parse("#FF0000");
+
+    /// <summary>Classic monospace font family for Minesweeper LED counters.</summary>
+    public FontFamily Win98LedFontFamily { get; } = new("Courier New, Consolas, Menlo, $Default");
+
     #endregion Win98 Palette Tokens
 
     #region Constructors

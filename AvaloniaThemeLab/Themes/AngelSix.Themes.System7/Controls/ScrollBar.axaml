@@ -17,7 +17,7 @@
                     CornerRadius="0" />
     </Style>
 
-    <!-- Crisp white square thumb with 1px black border on the checkered track. -->
+    <!-- Crisp white square thumb with constant 1px black border on the checkered track (zero hover jitter). -->
     <Style Selector="ScrollBar:vertical /template/ Thumb#PART_Thumb">
         <Properties Background="{color:System7PaperBrush}"
                     BorderBrush="{color:System7BorderBrush}"
@@ -34,8 +34,14 @@
                     Height="{size:IconSizeMd}"
                     MinWidth="{size:IconSizeMd}" />
     </Style>
+    <Style Selector="ScrollBar /template/ Thumb#PART_Thumb:pointerover,
+                     ScrollBar /template/ Thumb#PART_Thumb:pressed">
+        <Properties Background="{color:System7PaperBrush}"
+                    BorderBrush="{color:System7BorderBrush}"
+                    BorderThickness="{size:ThicknessSm}" />
+    </Style>
 
-    <!-- Square white arrow buttons with 1px black border. -->
+    <!-- Square white arrow buttons with constant 1px black border; invert only on press. -->
     <Style Selector="ScrollBar /template/ RepeatButton#PART_LineUpButton, ScrollBar /template/ RepeatButton#PART_LineDownButton">
         <Properties Background="{color:System7PaperBrush}"
                     Foreground="{color:System7InkBrush}"
@@ -44,6 +50,18 @@
                     CornerRadius="0"
                     Opacity="1"
                     IsHitTestVisible="True" />
+    </Style>
+    <Style Selector="ScrollBar /template/ RepeatButton#PART_LineUpButton:pointerover, ScrollBar /template/ RepeatButton#PART_LineDownButton:pointerover">
+        <Properties Background="{color:System7PaperBrush}"
+                    Foreground="{color:System7InkBrush}"
+                    BorderBrush="{color:System7BorderBrush}"
+                    BorderThickness="{size:ThicknessSm}" />
+    </Style>
+    <Style Selector="ScrollBar /template/ RepeatButton#PART_LineUpButton:pressed, ScrollBar /template/ RepeatButton#PART_LineDownButton:pressed">
+        <Properties Background="{color:System7InkBrush}"
+                    Foreground="{color:System7PaperBrush}"
+                    BorderBrush="{color:System7BorderBrush}"
+                    BorderThickness="{size:ThicknessSm}" />
     </Style>
     <Style Selector="ScrollBar:vertical /template/ PathIcon#PART_LineUpIcon">
         <Properties Data="{icons:ClassicArrowUp}"

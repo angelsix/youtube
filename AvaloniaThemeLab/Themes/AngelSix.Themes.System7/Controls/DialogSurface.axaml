@@ -1,0 +1,108 @@
+<Skin Target="DialogSurface">
+    <!-- Design preview: active and inactive System 7 dialog surfaces. -->
+    <Preview Spacing="@Size.SpacingXl" HorizontalAlignment="Center">
+        <DialogSurface Header="System 7 Window" IsActive="True" Width="@Size.SurfaceWidthMd">
+            <StackPanel Spacing="@Size.SpacingXl" Margin="Edges(@Size.SpacingXl)">
+                <TextBlock Text="Active System 7 window with pinstripe title bar, square close box, 1px black border, and hard offset shadow."
+                           TextWrapping="Wrap"
+                           Foreground="@Color.System7InkBrush" />
+                <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingMd" HorizontalAlignment="Right">
+                    <Button Content="Cancel" />
+                    <Button IsDefault="True" Content="OK" />
+                </StackPanel>
+            </StackPanel>
+        </DialogSurface>
+    </Preview>
+
+    <Properties Background="@Color.System7PaperBrush"
+                Foreground="@Color.System7InkBrush"
+                BorderBrush="@Color.System7BorderBrush"
+                BorderThickness="@Size.ThicknessSm"
+                CornerRadius="0"
+                Padding="Edges(0)"
+                MinWidth="@Size.SurfaceWidthSm"
+                ClipToBounds="@Theme.ControlClipToBounds" />
+
+    <Template>
+        <!-- Outer 1px black frame with hard 2px offset shadow -->
+        <Border Background="Template.Background"
+                BorderBrush="Template.BorderBrush"
+                BorderThickness="Template.BorderThickness"
+                CornerRadius="0"
+                BoxShadow="@Theme.System7WindowShadow">
+            <Grid RowDefinitions="Auto,*">
+                <!-- Classic System 7 title bar (pinstripes + close box when active, plain white when inactive) -->
+                <Border Name="PART_HeaderBar"
+                        Grid.Row="0"
+                        Background="@Color.System7PaperBrush"
+                        BorderBrush="@Color.System7BorderBrush"
+                        BorderThickness="Edges(Bottom: @Size.ThicknessSmDouble)"
+                        MinHeight="@Size.IconSizeLg"
+                        Padding="Edges(@Size.SpacingMd, @Size.SpacingSm)"
+                        IsVisible="Bind(Template.Header, Converter: Static(StringConverters.IsNotNullOrEmpty))">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <!-- Horizontal pinstripe lines shown only when window is active -->
+                        <Border Name="PART_Pinstripes"
+                                Grid.Column="0"
+                                Grid.ColumnSpan="3"
+                                Background="@Color.System7TitlePinstripeBrush"
+                                IsVisible="Template.IsActive"
+                                Margin="Edges(Vertical: @Size.SpacingSm)" />
+
+                        <!-- Square close box in white gutter breaking the pinstripes (active window only) -->
+                        <Border Name="PART_CloseBoxGutter"
+                                Grid.Column="0"
+                                Background="@Color.System7PaperBrush"
+                                Padding="Edges(Horizontal: @Size.SpacingSm)"
+                                Margin="Edges(Left: @Size.SpacingMd)"
+                                VerticalAlignment="Center"
+                                IsVisible="Template.IsActive">
+                            <Button Name="PART_CloseButton"
+                                    IsVisible="Template.ShowCloseButton"
+                                    Width="@Size.IconSizeSm"
+                                    Height="@Size.IconSizeSm"
+                                    MinWidth="@Size.IconSizeSm"
+                                    MinHeight="@Size.IconSizeSm"
+                                    Padding="Edges(0)"
+                                    CornerRadius="0"
+                                    Background="@Color.System7PaperBrush"
+                                    BorderBrush="@Color.System7BorderBrush"
+                                    BorderThickness="@Size.ThicknessSm"
+                                    AutomationProperties.Name="Close window" />
+                        </Border>
+
+                        <!-- Centered title on crisp white cutout over pinstripes -->
+                        <Border Grid.Column="1"
+                                Background="@Color.System7PaperBrush"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Padding="Edges(@Size.SpacingLg, 0)">
+                            <TextBlock Name="PART_TitleText"
+                                       Text="Template.Header"
+                                       FontFamily="@Theme.HeadingFontFamily"
+                                       FontSize="@Size.FontSizeMd"
+                                       FontWeight="@Theme.FontWeightBold"
+                                       VerticalAlignment="Center" />
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Dialog/window body content -->
+                <ContentPresenter Grid.Row="1"
+                                  Content="Template.Content"
+                                  ContentTemplate="Template.ContentTemplate"
+                                  Margin="Template.Padding" />
+            </Grid>
+        </Border>
+
+        <Skin.Styles>
+            <!-- Active title text in solid 1-bit ink; inactive softens to dim ink on plain white title bar -->
+            <Style Element="PART_TitleText">
+                <Properties Foreground="@Color.System7InkBrush" />
+            </Style>
+            <Style Selector="^[IsActive=False] /template/ TextBlock#PART_TitleText">
+                <Properties Foreground="@Color.System7DimInkBrush" />
+            </Style>
+        </Skin.Styles>
+    </Template>
+</Skin>

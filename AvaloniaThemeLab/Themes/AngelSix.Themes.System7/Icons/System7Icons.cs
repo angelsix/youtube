@@ -68,6 +68,18 @@ public class System7Icons : ThemeIconGallery
     public virtual string ClassicTrash =>
         "M9 2 L15 2 L15 4 L20 4 L20 6 L4 6 L4 4 L9 4 Z M6 7 L18 7 L17 22 L7 22 Z M8 9 L8.7 20 L15.3 20 L16 9 Z M10 10 L11 10 L11 19 L10 19 Z M13 10 L14 10 L14 19 L13 19 Z";
 
+    /// <summary>Classic Macintosh SimpleText document with pen icon.</summary>
+    public virtual string ClassicSimpleText =>
+        "M3 2 L14 2 L19 7 L19 22 L3 22 Z M5 4 L5 20 L17 20 L17 8 L13 8 L13 4 Z M7 10 L15 10 L15 11.5 L7 11.5 Z M7 13.5 L15 13.5 L15 15 L7 15 Z M7 17 L12 17 L12 18.5 L7 18.5 Z";
+
+    /// <summary>Classic Macintosh Calculator desk accessory icon.</summary>
+    public virtual string ClassicCalculator =>
+        "M4 2 L20 2 L20 22 L4 22 Z M6 4 L6 20 L18 20 L18 4 Z M7.5 5.5 L16.5 5.5 L16.5 9.5 L7.5 9.5 Z M8.5 6.5 L8.5 8.5 L15.5 8.5 L15.5 6.5 Z M7.5 11.5 L10 11.5 L10 14 L7.5 14 Z M11 11.5 L13.5 11.5 L13.5 14 L11 14 Z M14.5 11.5 L16.5 11.5 L16.5 14 L14.5 14 Z M7.5 15.5 L10 15.5 L10 18 L7.5 18 Z M11 15.5 L13.5 15.5 L13.5 18 L11 18 Z M14.5 15.5 L16.5 15.5 L16.5 18 L14.5 18 Z";
+
+    /// <summary>Classic Macintosh Control Panels folder with slider icon.</summary>
+    public virtual string ClassicControlPanels =>
+        "M2 5 L9 5 L11 7 L22 7 L22 20 L2 20 Z M4 7 L4 18 L20 18 L20 9 L10.2 9 L8.2 7 Z M7 11 L17 11 L17 12.5 L7 12.5 Z M9 10 L11 10 L11 13.5 L9 13.5 Z M7 15 L17 15 L17 16.5 L7 16.5 Z M13 14 L15 14 L15 17.5 L13 17.5 Z";
+
     /// <summary>Classic Happy Mac icon.</summary>
     public virtual string HappyMac =>
         "M4 2 L20 2 L20 22 L4 22 Z M6 4 L6 20 L18 20 L18 4 Z M7.5 6 L16.5 6 L16.5 13 L7.5 13 Z M9 7.5 L9 11.5 L15 11.5 L15 7.5 Z M10 8.5 L11 8.5 L11 9.5 L10 9.5 Z M13 8.5 L14 8.5 L14 9.5 L13 9.5 Z M10 10.2 L14 10.2 L14 11 L10 11 Z M13 16 L16.5 16 L16.5 17.5 L13 17.5 Z";

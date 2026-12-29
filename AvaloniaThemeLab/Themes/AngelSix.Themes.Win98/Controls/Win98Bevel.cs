@@ -1,6 +1,8 @@
+using System.Windows.Input;
 using AngelSix.ThemeEngine;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 
 namespace AngelSix.Themes.Win98;
 
@@ -49,7 +51,47 @@ public sealed partial class Win98Button
     [Attached<Button>]
     public static readonly AttachedProperty<bool> IsDesktopIconSelectedProperty;
 
+    [Attached<Button>]
+    public static readonly AttachedProperty<bool> IsMineCellProperty;
+
+    [Attached<Button>]
+    public static readonly AttachedProperty<bool> IsMineCellRevealedProperty;
+
+    [Attached<Button>]
+    public static readonly AttachedProperty<bool> IsMineCellExplodedProperty;
+
+    [Attached<Button>]
+    public static readonly AttachedProperty<ICommand?> RightClickCommandProperty;
+
+    [Attached<Button>]
+    public static readonly AttachedProperty<object?> RightClickCommandParameterProperty;
+
     #endregion Properties
+
+    #region Methods
+
+    private static void OnRightClickCommandChanged(Button button, AvaloniaPropertyChangedEventArgs args)
+    {
+        button.PointerPressed -= OnButtonRightPointerPressed;
+        if (args.NewValue is ICommand)
+            button.PointerPressed += OnButtonRightPointerPressed;
+    }
+
+    private static void OnButtonRightPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (sender is not Button button || !e.GetCurrentPoint(button).Properties.IsRightButtonPressed)
+            return;
+
+        var command = GetRightClickCommand(button);
+        var parameter = GetRightClickCommandParameter(button);
+        if (command?.CanExecute(parameter) == true)
+        {
+            command.Execute(parameter);
+            e.Handled = true;
+        }
+    }
+
+    #endregion Methods
 }
 
 /// <summary>Attached text-box options for Windows 98 editors such as Notepad.</summary>

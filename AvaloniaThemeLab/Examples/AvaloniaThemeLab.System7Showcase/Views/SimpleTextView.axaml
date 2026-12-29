@@ -1,0 +1,42 @@
+<UserControl xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AvaloniaThemeLab.System7Showcase.ViewModels"
+             x:Class="AvaloniaThemeLab.System7Showcase.Views.SimpleTextView"
+             x:DataType="vm:SimpleTextDialogViewModel"
+             Width="@Size.SurfaceWidthLg">
+    <!-- SimpleText classic editor with status strip and multiline text pad -->
+    <Grid RowDefinitions="Auto,*,Auto">
+        <!-- Document status bar below title bar -->
+        <Border Grid.Row="0"
+                Background="@Color.System7PaperBrush"
+                BorderBrush="@Color.System7BorderBrush"
+                BorderThickness="{size:Edges Bottom=@Size.ThicknessSm}"
+                Padding="{size:Edges @Size.SpacingXl, @Size.SpacingMd}">
+            <TextBlock Text="$StatusLine"
+                       FontSize="@Size.FontSizeSm"
+                       Foreground="@Color.System7InkBrush" />
+        </Border>
+
+        <!-- Editable classic text pad -->
+        <TextBox Grid.Row="1"
+                 Text="Bind(DocumentText, Mode: TwoWay)"
+                 AcceptsReturn="True"
+                 TextWrapping="Wrap"
+                 Height="{size:Scaled @Size.ControlHeightLg, 4}"
+                 BorderThickness="0"
+                 Padding="{size:Edges @Size.SpacingXl}" />
+
+        <!-- Save and Revert footer actions -->
+        <Border Grid.Row="2"
+                Background="@Color.System7PaperBrush"
+                BorderBrush="@Color.System7BorderBrush"
+                BorderThickness="{size:Edges Top=@Size.ThicknessSm}"
+                Padding="{size:Edges @Size.SpacingXl, @Size.SpacingLg}">
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        Spacing="@Size.SpacingXl">
+                <Button Content="Revert" Command="$RevertCommand" />
+                <Button Content="Save" IsDefault="True" Command="$SaveCommand" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

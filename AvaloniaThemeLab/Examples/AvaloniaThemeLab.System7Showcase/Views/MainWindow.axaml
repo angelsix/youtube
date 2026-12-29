@@ -1,10 +1,8 @@
 <!-- Theme Exception: WindowBounds: initial desktop showcase viewport dimensions. -->
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:color="using:AngelSix.ThemeEngine.Colors"
-        xmlns:size="using:AngelSix.ThemeEngine.Sizes"
+<Window xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:theme="using:AngelSix.ThemeEngine.Generated"
         xmlns:icons="using:AngelSix.ThemeEngine.Icons"
+        xmlns:ui="using:AngelSix.Themes.Default"
         xmlns:sys7="using:AngelSix.Themes.System7.Widgets"
         xmlns:vm="using:AvaloniaThemeLab.System7Showcase.ViewModels"
         x:Class="AvaloniaThemeLab.System7Showcase.Views.MainWindow"
@@ -13,286 +11,143 @@
         Title="System 7.5 — AngelSix.Themes.System7 Showcase"
         Width="1120"
         Height="740"
-        Background="{color:System7PaperBrush}">
+        Background="@Color.System7PaperBrush">
     <!-- Root Macintosh screen: top menu bar above the 50% stipple desktop -->
     <Grid RowDefinitions="Auto,*">
         <!-- Classic Macintosh menu bar with Apple menu, File/Edit/View/Special, and display invert toggle -->
         <Border Grid.Row="0"
-                Background="{color:System7PaperBrush}"
-                BorderBrush="{color:System7BorderBrush}"
-                BorderThickness="{size:Edges Bottom={size:ThicknessSm}}">
+                Background="@Color.System7PaperBrush"
+                BorderBrush="@Color.System7BorderBrush"
+                BorderThickness="{size:Edges Bottom=@Size.ThicknessSm}">
             <Grid ColumnDefinitions="*,Auto">
                 <Menu Grid.Column="0" BorderThickness="0">
+                    <!-- Apple Menu: PathIcon inherits MenuItem Foreground so hover/open inverts cleanly to white on black -->
                     <MenuItem AutomationProperties.Name="Apple Menu">
                         <MenuItem.Header>
                             <PathIcon Data="{icons:AppleMark}"
-                                      Width="{size:IconSizeMd}"
-                                      Height="{size:IconSizeMd}"
-                                      Foreground="{color:System7InkBrush}" />
+                                      Width="@Size.IconSizeMd"
+                                      Height="@Size.IconSizeMd" />
                         </MenuItem.Header>
-                        <MenuItem Header="About This Macintosh…" Command="{Binding MenuActionCommand}" CommandParameter="About This Macintosh" />
+                        <MenuItem Header="About This Macintosh…" Command="$OpenAboutCommand" />
                         <Separator />
-                        <MenuItem Header="Control Panels" Command="{Binding MenuActionCommand}" CommandParameter="Control Panels" />
-                        <MenuItem Header="Calculator" Command="{Binding MenuActionCommand}" CommandParameter="Calculator" />
-                        <MenuItem Header="Scrapbook" Command="{Binding MenuActionCommand}" CommandParameter="Scrapbook" />
+                        <MenuItem Header="Control Panels" Command="$OpenControlPanelsCommand" />
+                        <MenuItem Header="Calculator" Command="$OpenCalculatorCommand" />
+                        <MenuItem Header="SimpleText" Command="$OpenSimpleTextCommand" />
                     </MenuItem>
                     <MenuItem Header="File">
-                        <MenuItem Header="New Folder" InputGesture="Ctrl+N" Command="{Binding MenuActionCommand}" CommandParameter="New Folder" />
-                        <MenuItem Header="Open" InputGesture="Ctrl+O" Command="{Binding MenuActionCommand}" CommandParameter="Open" />
-                        <MenuItem Header="Print…" InputGesture="Ctrl+P" Command="{Binding MenuActionCommand}" CommandParameter="Print" />
+                        <MenuItem Header="New SimpleText" InputGesture="Ctrl+N" Command="$OpenSimpleTextCommand" />
+                        <MenuItem Header="Open Macintosh HD" InputGesture="Ctrl+O" Command="$OpenMacintoshHdCommand" />
+                        <MenuItem Header="Open Read Me" Command="$OpenReadMeCommand" />
                         <Separator />
-                        <MenuItem Header="Close Window" InputGesture="Ctrl+W" Command="{Binding MenuActionCommand}" CommandParameter="Close Window" />
+                        <MenuItem Header="Close Window" InputGesture="Ctrl+W" Command="$CloseActiveWindowCommand" />
                     </MenuItem>
                     <MenuItem Header="Edit">
-                        <MenuItem Header="Undo" InputGesture="Ctrl+Z" Command="{Binding MenuActionCommand}" CommandParameter="Undo" />
+                        <MenuItem Header="Undo" InputGesture="Ctrl+Z" Command="$MenuActionCommand" CommandParameter="Undo" />
                         <Separator />
-                        <MenuItem Header="Cut" InputGesture="Ctrl+X" Command="{Binding MenuActionCommand}" CommandParameter="Cut" />
-                        <MenuItem Header="Copy" InputGesture="Ctrl+C" Command="{Binding MenuActionCommand}" CommandParameter="Copy" />
-                        <MenuItem Header="Paste" InputGesture="Ctrl+V" Command="{Binding MenuActionCommand}" CommandParameter="Paste" />
+                        <MenuItem Header="Cut" InputGesture="Ctrl+X" Command="$MenuActionCommand" CommandParameter="Cut" />
+                        <MenuItem Header="Copy" InputGesture="Ctrl+C" Command="$MenuActionCommand" CommandParameter="Copy" />
+                        <MenuItem Header="Paste" InputGesture="Ctrl+V" Command="$MenuActionCommand" CommandParameter="Paste" />
                     </MenuItem>
                     <MenuItem Header="View">
-                        <MenuItem Header="by Icon" Command="{Binding MenuActionCommand}" CommandParameter="View by Icon" />
-                        <MenuItem Header="by Name" Command="{Binding MenuActionCommand}" CommandParameter="View by Name" />
-                        <MenuItem Header="by Size" Command="{Binding MenuActionCommand}" CommandParameter="View by Size" />
+                        <MenuItem Header="by Icon" Command="$MenuActionCommand" CommandParameter="View by Icon" />
+                        <MenuItem Header="by Name" Command="$MenuActionCommand" CommandParameter="View by Name" />
+                        <MenuItem Header="by Size" Command="$MenuActionCommand" CommandParameter="View by Size" />
                     </MenuItem>
                     <MenuItem Header="Special">
-                        <MenuItem Header="Clean Up Desktop" Command="{Binding MenuActionCommand}" CommandParameter="Clean Up Desktop" />
-                        <MenuItem Header="Empty Trash…" Command="{Binding EmptyTrashCommand}" />
+                        <MenuItem Header="Clean Up Desktop" Command="$CleanUpDesktopCommand" />
+                        <MenuItem Header="Empty Trash…" Command="$EmptyTrashCommand" />
                         <Separator />
-                        <MenuItem Header="Restart" Command="{Binding MenuActionCommand}" CommandParameter="Restart" />
+                        <MenuItem Header="Restart…" Command="$RestartCommand" />
                     </MenuItem>
                 </Menu>
 
                 <!-- Right-side menu bar status clock and screen invert toggle -->
                 <StackPanel Grid.Column="1"
                             Orientation="Horizontal"
-                            Spacing="{size:SpacingLg}"
+                            Spacing="@Size.SpacingLg"
                             VerticalAlignment="Center"
-                            Margin="{size:Edges Right={size:SpacingXl}}">
-                    <Button Content="{Binding ModeButtonLabel}"
-                            Command="{Binding ToggleModeCommand}"
-                            Padding="{size:Edges {size:SpacingLg}, {size:SpacingSm}}" />
+                            Margin="{size:Edges Right=@Size.SpacingXl}">
+                    <Button Content="$ModeButtonLabel"
+                            Command="$ToggleModeCommand"
+                            Padding="{size:Edges @Size.SpacingLg, @Size.SpacingSm}" />
                     <TextBlock Text="10:42 AM"
                                FontFamily="{theme:HeadingFontFamily}"
-                               FontSize="{size:FontSizeMd}"
+                               FontSize="@Size.FontSizeMd"
                                FontWeight="{theme:FontWeightBold}"
-                               Foreground="{color:System7InkBrush}"
+                               Foreground="@Color.System7InkBrush"
                                VerticalAlignment="Center" />
                 </StackPanel>
             </Grid>
         </Border>
 
-        <!-- Classic 50% stipple desktop hosting the System 7 windows, alert dialog, and desktop icons -->
+        <!-- Classic 50% stipple desktop hosting draggable stacking windows, modal alerts, and interactive desktop icons -->
         <sys7:System7DesktopBackdrop Grid.Row="1">
-            <Grid ColumnDefinitions="1.35*,1*,Auto"
-                  ColumnSpacing="{size:SpacingXxl}"
-                  Margin="{size:Edges {size:SpacingXxl}}">
-                <!-- Primary Control Panels window showcasing all skinned System 7 controls -->
-                <sys7:System7WindowFrame Grid.Column="0"
-                                         Title="Control Panels — System 7.5"
-                                         DetailsText="9 items  ·  12.4 MB in disk  ·  27.6 MB available"
-                                         VerticalAlignment="Top">
-                    <StackPanel Spacing="{size:SpacingXl}">
-                        <!-- Classic tabs separating General Controls and Memory notes -->
-                        <TabControl>
-                            <TabItem Header="General Controls">
-                                <StackPanel Spacing="{size:SpacingXl}" Margin="{size:Edges Top={size:SpacingXl}}">
-                                    <!-- Volume name text input and system font dropdown -->
-                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="{size:SpacingXl}">
-                                        <StackPanel Grid.Column="0" Spacing="{size:SpacingMd}">
-                                            <TextBlock Text="Startup Disk Name"
-                                                       FontFamily="{theme:HeadingFontFamily}"
-                                                       FontWeight="{theme:FontWeightBold}"
-                                                       FontSize="{size:FontSizeSm}"
-                                                       Foreground="{color:System7InkBrush}" />
-                                            <TextBox Text="{Binding VolumeName, Mode=TwoWay}"
-                                                     PlaceholderText="Enter disk name…"
-                                                     HorizontalAlignment="Stretch" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="1" Spacing="{size:SpacingMd}">
-                                            <TextBlock Text="System Font"
-                                                       FontFamily="{theme:HeadingFontFamily}"
-                                                       FontWeight="{theme:FontWeightBold}"
-                                                       FontSize="{size:FontSizeSm}"
-                                                       Foreground="{color:System7InkBrush}" />
-                                            <ComboBox ItemsSource="{Binding FontChoices}"
-                                                      SelectedItem="{Binding SelectedFont, Mode=TwoWay}"
-                                                      HorizontalAlignment="Stretch" />
-                                        </StackPanel>
-                                    </Grid>
-
-                                    <Separator />
-
-                                    <!-- Classic 1-bit checkboxes and radio buttons side by side -->
-                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="{size:SpacingXl}">
-                                        <StackPanel Grid.Column="0" Spacing="{size:SpacingMd}">
-                                            <TextBlock Text="Desktop Options"
-                                                       FontFamily="{theme:HeadingFontFamily}"
-                                                       FontWeight="{theme:FontWeightBold}"
-                                                       FontSize="{size:FontSizeSm}"
-                                                       Foreground="{color:System7InkBrush}" />
-                                            <CheckBox Content="Show Desktop Pattern"
-                                                      IsChecked="{Binding ShowDesktopPattern, Mode=TwoWay}" />
-                                            <CheckBox Content="Balloon Help"
-                                                      IsChecked="{Binding EnableBalloonHelp, Mode=TwoWay}" />
-                                            <CheckBox Content="32-Bit Addressing"
-                                                      IsChecked="{Binding Enable32BitAddressing, Mode=TwoWay}" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="1" Spacing="{size:SpacingMd}">
-                                            <TextBlock Text="Monitor Depth"
-                                                       FontFamily="{theme:HeadingFontFamily}"
-                                                       FontWeight="{theme:FontWeightBold}"
-                                                       FontSize="{size:FontSizeSm}"
-                                                       Foreground="{color:System7InkBrush}" />
-                                            <RadioButton GroupName="MonitorDepth"
-                                                         Content="Black &amp; White (1-Bit)"
-                                                         IsChecked="{Binding IsMonochromeMode, Mode=TwoWay}" />
-                                            <RadioButton GroupName="MonitorDepth"
-                                                         Content="16 Grays"
-                                                         IsChecked="{Binding IsSixteenGraysMode, Mode=TwoWay}" />
-                                            <RadioButton GroupName="MonitorDepth"
-                                                         Content="256 Colors"
-                                                         IsChecked="{Binding IsColorMode, Mode=TwoWay}" />
-                                        </StackPanel>
-                                    </Grid>
-                                </StackPanel>
-                            </TabItem>
-
-                            <TabItem Header="Disk Cache">
-                                <StackPanel Spacing="{size:SpacingXl}" Margin="{size:Edges Top={size:SpacingXl}}">
-                                    <TextBlock Text="Disk Cache improves performance by storing recently used disk information in memory."
-                                               TextWrapping="Wrap"
-                                               Foreground="{color:System7InkBrush}" />
-                                    <TextBox Text="512 K"
-                                             PlaceholderText="Cache size…"
-                                             HorizontalAlignment="Stretch" />
-                                </StackPanel>
-                            </TabItem>
-                        </TabControl>
-
-                        <Separator />
-
-                        <!-- Scrollable Finder items list with checkered System 7 scrollbar and inverted selection -->
-                        <StackPanel Spacing="{size:SpacingMd}">
-                            <TextBlock Text="Macintosh HD Items"
-                                       FontFamily="{theme:HeadingFontFamily}"
-                                       FontWeight="{theme:FontWeightBold}"
-                                       FontSize="{size:FontSizeSm}"
-                                       Foreground="{color:System7InkBrush}" />
-                            <ListBox ItemsSource="{Binding FinderItems}"
-                                     SelectedItem="{Binding SelectedFinderItem, Mode=TwoWay}"
-                                     Height="{size:Scaled {size:ControlHeightLg}, 3.2}" />
-                        </StackPanel>
-
-                        <!-- Action buttons featuring classic double-outlined default OK button -->
-                        <StackPanel Orientation="Horizontal"
-                                    HorizontalAlignment="Right"
-                                    Spacing="{size:SpacingXl}">
-                            <Button Content="Help" IsEnabled="False" />
-                            <Button Content="Defaults" Command="{Binding ResetDefaultsCommand}" />
-                            <Button Content="OK" IsDefault="True" Command="{Binding ApplyControlPanelCommand}" />
-                        </StackPanel>
-                    </StackPanel>
-                </sys7:System7WindowFrame>
-
-                <!-- Right column: classic double-bordered modal alert above About This Macintosh window -->
-                <StackPanel Grid.Column="1" Spacing="{size:SpacingXxl}" VerticalAlignment="Top">
-                    <!-- Iconic System 7 double-bordered modal alert dialog -->
-                    <sys7:System7AlertDialog Title="Empty Trash"
-                                             Message="Are you sure you want to permanently remove the 3 items in the Trash? You cannot undo this action.">
-                        <StackPanel Orientation="Horizontal" Spacing="{size:SpacingXl}">
-                            <Button Content="Cancel" Command="{Binding CancelAlertCommand}" />
-                            <Button Content="OK" IsDefault="True" Command="{Binding EmptyTrashCommand}" />
-                        </StackPanel>
-                    </sys7:System7AlertDialog>
-
-                    <!-- About This Macintosh mini-window with memory progress bar and live status -->
-                    <sys7:System7WindowFrame Title="About This Macintosh"
-                                             DetailsText="System Software 7.5.5  ·  Macintosh Quadra 700"
-                                             ShowZoomBox="False">
-                        <StackPanel Spacing="{size:SpacingXl}">
-                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{size:SpacingXl}">
-                                <PathIcon Grid.Column="0"
-                                          Data="{icons:HappyMac}"
-                                          Width="{size:IconSizeXl}"
-                                          Height="{size:IconSizeXl}"
-                                          Foreground="{color:System7InkBrush}"
-                                          VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="1" Spacing="{size:SpacingSm}">
-                                    <TextBlock Text="Total Memory: 16,384 K"
-                                               FontFamily="{theme:HeadingFontFamily}"
-                                               FontWeight="{theme:FontWeightBold}"
-                                               Foreground="{color:System7InkBrush}" />
-                                    <TextBlock Text="Largest Unused Block: 9,840 K"
-                                               FontSize="{size:FontSizeSm}"
-                                               Foreground="{color:System7InkBrush}" />
-                                </StackPanel>
-                            </Grid>
-
-                            <Separator />
-
-                            <!-- Classic monochrome progress bar for System Software memory usage -->
-                            <StackPanel Spacing="{size:SpacingMd}">
-                                <TextBlock Text="System Software Memory Usage (68%)"
-                                           FontSize="{size:FontSizeSm}"
-                                           Foreground="{color:System7InkBrush}" />
-                                <ProgressBar Minimum="0"
-                                             Maximum="100"
-                                             Value="{Binding MemoryUsagePercent}" />
-                            </StackPanel>
-
-                            <!-- Live command feedback line -->
-                            <Border Background="{color:System7PaperBrush}"
-                                    BorderBrush="{color:System7BorderBrush}"
-                                    BorderThickness="{size:ThicknessSm}"
-                                    Padding="{size:Edges {size:SpacingLg}, {size:SpacingMd}}">
-                                <TextBlock Text="{Binding StatusMessage}"
-                                           FontSize="{size:FontSizeSm}"
-                                           Foreground="{color:System7InkBrush}"
-                                           TextWrapping="Wrap" />
-                            </Border>
-                        </StackPanel>
-                    </sys7:System7WindowFrame>
-                </StackPanel>
-
-                <!-- Classic Macintosh right-edge desktop icons -->
-                <ItemsControl Grid.Column="2"
-                              ItemsSource="{Binding DesktopItems}"
+            <!-- Scoped DialogHost surface for all floating System 7 windows and modal alerts -->
+            <Grid ui:DialogHost.Scope="Desktop">
+                <!-- Interactive right-edge Classic Mac desktop icons -->
+                <ItemsControl ItemsSource="$DesktopItems"
                               Background="Transparent"
                               BorderThickness="0"
                               Padding="{size:Edges 0}"
-                              VerticalAlignment="Top">
+                              HorizontalAlignment="Right"
+                              VerticalAlignment="Top"
+                              Margin="{size:Edges @Size.SpacingXl}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <StackPanel Spacing="{size:SpacingXxl}" />
+                            <StackPanel Spacing="@Size.SpacingLg" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:DesktopIconItem">
-                            <StackPanel Spacing="{size:SpacingSm}" HorizontalAlignment="Center">
-                                <Border Background="{color:System7PaperBrush}"
-                                        BorderBrush="{color:System7BorderBrush}"
-                                        BorderThickness="{size:ThicknessSm}"
-                                        Padding="{size:Edges {size:SpacingMd}}"
-                                        HorizontalAlignment="Center">
-                                    <PathIcon Data="{icons:Lookup {Binding IconKey}}"
-                                              Width="{size:IconSizeXl}"
-                                              Height="{size:IconSizeXl}"
-                                              Foreground="{color:System7InkBrush}" />
-                                </Border>
-                                <Border Background="{color:System7PaperBrush}"
-                                        Padding="{size:Edges {size:SpacingMd}, {size:SpacingSm}}"
-                                        HorizontalAlignment="Center">
-                                    <TextBlock Text="{Binding Label}"
-                                               FontSize="{size:FontSizeSm}"
-                                               FontWeight="{theme:FontWeightBold}"
-                                               Foreground="{color:System7InkBrush}"
-                                               HorizontalAlignment="Center" />
-                                </Border>
-                            </StackPanel>
+                            <!-- Clickable desktop icon launching its window or modal dialog via IDialogService -->
+                            <Button Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenDesktopItemCommand}"
+                                    CommandParameter="$Id"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    CornerRadius="0"
+                                    MinWidth="0"
+                                    MinHeight="0"
+                                    Padding="{size:Edges 0}"
+                                    HorizontalAlignment="Center"
+                                    VerticalContentAlignment="Top">
+                                <StackPanel Spacing="@Size.SpacingSm" HorizontalAlignment="Center">
+                                    <Border Background="@Color.System7PaperBrush"
+                                            BorderBrush="@Color.System7BorderBrush"
+                                            BorderThickness="@Size.ThicknessSm"
+                                            Padding="{size:Edges @Size.SpacingMd}"
+                                            HorizontalAlignment="Center">
+                                        <PathIcon Data="{icons:Lookup {Binding IconKey}}"
+                                                  Width="@Size.IconSizeLg"
+                                                  Height="@Size.IconSizeLg"
+                                                  Foreground="@Color.System7InkBrush" />
+                                    </Border>
+                                    <Border Background="@Color.System7PaperBrush"
+                                            Padding="{size:Edges @Size.SpacingMd, @Size.SpacingSm}"
+                                            HorizontalAlignment="Center">
+                                        <TextBlock Text="$Label"
+                                                   FontSize="@Size.FontSizeSm"
+                                                   FontWeight="{theme:FontWeightBold}"
+                                                   Foreground="@Color.System7InkBrush"
+                                                   HorizontalAlignment="Center" />
+                                    </Border>
+                                </StackPanel>
+                            </Button>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+
+                <!-- Bottom-left desktop status ticker -->
+                <Border Background="@Color.System7PaperBrush"
+                        BorderBrush="@Color.System7BorderBrush"
+                        BorderThickness="@Size.ThicknessSm"
+                        Padding="{size:Edges @Size.SpacingLg, @Size.SpacingSm}"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Bottom"
+                        Margin="{size:Edges @Size.SpacingXl}">
+                    <TextBlock Text="$StatusMessage"
+                               FontSize="@Size.FontSizeSm"
+                               Foreground="@Color.System7InkBrush" />
+                </Border>
             </Grid>
         </sys7:System7DesktopBackdrop>
     </Grid>

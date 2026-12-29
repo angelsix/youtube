@@ -1,6 +1,7 @@
 using System;
 using AngelSix.Mvvm;
 using AngelSix.ThemeEngine;
+using AngelSix.Themes.Default;
 using AngelSix.Themes.Win98;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -29,6 +30,31 @@ public partial class App : Application, IServiceHost
 
     #region Methods
 
+    public static IServiceCollection ConfigureServices(IServiceCollection services, Win98Theme theme)
+    {
+        var registry = new DialogViewRegistry()
+            .Map<MinesweeperViewModel, MinesweeperView>()
+            .Map<InternetExplorerViewModel, InternetExplorerView>()
+            .Map<NotepadViewModel, NotepadView>()
+            .Map<ExplorerViewModel, ExplorerView>()
+            .Map<SystemPropertiesViewModel, SystemPropertiesView>()
+            .Map<RunDialogViewModel, RunDialogView>()
+            .Map<AlertDialogViewModel, AlertDialogView>();
+
+        return services
+            .AddSingleton(theme)
+            .AddSingleton(registry)
+            .AddSingleton<IDialogService, DialogService>()
+            .AddTransient<MinesweeperViewModel>()
+            .AddTransient<InternetExplorerViewModel>()
+            .AddTransient<NotepadViewModel>()
+            .AddTransient<ExplorerViewModel>()
+            .AddTransient<SystemPropertiesViewModel>()
+            .AddTransient<RunDialogViewModel>()
+            .AddTransient<AlertDialogViewModel>()
+            .AddSingleton<MainWindowViewModel>();
+    }
+
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
@@ -37,11 +63,10 @@ public partial class App : Application, IServiceHost
         _themeContext = ReferenceEquals(active?.Active, Win98Theme.Current)
             ? active : new ThemeContext(Win98Theme.Current);
 
-        Services = new ServiceCollection()
-            .AddSingleton(_themeContext)
-            .AddSingleton(Win98Theme.Current)
-            .AddSingleton<MainWindowViewModel>()
-            .BuildServiceProvider();
+        var services = new ServiceCollection()
+            .AddSingleton(_themeContext);
+        ConfigureServices(services, Win98Theme.Current);
+        Services = services.BuildServiceProvider();
     }
 
     public override void OnFrameworkInitializationCompleted()

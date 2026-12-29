@@ -10,16 +10,16 @@
         Title="AngelSix Theme Lab"
         Width="1360" Height="860">
     <!-- Root shell binds Accent.Kind to the header picker so every hue-agnostic control, badge, glass curvature, and 3D backdrop updates live. -->
-    <Grid RowDefinitions="Auto,*" ColumnDefinitions="Auto,*" Accent.Kind="{Binding ActiveAccentKind}">
+    <Grid RowDefinitions="Auto,*" ColumnDefinitions="Auto,*" Accent.Kind="$ActiveAccentKind">
         <!-- Ambient reusable SVG-driven VectorBackdrop / paper underlays follow the active skin and accent without taking pointer input. -->
         <ui:Layers.Underlay>
             <Panel Grid.RowSpan="2" Grid.ColumnSpan="2">
                 <ui:VectorBackdrop Palette="@Theme.Illustration"
-                                   ShapeData="{Binding ActiveBackdropShapeSvg}"
-                                   AccentName="{Binding SelectedAccent.Name}"
-                                   EnablePointerGlow="{Binding CursorFollowEnabled}"
-                                   IsVisible="{Binding IsPrismSkin}" />
-                <ui:PaperGrid Palette="@Theme.Illustration" IsVisible="{Binding IsPencilSkin}" />
+                                   ShapeData="$ActiveBackdropShapeSvg"
+                                   AccentName="$SelectedAccent.Name"
+                                   EnablePointerGlow="$CursorFollowEnabled"
+                                   IsVisible="$IsPrismSkin" />
+                <ui:PaperGrid Palette="@Theme.Illustration" IsVisible="$IsPencilSkin" />
             </Panel>
         </ui:Layers.Underlay>
 
@@ -27,9 +27,9 @@
         <ui:AppHeaderBar Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
                          Margin="Edges(Left: @Size.SpacingXxl, Top: @Size.SpacingXl, Right: @Size.SpacingXxl, Bottom: @Size.SpacingLg)"
                          Title="AngelSix Theme Lab"
-                         Subtitle="{Binding HeaderSubtitle}">
+                         Subtitle="$HeaderSubtitle">
             <ui:AppHeaderBar.CenterSlot>
-                <TextBox Text="{Binding SearchText}"
+                <TextBox Text="$SearchText"
                          PlaceholderText="Search pages &amp; widgets..."
                          Background="@Color.CardFillBrush"
                          BorderBrush="@Color.PageRuleBrush"
@@ -39,34 +39,34 @@
                 <Grid ColumnDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="@Size.SpacingLg" VerticalAlignment="Center">
                     <ui:SegmentedBar Grid.Column="0"
                                      ItemsSource="Static(vm:MainWindowViewModel.SkinChoices)"
-                                     SelectedItem="{Binding SelectedSkin, Mode=TwoWay}"
+                                     SelectedItem="Bind(SelectedSkin, Mode: TwoWay)"
                                      AutomationProperties.Name="Theme skin" />
                     <Button Grid.Column="1"
                             ui:ButtonFace.Kind="Bare"
-                            Content="{Binding ModeLabel}"
-                            Command="{Binding ToggleModeCommand}"
+                            Content="$ModeLabel"
+                            Command="$ToggleModeCommand"
                             FontSize="@Size.FontSizeSm" />
                     <Button Grid.Column="2"
                             ui:ButtonFace.Kind="Bare"
-                            Command="{Binding ToggleGlassCommand}"
-                            ToolTip.Tip="{Binding GlassLabel}"
+                            Command="$ToggleGlassCommand"
+                            ToolTip.Tip="$GlassLabel"
                             AutomationProperties.Name="Toggle glass effect"
                             Icon.Data="@Icons.Droplet" />
                     <!-- Theme Exception: Theme: LightDarkPreviewSwatches is a named theme supplied by the reusable preview control. -->
                     <ListBox Grid.Column="3"
                              Theme="Resource(LightDarkPreviewSwatches)"
                              ItemsSource="Static(vm:MainWindowViewModel.AccentChoices)"
-                             SelectedItem="{Binding SelectedAccent, Mode=TwoWay}" />
+                             SelectedItem="Bind(SelectedAccent, Mode: TwoWay)" />
                 </Grid>
             </ui:AppHeaderBar.ActionsSlot>
         </ui:AppHeaderBar>
 
         <!-- Collapsible icon-rail / expanded navigation drawer: shrinks evenly to a compact icon column with matched padding. -->
         <ui:NavRail Grid.Row="1" Grid.Column="0"
-                    IsExpanded="{Binding IsSidebarOpen}"
+                    IsExpanded="$IsSidebarOpen"
                     Margin="Edges(Left: @Size.SpacingXxl, Top: @Size.SpacingSm, Bottom: @Size.SpacingXxl)">
             <ui:NavRail.ItemsSlot>
-                <ItemsControl ItemsSource="{Binding VisibleGroups}" Background="Transparent" BorderThickness="0" Padding="0">
+                <ItemsControl ItemsSource="$VisibleGroups" Background="Transparent" BorderThickness="0" Padding="0">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <StackPanel Spacing="@Size.SpacingXl" />
@@ -75,15 +75,15 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="vm:ShowcaseNavGroup" x:DataType="vm:ShowcaseNavGroup">
                             <StackPanel Spacing="@Size.SpacingMd">
-                                <Grid IsVisible="{Binding HasTitle}">
-                                    <TextBlock Text="{Binding Title}"
+                                <Grid IsVisible="$HasTitle">
+                                    <TextBlock Text="$Title"
                                                IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsSidebarOpen}"
                                                FontSize="@Size.FontSizeSm"
                                                FontWeight="@Theme.FontWeightSemiBold"
                                                Foreground="@Color.DimTextDefault"
                                                Margin="Edges(Left: @Size.SpacingXl, Top: @Size.SpacingSm)" />
                                 </Grid>
-                                <ItemsControl ItemsSource="{Binding Items}" Background="Transparent" BorderThickness="0" Padding="0">
+                                <ItemsControl ItemsSource="$Items" Background="Transparent" BorderThickness="0" Padding="0">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
                                             <StackPanel Spacing="@Size.SpacingSm" />
@@ -91,10 +91,10 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="vm:ShowcasePageViewModel" x:DataType="vm:ShowcasePageViewModel">
-                                            <ToggleButton IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                            <ToggleButton IsChecked="Bind(IsSelected, Mode: OneWay)"
                                                           Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectPageCommand}"
-                                                          CommandParameter="{Binding}"
-                                                          ToolTip.Tip="{Binding CollapsedTip}"
+                                                          CommandParameter="$."
+                                                          ToolTip.Tip="$CollapsedTip"
                                                           MinWidth="0"
                                                           MinHeight="@Size.ControlHeightSm"
                                                           HorizontalAlignment="Stretch"
@@ -118,7 +118,7 @@
                                                 </ToggleButton.Styles>
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                     <ui:Icon Content="{icons:Lookup {Binding IconKey}}" Size="@Size.IconSizeMd" VerticalAlignment="Center" />
-                                                    <TextBlock Text="{Binding Name}"
+                                                    <TextBlock Text="$Name"
                                                                IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsSidebarOpen}"
                                                                Margin="Edges(Left: @Size.SpacingLg)"
                                                                VerticalAlignment="Center"
@@ -134,8 +134,8 @@
                 </ItemsControl>
             </ui:NavRail.ItemsSlot>
             <ui:NavRail.FooterSlot>
-                <Button Command="{Binding ToggleSidebarCommand}"
-                        ToolTip.Tip="{Binding RailToggleLabel}"
+                <Button Command="$ToggleSidebarCommand"
+                        ToolTip.Tip="$RailToggleLabel"
                         AutomationProperties.Name="Toggle navigation rail"
                         MinWidth="0"
                         MinHeight="@Size.ControlHeightSm"
@@ -154,8 +154,8 @@
                     </Button.Styles>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <ui:Icon Content="@Icons.Sidebar" Size="@Size.IconSizeMd" VerticalAlignment="Center" />
-                        <TextBlock Text="{Binding RailToggleLabel}"
-                                   IsVisible="{Binding IsSidebarOpen}"
+                        <TextBlock Text="$RailToggleLabel"
+                                   IsVisible="$IsSidebarOpen"
                                    Margin="Edges(Left: @Size.SpacingLg)"
                                    FontSize="@Size.FontSizeSm"
                                    Foreground="@Color.DimTextDefault"
@@ -170,7 +170,7 @@
                       Background="Transparent"
                       Padding="Edges(Right: @Size.SpacingMd, Bottom: @Size.SpacingMd)"
                       Margin="Edges(Left: @Size.SpacingXxl, Top: @Size.SpacingSm, Right: @Size.SpacingXl, Bottom: @Size.SpacingXl)"
-                      Content="{Binding SelectedPage}">
+                      Content="$SelectedPage">
             <ScrollViewer.DataTemplates>
                 <!-- Home page -->
                 <DataTemplate DataType="vm:HomePageViewModel" x:DataType="vm:HomePageViewModel">
@@ -178,7 +178,7 @@
                         <ui:PageHero Eyebrow="OVERVIEW"
                                      Title="AngelSix Theme Engine"
                                      Description="Pick any accent swatch or skin in the command bar above. Every control, card, meter, scope, and 3D crystal follows the active theme." />
-                        <ItemsControl ItemsSource="{Binding Highlights}" Background="Transparent" BorderThickness="0">
+                        <ItemsControl ItemsSource="$Highlights" Background="Transparent" BorderThickness="0">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <UniformGrid Columns="3" ColumnSpacing="@Size.SpacingXxl" RowSpacing="@Size.SpacingXxl" />
@@ -188,9 +188,9 @@
                                 <DataTemplate DataType="vm:HighlightItem" x:DataType="vm:HighlightItem">
                                     <Border ui:CardSurface.Kind="Raised" Padding="@Size.CardPadding">
                                         <StackPanel Spacing="@Size.SpacingLg">
-                                            <TextBlock Text="{Binding Eyebrow}" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.AccentInkDefault" />
-                                            <TextBlock Text="{Binding Title}" FontSize="@Size.FontSizeLg" FontWeight="@Theme.FontWeightSemiBold" Foreground="@Color.TitleInkBrush" TextWrapping="Wrap" />
-                                            <TextBlock Text="{Binding Description}" FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" TextWrapping="Wrap" />
+                                            <TextBlock Text="$Eyebrow" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.AccentInkDefault" />
+                                            <TextBlock Text="$Title" FontSize="@Size.FontSizeLg" FontWeight="@Theme.FontWeightSemiBold" Foreground="@Color.TitleInkBrush" TextWrapping="Wrap" />
+                                            <TextBlock Text="$Description" FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" TextWrapping="Wrap" />
                                         </StackPanel>
                                     </Border>
                                 </DataTemplate>
@@ -215,15 +215,15 @@
                                         <ToggleButton Content="Pinned" IsChecked="True" />
                                         <Button Content="Disabled" IsEnabled="False" />
                                     </WrapPanel>
-                                    <ComboBox ItemsSource="Static(vm:ButtonsPageViewModel.Options)" SelectedItem="{Binding SelectedOption, Mode=TwoWay}" Background="@Color.SurfaceBorderless" HorizontalAlignment="Stretch" />
+                                    <ComboBox ItemsSource="Static(vm:ButtonsPageViewModel.Options)" SelectedItem="Bind(SelectedOption, Mode: TwoWay)" Background="@Color.SurfaceBorderless" HorizontalAlignment="Stretch" />
                                 </StackPanel>
                             </Border>
                             <Border ui:CardSurface.Kind="Raised" Padding="@Size.CardPadding">
                                 <StackPanel Spacing="@Size.SpacingXl">
                                     <TextBlock Text="Selection controls" FontSize="@Size.FontSizeLg" FontWeight="@Theme.FontWeightSemiBold" Foreground="@Color.TitleInkBrush" />
-                                    <ToggleSwitch IsChecked="{Binding SwitchOn, Mode=TwoWay}" OnContent="" OffContent="" AutomationProperties.Name="Sample switch" />
-                                    <CheckBox Content="Follow active accent hue" IsChecked="{Binding CheckOne, Mode=TwoWay}" />
-                                    <CheckBox Content="Optional secondary flag" IsChecked="{Binding CheckTwo, Mode=TwoWay}" />
+                                    <ToggleSwitch IsChecked="Bind(SwitchOn, Mode: TwoWay)" OnContent="" OffContent="" AutomationProperties.Name="Sample switch" />
+                                    <CheckBox Content="Follow active accent hue" IsChecked="Bind(CheckOne, Mode: TwoWay)" />
+                                    <CheckBox Content="Optional secondary flag" IsChecked="Bind(CheckTwo, Mode: TwoWay)" />
                                     <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingXl">
                                         <RadioButton Content="Option A" IsChecked="True" />
                                         <RadioButton Content="Option B" />
@@ -242,10 +242,10 @@
                                      Description="Text fields, numeric steppers, sliders, and progress indicators aligned to a fixed form column width." />
                         <Border ui:CardSurface.Kind="Raised" Padding="@Size.CardPadding">
                             <StackPanel Spacing="@Size.SpacingXl" Width="@Size.SurfaceWidthLg" HorizontalAlignment="Left">
-                                <TextBox Text="{Binding SampleText, Mode=TwoWay}" PlaceholderText="Enter value" HorizontalAlignment="Stretch" />
-                                <NumericUpDown Value="{Binding SampleNumber, Mode=TwoWay}" Minimum="0" Maximum="100" HorizontalAlignment="Stretch" />
-                                <Slider Minimum="0" Maximum="100" Value="{Binding SliderValue, Mode=TwoWay}" HorizontalAlignment="Stretch" />
-                                <ProgressBar Minimum="0" Maximum="100" Value="{Binding SliderValue}" HorizontalAlignment="Stretch" />
+                                <TextBox Text="Bind(SampleText, Mode: TwoWay)" PlaceholderText="Enter value" HorizontalAlignment="Stretch" />
+                                <NumericUpDown Value="Bind(SampleNumber, Mode: TwoWay)" Minimum="0" Maximum="100" HorizontalAlignment="Stretch" />
+                                <Slider Minimum="0" Maximum="100" Value="Bind(SliderValue, Mode: TwoWay)" HorizontalAlignment="Stretch" />
+                                <ProgressBar Minimum="0" Maximum="100" Value="$SliderValue" HorizontalAlignment="Stretch" />
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -259,7 +259,7 @@
                                      Description="Selectable lists and all four animated LineGraph modes (Smooth, Bars, Dots, Step) following the active accent." />
                         <Grid ColumnDefinitions="1*,1.5*" ColumnSpacing="@Size.SpacingXxl">
                             <Border ui:CardSurface.Kind="Raised" Padding="@Size.CardPadding">
-                                <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem, Mode=TwoWay}" Background="Transparent" BorderThickness="0" />
+                                <ListBox ItemsSource="$Items" SelectedItem="Bind(SelectedItem, Mode: TwoWay)" Background="Transparent" BorderThickness="0" />
                             </Border>
                             <UniformGrid Grid.Column="1" Columns="2" ColumnSpacing="@Size.SpacingXl" RowSpacing="@Size.SpacingXl">
                                 <Border ui:CardSurface.Kind="Raised" Padding="@Size.CardPadding">
@@ -328,40 +328,40 @@
                             <Grid RowDefinitions="Auto,*" RowSpacing="@Size.SpacingXxl">
                                 <ui:Layers.Underlay>
                                     <ui:VectorBackdrop Grid.RowSpan="2"
-                                                       ShapeData="{Binding ActiveShapeSvg}"
-                                                       EnablePointerGlow="{Binding CursorFollow}"
+                                                       ShapeData="$ActiveShapeSvg"
+                                                       EnablePointerGlow="$CursorFollow"
                                                        MotionSpeed="0"
                                                        Palette="@Theme.Illustration"
                                                        AccentName="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SelectedAccent.Name}" />
                                 </ui:Layers.Underlay>
                                 <Border Margin="Edges(Left: @Size.SpacingXxl, Top: @Size.SpacingXxl, Right: @Size.SpacingXxl)">
-                                    <Grid ui:SurfaceEffect.Kind="Glass" ui:SurfaceEffect.Active="{Binding GlassActive}" ui:SurfaceEffect.Finish="{Binding SelectedFinish}" ui:SurfaceEffect.CornerRadius="@Size.RadiusMd">
+                                    <Grid ui:SurfaceEffect.Kind="Glass" ui:SurfaceEffect.Active="$GlassActive" ui:SurfaceEffect.Finish="$SelectedFinish" ui:SurfaceEffect.CornerRadius="@Size.RadiusMd">
                                         <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="@Size.SpacingXl" Margin="Edges(@Size.SpacingXxl, @Size.SpacingXl)" VerticalAlignment="Center">
                                             <TextBlock Text="Global Material &amp; SVG Backdrop" FontSize="@Size.FontSizeLg" FontWeight="@Theme.FontWeightSemiBold" Foreground="@Color.TitleInkBrush" VerticalAlignment="Center" />
-                                            <ui:SegmentedBar Grid.Column="1" ItemsSource="Static(vm:SurfacesPageViewModel.BackdropShapes)" SelectedItem="{Binding SelectedShape, Mode=TwoWay}" AutomationProperties.Name="Backdrop SVG shape" />
-                                            <ComboBox Grid.Column="2" ItemsSource="Static(vm:SurfacesPageViewModel.Finishes)" SelectedItem="{Binding SelectedFinish, Mode=TwoWay}" Background="@Color.SurfaceBorderless" />
-                                            <ToggleSwitch Grid.Column="3" IsChecked="{Binding GlassActive, Mode=TwoWay}" OnContent="" OffContent="" AutomationProperties.Name="Global glass effect" />
+                                            <ui:SegmentedBar Grid.Column="1" ItemsSource="Static(vm:SurfacesPageViewModel.BackdropShapes)" SelectedItem="Bind(SelectedShape, Mode: TwoWay)" AutomationProperties.Name="Backdrop SVG shape" />
+                                            <ComboBox Grid.Column="2" ItemsSource="Static(vm:SurfacesPageViewModel.Finishes)" SelectedItem="Bind(SelectedFinish, Mode: TwoWay)" Background="@Color.SurfaceBorderless" />
+                                            <ToggleSwitch Grid.Column="3" IsChecked="Bind(GlassActive, Mode: TwoWay)" OnContent="" OffContent="" AutomationProperties.Name="Global glass effect" />
                                         </Grid>
                                     </Grid>
                                 </Border>
                                 <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="@Size.SpacingXxl" Margin="Edges(Left: @Size.SpacingXxl, Right: @Size.SpacingXxl, Bottom: @Size.SpacingXxl)">
-                                    <Border ui:SurfaceEffect.Kind="Glass" ui:SurfaceEffect.Active="{Binding GlassActive}">
-                                        <Grid ui:SurfaceEffect.Kind="Glass" ui:SurfaceEffect.Active="{Binding GlassActive}" ui:SurfaceEffect.Finish="{Binding SelectedFinish}" ui:SurfaceEffect.CornerRadius="@Size.RadiusMd">
+                                    <Border ui:SurfaceEffect.Kind="Glass" ui:SurfaceEffect.Active="$GlassActive">
+                                        <Grid ui:SurfaceEffect.Kind="Glass" ui:SurfaceEffect.Active="$GlassActive" ui:SurfaceEffect.Finish="$SelectedFinish" ui:SurfaceEffect.CornerRadius="@Size.RadiusMd">
                                             <StackPanel Spacing="@Size.SpacingXl" Margin="@Size.CardPadding">
                                                 <TextBlock Text="OPTICAL DECK" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.AccentInkDefault" />
                                                 <TextBlock Text="Signal Gain" FontSize="@Size.FontSizeXl" FontWeight="@Theme.FontWeightBold" Foreground="@Color.TitleInkBrush" />
-                                                <Slider Minimum="0" Maximum="100" Value="{Binding SignalGain, Mode=TwoWay}" HorizontalAlignment="Stretch" />
+                                                <Slider Minimum="0" Maximum="100" Value="Bind(SignalGain, Mode: TwoWay)" HorizontalAlignment="Stretch" />
                                             </StackPanel>
                                         </Grid>
                                     </Border>
-                                    <Border Grid.Column="1" ui:SurfaceEffect.Kind="Glass" ui:SurfaceEffect.Active="{Binding GlassActive}">
-                                        <Grid ui:SurfaceEffect.Kind="Glass" ui:SurfaceEffect.Active="{Binding GlassActive}" ui:SurfaceEffect.Finish="{Binding SelectedFinish}" ui:SurfaceEffect.CornerRadius="@Size.RadiusMd">
+                                    <Border Grid.Column="1" ui:SurfaceEffect.Kind="Glass" ui:SurfaceEffect.Active="$GlassActive">
+                                        <Grid ui:SurfaceEffect.Kind="Glass" ui:SurfaceEffect.Active="$GlassActive" ui:SurfaceEffect.Finish="$SelectedFinish" ui:SurfaceEffect.CornerRadius="@Size.RadiusMd">
                                             <StackPanel Spacing="@Size.SpacingXl" Margin="@Size.CardPadding">
                                                 <TextBlock Text="BACKDROP PARALLAX" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.AccentInkDefault" />
                                                 <TextBlock Text="Cursor follow glow" FontSize="@Size.FontSizeXl" FontWeight="@Theme.FontWeightBold" Foreground="@Color.TitleInkBrush" />
                                                 <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingLg" VerticalAlignment="Center">
-                                                    <ToggleSwitch IsChecked="{Binding CursorFollow, Mode=TwoWay}" OnContent="" OffContent="" AutomationProperties.Name="Cursor follow glow" />
-                                                    <Button Content="Toggle Global Glass" Command="{Binding ToggleGlassCommand}" />
+                                                    <ToggleSwitch IsChecked="Bind(CursorFollow, Mode: TwoWay)" OnContent="" OffContent="" AutomationProperties.Name="Cursor follow glow" />
+                                                    <Button Content="Toggle Global Glass" Command="$ToggleGlassCommand" />
                                                 </StackPanel>
                                             </StackPanel>
                                         </Grid>
@@ -381,13 +381,13 @@
                         <Border ui:CardSurface.Kind="Raised" Padding="@Size.CardPadding">
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="@Size.SpacingXxl" VerticalAlignment="Center">
                                 <StackPanel Spacing="@Size.SpacingMd">
-                                    <TextBlock Text="{Binding BaseSizeLabel}" FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" />
-                                    <Slider Minimum="0.85" Maximum="1.15" Value="{Binding BaseSize, Mode=TwoWay}" HorizontalAlignment="Stretch" />
+                                    <TextBlock Text="$BaseSizeLabel" FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" />
+                                    <Slider Minimum="0.85" Maximum="1.15" Value="Bind(BaseSize, Mode: TwoWay)" HorizontalAlignment="Stretch" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="@Size.SpacingMd" VerticalAlignment="Bottom">
-                                    <Button Content="Compact" Command="{Binding PresetCompactCommand}" />
-                                    <Button Content="Standard" Command="{Binding PresetStandardCommand}" />
-                                    <Button Content="Comfortable" Command="{Binding PresetComfortableCommand}" />
+                                    <Button Content="Compact" Command="$PresetCompactCommand" />
+                                    <Button Content="Standard" Command="$PresetStandardCommand" />
+                                    <Button Content="Comfortable" Command="$PresetComfortableCommand" />
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -427,7 +427,7 @@
                         <Border ui:CardSurface.Kind="Raised" Padding="@Size.CardPadding">
                             <StackPanel Spacing="@Size.SpacingXl">
                                 <TextBlock Text="All semantic accent hues" FontSize="@Size.FontSizeLg" FontWeight="@Theme.FontWeightSemiBold" Foreground="@Color.TitleInkBrush" />
-                                <ItemsControl ItemsSource="{Binding SemanticHues}" Background="Transparent" BorderThickness="0">
+                                <ItemsControl ItemsSource="$SemanticHues" Background="Transparent" BorderThickness="0">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
                                             <UniformGrid Columns="4" ColumnSpacing="@Size.SpacingLg" RowSpacing="@Size.SpacingLg" />
@@ -435,7 +435,7 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="vm:AccentPaletteItem" x:DataType="vm:AccentPaletteItem">
-                                            <Border Accent.Kind="{Binding Kind}"
+                                            <Border Accent.Kind="$Kind"
                                                     Background="@Color.SelectedBackgroundDefault"
                                                     BorderBrush="@Color.AccentLineDefault"
                                                     BorderThickness="@Size.ThicknessSm"
@@ -443,12 +443,12 @@
                                                     Padding="@Size.CardPadding">
                                                 <StackPanel Spacing="@Size.SpacingMd">
                                                     <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding Name}" FontSize="@Size.FontSizeMd" FontWeight="@Theme.FontWeightBold" Foreground="@Color.TitleInkBrush" VerticalAlignment="Center" />
+                                                        <TextBlock Text="$Name" FontSize="@Size.FontSizeMd" FontWeight="@Theme.FontWeightBold" Foreground="@Color.TitleInkBrush" VerticalAlignment="Center" />
                                                         <Border Grid.Column="1" Background="@Color.SolidFillDefault" CornerRadius="@Size.RadiusSm" Padding="Edges(@Size.SpacingMd, @Size.SpacingSm)">
                                                             <TextBlock Text="CTA" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.OnSolidFillInkDefault" />
                                                         </Border>
                                                     </Grid>
-                                                    <TextBlock Text="{Binding Role}" FontSize="@Size.FontSizeSm" Foreground="@Color.AccentInkDefault" TextWrapping="Wrap" />
+                                                    <TextBlock Text="$Role" FontSize="@Size.FontSizeSm" Foreground="@Color.AccentInkDefault" TextWrapping="Wrap" />
                                                 </StackPanel>
                                             </Border>
                                         </DataTemplate>
@@ -498,12 +498,12 @@
                                 <TextBlock Text="Motion &amp; hover feel" FontSize="@Size.FontSizeLg" FontWeight="@Theme.FontWeightSemiBold" Foreground="@Color.TitleInkBrush" />
                                 <UniformGrid Columns="2" ColumnSpacing="@Size.SpacingXxl">
                                     <StackPanel Spacing="@Size.SpacingMd" VerticalAlignment="Top">
-                                        <TextBlock Text="{Binding AnimationLabel}" FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" />
-                                        <Slider Minimum="0" Maximum="450" Value="{Binding AnimationMs, Mode=TwoWay}" HorizontalAlignment="Stretch" />
+                                        <TextBlock Text="$AnimationLabel" FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" />
+                                        <Slider Minimum="0" Maximum="450" Value="Bind(AnimationMs, Mode: TwoWay)" HorizontalAlignment="Stretch" />
                                     </StackPanel>
                                     <StackPanel Spacing="@Size.SpacingMd" VerticalAlignment="Top">
-                                        <TextBlock Text="{Binding HoverLabel}" FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" />
-                                        <Slider Minimum="1.0" Maximum="1.10" Value="{Binding HoverScale, Mode=TwoWay}" HorizontalAlignment="Stretch" />
+                                        <TextBlock Text="$HoverLabel" FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" />
+                                        <Slider Minimum="1.0" Maximum="1.10" Value="Bind(HoverScale, Mode: TwoWay)" HorizontalAlignment="Stretch" />
                                     </StackPanel>
                                 </UniformGrid>
                             </StackPanel>
@@ -519,36 +519,36 @@
                                      Description="Live animated digital multimeter readout paired with an oscilloscope trace, liquid level tubes, and hardware test points.">
                             <ui:PageHero.ActionsSlot>
                                 <ui:SegmentedBar ItemsSource="Static(vm:BenchMeterPageViewModel.MeterModes)"
-                                                 SelectedItem="{Binding SelectedMode, Mode=TwoWay}"
+                                                 SelectedItem="Bind(SelectedMode, Mode: TwoWay)"
                                                  AutomationProperties.Name="Meter mode" />
                             </ui:PageHero.ActionsSlot>
                         </ui:PageHero>
 
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="@Size.SpacingXxl">
-                            <ui:MeterDisplay ModeLabel="{Binding MeterModeLabel}"
-                                             Reading="{Binding DisplayReading}"
-                                             Unit="{Binding SelectedProbe.Unit}"
-                                             RangeText="{Binding SelectedProbe.RangeText}"
-                                             MinText="{Binding SelectedProbe.MinText}"
-                                             AvgText="{Binding SelectedProbe.AvgText}"
-                                             MaxText="{Binding SelectedProbe.MaxText}"
-                                             BarValue="{Binding CurrentReadingValue}"
-                                             BarMaximum="{Binding SelectedProbe.BarMaximum}">
+                            <ui:MeterDisplay ModeLabel="$MeterModeLabel"
+                                             Reading="$DisplayReading"
+                                             Unit="$SelectedProbe.Unit"
+                                             RangeText="$SelectedProbe.RangeText"
+                                             MinText="$SelectedProbe.MinText"
+                                             AvgText="$SelectedProbe.AvgText"
+                                             MaxText="$SelectedProbe.MaxText"
+                                             BarValue="$CurrentReadingValue"
+                                             BarMaximum="$SelectedProbe.BarMaximum">
                                 <ui:MeterDisplay.ControlsSlot>
                                     <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingMd">
-                                        <ToggleButton Accent.Kind="Success" IsChecked="{Binding LiveStreaming, Mode=TwoWay}" ToolTip.Tip="Stream simulated live bench readings">
+                                        <ToggleButton Accent.Kind="Success" IsChecked="Bind(LiveStreaming, Mode: TwoWay)" ToolTip.Tip="Stream simulated live bench readings">
                                             <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingMd" VerticalAlignment="Center">
                                                 <Border Width="@Size.SpacingMd" Height="@Size.SpacingMd" CornerRadius="@Size.RadiusSm" Background="@Color.AccentLineDefault" VerticalAlignment="Center" />
                                                 <TextBlock Text="LIVE" FontWeight="@Theme.FontWeightBold" VerticalAlignment="Center" />
                                             </StackPanel>
                                         </ToggleButton>
-                                        <ToggleButton Accent.Kind="Warning" IsChecked="{Binding HoldActive, Mode=TwoWay}" ToolTip.Tip="Freeze active reading">
+                                        <ToggleButton Accent.Kind="Warning" IsChecked="Bind(HoldActive, Mode: TwoWay)" ToolTip.Tip="Freeze active reading">
                                             <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingMd" VerticalAlignment="Center">
                                                 <ui:Icon Content="@Icons.Toggle" Size="@Size.IconSizeSm" VerticalAlignment="Center" />
                                                 <TextBlock Text="HOLD" FontWeight="@Theme.FontWeightSemiBold" VerticalAlignment="Center" />
                                             </StackPanel>
                                         </ToggleButton>
-                                        <ToggleButton Accent.Kind="Info" IsChecked="{Binding RelativeMode, Mode=TwoWay}" ToolTip.Tip="Show delta against nominal">
+                                        <ToggleButton Accent.Kind="Info" IsChecked="Bind(RelativeMode, Mode: TwoWay)" ToolTip.Tip="Show delta against nominal">
                                             <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingMd" VerticalAlignment="Center">
                                                 <ui:Icon Content="@Icons.Sliders" Size="@Size.IconSizeSm" VerticalAlignment="Center" />
                                                 <TextBlock Text="REL Δ" FontWeight="@Theme.FontWeightSemiBold" VerticalAlignment="Center" />
@@ -558,40 +558,40 @@
                                 </ui:MeterDisplay.ControlsSlot>
                             </ui:MeterDisplay>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="@Size.SpacingLg">
-                                <ui:LevelTube Accent.Kind="{Binding SelectedProbe.StatusAccent}"
+                                <ui:LevelTube Accent.Kind="$SelectedProbe.StatusAccent"
                                               Width="@Size.ControlMinWidth"
                                               Label="RAIL"
-                                              ValueText="{Binding ShortLiveValueText}"
-                                              Level="{Binding LiveLevelFraction}" />
+                                              ValueText="$ShortLiveValueText"
+                                              Level="$LiveLevelFraction" />
                                 <ui:LevelTube Accent.Kind="Info"
                                               Width="@Size.ControlMinWidth"
                                               Label="POWER"
-                                              ValueText="{Binding LoadValueText}"
-                                              Level="{Binding LoadLevel}" />
+                                              ValueText="$LoadValueText"
+                                              Level="$LoadLevel" />
                             </StackPanel>
                         </Grid>
 
                         <Grid ColumnDefinitions="1.65*,1*" ColumnSpacing="@Size.SpacingXxl">
-                            <ui:ChartCard Badge="{Binding SelectedProbe.Code}"
-                                          Title="{Binding SelectedProbe.Name}"
-                                          PrimaryValue="{Binding ShortLiveValueText}"
-                                          DeltaText="{Binding SelectedProbe.DeltaText}"
-                                          Subtitle="{Binding ScopeSubtitle}"
-                                          TrendAccent="{Binding SelectedProbe.StatusAccent}"
-                                          GraphStyle="{Binding SelectedGraphStyle}"
-                                          ReferenceValue="{Binding SelectedProbe.Nominal}"
-                                          UnitSuffix="{Binding SelectedProbe.Unit}"
-                                          WindowLabel="{Binding ScopeWindowLabel}"
-                                          Series="{Binding ActiveWaveform}"
-                                          SecondarySeries="{Binding ActiveSecondaryWaveform}">
+                            <ui:ChartCard Badge="$SelectedProbe.Code"
+                                          Title="$SelectedProbe.Name"
+                                          PrimaryValue="$ShortLiveValueText"
+                                          DeltaText="$SelectedProbe.DeltaText"
+                                          Subtitle="$ScopeSubtitle"
+                                          TrendAccent="$SelectedProbe.StatusAccent"
+                                          GraphStyle="$SelectedGraphStyle"
+                                          ReferenceValue="$SelectedProbe.Nominal"
+                                          UnitSuffix="$SelectedProbe.Unit"
+                                          WindowLabel="$ScopeWindowLabel"
+                                          Series="$ActiveWaveform"
+                                          SecondarySeries="$ActiveSecondaryWaveform">
                                 <ui:ChartCard.HeaderActions>
                                     <ui:SegmentedBar ItemsSource="Static(vm:BenchMeterPageViewModel.Timebases)"
-                                                     SelectedItem="{Binding SelectedTimebase, Mode=TwoWay}"
+                                                     SelectedItem="Bind(SelectedTimebase, Mode: TwoWay)"
                                                      AutomationProperties.Name="Timebase" />
                                 </ui:ChartCard.HeaderActions>
                                 <ui:ChartCard.SecondaryActions>
                                     <ui:SegmentedBar ItemsSource="Static(vm:BenchMeterPageViewModel.GraphStyles)"
-                                                     SelectedItem="{Binding SelectedGraphStyle, Mode=TwoWay}"
+                                                     SelectedItem="Bind(SelectedGraphStyle, Mode: TwoWay)"
                                                      AutomationProperties.Name="Graph style" />
                                 </ui:ChartCard.SecondaryActions>
                             </ui:ChartCard>
@@ -600,21 +600,21 @@
                                 <Grid RowDefinitions="Auto,*" RowSpacing="@Size.SpacingXl">
                                     <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
                                         <TextBlock Text="Probe points" FontSize="@Size.FontSizeLg" FontWeight="@Theme.FontWeightSemiBold" Foreground="@Color.TitleInkBrush" />
-                                        <TextBlock Grid.Column="1" Text="{Binding ProbeCountText}" FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="$ProbeCountText" FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" VerticalAlignment="Center" />
                                     </Grid>
                                     <ListBox Grid.Row="1"
-                                             ItemsSource="{Binding Probes}"
-                                             SelectedItem="{Binding SelectedProbe, Mode=TwoWay}"
+                                             ItemsSource="$Probes"
+                                             SelectedItem="Bind(SelectedProbe, Mode: TwoWay)"
                                              Background="Transparent"
                                              BorderThickness="0">
                                         <ListBox.ItemTemplate>
                                             <DataTemplate DataType="vm:ProbePointViewModel" x:DataType="vm:ProbePointViewModel">
-                                                <ui:TickerRow Symbol="{Binding Code}"
-                                                              Company="{Binding Name}"
-                                                              PriceText="{Binding ShortValueText}"
-                                                              ChangeText="{Binding ToleranceText}"
-                                                              TrendAccent="{Binding StatusAccent}"
-                                                              Series="{Binding Sparkline}" />
+                                                <ui:TickerRow Symbol="$Code"
+                                                              Company="$Name"
+                                                              PriceText="$ShortValueText"
+                                                              ChangeText="$ToleranceText"
+                                                              TrendAccent="$StatusAccent"
+                                                              Series="$Sparkline" />
                                             </DataTemplate>
                                         </ListBox.ItemTemplate>
                                     </ListBox>
@@ -632,17 +632,17 @@
                                      Description="Multi-slot SWD firmware flasher, live power-draw profiler, and hardware-in-loop diagnostic console.">
                             <ui:PageHero.ActionsSlot>
                                 <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingMd">
-                                    <Button Icon.Data="@Icons.Toggle" Content="Verify" Command="{Binding VerifyCommand}" />
-                                    <Button Icon.Data="@Icons.Sparkles" Content="Flash SWD" Command="{Binding FlashCommand}" />
-                                    <Button Icon.Data="@Icons.Save" Content="Export" Command="{Binding ExportCommand}" />
+                                    <Button Icon.Data="@Icons.Toggle" Content="Verify" Command="$VerifyCommand" />
+                                    <Button Icon.Data="@Icons.Sparkles" Content="Flash SWD" Command="$FlashCommand" />
+                                    <Button Icon.Data="@Icons.Save" Content="Export" Command="$ExportCommand" />
                                 </StackPanel>
                             </ui:PageHero.ActionsSlot>
                         </ui:PageHero>
 
                         <UniformGrid Columns="3" ColumnSpacing="@Size.SpacingXxl" RowSpacing="@Size.SpacingXxl">
-                            <ui:MetricCard Label="Target board" Value="{Binding TargetBoard}" Subtitle="{Binding TargetDetail}" SubtitleAccent="Neutral" />
-                            <ui:MetricCard Label="Firmware image" Value="{Binding FirmwareImage}" Subtitle="{Binding FirmwareDetail}" SubtitleAccent="Info" />
-                            <ui:MetricCard Label="Shift yield" Value="{Binding PassRate}" Subtitle="{Binding PassDetail}" SubtitleAccent="Success" ShowStatusDot="True" StatusAccent="Success" />
+                            <ui:MetricCard Label="Target board" Value="$TargetBoard" Subtitle="$TargetDetail" SubtitleAccent="Neutral" />
+                            <ui:MetricCard Label="Firmware image" Value="$FirmwareImage" Subtitle="$FirmwareDetail" SubtitleAccent="Info" />
+                            <ui:MetricCard Label="Shift yield" Value="$PassRate" Subtitle="$PassDetail" SubtitleAccent="Success" ShowStatusDot="True" StatusAccent="Success" />
                         </UniformGrid>
 
                         <Grid ColumnDefinitions="1.35*,1*" ColumnSpacing="@Size.SpacingXxl">
@@ -657,15 +657,15 @@
                                               ReferenceValue="240"
                                               UnitSuffix="mA"
                                               WindowLabel="16 sectors"
-                                              Series="{Binding PowerProfileSeries}" />
+                                              Series="$PowerProfileSeries" />
                                 <Border ui:CardSurface.Kind="Raised" Padding="@Size.CardPadding">
                                     <StackPanel Spacing="@Size.SpacingLg">
                                         <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
                                             <TextBlock Text="Diagnostic console" FontSize="@Size.FontSizeLg" FontWeight="@Theme.FontWeightSemiBold" Foreground="@Color.TitleInkBrush" />
-                                            <TextBlock Grid.Column="1" Text="{Binding LastActionMessage}" FontSize="@Size.FontSizeSm" Foreground="@Color.AccentInkDefault" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="$LastActionMessage" FontSize="@Size.FontSizeSm" Foreground="@Color.AccentInkDefault" VerticalAlignment="Center" />
                                         </Grid>
                                         <Border Background="@Color.SectionFillBrush" BorderBrush="@Color.PageRuleBrush" BorderThickness="@Size.ThicknessSm" CornerRadius="@Size.RadiusSm" Padding="@Size.CardPadding">
-                                            <ItemsControl ItemsSource="{Binding DiagnosticLog}" Background="Transparent" BorderThickness="0">
+                                            <ItemsControl ItemsSource="$DiagnosticLog" Background="Transparent" BorderThickness="0">
                                                 <ItemsControl.ItemsPanel>
                                                     <ItemsPanelTemplate>
                                                         <StackPanel Spacing="@Size.SpacingSm" />
@@ -673,7 +673,7 @@
                                                 </ItemsControl.ItemsPanel>
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate>
-                                                        <TextBlock Text="{Binding}" FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" />
+                                                        <TextBlock Text="$." FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" />
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
@@ -688,7 +688,7 @@
                                         <TextBlock Text="Programmer slots" FontSize="@Size.FontSizeLg" FontWeight="@Theme.FontWeightSemiBold" Foreground="@Color.TitleInkBrush" />
                                         <TextBlock Grid.Column="1" Text="4 channels" FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" VerticalAlignment="Center" />
                                     </Grid>
-                                    <ItemsControl ItemsSource="{Binding Slots}" Background="Transparent" BorderThickness="0">
+                                    <ItemsControl ItemsSource="$Slots" Background="Transparent" BorderThickness="0">
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate>
                                                 <StackPanel Spacing="@Size.SpacingLg" />
@@ -702,18 +702,18 @@
                                                         CornerRadius="@Size.RadiusSm"
                                                         Padding="@Size.CardPadding">
                                                     <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto,Auto" RowSpacing="@Size.SpacingMd" ColumnSpacing="@Size.SpacingLg">
-                                                        <Border Accent.Kind="{Binding StatusAccent}" Background="@Color.SelectedBackgroundDefault" CornerRadius="@Size.RadiusSm" Padding="Edges(@Size.SpacingMd, @Size.SpacingSm)" VerticalAlignment="Center">
-                                                            <TextBlock Text="{Binding SlotCode}" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.AccentInkDefault" />
+                                                        <Border Accent.Kind="$StatusAccent" Background="@Color.SelectedBackgroundDefault" CornerRadius="@Size.RadiusSm" Padding="Edges(@Size.SpacingMd, @Size.SpacingSm)" VerticalAlignment="Center">
+                                                            <TextBlock Text="$SlotCode" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.AccentInkDefault" />
                                                         </Border>
                                                         <StackPanel Grid.Column="1" Spacing="@Size.SpacingSm" VerticalAlignment="Center">
-                                                            <TextBlock Text="{Binding TargetName}" FontSize="@Size.FontSizeMd" FontWeight="@Theme.FontWeightSemiBold" Foreground="@Color.TitleInkBrush" />
-                                                            <TextBlock Text="{Binding CheckSummary}" FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" />
+                                                            <TextBlock Text="$TargetName" FontSize="@Size.FontSizeMd" FontWeight="@Theme.FontWeightSemiBold" Foreground="@Color.TitleInkBrush" />
+                                                            <TextBlock Text="$CheckSummary" FontSize="@Size.FontSizeSm" Foreground="@Color.DimTextDefault" />
                                                         </StackPanel>
-                                                        <Border Grid.Column="2" Accent.Kind="{Binding StatusAccent}" Background="@Color.SolidFillDefault" CornerRadius="@Size.RadiusSm" Padding="Edges(@Size.SpacingMd, @Size.SpacingSm)" VerticalAlignment="Center">
-                                                            <TextBlock Text="{Binding StatusBadge}" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.OnSolidFillInkDefault" />
+                                                        <Border Grid.Column="2" Accent.Kind="$StatusAccent" Background="@Color.SolidFillDefault" CornerRadius="@Size.RadiusSm" Padding="Edges(@Size.SpacingMd, @Size.SpacingSm)" VerticalAlignment="Center">
+                                                            <TextBlock Text="$StatusBadge" FontSize="@Size.FontSizeSm" FontWeight="@Theme.FontWeightBold" Foreground="@Color.OnSolidFillInkDefault" />
                                                         </Border>
-                                                        <ToggleSwitch Grid.Column="3" IsChecked="{Binding IsArmed, Mode=TwoWay}" OnContent="" OffContent="" AutomationProperties.Name="Arm programmer slot" VerticalAlignment="Center" />
-                                                        <ProgressBar Grid.Row="1" Grid.ColumnSpan="4" Minimum="0" Maximum="100" Value="{Binding Completion}" />
+                                                        <ToggleSwitch Grid.Column="3" IsChecked="Bind(IsArmed, Mode: TwoWay)" OnContent="" OffContent="" AutomationProperties.Name="Arm programmer slot" VerticalAlignment="Center" />
+                                                        <ProgressBar Grid.Row="1" Grid.ColumnSpan="4" Minimum="0" Maximum="100" Value="$Completion" />
                                                     </Grid>
                                                 </Border>
                                             </DataTemplate>

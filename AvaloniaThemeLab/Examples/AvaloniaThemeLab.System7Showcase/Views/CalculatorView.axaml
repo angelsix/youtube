@@ -1,0 +1,53 @@
+<UserControl xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:theme="using:AngelSix.ThemeEngine.Generated"
+             xmlns:vm="using:AvaloniaThemeLab.System7Showcase.ViewModels"
+             x:Class="AvaloniaThemeLab.System7Showcase.Views.CalculatorView"
+             x:DataType="vm:CalculatorDialogViewModel"
+             Width="@Size.SurfaceWidthSm">
+    <!-- Classic Macintosh 4-function Calculator desk accessory -->
+    <StackPanel Spacing="@Size.SpacingLg" Margin="{size:Edges @Size.SpacingXl}">
+        <!-- Framed numeric display readout -->
+        <Border Background="@Color.System7PaperBrush"
+                BorderBrush="@Color.System7BorderBrush"
+                BorderThickness="@Size.ThicknessSm"
+                Padding="{size:Edges @Size.SpacingLg, @Size.SpacingMd}">
+            <TextBlock Text="$Display"
+                       FontFamily="{theme:HeadingFontFamily}"
+                       FontSize="@Size.FontSizeXl"
+                       FontWeight="{theme:FontWeightBold}"
+                       Foreground="@Color.System7InkBrush"
+                       HorizontalAlignment="Right" />
+        </Border>
+
+        <!-- 4x4 numeric and operator keypad -->
+        <UniformGrid Columns="4"
+                     ColumnSpacing="@Size.SpacingMd"
+                     RowSpacing="@Size.SpacingMd">
+            <Button Content="C" Command="$ClearCommand" MinWidth="0" HorizontalAlignment="Stretch" />
+            <Button Content="±" Command="$NegateCommand" MinWidth="0" HorizontalAlignment="Stretch" />
+            <Button Content="/" Command="$OperatorCommand" CommandParameter="/" MinWidth="0" HorizontalAlignment="Stretch" />
+            <Button Content="*" Command="$OperatorCommand" CommandParameter="*" MinWidth="0" HorizontalAlignment="Stretch" />
+
+            <Button Content="7" Command="$DigitCommand" CommandParameter="7" MinWidth="0" HorizontalAlignment="Stretch" />
+            <Button Content="8" Command="$DigitCommand" CommandParameter="8" MinWidth="0" HorizontalAlignment="Stretch" />
+            <Button Content="9" Command="$DigitCommand" CommandParameter="9" MinWidth="0" HorizontalAlignment="Stretch" />
+            <Button Content="-" Command="$OperatorCommand" CommandParameter="-" MinWidth="0" HorizontalAlignment="Stretch" />
+
+            <Button Content="4" Command="$DigitCommand" CommandParameter="4" MinWidth="0" HorizontalAlignment="Stretch" />
+            <Button Content="5" Command="$DigitCommand" CommandParameter="5" MinWidth="0" HorizontalAlignment="Stretch" />
+            <Button Content="6" Command="$DigitCommand" CommandParameter="6" MinWidth="0" HorizontalAlignment="Stretch" />
+            <Button Content="+" Command="$OperatorCommand" CommandParameter="+" MinWidth="0" HorizontalAlignment="Stretch" />
+
+            <Button Content="1" Command="$DigitCommand" CommandParameter="1" MinWidth="0" HorizontalAlignment="Stretch" />
+            <Button Content="2" Command="$DigitCommand" CommandParameter="2" MinWidth="0" HorizontalAlignment="Stretch" />
+            <Button Content="3" Command="$DigitCommand" CommandParameter="3" MinWidth="0" HorizontalAlignment="Stretch" />
+            <Button Command="$DigitCommand" CommandParameter="decimal" MinWidth="0" HorizontalAlignment="Stretch">.</Button>
+        </UniformGrid>
+
+        <!-- Bottom row with wide zero and double-outlined default equals button -->
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="@Size.SpacingMd">
+            <Button Grid.Column="0" Content="0" Command="$DigitCommand" CommandParameter="0" MinWidth="0" HorizontalAlignment="Stretch" />
+            <Button Grid.Column="1" IsDefault="True" Command="$EqualsCommand" MinWidth="0" HorizontalAlignment="Stretch">=</Button>
+        </Grid>
+    </StackPanel>
+</UserControl>
