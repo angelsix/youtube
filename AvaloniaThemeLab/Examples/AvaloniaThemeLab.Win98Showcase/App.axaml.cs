@@ -1,7 +1,11 @@
 using System;
 using AngelSix.Mvvm;
 using AngelSix.ThemeEngine;
+using AngelSix.Themes.CleanJuice;
 using AngelSix.Themes.Default;
+using AngelSix.Themes.Pencil;
+using AngelSix.Themes.Prism;
+using AngelSix.Themes.System7;
 using AngelSix.Themes.Win98;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -43,6 +47,11 @@ public partial class App : Application, IServiceHost
 
         return services
             .AddSingleton(theme)
+            .AddSingleton<DefaultTheme>()
+            .AddSingleton<System7Theme>()
+            .AddSingleton<PrismTheme>()
+            .AddSingleton<PencilTheme>()
+            .AddSingleton<CleanJuiceTheme>()
             .AddSingleton(registry)
             .AddSingleton<IDialogService, DialogService>()
             .AddTransient<MinesweeperViewModel>()

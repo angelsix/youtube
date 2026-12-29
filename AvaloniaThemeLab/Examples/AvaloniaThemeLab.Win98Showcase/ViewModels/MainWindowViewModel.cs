@@ -3,7 +3,12 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows.Input;
 using AngelSix.Mvvm;
+using AngelSix.ThemeEngine;
+using AngelSix.Themes.CleanJuice;
 using AngelSix.Themes.Default;
+using AngelSix.Themes.Pencil;
+using AngelSix.Themes.Prism;
+using AngelSix.Themes.System7;
 using AngelSix.Themes.Win98;
 using Avalonia.Threading;
 
@@ -69,6 +74,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     public const string DesktopScope = "Desktop";
 
+    private readonly ThemeContext? _themeContext;
+    private readonly DefaultTheme? _defaultTheme;
+    private readonly System7Theme? _system7Theme;
+    private readonly PrismTheme? _prismTheme;
+    private readonly PencilTheme? _pencilTheme;
+    private readonly CleanJuiceTheme? _cleanJuiceTheme;
     private int _cascadeOffset;
     private bool _defaultWorkspaceOpened;
 
@@ -117,6 +128,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     [Observable]
     public partial string BootStageText { get; set; } = "Starting Windows 98…";
+
+    [Observable]
+    public partial string ActiveThemeName { get; set; } = "Win98";
 
     #endregion Observable Properties
 
@@ -244,14 +258,30 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         SyncTaskbarItems();
     });
 
+    public ICommand SelectThemeCommand => Command<string>(SwitchTheme);
+
     #endregion Commands
 
     #region Constructors
 
-    public MainWindowViewModel(Win98Theme theme, IDialogService dialogs)
+    public MainWindowViewModel(
+        Win98Theme theme,
+        IDialogService dialogs,
+        ThemeContext? themeContext = null,
+        DefaultTheme? defaultTheme = null,
+        System7Theme? system7Theme = null,
+        PrismTheme? prismTheme = null,
+        PencilTheme? pencilTheme = null,
+        CleanJuiceTheme? cleanJuiceTheme = null)
     {
         Theme = theme;
         Dialogs = dialogs;
+        _themeContext = themeContext;
+        _defaultTheme = defaultTheme;
+        _system7Theme = system7Theme;
+        _prismTheme = prismTheme;
+        _pencilTheme = pencilTheme;
+        _cleanJuiceTheme = cleanJuiceTheme;
         Dialogs.OpenDialogsChanged += SyncTaskbarItems;
 
         Dispatcher.UIThread.Post(EnsureDefaultWorkspaceOpen, DispatcherPriority.Loaded);
@@ -366,6 +396,33 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     {
         _cascadeOffset = (_cascadeOffset + 24) % 120;
         return _cascadeOffset;
+    }
+
+    public void SwitchTheme(string? name)
+    {
+        IsStartMenuOpen = false;
+        var context = _themeContext ?? ThemeContext.Resolver?.Invoke();
+        if (context is null || string.IsNullOrWhiteSpace(name))
+            return;
+
+        DefaultTheme next = name switch
+        {
+            "Default" => _defaultTheme ?? new DefaultTheme(),
+            "System7" => _system7Theme ?? new System7Theme(),
+            "Prism" => _prismTheme ?? new PrismTheme(),
+            "Pencil" => _pencilTheme ?? new PencilTheme(),
+            "CleanJuice" => _cleanJuiceTheme ?? new CleanJuiceTheme(),
+            _ => Theme
+        };
+
+        if (!ReferenceEquals(context.Active, next))
+        {
+            if (context.Active is DefaultTheme current)
+                next.IsDark = current.IsDark;
+            context.Active = next;
+        }
+
+        ActiveThemeName = name;
     }
 
     private void SyncTaskbarItems()

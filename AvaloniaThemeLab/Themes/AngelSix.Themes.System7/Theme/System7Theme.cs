@@ -139,18 +139,21 @@ public partial class System7Theme : DefaultTheme
         ]);
 
     /// <summary>Classic 50% 1-bit stipple desktop pattern (#000000 / #FFFFFF checkerboard matching real System 7).</summary>
+    [ThemeFallback(nameof(SurfaceDefault))]
     public IBrush System7DesktopBrush
     {
         get { EnsureBrushCache(); return _cachedDesktopBrush!; }
     }
 
     /// <summary>Classic 50% 1-bit checkerboard scrollbar track pattern.</summary>
+    [ThemeFallback(nameof(SurfaceDefault))]
     public IBrush System7ScrollTrackBrush
     {
         get { EnsureBrushCache(); return _cachedScrollTrackBrush!; }
     }
 
     /// <summary>Classic 6-stripe horizontal pinstripe pattern for active System 7 title bars.</summary>
+    [ThemeFallback(nameof(BannerFill))]
     public IBrush System7TitlePinstripeBrush
     {
         get { EnsureBrushCache(); return _cachedPinstripeBrush!; }

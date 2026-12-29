@@ -1,8 +1,12 @@
 using System;
 using AngelSix.Mvvm;
 using AngelSix.ThemeEngine;
+using AngelSix.Themes.CleanJuice;
 using AngelSix.Themes.Default;
+using AngelSix.Themes.Pencil;
+using AngelSix.Themes.Prism;
 using AngelSix.Themes.System7;
+using AngelSix.Themes.Win98;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
@@ -49,6 +53,11 @@ public partial class App : Application, IServiceHost
         Services = new ServiceCollection()
             .AddSingleton(_themeContext)
             .AddSingleton(System7Theme.Current)
+            .AddSingleton<DefaultTheme>()
+            .AddSingleton<Win98Theme>()
+            .AddSingleton<PrismTheme>()
+            .AddSingleton<PencilTheme>()
+            .AddSingleton<CleanJuiceTheme>()
             .AddSingleton(dialogViews)
             .AddSingleton<IDialogService, DialogService>()
             .AddTransient<AlertDialogViewModel>()

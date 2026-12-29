@@ -3,8 +3,13 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using AngelSix.Mvvm;
+using AngelSix.ThemeEngine;
+using AngelSix.Themes.CleanJuice;
 using AngelSix.Themes.Default;
+using AngelSix.Themes.Pencil;
+using AngelSix.Themes.Prism;
 using AngelSix.Themes.System7;
+using AngelSix.Themes.Win98;
 using Avalonia.Threading;
 
 namespace AvaloniaThemeLab.System7Showcase.ViewModels;
@@ -20,6 +25,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     public const string DesktopScope = "Desktop";
 
     private readonly IDialogService _dialogs;
+    private readonly ThemeContext? _themeContext;
+    private readonly DefaultTheme? _defaultTheme;
+    private readonly Win98Theme? _win98Theme;
+    private readonly PrismTheme? _prismTheme;
+    private readonly PencilTheme? _pencilTheme;
+    private readonly CleanJuiceTheme? _cleanJuiceTheme;
     private bool _startupOpened;
     private int _cascadeOffset;
     private IDialogHandle<AboutMacintoshDialogViewModel, object?>? _aboutHandle;
@@ -58,6 +69,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     [Observable] public partial double BootProgress { get; set; } = 68;
 
     [Observable] public partial string BootStageText { get; set; } = "Starting Up…";
+
+    [Observable] public partial string ActiveThemeName { get; set; } = "System7";
 
     #endregion Observable Properties
 
@@ -99,14 +112,30 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     public ICommand MenuActionCommand => Command<string>(action =>
         UpdateStatus($"Menu command: {action}"));
 
+    public ICommand SelectThemeCommand => Command<string>(SwitchTheme);
+
     #endregion Commands
 
     #region Constructors
 
-    public MainWindowViewModel(System7Theme theme, IDialogService dialogs)
+    public MainWindowViewModel(
+        System7Theme theme,
+        IDialogService dialogs,
+        ThemeContext? themeContext = null,
+        DefaultTheme? defaultTheme = null,
+        Win98Theme? win98Theme = null,
+        PrismTheme? prismTheme = null,
+        PencilTheme? pencilTheme = null,
+        CleanJuiceTheme? cleanJuiceTheme = null)
     {
         Theme = theme;
         _dialogs = dialogs;
+        _themeContext = themeContext;
+        _defaultTheme = defaultTheme;
+        _win98Theme = win98Theme;
+        _prismTheme = prismTheme;
+        _pencilTheme = pencilTheme;
+        _cleanJuiceTheme = cleanJuiceTheme;
         Dispatcher.UIThread.Post(OpenStartupWindows, DispatcherPriority.Loaded);
     }
 
@@ -368,6 +397,33 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         BootProgress = 100;
         await Task.Delay(250);
         IsBooting = false;
+    }
+
+    public void SwitchTheme(string? name)
+    {
+        var context = _themeContext ?? ThemeContext.Resolver?.Invoke();
+        if (context is null || string.IsNullOrWhiteSpace(name))
+            return;
+
+        DefaultTheme next = name switch
+        {
+            "Default" => _defaultTheme ?? new DefaultTheme(),
+            "Win98" => _win98Theme ?? new Win98Theme(),
+            "Prism" => _prismTheme ?? new PrismTheme(),
+            "Pencil" => _pencilTheme ?? new PencilTheme(),
+            "CleanJuice" => _cleanJuiceTheme ?? new CleanJuiceTheme(),
+            _ => Theme
+        };
+
+        if (!ReferenceEquals(context.Active, next))
+        {
+            if (context.Active is DefaultTheme current)
+                next.IsDark = current.IsDark;
+            context.Active = next;
+        }
+
+        ActiveThemeName = name;
+        UpdateStatus($"Switched active theme to {name}.");
     }
 
     private void UpdateStatus(string message)
