@@ -9,6 +9,9 @@
         Design.DataContext="{DesignContext}"
         Title="AngelSix.Themes.Win98 — Windows 98 Desktop Experience"
         Background="@Color.Win98DesktopBrush"
+        UseLayoutRounding="True"
+        RenderOptions.EdgeMode="Aliased"
+        TextOptions.TextRenderingMode="Alias"
         Width="1240"
         Height="780">
 
@@ -176,6 +179,39 @@
                     </MenuItem>
                 </Menu>
             </win98:Win98StartMenu>
+
+            <!-- Authentic Windows 98 startup splash overlay with bottom animated progress bar -->
+            <Border IsVisible="$IsBooting"
+                    ZIndex="5000"
+                    Background="@Color.Win98TitleBarBrush">
+                <Grid RowDefinitions="*,Auto">
+                    <StackPanel Grid.Row="0"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Spacing="@Size.SpacingXl">
+                        <PathIcon Data="@Icons.Win98WindowsFlag"
+                                  Width="Scaled(64)"
+                                  Height="Scaled(64)"
+                                  Foreground="@Color.Win98TitleInkBrush"
+                                  HorizontalAlignment="Center" />
+                        <TextBlock Text="Microsoft Windows 98"
+                                   FontSize="@Size.FontSizeXxl"
+                                   FontWeight="@Theme.FontWeightBold"
+                                   Foreground="@Color.Win98TitleInkBrush"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="$BootStageText"
+                                   FontSize="@Size.FontSizeMd"
+                                   Foreground="@Color.Win98TitleInkBrush"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                    <ProgressBar Grid.Row="1"
+                                 Minimum="0"
+                                 Maximum="100"
+                                 Value="$BootProgress"
+                                 Height="Scaled(18)"
+                                 HorizontalAlignment="Stretch" />
+                </Grid>
+            </Border>
         </Panel>
 
         <!-- Reusable Windows 98 bottom Taskbar with Start button, live IDialogService open-window buttons, and sunken clock tray -->

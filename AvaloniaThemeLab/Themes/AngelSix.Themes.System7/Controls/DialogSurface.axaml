@@ -3,7 +3,7 @@
     <Preview Spacing="@Size.SpacingXl" HorizontalAlignment="Center">
         <DialogSurface Header="System 7 Window" IsActive="True" ShowMaximizeButton="True" Width="@Size.SurfaceWidthMd">
             <StackPanel Spacing="@Size.SpacingXl" Margin="Edges(@Size.SpacingXl)">
-                <TextBlock Text="Active System 7 window with pinstripe title bar, square close box, zoom box, resize box, 1px black border, and hard offset shadow."
+                <TextBlock Text="Active System 7 window with fixed-height 19px pinstripe title bar, zero active/inactive header shift, square close box, zoom box, resize box, and 1px black border."
                            TextWrapping="Wrap"
                            Foreground="@Color.System7InkBrush" />
                 <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingMd" HorizontalAlignment="Right">
@@ -24,46 +24,47 @@
                 ClipToBounds="@Theme.ControlClipToBounds" />
 
     <Template>
-        <Panel>
-            <!-- Outer 1px black frame with hard 2px offset shadow -->
+        <Panel UseLayoutRounding="True"
+               RenderOptions.EdgeMode="Aliased"
+               TextOptions.TextRenderingMode="Alias">
+            <!-- Outer 1px black frame with hard 1px/2px offset shadow -->
             <Border Background="Template.Background"
                     BorderBrush="Template.BorderBrush"
                     BorderThickness="Template.BorderThickness"
                     CornerRadius="0"
                     BoxShadow="@Theme.System7WindowShadow">
                 <Grid RowDefinitions="Auto,*">
-                    <!-- Classic System 7 title bar (pinstripes + close box + zoom box when active, plain white when inactive) -->
+                    <!-- Classic System 7 fixed-height 19px title bar: Panel layout guarantees 0.00px horizontal or vertical shift on IsActive change -->
                     <Border Name="PART_HeaderBar"
                             Grid.Row="0"
                             Background="@Color.System7PaperBrush"
                             BorderBrush="@Color.System7BorderBrush"
-                            BorderThickness="Edges(Bottom: @Size.ThicknessSmDouble)"
-                            MinHeight="@Size.IconSizeLg"
-                            Padding="Edges(@Size.SpacingMd, @Size.SpacingSm)"
+                            BorderThickness="Edges(Bottom: @Size.ThicknessSm)"
+                            Height="Scaled(19)"
+                            Padding="Edges(@Size.SpacingMd, 0)"
                             IsVisible="Bind(Template.Header, Converter: Static(StringConverters.IsNotNullOrEmpty))">
-                        <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Panel>
                             <!-- Horizontal pinstripe lines shown only when window is active -->
                             <Border Name="PART_Pinstripes"
-                                    Grid.Column="0"
-                                    Grid.ColumnSpan="3"
                                     Background="@Color.System7TitlePinstripeBrush"
                                     IsVisible="Template.IsActive"
-                                    Margin="Edges(Vertical: @Size.SpacingSm)" />
+                                    Height="Scaled(11)"
+                                    VerticalAlignment="Center" />
 
-                            <!-- Square close box in white gutter breaking the pinstripes (active window only) -->
+                            <!-- Square close box anchored left over pinstripes (active window only; never shifts centered title) -->
                             <Border Name="PART_CloseBoxGutter"
-                                    Grid.Column="0"
                                     Background="@Color.System7PaperBrush"
-                                    Padding="Edges(Horizontal: @Size.SpacingSm)"
-                                    Margin="Edges(Left: @Size.SpacingMd)"
+                                    Padding="Edges(Horizontal: Scaled(2))"
+                                    Margin="Edges(Left: Scaled(5))"
+                                    HorizontalAlignment="Left"
                                     VerticalAlignment="Center"
                                     IsVisible="Template.IsActive">
                                 <Button Name="PART_CloseButton"
                                         IsVisible="Template.ShowCloseButton"
-                                        Width="@Size.IconSizeSm"
-                                        Height="@Size.IconSizeSm"
-                                        MinWidth="@Size.IconSizeSm"
-                                        MinHeight="@Size.IconSizeSm"
+                                        Width="Scaled(11)"
+                                        Height="Scaled(11)"
+                                        MinWidth="Scaled(11)"
+                                        MinHeight="Scaled(11)"
                                         Padding="Edges(0)"
                                         CornerRadius="0"
                                         Background="@Color.System7PaperBrush"
@@ -72,34 +73,33 @@
                                         AutomationProperties.Name="Close window" />
                             </Border>
 
-                            <!-- Centered title on crisp white cutout over pinstripes -->
-                            <Border Grid.Column="1"
-                                    Background="@Color.System7PaperBrush"
+                            <!-- Centered title on crisp white cutout over pinstripes (exact same X/Y whether active or inactive) -->
+                            <Border Background="@Color.System7PaperBrush"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
-                                    Padding="Edges(@Size.SpacingLg, 0)">
+                                    Padding="Edges(@Size.SpacingMd, 0)">
                                 <TextBlock Name="PART_TitleText"
                                            Text="Template.Header"
                                            FontFamily="@Theme.HeadingFontFamily"
-                                           FontSize="@Size.FontSizeMd"
+                                           FontSize="@Size.FontSizeSm"
                                            FontWeight="@Theme.FontWeightBold"
                                            VerticalAlignment="Center" />
                             </Border>
 
-                            <!-- Classic System 7 zoom box on the right of the active titlebar -->
+                            <!-- Classic System 7 zoom box anchored right over pinstripes (active window only; never shifts centered title) -->
                             <Border Name="PART_ZoomBoxGutter"
-                                    Grid.Column="2"
                                     Background="@Color.System7PaperBrush"
-                                    Padding="Edges(Horizontal: @Size.SpacingSm)"
-                                    Margin="Edges(Right: @Size.SpacingMd)"
+                                    Padding="Edges(Horizontal: Scaled(2))"
+                                    Margin="Edges(Right: Scaled(5))"
+                                    HorizontalAlignment="Right"
                                     VerticalAlignment="Center"
                                     IsVisible="Template.IsActive">
                                 <Button Name="PART_MaximizeButton"
                                         IsVisible="Template.ShowMaximizeButton"
-                                        Width="@Size.IconSizeSm"
-                                        Height="@Size.IconSizeSm"
-                                        MinWidth="@Size.IconSizeSm"
-                                        MinHeight="@Size.IconSizeSm"
+                                        Width="Scaled(11)"
+                                        Height="Scaled(11)"
+                                        MinWidth="Scaled(11)"
+                                        MinHeight="Scaled(11)"
                                         Padding="Edges(0)"
                                         CornerRadius="0"
                                         Background="@Color.System7PaperBrush"
@@ -108,14 +108,14 @@
                                         HorizontalContentAlignment="Left"
                                         VerticalContentAlignment="Top"
                                         AutomationProperties.Name="Zoom window">
-                                    <Border Width="Scaled(6)"
-                                            Height="Scaled(6)"
+                                    <Border Width="Scaled(5)"
+                                            Height="Scaled(5)"
                                             BorderBrush="@Color.System7BorderBrush"
                                             BorderThickness="Edges(Right: @Size.ThicknessSm, Bottom: @Size.ThicknessSm)"
                                             Background="Transparent" />
                                 </Button>
                             </Border>
-                        </Grid>
+                        </Panel>
                     </Border>
 
                     <!-- Dialog/window body content -->

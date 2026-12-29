@@ -10,6 +10,9 @@
         Title="System 7.5 — AngelSix.Themes.System7 Showcase"
         Width="1120"
         Height="740"
+        UseLayoutRounding="True"
+        RenderOptions.EdgeMode="Aliased"
+        TextOptions.TextRenderingMode="Alias"
         Background="@Color.System7PaperBrush">
     <!-- Root Macintosh screen: top menu bar above the 50% stipple desktop -->
     <Grid RowDefinitions="Auto,*">
@@ -156,6 +159,65 @@
                                FontSize="@Size.FontSizeSm"
                                Foreground="@Color.System7InkBrush" />
                 </Border>
+
+                <!-- Authentic Classic Mac OS System 7.5 Boot / Startup Sequence overlay (replayable via Special -> Restart...) -->
+                <sys7:System7DesktopBackdrop IsVisible="$IsBooting" ZIndex="5000">
+                    <Grid RowDefinitions="*,Auto">
+                        <!-- Centered classic double-bordered Welcome to Macintosh startup box -->
+                        <Border Grid.Row="0"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Width="Scaled(380)"
+                                Background="@Color.System7PaperBrush"
+                                BorderBrush="@Color.System7BorderBrush"
+                                BorderThickness="@Size.ThicknessMd"
+                                Padding="Edges(Scaled(3))">
+                            <Border BorderBrush="@Color.System7BorderBrush"
+                                    BorderThickness="@Size.ThicknessSm"
+                                    Padding="Edges(@Size.SpacingXxl, @Size.SpacingXl)">
+                                <StackPanel Spacing="@Size.SpacingXl" HorizontalAlignment="Center">
+                                    <PathIcon Data="@Icons.HappyMac"
+                                              Width="Scaled(48)"
+                                              Height="Scaled(48)"
+                                              Foreground="@Color.System7InkBrush"
+                                              HorizontalAlignment="Center" />
+                                    <TextBlock Text="Welcome to Macintosh."
+                                               FontFamily="@Theme.HeadingFontFamily"
+                                               FontSize="@Size.FontSizeXl"
+                                               FontWeight="@Theme.FontWeightBold"
+                                               Foreground="@Color.System7InkBrush"
+                                               HorizontalAlignment="Center" />
+                                    <TextBlock Text="$BootStageText"
+                                               FontSize="@Size.FontSizeSm"
+                                               Foreground="@Color.System7InkBrush"
+                                               HorizontalAlignment="Center" />
+                                    <ProgressBar Minimum="0"
+                                                 Maximum="100"
+                                                 Value="$BootProgress"
+                                                 Width="Scaled(240)"
+                                                 HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                        </Border>
+
+                        <!-- Classic marching system extension icons along bottom-left during startup -->
+                        <StackPanel Grid.Row="1"
+                                    Orientation="Horizontal"
+                                    Spacing="@Size.SpacingLg"
+                                    HorizontalAlignment="Left"
+                                    Margin="Edges(@Size.SpacingXl)">
+                            <Border Background="@Color.System7PaperBrush" BorderBrush="@Color.System7BorderBrush" BorderThickness="@Size.ThicknessSm" Padding="Edges(@Size.SpacingSm)">
+                                <PathIcon Data="@Icons.ClassicControlPanels" Width="@Size.IconSizeLg" Height="@Size.IconSizeLg" Foreground="@Color.System7InkBrush" />
+                            </Border>
+                            <Border Background="@Color.System7PaperBrush" BorderBrush="@Color.System7BorderBrush" BorderThickness="@Size.ThicknessSm" Padding="Edges(@Size.SpacingSm)">
+                                <PathIcon Data="@Icons.ClassicDisk" Width="@Size.IconSizeLg" Height="@Size.IconSizeLg" Foreground="@Color.System7InkBrush" />
+                            </Border>
+                            <Border Background="@Color.System7PaperBrush" BorderBrush="@Color.System7BorderBrush" BorderThickness="@Size.ThicknessSm" Padding="Edges(@Size.SpacingSm)">
+                                <PathIcon Data="@Icons.ClassicSimpleText" Width="@Size.IconSizeLg" Height="@Size.IconSizeLg" Foreground="@Color.System7InkBrush" />
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </sys7:System7DesktopBackdrop>
             </Grid>
         </sys7:System7DesktopBackdrop>
     </Grid>

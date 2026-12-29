@@ -109,6 +109,15 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     [Observable]
     public partial string SelectedDesktopIcon { get; set; } = "MyComputer";
 
+    [Observable]
+    public partial bool IsBooting { get; set; }
+
+    [Observable]
+    public partial double BootProgress { get; set; } = 64;
+
+    [Observable]
+    public partial string BootStageText { get; set; } = "Starting Windows 98…";
+
     #endregion Observable Properties
 
     #region Commands

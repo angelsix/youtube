@@ -53,6 +53,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     [Observable] public partial int TrashItemCount { get; set; } = 3;
 
+    [Observable] public partial bool IsBooting { get; set; }
+
+    [Observable] public partial double BootProgress { get; set; } = 68;
+
+    [Observable] public partial string BootStageText { get; set; } = "Starting Up…";
+
     #endregion Observable Properties
 
     #region Commands
@@ -80,6 +86,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     public ICommand CleanUpDesktopCommand => Command(CleanUpDesktop);
 
     public ICommand RestartCommand => AsyncCommand(RestartAsync);
+
+    public ICommand ReplayBootCommand => AsyncCommand(RunBootSequenceAsync);
 
     public ICommand ToggleModeCommand => Command(() =>
     {
@@ -340,8 +348,26 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
         _startupOpened = false;
         TrashItemCount = 3;
+        await RunBootSequenceAsync();
         OpenStartupWindows();
         UpdateStatus("Macintosh restarted · System Software 7.5.5.");
+    }
+
+    public async Task RunBootSequenceAsync()
+    {
+        IsBooting = true;
+        BootProgress = 12;
+        BootStageText = "Welcome to Macintosh.";
+        await Task.Delay(450);
+        BootProgress = 48;
+        BootStageText = "Loading System Extensions…";
+        await Task.Delay(450);
+        BootProgress = 86;
+        BootStageText = "Starting Finder 7.5.5…";
+        await Task.Delay(450);
+        BootProgress = 100;
+        await Task.Delay(250);
+        IsBooting = false;
     }
 
     private void UpdateStatus(string message)

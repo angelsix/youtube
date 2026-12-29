@@ -184,9 +184,14 @@ public sealed class System7ThemeTests
             window.Show();
             Pump(window);
 
+            var headerBar = surface.GetVisualDescendants().OfType<Border>().First(b => b.Name == "PART_HeaderBar");
+            var titleText = surface.GetVisualDescendants().OfType<TextBlock>().First(t => t.Name == "PART_TitleText");
             var pinstripes = surface.GetVisualDescendants().OfType<Border>().First(b => b.Name == "PART_Pinstripes");
             var closeGutter = surface.GetVisualDescendants().OfType<Border>().First(b => b.Name == "PART_CloseBoxGutter");
             var closeButton = surface.GetVisualDescendants().OfType<Button>().First(b => b.Name == "PART_CloseButton");
+
+            var activeHeaderBounds = headerBar.Bounds;
+            var activeTitleOrigin = titleText.TranslatePoint(new Point(0, 0), headerBar);
 
             Assert.True(pinstripes.IsVisible);
             Assert.True(closeGutter.IsVisible);
@@ -197,6 +202,15 @@ public sealed class System7ThemeTests
 
             Assert.False(pinstripes.IsVisible);
             Assert.False(closeGutter.IsVisible);
+
+            // Title text and header bar must not shift by even 0.01px when toggling IsActive
+            var inactiveHeaderBounds = headerBar.Bounds;
+            var inactiveTitleOrigin = titleText.TranslatePoint(new Point(0, 0), headerBar);
+            Assert.Equal(activeHeaderBounds.Height, inactiveHeaderBounds.Height, precision: 2);
+            Assert.NotNull(activeTitleOrigin);
+            Assert.NotNull(inactiveTitleOrigin);
+            Assert.Equal(activeTitleOrigin!.Value.X, inactiveTitleOrigin!.Value.X, precision: 2);
+            Assert.Equal(activeTitleOrigin.Value.Y, inactiveTitleOrigin.Value.Y, precision: 2);
         }
         finally
         {
