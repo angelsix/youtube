@@ -1,6 +1,6 @@
 <Styles xmlns:win98="using:AngelSix.Themes.Win98">
-    <!-- Classic Windows 98 sunken white input field with crisp 0px corners, navy selection, and zero hover background or border shift. -->
-    <Style Selector="TextBox, TextBox:pointerover, TextBox:focus">
+    <!-- Classic Windows 98 sunken white input field with crisp 0px corners, navy selection, and ZERO hover grey flash. -->
+    <Style Selector="TextBox">
         <Properties Background="@Color.Win98FieldFillBrush"
                     Foreground="@Color.TitleInkBrush"
                     CaretBrush="@Color.TitleInkBrush"
@@ -22,9 +22,30 @@
         <Properties TextWrapping="NoWrap" />
     </Style>
 
-    <Style Selector="TextBox /template/ Border#PART_BorderElement,
-                     TextBox:pointerover /template/ Border#PART_BorderElement,
-                     TextBox:focus /template/ Border#PART_BorderElement">
+    <Style Selector="TextBox /template/ Border#PART_BorderElement">
+        <Properties Background="@Color.Win98FieldFillBrush"
+                    BorderBrush="Transparent"
+                    BorderThickness="0"
+                    BoxShadow="@Theme.Win98SunkenBevel" />
+    </Style>
+
+    <!-- Separate state styles (never comma-grouped with always-true base selector) so they beat DefaultTheme's ControlTheme hover fill. -->
+    <Style Selector="TextBox:pointerover">
+        <Properties Background="@Color.Win98FieldFillBrush" />
+    </Style>
+
+    <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
+        <Properties Background="@Color.Win98FieldFillBrush"
+                    BorderBrush="Transparent"
+                    BorderThickness="0"
+                    BoxShadow="@Theme.Win98SunkenBevel" />
+    </Style>
+
+    <Style Selector="TextBox:focus">
+        <Properties Background="@Color.Win98FieldFillBrush" />
+    </Style>
+
+    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
         <Properties Background="@Color.Win98FieldFillBrush"
                     BorderBrush="Transparent"
                     BorderThickness="0"

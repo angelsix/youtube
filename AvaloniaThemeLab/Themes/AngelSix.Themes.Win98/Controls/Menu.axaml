@@ -1,18 +1,14 @@
 <Styles xmlns:win98="using:AngelSix.Themes.Win98">
-    <!-- Classic Windows 98 silver menu bar, raised 3D popup & context menus, and navy highlight rows. -->
-    <Style Selector="win98|Win98StartMenu Menu > MenuItem">
-        <Properties HorizontalAlignment="Stretch" />
-    </Style>
-    <Style Selector="win98|Win98StartMenu Menu > MenuItem /template/ ContentPresenter#PART_HeaderPresenter">
-        <Properties HorizontalAlignment="Stretch" />
-    </Style>
+    <!-- Classic Windows 98 flush 19px window menu bar (zero excess top padding above File/Edit/Game/Help). -->
     <Style Selector="Menu">
         <Properties Background="@Color.Win98FaceBrush"
                     Foreground="@Color.TitleInkBrush"
                     BorderBrush="Transparent"
                     BorderThickness="0"
                     CornerRadius="0"
-                    MinHeight="@Size.ControlHeightSm" />
+                    Height="Scaled(19)"
+                    MinHeight="Scaled(19)"
+                    Padding="0" />
     </Style>
 
     <Style Selector="ContextMenu">
@@ -34,8 +30,29 @@
 
     <Style Selector="Menu > MenuItem">
         <Properties CornerRadius="0"
-                    Padding="Edges(@Size.SpacingLg, @Size.SpacingSm)"
+                    Height="Scaled(19)"
+                    MinHeight="Scaled(19)"
+                    Padding="Edges(Scaled(6), Scaled(1))"
                     Foreground="@Color.TitleInkBrush" />
+    </Style>
+
+    <!-- Start Menu overrides (placed after base Menu rules so Start Menu expands vertically and pops submenus to the right). -->
+    <Style Selector="win98|Win98StartMenu Menu">
+        <Properties Height="NaN"
+                    MinHeight="0" />
+    </Style>
+    <Style Selector="win98|Win98StartMenu Menu > MenuItem">
+        <Properties HorizontalAlignment="Stretch"
+                    Height="NaN"
+                    MinHeight="Scaled(28)" />
+    </Style>
+    <Style Selector="win98|Win98StartMenu Menu > MenuItem /template/ ContentPresenter#PART_HeaderPresenter">
+        <Properties HorizontalAlignment="Stretch" />
+    </Style>
+    <Style Selector="win98|Win98StartMenu Menu > MenuItem /template/ Popup#PART_Popup">
+        <Properties Placement="RightEdgeAlignedBottom"
+                    HorizontalOffset="-2"
+                    VerticalOffset="0" />
     </Style>
 
     <Style Selector="Menu > MenuItem:pointerover /template/ Border#PART_LayoutRoot,

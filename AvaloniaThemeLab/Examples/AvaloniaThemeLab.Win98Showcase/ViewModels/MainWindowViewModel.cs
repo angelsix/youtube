@@ -138,6 +138,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     public ICommand ToggleStartMenuCommand => Command(() => IsStartMenuOpen = !IsStartMenuOpen);
 
+    public ICommand SelectDesktopIconCommand => Command<string>(id =>
+    {
+        SelectedDesktopIcon = string.IsNullOrWhiteSpace(id) ? "MyComputer" : id;
+        IsStartMenuOpen = false;
+    });
+
     public ICommand OpenMinesweeperCommand => Command(() =>
     {
         SelectedDesktopIcon = "Minesweeper";

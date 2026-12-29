@@ -1,6 +1,6 @@
 <Styles>
-    <!-- Classic Windows 98 sunken dropdown box with raised 3D arrow button on the right. -->
-    <Style Selector="ComboBox, ComboBox:pointerover, ComboBox:focus, ComboBox:pressed">
+    <!-- Classic Windows 98 sunken dropdown box with raised 3D arrow button on the right and ZERO hover grey flash. -->
+    <Style Selector="ComboBox">
         <Properties Background="@Color.Win98FieldFillBrush"
                     Foreground="@Color.TitleInkBrush"
                     BorderBrush="Transparent"
@@ -9,18 +9,33 @@
                     Padding="Edges(@Size.SpacingMd, @Size.SpacingSm)" />
     </Style>
 
-    <Style Selector="ComboBox /template/ Border#Background,
-                     ComboBox:pointerover /template/ Border#Background,
-                     ComboBox:focus /template/ Border#Background,
-                     ComboBox:pressed /template/ Border#Background">
+    <Style Selector="ComboBox /template/ Border#Background">
         <Properties Background="@Color.Win98FieldFillBrush"
                     BorderBrush="Transparent"
                     BorderThickness="0"
                     BoxShadow="@Theme.Win98SunkenBevel" />
     </Style>
 
-    <Style Selector="ComboBox /template/ Border#DropDownOverlay,
-                     ComboBox:pointerover /template/ Border#DropDownOverlay">
+    <!-- Separate state styles so they beat DefaultTheme's ControlTheme hover/focus fills. -->
+    <Style Selector="ComboBox:pointerover">
+        <Properties Background="@Color.Win98FieldFillBrush" />
+    </Style>
+
+    <Style Selector="ComboBox:pointerover /template/ Border#Background">
+        <Properties Background="@Color.Win98FieldFillBrush"
+                    BorderBrush="Transparent"
+                    BorderThickness="0"
+                    BoxShadow="@Theme.Win98SunkenBevel" />
+    </Style>
+
+    <Style Selector="ComboBox:focus /template/ Border#Background">
+        <Properties Background="@Color.Win98FieldFillBrush"
+                    BorderBrush="Transparent"
+                    BorderThickness="0"
+                    BoxShadow="@Theme.Win98SunkenBevel" />
+    </Style>
+
+    <Style Selector="ComboBox /template/ Border#DropDownOverlay">
         <Properties IsVisible="True"
                     Background="@Color.Win98FaceBrush"
                     BoxShadow="@Theme.Win98RaisedBevel"
@@ -28,12 +43,16 @@
                     Margin="Edges(Scaled(2))" />
     </Style>
 
+    <Style Selector="ComboBox:pointerover /template/ Border#DropDownOverlay">
+        <Properties Background="@Color.Win98FaceBrush"
+                    BoxShadow="@Theme.Win98RaisedBevel" />
+    </Style>
+
     <Style Selector="ComboBox:dropdownopen /template/ Border#DropDownOverlay">
         <Properties BoxShadow="@Theme.Win98PressedBevel" />
     </Style>
 
-    <Style Selector="ComboBox /template/ PathIcon#DropDown,
-                     ComboBox:pointerover /template/ PathIcon#DropDown">
+    <Style Selector="ComboBox /template/ PathIcon#DropDown">
         <Properties Data="@Icons.Win98ArrowDown"
                     Width="Scaled(7)"
                     Height="Scaled(4)"
@@ -45,6 +64,10 @@
                     HorizontalAlignment="Right"
                     VerticalAlignment="Center"
                     Margin="Edges(Right: Scaled(6))" />
+    </Style>
+
+    <Style Selector="ComboBox:pointerover /template/ PathIcon#DropDown">
+        <Properties Foreground="@Color.TitleInkBrush" />
     </Style>
 
     <Style Selector="ComboBox /template/ Border#PopupBorder">

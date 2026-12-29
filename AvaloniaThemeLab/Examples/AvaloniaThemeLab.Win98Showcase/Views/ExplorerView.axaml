@@ -3,17 +3,26 @@
              xmlns:vm="using:AvaloniaThemeLab.Win98Showcase.ViewModels"
              x:Class="AvaloniaThemeLab.Win98Showcase.Views.ExplorerView"
              x:DataType="vm:ExplorerViewModel"
-             Width="Scaled(470)"
-             Height="Scaled(330)">
-    <!-- Classic Windows Explorer: menu bar, toolbar, folder tree + file list split, sunken status bar -->
-    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="@Size.SpacingMd">
-        <!-- Explorer menu bar -->
+             Width="Scaled(540)"
+             Height="Scaled(370)">
+    <!-- Authentic Windows 98 File Explorer: flush menu bar, standard toolbar, Address bar, All Folders left tree + Name/Size/Type right pane, sunken status bar -->
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="Scaled(2)">
+        <!-- Classic Windows 98 Explorer menu bar -->
         <Menu Grid.Row="0">
             <MenuItem Header="_File">
-                <MenuItem Header="_Open Selected" Command="$OpenSelectedFileCommand" />
+                <MenuItem Header="_Open" Command="$OpenSelectedFileCommand" />
                 <MenuItem Header="_New Text Document" Command="$LaunchNotepadCommand" />
                 <Separator />
                 <MenuItem Header="_Close" Command="$CloseExplorerCommand" />
+            </MenuItem>
+            <MenuItem Header="_Edit">
+                <MenuItem Header="Select _All" IsEnabled="False" />
+            </MenuItem>
+            <MenuItem Header="_View">
+                <MenuItem Header="_Refresh" Command="$UpCommand" />
+            </MenuItem>
+            <MenuItem Header="_Go">
+                <MenuItem Header="_Up One Level" Command="$UpCommand" />
             </MenuItem>
             <MenuItem Header="_Tools">
                 <MenuItem Header="_Minesweeper" Command="$LaunchMinesweeperCommand" />
@@ -22,38 +31,120 @@
             </MenuItem>
         </Menu>
 
-        <!-- Classic raised Explorer toolbar -->
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="@Size.SpacingSm">
-            <Button Content="Up" MinWidth="Scaled(44)" Command="$UpCommand" />
-            <Button Content="Open" MinWidth="Scaled(54)" win98:Win98Button.IsDefault="True" Command="$OpenSelectedFileCommand" />
-            <Button Content="Notepad" MinWidth="Scaled(64)" Command="$LaunchNotepadCommand" />
-            <Button Content="IE" MinWidth="Scaled(42)" Command="$LaunchInternetExplorerCommand" />
-            <Button Content="Mines" MinWidth="Scaled(56)" Command="$LaunchMinesweeperCommand" />
-        </StackPanel>
+        <!-- Classic Windows 98 Standard Buttons toolbar -->
+        <Border Grid.Row="1" win98:Win98Bevel.Kind="StatusField" Padding="Edges(Scaled(4), Scaled(2))">
+            <StackPanel Orientation="Horizontal" Spacing="Scaled(3)">
+                <Button MinWidth="Scaled(44)" Height="Scaled(24)" Padding="Edges(Scaled(6), Scaled(1))" Command="$UpCommand">
+                    <StackPanel Orientation="Horizontal" Spacing="Scaled(4)">
+                        <Image Source="avares://AngelSix.Themes.Win98/Assets/win98_folder.png" Width="Scaled(14)" Height="Scaled(14)" RenderOptions.BitmapInterpolationMode="None" />
+                        <TextBlock Text="Up" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button MinWidth="Scaled(54)" Height="Scaled(24)" Padding="Edges(Scaled(6), Scaled(1))" Command="$OpenSelectedFileCommand">
+                    <StackPanel Orientation="Horizontal" Spacing="Scaled(4)">
+                        <Image Source="avares://AngelSix.Themes.Win98/Assets/win98_computer.png" Width="Scaled(14)" Height="Scaled(14)" RenderOptions.BitmapInterpolationMode="None" />
+                        <TextBlock Text="Open" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Border win98:Win98Bevel.Kind="StatusField" Width="@Size.ThicknessMdDouble" Margin="Edges(Scaled(2), Scaled(2))" />
+                <Button MinWidth="Scaled(66)" Height="Scaled(24)" Padding="Edges(Scaled(6), Scaled(1))" Command="$LaunchNotepadCommand">
+                    <StackPanel Orientation="Horizontal" Spacing="Scaled(4)">
+                        <Image Source="avares://AngelSix.Themes.Win98/Assets/win98_notepad.png" Width="Scaled(14)" Height="Scaled(14)" RenderOptions.BitmapInterpolationMode="None" />
+                        <TextBlock Text="Notepad" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button MinWidth="Scaled(48)" Height="Scaled(24)" Padding="Edges(Scaled(6), Scaled(1))" Command="$LaunchInternetExplorerCommand">
+                    <StackPanel Orientation="Horizontal" Spacing="Scaled(4)">
+                        <Image Source="avares://AngelSix.Themes.Win98/Assets/win98_ie.png" Width="Scaled(14)" Height="Scaled(14)" RenderOptions.BitmapInterpolationMode="None" />
+                        <TextBlock Text="IE" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button MinWidth="Scaled(74)" Height="Scaled(24)" Padding="Edges(Scaled(6), Scaled(1))" Command="$LaunchSystemPropertiesCommand">
+                    <StackPanel Orientation="Horizontal" Spacing="Scaled(4)">
+                        <Image Source="avares://AngelSix.Themes.Win98/Assets/win98_settings.png" Width="Scaled(14)" Height="Scaled(14)" RenderOptions.BitmapInterpolationMode="None" />
+                        <TextBlock Text="Properties" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
 
-        <!-- Dual-pane folder tree and scrollable file list -->
-        <Grid Grid.Row="2" ColumnDefinitions="*,1.4*" ColumnSpacing="@Size.SpacingMd">
-            <!-- Left pane: selectable folders list styled as classic Explorer tree -->
-            <ListBox Grid.Column="0"
-                     ItemsSource="$Folders"
-                     SelectedItem="Bind(SelectedFolder, Mode: TwoWay)"
-                     ScrollViewer.VerticalScrollBarVisibility="Auto"
-                     HorizontalAlignment="Stretch"
-                     VerticalAlignment="Stretch" />
+        <!-- Classic Windows 98 Address Bar -->
+        <Border Grid.Row="2" win98:Win98Bevel.Kind="StatusField" Padding="Edges(Scaled(4), Scaled(2))">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="Scaled(6)">
+                <TextBlock Grid.Column="0" Text="Address" VerticalAlignment="Center" FontSize="@Size.FontSizeSm" />
+                <Border Grid.Column="1" win98:Win98Bevel.Kind="Sunken" Background="@Color.Win98FieldFillBrush" Padding="Edges(Scaled(4), Scaled(2))">
+                    <StackPanel Orientation="Horizontal" Spacing="Scaled(5)">
+                        <Image Source="avares://AngelSix.Themes.Win98/Assets/win98_folder.png" Width="Scaled(14)" Height="Scaled(14)" RenderOptions.BitmapInterpolationMode="None" VerticalAlignment="Center" />
+                        <TextBlock Text="$SelectedFolder" FontSize="@Size.FontSizeSm" Foreground="@Color.TitleInkBrush" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
 
-            <!-- Right pane: scrollable files list with classic dithered scrollbar -->
-            <ListBox Grid.Column="1"
-                     ItemsSource="$CurrentFiles"
-                     SelectedItem="Bind(SelectedFile, Mode: TwoWay)"
-                     ScrollViewer.VerticalScrollBarVisibility="Visible"
-                     HorizontalAlignment="Stretch"
-                     VerticalAlignment="Stretch" />
+        <!-- Authentic Win98 dual-pane Explorer split: All Folders tree (left) + Name/Type/Size details list (right) -->
+        <Grid Grid.Row="3" ColumnDefinitions="185,*" ColumnSpacing="Scaled(3)">
+            <!-- Left pane: All Folders header + folder tree -->
+            <Grid Grid.Column="0" RowDefinitions="Auto,*">
+                <Border Grid.Row="0" win98:Win98Bevel.Kind="StatusField" Padding="Edges(Scaled(6), Scaled(2))">
+                    <TextBlock Text="All Folders" FontSize="@Size.FontSizeSm" Foreground="@Color.TitleInkBrush" />
+                </Border>
+                <ListBox Grid.Row="1"
+                         ItemsSource="$Folders"
+                         SelectedItem="Bind(SelectedFolder, Mode: TwoWay)"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         HorizontalAlignment="Stretch"
+                         VerticalAlignment="Stretch">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Spacing="Scaled(5)">
+                                <Image Source="avares://AngelSix.Themes.Win98/Assets/win98_folder.png" Width="Scaled(14)" Height="Scaled(14)" RenderOptions.BitmapInterpolationMode="None" VerticalAlignment="Center" />
+                                <TextBlock Text="$." FontSize="@Size.FontSizeSm" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+
+            <!-- Right pane: classic raised Name | Type | Size column headers + file list -->
+            <Grid Grid.Column="1" RowDefinitions="Auto,*">
+                <Grid Grid.Row="0" ColumnDefinitions="*,84,64">
+                    <Border Grid.Column="0" win98:Win98Bevel.Kind="Raised" Background="@Color.Win98FaceBrush" Padding="Edges(Scaled(6), Scaled(2))">
+                        <TextBlock Text="Name" FontSize="@Size.FontSizeSm" Foreground="@Color.TitleInkBrush" />
+                    </Border>
+                    <Border Grid.Column="1" win98:Win98Bevel.Kind="Raised" Background="@Color.Win98FaceBrush" Padding="Edges(Scaled(6), Scaled(2))">
+                        <TextBlock Text="Type" FontSize="@Size.FontSizeSm" Foreground="@Color.TitleInkBrush" />
+                    </Border>
+                    <Border Grid.Column="2" win98:Win98Bevel.Kind="Raised" Background="@Color.Win98FaceBrush" Padding="Edges(Scaled(6), Scaled(2))">
+                        <TextBlock Text="Size" FontSize="@Size.FontSizeSm" Foreground="@Color.TitleInkBrush" />
+                    </Border>
+                </Grid>
+                <ListBox Grid.Row="1"
+                         ItemsSource="$CurrentFiles"
+                         SelectedItem="Bind(SelectedFile, Mode: TwoWay)"
+                         ScrollViewer.VerticalScrollBarVisibility="Visible"
+                         HorizontalAlignment="Stretch"
+                         VerticalAlignment="Stretch">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="*,84,64">
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="Scaled(5)">
+                                    <Image Source="avares://AngelSix.Themes.Win98/Assets/win98_notepad.png" Width="Scaled(14)" Height="Scaled(14)" RenderOptions.BitmapInterpolationMode="None" VerticalAlignment="Center" />
+                                    <TextBlock Text="$." FontSize="@Size.FontSizeSm" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="1" Text="File" FontSize="@Size.FontSizeSm" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Text="4 KB" FontSize="@Size.FontSizeSm" VerticalAlignment="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
         </Grid>
 
-        <!-- Sunken two-pane Explorer status bar -->
-        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="@Size.SpacingSm">
+        <!-- Sunken three-pane Explorer status bar -->
+        <Grid Grid.Row="4" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="Scaled(2)">
             <win98:Win98StatusPane Grid.Column="0" Text="$ObjectCountText" />
             <win98:Win98StatusPane Grid.Column="1" Text="$SelectedFile" />
+            <win98:Win98StatusPane Grid.Column="2" Text="My Computer" />
         </Grid>
     </Grid>
 </UserControl>

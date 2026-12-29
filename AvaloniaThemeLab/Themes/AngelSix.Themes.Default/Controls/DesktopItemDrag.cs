@@ -1,4 +1,5 @@
 using System;
+using System.Windows.Input;
 using AngelSix.ThemeEngine;
 using Avalonia;
 using Avalonia.Controls;
@@ -25,9 +26,38 @@ public sealed partial class DesktopItemDrag
     [Attached<Control>]
     public static readonly AttachedProperty<bool> EnabledProperty;
 
+    /// <summary>Optional command invoked on double-click (so single-click can select a desktop icon while double-click opens it).</summary>
+    [Attached<Control>]
+    public static readonly AttachedProperty<ICommand?> DoubleClickCommandProperty;
+
+    /// <summary>Optional parameter passed to <see cref="DoubleClickCommandProperty"/>.</summary>
+    [Attached<Control>]
+    public static readonly AttachedProperty<object?> DoubleClickParameterProperty;
+
     #endregion Properties
 
     #region Methods
+
+    private static void OnDoubleClickCommandChanged(Control control, AvaloniaPropertyChangedEventArgs args)
+    {
+        control.DoubleTapped -= OnDoubleTapped;
+        if (args.GetNewValue<ICommand?>() is not null)
+            control.DoubleTapped += OnDoubleTapped;
+    }
+
+    private static void OnDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (sender is not Control control)
+            return;
+
+        var cmd = GetDoubleClickCommand(control);
+        var param = GetDoubleClickParameter(control);
+        if (cmd is not null && cmd.CanExecute(param))
+        {
+            cmd.Execute(param);
+            e.Handled = true;
+        }
+    }
 
     private static void OnEnabledChanged(Control control, AvaloniaPropertyChangedEventArgs args)
     {

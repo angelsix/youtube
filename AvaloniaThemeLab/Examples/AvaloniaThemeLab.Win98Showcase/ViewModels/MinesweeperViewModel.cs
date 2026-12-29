@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using System.Windows.Input;
 using AngelSix.Mvvm;
 using AngelSix.Themes.Win98;
+using Avalonia.Media;
 using Avalonia.Threading;
 
 namespace AvaloniaThemeLab.Win98Showcase.ViewModels;
@@ -13,6 +14,19 @@ namespace AvaloniaThemeLab.Win98Showcase.ViewModels;
 public sealed partial class MineCellViewModel : ViewModelBase
 {
     #region Fields
+
+    private static readonly IBrush[] classicNumberBrushes =
+    [
+        Brushes.Transparent,
+        new SolidColorBrush(Color.Parse("#0000FF")), // 1: classic blue
+        new SolidColorBrush(Color.Parse("#008000")), // 2: classic green
+        new SolidColorBrush(Color.Parse("#FF0000")), // 3: classic red
+        new SolidColorBrush(Color.Parse("#000080")), // 4: classic navy
+        new SolidColorBrush(Color.Parse("#800000")), // 5: classic maroon
+        new SolidColorBrush(Color.Parse("#008080")), // 6: classic teal
+        new SolidColorBrush(Color.Parse("#000000")), // 7: classic black
+        new SolidColorBrush(Color.Parse("#808080"))  // 8: classic grey
+    ];
 
     private readonly MinesweeperViewModel _board;
 
@@ -33,6 +47,10 @@ public sealed partial class MineCellViewModel : ViewModelBase
     public bool ShowNumber => IsRevealed && !IsMine && AdjacentMines > 0;
 
     public string NumberText => ShowNumber ? AdjacentMines.ToString() : string.Empty;
+
+    public IBrush NumberForeground => AdjacentMines is >= 1 and <= 8 ? classicNumberBrushes[AdjacentMines] : Brushes.Black;
+
+    public bool IsUnrevealed => !IsRevealed;
 
     #endregion Properties
 
@@ -95,6 +113,8 @@ public sealed partial class MineCellViewModel : ViewModelBase
         OnPropertyChanged(nameof(ShowMine));
         OnPropertyChanged(nameof(ShowNumber));
         OnPropertyChanged(nameof(NumberText));
+        OnPropertyChanged(nameof(NumberForeground));
+        OnPropertyChanged(nameof(IsUnrevealed));
     }
 
     #endregion Methods
