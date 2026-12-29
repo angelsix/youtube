@@ -46,6 +46,7 @@ public sealed partial class ProgressBarBehavior
         RangeBase.MinimumProperty.Changed.AddClassHandler<ProgressBar>((bar, _) => UpdateClip(bar));
         RangeBase.MaximumProperty.Changed.AddClassHandler<ProgressBar>((bar, _) => UpdateClip(bar));
         Visual.BoundsProperty.Changed.AddClassHandler<ProgressBar>((bar, _) => UpdateClip(bar));
+        Visual.BoundsProperty.Changed.AddClassHandler<Border>(OnIndicatorBoundsChanged);
     }
 
     /// <summary>Computes the quantized pixel length so only whole blocks of <paramref name="segmentWidth"/> + <paramref name="segmentGap"/> are shown.</summary>
@@ -74,16 +75,13 @@ public sealed partial class ProgressBarBehavior
         UpdateClip(bar);
     }
 
-    private static void OnTemplateApplied(ProgressBar bar, TemplateAppliedEventArgs e)
-    {
-        if (e.NameScope.Find<Border>("PART_Indicator") is { } indicator)
-            indicator.PropertyChanged += (_, args) =>
-            {
-                if (args.Property == Visual.BoundsProperty)
-                    UpdateClip(bar, indicator);
-            };
+    private static void OnTemplateApplied(ProgressBar bar, TemplateAppliedEventArgs e) =>
+        UpdateClip(bar, e.NameScope.Find<Border>("PART_Indicator"));
 
-        UpdateClip(bar);
+    private static void OnIndicatorBoundsChanged(Border border, AvaloniaPropertyChangedEventArgs args)
+    {
+        if (border.Name == "PART_Indicator" && border.TemplatedParent is ProgressBar bar)
+            UpdateClip(bar, border);
     }
 
     private static void UpdateClip(ProgressBar bar, Border? knownIndicator = null)
