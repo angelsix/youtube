@@ -2,8 +2,6 @@ using AngelSix.ThemeEngine;
 using AngelSix.Themes.Default;
 using Avalonia;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
-using Avalonia.Platform;
 
 namespace AngelSix.Themes.System7;
 
@@ -69,15 +67,7 @@ public partial class System7Theme : DefaultTheme
 
     public override BoxShadows HoverPanelShadow => System7WindowShadow;
 
-    public override BoxShadows ActionShadow => new(
-        new BoxShadow
-        {
-            OffsetX = ThicknessSmDouble,
-            OffsetY = ThicknessSmDouble,
-            Blur = 0,
-            Spread = 0,
-            Color = System7Ink
-        });
+    public override BoxShadows ActionShadow => BevelShadows.HardOffset(ThicknessSmDouble, ThicknessSmDouble, System7Ink);
 
     #endregion Theme Overrides
 
@@ -96,47 +86,14 @@ public partial class System7Theme : DefaultTheme
     public Color System7DimInk => EffectiveIsDark ? Color.Parse("#9A9A9A") : Color.Parse("#767676");
 
     /// <summary>Hard 2px solid offset shadow for System 7 windows and dialogs.</summary>
-    public BoxShadows System7WindowShadow => new(
-        new BoxShadow
-        {
-            OffsetX = ThicknessMdDouble,
-            OffsetY = ThicknessMdDouble,
-            Blur = 0,
-            Spread = 0,
-            Color = System7Ink
-        });
+    public BoxShadows System7WindowShadow => BevelShadows.HardOffset(ThicknessMdDouble, ThicknessMdDouble, System7Ink);
 
     /// <summary>Hard 2px solid offset shadow for System 7 dropdowns and popups.</summary>
-    public BoxShadows System7MenuShadow => new(
-        new BoxShadow
-        {
-            OffsetX = ThicknessMdDouble,
-            OffsetY = ThicknessMdDouble,
-            Blur = 0,
-            Spread = 0,
-            Color = System7Ink
-        });
+    public BoxShadows System7MenuShadow => BevelShadows.HardOffset(ThicknessMdDouble, ThicknessMdDouble, System7Ink);
 
     /// <summary>Classic System 7 double-outlined default push-button ring.</summary>
-    public BoxShadows System7DefaultButtonRing => new(
-        new BoxShadow
-        {
-            OffsetX = 0,
-            OffsetY = 0,
-            Blur = 0,
-            Spread = ThicknessMdDouble,
-            Color = System7Paper
-        },
-        [
-            new BoxShadow
-            {
-                OffsetX = 0,
-                OffsetY = 0,
-                Blur = 0,
-                Spread = ThicknessXlDouble,
-                Color = System7Ink
-            }
-        ]);
+    public BoxShadows System7DefaultButtonRing =>
+        BevelShadows.OutlineRing(System7Paper, ThicknessMdDouble, System7Ink, ThicknessXlDouble);
 
     /// <summary>Classic 50% 1-bit stipple desktop pattern (#000000 / #FFFFFF checkerboard matching real System 7).</summary>
     [ThemeFallback(nameof(SurfaceDefault))]
@@ -188,70 +145,15 @@ public partial class System7Theme : DefaultTheme
             return;
 
         _cachedBrushPolarity = EffectiveIsDark;
-        _cachedDesktopBrush = BuildCheckerBrush(
+        _cachedDesktopBrush = PatternBrushes.Checker(
             System7Paper,
             EffectiveIsDark ? Color.Parse("#333333") : Color.Parse("#000000"),
-            tileSize: 2);
-        _cachedScrollTrackBrush = BuildCheckerBrush(
+            cellSize: 2);
+        _cachedScrollTrackBrush = PatternBrushes.Checker(
             System7Paper,
             EffectiveIsDark ? Color.Parse("#666666") : Color.Parse("#000000"),
-            tileSize: 2);
-        _cachedPinstripeBrush = BuildPinstripeBrush(System7Paper, System7Ink);
-    }
-
-    private static unsafe IBrush BuildCheckerBrush(Color light, Color dark, int tileSize)
-    {
-        var half = tileSize;
-        var full = tileSize * 2;
-        var bmp = new WriteableBitmap(new PixelSize(full, full), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
-        using (var fb = bmp.Lock())
-        {
-            var l = ToPremulBgra(light);
-            var d = ToPremulBgra(dark);
-            for (var y = 0; y < full; y++)
-            {
-                var row = (uint*)((byte*)fb.Address + y * fb.RowBytes);
-                for (var x = 0; x < full; x++)
-                    row[x] = ((x < half) == (y < half)) ? d : l;
-            }
-        }
-
-        return new ImageBrush(bmp)
-        {
-            TileMode = TileMode.Tile,
-            Stretch = Stretch.None,
-            SourceRect = new RelativeRect(0, 0, full, full, RelativeUnit.Absolute),
-            DestinationRect = new RelativeRect(0, 0, full, full, RelativeUnit.Absolute)
-        };
-    }
-
-    private static unsafe IBrush BuildPinstripeBrush(Color paper, Color ink)
-    {
-        var bmp = new WriteableBitmap(new PixelSize(1, 2), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
-        using (var fb = bmp.Lock())
-        {
-            var row0 = (uint*)fb.Address;
-            var row1 = (uint*)((byte*)fb.Address + fb.RowBytes);
-            row0[0] = ToPremulBgra(ink);
-            row1[0] = ToPremulBgra(paper);
-        }
-
-        return new ImageBrush(bmp)
-        {
-            TileMode = TileMode.Tile,
-            Stretch = Stretch.None,
-            SourceRect = new RelativeRect(0, 0, 1, 2, RelativeUnit.Absolute),
-            DestinationRect = new RelativeRect(0, 0, 1, 2, RelativeUnit.Absolute)
-        };
-    }
-
-    private static uint ToPremulBgra(Color c)
-    {
-        var a = c.A;
-        var r = (byte)(c.R * a / 255);
-        var g = (byte)(c.G * a / 255);
-        var b = (byte)(c.B * a / 255);
-        return ((uint)a << 24) | ((uint)r << 16) | ((uint)g << 8) | b;
+            cellSize: 2);
+        _cachedPinstripeBrush = PatternBrushes.HorizontalStripes(System7Ink, System7Paper, stripeHeight: 1, gapHeight: 1);
     }
 
     #endregion Methods

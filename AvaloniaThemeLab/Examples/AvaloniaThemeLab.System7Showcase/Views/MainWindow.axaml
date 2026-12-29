@@ -1,5 +1,6 @@
 <!-- Theme Exception: WindowBounds: initial desktop showcase viewport dimensions. -->
 <Window xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:te="using:AngelSix.ThemeEngine"
         xmlns:icons="using:AngelSix.ThemeEngine.Icons"
         xmlns:ui="using:AngelSix.Themes.Default"
         xmlns:sys7="using:AngelSix.Themes.System7.Widgets"
@@ -28,7 +29,7 @@
                             <Image Source="avares://AngelSix.Themes.System7/Assets/sys7_rainbow_apple.png"
                                    Width="Scaled(12)"
                                    Height="Scaled(14)"
-                                   RenderOptions.BitmapInterpolationMode="None" />
+                                   te:PixelArt.Enabled="True" />
                         </MenuItem.Header>
                         <MenuItem Header="About This Macintosh…" Command="$OpenAboutCommand" />
                         <Separator />
@@ -169,18 +170,11 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <!-- Bottom-left desktop status ticker -->
-                <Border Background="@Color.System7PaperBrush"
-                        BorderBrush="@Color.System7BorderBrush"
-                        BorderThickness="@Size.ThicknessSm"
-                        Padding="Edges(@Size.SpacingLg, @Size.SpacingSm)"
-                        HorizontalAlignment="Left"
-                        VerticalAlignment="Bottom"
-                        Margin="Edges(@Size.SpacingXl)">
-                    <TextBlock Text="$StatusMessage"
-                               FontSize="@Size.FontSizeSm"
-                               Foreground="@Color.System7InkBrush" />
-                </Border>
+                <!-- Bottom-left desktop status ticker (theme-skinnable StatusPane) -->
+                <ui:StatusPane Content="$StatusMessage"
+                               HorizontalAlignment="Left"
+                               VerticalAlignment="Bottom"
+                               Margin="Edges(@Size.SpacingXl)" />
 
                 <!-- Authentic Classic Mac OS System 7.5 Boot / Startup Sequence overlay (replayable via Special -> Restart...) -->
                 <sys7:System7DesktopBackdrop IsVisible="$IsBooting" ZIndex="5000">

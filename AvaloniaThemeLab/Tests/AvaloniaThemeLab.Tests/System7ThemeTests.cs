@@ -436,7 +436,7 @@ public sealed class System7ThemeTests
         void OnContextChanged(object? s, System.ComponentModel.PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(ThemeContext.Active) && themeContext.Active is ThemeBase next)
-                AvaloniaThemeLab.System7Showcase.App.SwapThemeStyle(window.Styles, next, window);
+                ThemeContext.SwapThemeStyle(window.Styles, next, window);
         }
         themeContext.PropertyChanged += OnContextChanged;
 

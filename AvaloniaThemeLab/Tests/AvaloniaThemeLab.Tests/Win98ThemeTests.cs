@@ -385,7 +385,7 @@ public sealed class Win98ThemeTests
         void OnContextChanged(object? s, System.ComponentModel.PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(ThemeContext.Active) && themeContext.Active is ThemeBase next)
-                Win98App.SwapThemeStyle(window.Styles, next, window);
+                ThemeContext.SwapThemeStyle(window.Styles, next, window);
         }
         themeContext.PropertyChanged += OnContextChanged;
 

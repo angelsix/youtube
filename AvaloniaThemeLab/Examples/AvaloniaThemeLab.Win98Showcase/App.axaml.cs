@@ -11,8 +11,6 @@ using AngelSix.Themes.Win98;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using Avalonia.Styling;
-using Avalonia.VisualTree;
 using AvaloniaThemeLab.Win98Showcase.ViewModels;
 using AvaloniaThemeLab.Win98Showcase.Views;
 using Microsoft.Extensions.DependencyInjection;
@@ -106,36 +104,7 @@ public partial class App : Application, IServiceHost
             return;
 
         Visual? root = ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop ? desktop.MainWindow : null;
-        SwapThemeStyle(Styles, nextTheme, root);
-    }
-
-    /// <summary>Replaces the active <see cref="ThemeBase"/> in <paramref name="styles"/> and refreshes open <see cref="DialogSurface"/> control themes.</summary>
-    public static void SwapThemeStyle(Styles styles, ThemeBase nextTheme, Visual? root = null)
-    {
-        var replaced = false;
-        for (var i = 0; i < styles.Count; i++)
-        {
-            if (styles[i] is ThemeBase existing)
-            {
-                if (!ReferenceEquals(existing, nextTheme))
-                    styles[i] = nextTheme;
-                replaced = true;
-                break;
-            }
-        }
-
-        if (!replaced)
-            styles.Add(nextTheme);
-
-        if (root is not null)
-        {
-            ControlTheme? dialogTheme = nextTheme.TryGetResource(typeof(DialogSurface), null, out var res) && res is ControlTheme ct ? ct : null;
-            foreach (var surface in root.GetVisualDescendants())
-            {
-                if (surface is DialogSurface ds)
-                    ds.Theme = dialogTheme;
-            }
-        }
+        ThemeContext.SwapThemeStyle(Styles, nextTheme, root);
     }
 
     #endregion Methods
