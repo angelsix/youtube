@@ -6,6 +6,19 @@ namespace AngelSix.Themes.Win98;
 
 public partial class Win98Theme
 {
+    #region Fields
+
+    private (bool IsDark, double Scale)? _win98BrushCacheKey;
+    private IBrush? _win98TitleBarBrush;
+    private IBrush? _win98InactiveTitleBarBrush;
+    private IBrush? _win98StartBannerBrush;
+    private IBrush? _win98DitherTrackBrush;
+    private IBrush? _win98ProgressBlockBrush;
+    private IBrush? _win98SliderThumbBrush;
+    private IBrush? _win98SliderVerticalThumbBrush;
+
+    #endregion Fields
+
     #region Bevel Shadows
 
     /// <summary>Raised 3D button bevel: inset -1 -1 dark, inset 1 1 white, inset -2 -2 shadow, inset 2 2 light-shadow.</summary>
@@ -61,62 +74,78 @@ public partial class Win98Theme
 
     /// <summary>Horizontal classic Windows 98 active titlebar gradient (#000080 to #1084D0).</summary>
     [ThemeFallback(nameof(BannerFill))]
-    public IBrush Win98TitleBarBrush => new LinearGradientBrush
-    {
-        StartPoint = new RelativePoint(0, 0.5, RelativeUnit.Relative),
-        EndPoint = new RelativePoint(1, 0.5, RelativeUnit.Relative),
-        GradientStops =
-        [
-            new GradientStop(Win98TitleActiveStart, 0),
-            new GradientStop(Win98TitleActiveEnd, 1)
-        ]
-    };
+    public IBrush Win98TitleBarBrush { get { EnsureWin98BrushCache(); return _win98TitleBarBrush!; } }
 
     /// <summary>Horizontal classic Windows 98 inactive titlebar gradient (#808080 to #B5B5B5).</summary>
     [ThemeFallback(nameof(PageRule))]
-    public IBrush Win98InactiveTitleBarBrush => new LinearGradientBrush
-    {
-        StartPoint = new RelativePoint(0, 0.5, RelativeUnit.Relative),
-        EndPoint = new RelativePoint(1, 0.5, RelativeUnit.Relative),
-        GradientStops =
-        [
-            new GradientStop(Win98TitleInactiveStart, 0),
-            new GradientStop(Win98TitleInactiveEnd, 1)
-        ]
-    };
+    public IBrush Win98InactiveTitleBarBrush { get { EnsureWin98BrushCache(); return _win98InactiveTitleBarBrush!; } }
 
     /// <summary>Vertical classic Windows 98 Start Menu sidebar gradient (bottom #000080 navy to top #1084D0 sky blue).</summary>
     [ThemeFallback(nameof(BannerFill))]
-    public IBrush Win98StartBannerBrush => new LinearGradientBrush
-    {
-        StartPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
-        EndPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative),
-        GradientStops =
-        [
-            new GradientStop(Win98TitleActiveStart, 0),
-            new GradientStop(Win98TitleActiveEnd, 1)
-        ]
-    };
+    public IBrush Win98StartBannerBrush { get { EnsureWin98BrushCache(); return _win98StartBannerBrush!; } }
 
     /// <summary>2x2 pixel checkerboard dither pattern for authentic Windows 98 scrollbar tracks and active taskbar buttons.</summary>
     [ThemeFallback(nameof(SurfaceDefault))]
-    public IBrush Win98DitherTrackBrush => CreateDitherBrush(Win98Highlight, Win98Face);
+    public IBrush Win98DitherTrackBrush { get { EnsureWin98BrushCache(); return _win98DitherTrackBrush!; } }
 
     /// <summary>Iconic Windows 98 segmented navy progress blocks (8px block + 2px gap).</summary>
     [ThemeFallback(nameof(AccentPrimary))]
-    public IBrush Win98ProgressBlockBrush => CreateSegmentedProgressBrush(Win98SelectionFill);
+    public IBrush Win98ProgressBlockBrush { get { EnsureWin98BrushCache(); return _win98ProgressBlockBrush!; } }
 
     /// <summary>Classic Windows 98 11x21 pointed-bottom 3D bevelled horizontal trackbar thumb.</summary>
     [ThemeFallback(nameof(SurfaceDefault))]
-    public IBrush Win98SliderThumbBrush => CreateSliderThumbBrush(vertical: false);
+    public IBrush Win98SliderThumbBrush { get { EnsureWin98BrushCache(); return _win98SliderThumbBrush!; } }
 
     /// <summary>Classic Windows 98 21x11 pointed-right 3D bevelled vertical trackbar thumb.</summary>
     [ThemeFallback(nameof(SurfaceDefault))]
-    public IBrush Win98SliderVerticalThumbBrush => CreateSliderThumbBrush(vertical: true);
+    public IBrush Win98SliderVerticalThumbBrush { get { EnsureWin98BrushCache(); return _win98SliderVerticalThumbBrush!; } }
 
     #endregion Pattern and Gradient Brushes
 
     #region Methods
+
+    private void EnsureWin98BrushCache()
+    {
+        var key = (EffectiveIsDark, BaseSize);
+        if (_win98BrushCacheKey == key)
+            return;
+
+        _win98BrushCacheKey = key;
+        _win98TitleBarBrush = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0.5, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(1, 0.5, RelativeUnit.Relative),
+            GradientStops =
+            [
+                new GradientStop(Win98TitleActiveStart, 0),
+                new GradientStop(Win98TitleActiveEnd, 1)
+            ]
+        };
+        _win98InactiveTitleBarBrush = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0.5, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(1, 0.5, RelativeUnit.Relative),
+            GradientStops =
+            [
+                new GradientStop(Win98TitleInactiveStart, 0),
+                new GradientStop(Win98TitleInactiveEnd, 1)
+            ]
+        };
+        _win98StartBannerBrush = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative),
+            GradientStops =
+            [
+                new GradientStop(Win98TitleActiveStart, 0),
+                new GradientStop(Win98TitleActiveEnd, 1)
+            ]
+        };
+        _win98DitherTrackBrush = CreateDitherBrush(Win98Highlight, Win98Face);
+        _win98ProgressBlockBrush = CreateSegmentedProgressBrush(Win98SelectionFill);
+        _win98SliderThumbBrush = CreateSliderThumbBrush(vertical: false);
+        _win98SliderVerticalThumbBrush = CreateSliderThumbBrush(vertical: true);
+    }
 
     private BoxShadow Inset(double x, double y, Color color) => new()
     {

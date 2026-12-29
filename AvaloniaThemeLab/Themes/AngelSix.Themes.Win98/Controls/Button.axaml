@@ -123,15 +123,29 @@
                     Foreground="@Color.Win98SelectionInkBrush" />
     </Style>
 
-    <!-- Classic Windows 98 Minesweeper 22x22 raised tile button. -->
+    <!-- Classic Windows 98 Minesweeper 22x22 raised tile button (zero BoxShadow passes across all 81 tiles for 60fps dragging). -->
     <Style Selector="Button[(win98|Win98Button.IsMineCell)=True]">
         <Properties MinWidth="Scaled(22)"
                     MinHeight="Scaled(22)"
                     Width="Scaled(22)"
                     Height="Scaled(22)"
                     Padding="0"
+                    HorizontalContentAlignment="Stretch"
+                    VerticalContentAlignment="Stretch"
                     FontWeight="@Theme.FontWeightBold"
                     FontSize="@Size.FontSizeSm" />
+    </Style>
+
+    <Style Selector="Button[(win98|Win98Button.IsMineCell)=True] /template/ Border#PART_Border">
+        <Properties BoxShadow="none"
+                    BorderBrush="@Color.Win98ShadowBrush"
+                    BorderThickness="Edges(Right: @Size.ThicknessMd, Bottom: @Size.ThicknessMd)" />
+    </Style>
+
+    <Style Selector="Button[(win98|Win98Button.IsMineCell)=True]:pressed /template/ Border#PART_Border">
+        <Properties BoxShadow="none"
+                    BorderBrush="@Color.Win98ShadowBrush"
+                    BorderThickness="@Size.ThicknessSm" />
     </Style>
 
     <!-- Revealed Minesweeper tile flattens to a crisp 1px etched grid cell. -->

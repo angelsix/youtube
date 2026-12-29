@@ -9,6 +9,15 @@ namespace AngelSix.Themes.System7;
 [Theme(FallbackHue = "Neutral")]
 public partial class System7Theme : DefaultTheme
 {
+    #region Fields
+
+    private bool? _cachedBrushPolarity;
+    private IBrush? _cachedDesktopBrush;
+    private IBrush? _cachedScrollTrackBrush;
+    private IBrush? _cachedPinstripeBrush;
+
+    #endregion Fields
+
     #region Theme Overrides
 
     public override System7Icons Icons { get; } = new();
@@ -128,19 +137,22 @@ public partial class System7Theme : DefaultTheme
         ]);
 
     /// <summary>Classic 50% 1-bit stipple desktop pattern (#000000 / #FFFFFF checkerboard matching real System 7).</summary>
-    public IBrush System7DesktopBrush => BuildCheckerBrush(
-        System7Paper,
-        EffectiveIsDark ? Color.Parse("#333333") : Color.Parse("#000000"),
-        tileSize: 2);
+    public IBrush System7DesktopBrush
+    {
+        get { EnsureBrushCache(); return _cachedDesktopBrush!; }
+    }
 
     /// <summary>Classic 50% 1-bit checkerboard scrollbar track pattern.</summary>
-    public IBrush System7ScrollTrackBrush => BuildCheckerBrush(
-        System7Paper,
-        EffectiveIsDark ? Color.Parse("#666666") : Color.Parse("#000000"),
-        tileSize: 2);
+    public IBrush System7ScrollTrackBrush
+    {
+        get { EnsureBrushCache(); return _cachedScrollTrackBrush!; }
+    }
 
     /// <summary>Classic 6-stripe horizontal pinstripe pattern for active System 7 title bars.</summary>
-    public IBrush System7TitlePinstripeBrush => BuildPinstripeBrush(System7Paper, System7Ink);
+    public IBrush System7TitlePinstripeBrush
+    {
+        get { EnsureBrushCache(); return _cachedPinstripeBrush!; }
+    }
 
     #endregion System 7 Tokens
 
@@ -164,6 +176,23 @@ public partial class System7Theme : DefaultTheme
     #endregion Constructors
 
     #region Methods
+
+    private void EnsureBrushCache()
+    {
+        if (_cachedBrushPolarity == EffectiveIsDark)
+            return;
+
+        _cachedBrushPolarity = EffectiveIsDark;
+        _cachedDesktopBrush = BuildCheckerBrush(
+            System7Paper,
+            EffectiveIsDark ? Color.Parse("#333333") : Color.Parse("#000000"),
+            tileSize: 2);
+        _cachedScrollTrackBrush = BuildCheckerBrush(
+            System7Paper,
+            EffectiveIsDark ? Color.Parse("#666666") : Color.Parse("#000000"),
+            tileSize: 2);
+        _cachedPinstripeBrush = BuildPinstripeBrush(System7Paper, System7Ink);
+    }
 
     private static DrawingBrush BuildCheckerBrush(Color light, Color dark, double tileSize)
     {
