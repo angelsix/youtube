@@ -11,7 +11,8 @@ public enum Win98BevelKind
     Raised,
     Sunken,
     Window,
-    StatusField
+    StatusField,
+    Taskbar
 }
 
 /// <summary>Attached bevel styling for Borders and Panels in Windows 98 views.</summary>
@@ -35,6 +36,29 @@ public sealed partial class Win98Button
 
     [Attached<Button>]
     public static readonly AttachedProperty<bool> IsTitleBarButtonProperty;
+
+    [Attached<Button>]
+    public static readonly AttachedProperty<bool> IsTaskbarButtonProperty;
+
+    [Attached<Button>]
+    public static readonly AttachedProperty<bool> IsTaskbarActiveProperty;
+
+    [Attached<Button>]
+    public static readonly AttachedProperty<bool> IsDesktopIconProperty;
+
+    [Attached<Button>]
+    public static readonly AttachedProperty<bool> IsDesktopIconSelectedProperty;
+
+    #endregion Properties
+}
+
+/// <summary>Attached text-box options for Windows 98 editors such as Notepad.</summary>
+public sealed partial class Win98TextBox
+{
+    #region Properties
+
+    [Attached<TextBox>]
+    public static readonly AttachedProperty<bool> WordWrapProperty;
 
     #endregion Properties
 }

@@ -1,0 +1,60 @@
+<Widget xmlns:win98="using:AngelSix.Themes.Win98">
+    <!-- Classic Windows 98 bottom bevelled taskbar with Start button, divider, live window buttons, and sunken system tray clock. -->
+    <UserControl.Content>
+        <Border win98:Win98Bevel.Kind="Taskbar"
+                Height="Scaled(30)"
+                Padding="Edges(@Size.SpacingMd, Scaled(3))">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="@Size.SpacingMd">
+                <!-- Raised Start button (sinks when Start Menu is open) with Windows flag and bold Start label -->
+                <Button Grid.Column="0"
+                        win98:Win98Button.IsTaskbarButton="True"
+                        win98:Win98Button.IsTaskbarActive="Parent.IsStartMenuOpen"
+                        Command="Parent.StartCommand"
+                        AutomationProperties.Name="Start">
+                    <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingMd" VerticalAlignment="Center">
+                        <PathIcon Data="@Icons.Win98WindowsFlag"
+                                  Width="Scaled(14)"
+                                  Height="Scaled(14)"
+                                  Foreground="@Color.Win98SelectionFillBrush"
+                                  VerticalAlignment="Center" />
+                        <TextBlock Text="Start"
+                                   FontWeight="@Theme.FontWeightBold"
+                                   FontSize="@Size.FontSizeMd"
+                                   Foreground="@Color.TitleInkBrush"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <!-- Sunken vertical etched divider separating Start from open window buttons -->
+                <Border Grid.Column="1"
+                        win98:Win98Bevel.Kind="StatusField"
+                        Width="@Size.ThicknessMdDouble"
+                        Margin="Edges(0, @Size.SpacingSm)" />
+
+                <!-- Live open-window taskbar buttons area -->
+                <ContentControl Grid.Column="2"
+                                Content="Parent.TaskbarItems"
+                                HorizontalContentAlignment="Stretch"
+                                VerticalContentAlignment="Center" />
+
+                <!-- Sunken system tray with speaker icon and live clock -->
+                <Border Grid.Column="3"
+                        win98:Win98Bevel.Kind="StatusField"
+                        Padding="Edges(@Size.SpacingLg, @Size.SpacingSm)"
+                        VerticalAlignment="Stretch">
+                    <StackPanel Orientation="Horizontal" Spacing="@Size.SpacingMd" VerticalAlignment="Center">
+                        <PathIcon Data="@Icons.Win98Speaker"
+                                  Width="@Size.IconSizeSm"
+                                  Height="@Size.IconSizeSm"
+                                  Foreground="@Color.TitleInkBrush"
+                                  VerticalAlignment="Center" />
+                        <TextBlock Text="Parent.ClockText"
+                                   FontSize="@Size.FontSizeSm"
+                                   Foreground="@Color.TitleInkBrush"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+    </UserControl.Content>
+</Widget>

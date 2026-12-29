@@ -1,45 +1,59 @@
 <Styles>
-    <!-- Classic Windows 98 sunken groove track and raised 11x21 rectangular thumb. -->
+    <!-- Classic Windows 98 sunken groove track and pointed-bottom 11x21 bevelled thumb with zero hover color shift. -->
     <Style Selector="Slider">
-        <Properties Background="@Color.Win98DarkShadowBrush"
-                    Foreground="@Color.Win98DarkShadowBrush"
+        <Properties Background="@Color.Win98FaceBrush"
+                    Foreground="@Color.Win98FaceBrush"
                     CornerRadius="0"
                     Padding="Edges(Right: @Size.ThicknessSmDouble)"
                     MinHeight="@Size.ControlHeightSm" />
     </Style>
 
-    <Style Selector="Slider /template/ RepeatButton#PART_DecreaseButton /template/ Border#FocusTarget,
-                     Slider /template/ RepeatButton#PART_IncreaseButton /template/ Border#FocusTarget">
+    <Style Selector="Slider RepeatButton#PART_DecreaseButton /template/ Border#FocusTarget,
+                     Slider RepeatButton#PART_IncreaseButton /template/ Border#FocusTarget">
         <Properties Margin="0" />
     </Style>
 
-    <Style Selector="Slider:horizontal /template/ RepeatButton#PART_DecreaseButton /template/ Border#TrackBackground,
-                     Slider:horizontal /template/ RepeatButton#PART_IncreaseButton /template/ Border#TrackBackground">
+    <Style Selector="Slider:horizontal RepeatButton#PART_DecreaseButton /template/ Border#TrackBackground,
+                     Slider:horizontal RepeatButton#PART_IncreaseButton /template/ Border#TrackBackground">
         <Properties Height="Scaled(4)"
                     CornerRadius="0"
                     Background="@Color.Win98FaceBrush"
                     BoxShadow="@Theme.Win98SunkenBevel" />
     </Style>
 
-    <Style Selector="Slider:vertical /template/ RepeatButton#PART_DecreaseButton /template/ Border#TrackBackground,
-                     Slider:vertical /template/ RepeatButton#PART_IncreaseButton /template/ Border#TrackBackground">
+    <Style Selector="Slider:vertical RepeatButton#PART_DecreaseButton /template/ Border#TrackBackground,
+                     Slider:vertical RepeatButton#PART_IncreaseButton /template/ Border#TrackBackground">
         <Properties Width="Scaled(4)"
                     CornerRadius="0"
                     Background="@Color.Win98FaceBrush"
                     BoxShadow="@Theme.Win98SunkenBevel" />
     </Style>
 
-    <Style Selector="Slider /template/ Thumb">
-        <Properties Width="Scaled(12)"
-                    Height="Scaled(21)"
-                    CornerRadius="0"
-                    Background="@Color.Win98FaceBrush" />
+    <!-- Neutralize DefaultTheme hover/pressed track fill overrides. -->
+    <Style Selector="Slider:pointerover /template/ RepeatButton#PART_DecreaseButton,
+                     Slider:pressed /template/ RepeatButton#PART_DecreaseButton,
+                     Slider:pointerover /template/ RepeatButton#PART_IncreaseButton,
+                     Slider:pressed /template/ RepeatButton#PART_IncreaseButton">
+        <Properties Background="@Color.Win98FaceBrush" />
     </Style>
 
-    <Style Selector="Slider /template/ Thumb /template/ Border">
-        <Properties Background="@Color.Win98FaceBrush"
+    <!-- Pointed-bottom 11x21 horizontal thumb and pointed-right 21x11 vertical thumb with zero hover shift. -->
+    <Style Selector="Slider:horizontal /template/ Thumb,
+                     Slider:horizontal:pointerover /template/ Thumb,
+                     Slider:horizontal:pressed /template/ Thumb">
+        <Properties Width="Scaled(11)"
+                    Height="Scaled(21)"
                     CornerRadius="0"
-                    BoxShadow="@Theme.Win98RaisedBevel" />
+                    Background="@Color.Win98SliderThumbBrush" />
+    </Style>
+
+    <Style Selector="Slider:vertical /template/ Thumb,
+                     Slider:vertical:pointerover /template/ Thumb,
+                     Slider:vertical:pressed /template/ Thumb">
+        <Properties Width="Scaled(21)"
+                    Height="Scaled(11)"
+                    CornerRadius="0"
+                    Background="@Color.Win98SliderVerticalThumbBrush" />
     </Style>
 
     <Style Selector="Slider /template/ TickBar">

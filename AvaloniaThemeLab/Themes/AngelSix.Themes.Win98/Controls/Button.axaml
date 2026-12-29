@@ -1,5 +1,5 @@
 <Styles xmlns:win98="using:AngelSix.Themes.Win98">
-    <!-- Classic Windows 98 raised 3D bevel button: crisp 0px corners, no hover zoom, 1px pressed shift. -->
+    <!-- Classic Windows 98 raised 3D bevel button: crisp 0px corners, zero hover fill shift, 1px pressed shift. -->
     <Style Selector="Button">
         <Properties Background="@Color.Win98FaceBrush"
                     Foreground="@Color.TitleInkBrush"
@@ -21,9 +21,9 @@
         <Properties BoxShadow="@Theme.Win98DefaultButtonBevel" />
     </Style>
 
-    <!-- Subtle 1-step highlight on hover while preserving the crisp 3D bevel and zero zoom. -->
+    <!-- Real Windows 98 standard buttons do not highlight on hover. -->
     <Style Selector="Button:pointerover">
-        <Properties Background="@Color.Win98LightShadowBrush"
+        <Properties Background="@Color.Win98FaceBrush"
                     Foreground="@Color.TitleInkBrush"
                     RenderTransform="none" />
     </Style>
@@ -62,5 +62,58 @@
                     Width="@Size.IconSizeMd"
                     Height="Scaled(14)"
                     Padding="0" />
+    </Style>
+
+    <!-- Classic Windows 98 taskbar button (Start or open window button). -->
+    <Style Selector="Button[(win98|Win98Button.IsTaskbarButton)=True]">
+        <Properties MinWidth="Scaled(54)"
+                    MinHeight="Scaled(22)"
+                    Height="Scaled(22)"
+                    Padding="Edges(@Size.SpacingLg, @Size.SpacingSm)"
+                    HorizontalContentAlignment="Left" />
+    </Style>
+
+    <!-- Active/sunken taskbar window button or open Start button uses sunken bevel + subtle light dither + bold text. -->
+    <Style Selector="Button[(win98|Win98Button.IsTaskbarActive)=True]">
+        <Properties Background="@Color.Win98DitherTrackBrush"
+                    FontWeight="@Theme.FontWeightBold" />
+    </Style>
+
+    <Style Selector="Button[(win98|Win98Button.IsTaskbarActive)=True]:pointerover">
+        <Properties Background="@Color.Win98DitherTrackBrush" />
+    </Style>
+
+    <Style Selector="Button[(win98|Win98Button.IsTaskbarActive)=True] /template/ Border#PART_Border">
+        <Properties BoxShadow="@Theme.Win98PressedBevel" />
+    </Style>
+
+    <!-- Transparent teal-desktop icon button with zero bevel and zero hover shift. -->
+    <Style Selector="Button[(win98|Win98Button.IsDesktopIcon)=True]">
+        <Properties Background="Transparent"
+                    Foreground="@Color.Win98TitleInkBrush"
+                    MinWidth="Scaled(72)"
+                    MinHeight="Scaled(64)"
+                    Width="Scaled(76)"
+                    Padding="Edges(@Size.SpacingMd)"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Top" />
+    </Style>
+
+    <Style Selector="Button[(win98|Win98Button.IsDesktopIcon)=True]:pointerover,
+                     Button[(win98|Win98Button.IsDesktopIcon)=True]:pressed">
+        <Properties Background="Transparent"
+                    Foreground="@Color.Win98TitleInkBrush" />
+    </Style>
+
+    <Style Selector="Button[(win98|Win98Button.IsDesktopIcon)=True] /template/ Border#PART_Border,
+                     Button[(win98|Win98Button.IsDesktopIcon)=True]:pressed /template/ Border#PART_Border">
+        <Properties BoxShadow="none" />
+    </Style>
+
+    <!-- Selected desktop icon highlights with classic Win98 navy fill. -->
+    <Style Selector="Button[(win98|Win98Button.IsDesktopIconSelected)=True],
+                     Button[(win98|Win98Button.IsDesktopIconSelected)=True]:pointerover">
+        <Properties Background="@Color.Win98SelectionFillBrush"
+                    Foreground="@Color.Win98SelectionInkBrush" />
     </Style>
 </Styles>

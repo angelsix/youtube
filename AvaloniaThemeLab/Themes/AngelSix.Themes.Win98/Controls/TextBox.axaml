@@ -1,5 +1,5 @@
-<Styles>
-    <!-- Classic Windows 98 sunken white input field with crisp 0px corners and navy selection. -->
+<Styles xmlns:win98="using:AngelSix.Themes.Win98">
+    <!-- Classic Windows 98 sunken white input field with crisp 0px corners, navy selection, and zero hover border shift. -->
     <Style Selector="TextBox">
         <Properties Background="@Color.Win98FieldFillBrush"
                     Foreground="@Color.TitleInkBrush"
@@ -14,21 +14,21 @@
                     Padding="Edges(@Size.SpacingMd, @Size.SpacingSm)" />
     </Style>
 
-    <Style Selector="TextBox /template/ Border#PART_BorderElement">
+    <Style Selector="TextBox[(win98|Win98TextBox.WordWrap)=True]">
+        <Properties TextWrapping="Wrap" />
+    </Style>
+
+    <Style Selector="TextBox[(win98|Win98TextBox.WordWrap)=False]">
+        <Properties TextWrapping="NoWrap" />
+    </Style>
+
+    <Style Selector="TextBox /template/ Border#PART_BorderElement,
+                     TextBox:pointerover /template/ Border#PART_BorderElement,
+                     TextBox:focus /template/ Border#PART_BorderElement">
         <Properties Background="@Color.Win98FieldFillBrush"
+                    BorderBrush="Transparent"
+                    BorderThickness="0"
                     BoxShadow="@Theme.Win98SunkenBevel" />
-    </Style>
-
-    <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
-        <Properties Background="@Color.Win98FieldFillBrush"
-                    BorderBrush="@Color.Win98ShadowBrush"
-                    BorderThickness="@Size.ThicknessSm" />
-    </Style>
-
-    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
-        <Properties Background="@Color.Win98FieldFillBrush"
-                    BorderBrush="@Color.Win98FocusInkBrush"
-                    BorderThickness="@Size.ThicknessSm" />
     </Style>
 
     <Style Selector="TextBox:disabled, TextBox[IsReadOnly=True]">

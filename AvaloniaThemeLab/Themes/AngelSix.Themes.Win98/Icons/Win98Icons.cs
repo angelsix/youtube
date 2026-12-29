@@ -51,5 +51,26 @@ public class Win98Icons : ThemeIconGallery
     /// <summary>Classic info circle icon for Win98 dialogs.</summary>
     public virtual string Win98AlertInfo => "M8,1 A7,7 0 1 1 7.99,1 Z M7,4 V6 H9 V4 Z M7,7.5 V12 H9 V7.5 Z";
 
+    /// <summary>Classic 4-pane Windows 98 flag for the Start button.</summary>
+    public virtual string Win98WindowsFlag => "M1,2 L7,1 V7 H1 Z M8,1 L15,0 V7 H8 Z M1,8 H7 V14 L1,13 Z M8,8 H15 V15 L8,14 Z";
+
+    /// <summary>Classic Notepad lined sheet icon.</summary>
+    public virtual string Win98Notepad => "M2,1 H14 V15 H2 Z M4,4 H12 V5 H4 Z M4,7 H12 V8 H4 Z M4,10 H10 V11 H4 Z";
+
+    /// <summary>Classic Recycle Bin desktop icon.</summary>
+    public virtual string Win98RecycleBin => "M4,2 H12 V4 H14 V5 H2 V4 H4 Z M3,6 H13 L12,15 H4 Z M6,8 V13 H7 V8 Z M9,8 V13 H10 V8 Z";
+
+    /// <summary>Classic System Properties / Settings gear icon.</summary>
+    public virtual string Win98Settings => "M6,1 H10 V3 L12,4 L14,2.5 L15.5,4.5 L14,6.5 V9.5 L15.5,11.5 L14,13.5 L12,12 L10,13 V15 H6 V13 L4,12 L2,13.5 L0.5,11.5 L2,9.5 V6.5 L0.5,4.5 L2,2.5 L4,4 L6,3 Z M6,6 V10 H10 V6 Z";
+
+    /// <summary>Classic Run dialog icon.</summary>
+    public virtual string Win98Run => "M1,3 H15 V13 H1 Z M2,5 V12 H14 V5 Z M4,7 L7,9 L4,11 Z M8,10 H12 V11 H8 Z";
+
+    /// <summary>Classic Shut Down power icon.</summary>
+    public virtual string Win98Shutdown => "M7,1 H9 V8 H7 Z M4,3.5 A5.5,5.5 0 1 0 12,3.5 L10.6,4.9 A3.5,3.5 0 1 1 5.4,4.9 Z";
+
+    /// <summary>Classic system tray speaker icon.</summary>
+    public virtual string Win98Speaker => "M2,6 H5 L9,2 V14 L5,10 H2 Z M11,5 A4,4 0 0 1 11,11 M13,3 A7,7 0 0 1 13,13";
+
     #endregion Properties
 }

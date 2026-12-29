@@ -22,7 +22,7 @@ public partial class Win98Theme : DefaultTheme
 
     public override double ControlHeight => BaseSize * 0.72;
 
-    public override double FontSize => BaseSize * 0.92;
+    public override double FontSize => BaseSize * 0.88;
 
     public override Thickness ButtonPadding => new(SpacingXl, SpacingMd);
 
@@ -132,7 +132,8 @@ public partial class Win98Theme : DefaultTheme
 
     public Win98Theme()
     {
-        FontFamily = new FontFamily("Tahoma, Geneva, Arial, Helvetica, $Default");
+        FontFamily = new FontFamily("Microsoft Sans Serif, MS Sans Serif, Tahoma, Geneva, Arial, $Default");
+        Win98ProgressQuantizer.Register();
         AccentSurface = Color.Parse("#C0C0C0");
         AccentSurfaceDarkSeed = Color.Parse("#2B2B30");
         AccentNeutral = Color.Parse("#222222");

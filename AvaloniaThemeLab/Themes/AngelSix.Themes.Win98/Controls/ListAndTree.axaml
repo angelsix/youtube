@@ -1,5 +1,5 @@
 <Styles>
-    <!-- Classic Windows 98 sunken white ListBox and TreeView with solid navy selection rows. -->
+    <!-- Classic Windows 98 sunken white ListBox and TreeView with solid navy selection and zero hover fills. -->
     <Style Selector="ListBox">
         <Properties Background="@Color.Win98FieldFillBrush"
                     Foreground="@Color.TitleInkBrush"
@@ -21,24 +21,16 @@
                     Foreground="@Color.TitleInkBrush" />
     </Style>
 
-    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Properties Background="@Color.Win98LightShadowBrush" />
+    <!-- Real Windows 98 Explorer lists do not highlight rows on hover. -->
+    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                     ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Properties Background="Transparent" />
     </Style>
 
-    <Style Selector="ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
-        <Properties Background="@Color.Win98FaceBrush" />
-    </Style>
-
-    <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter,
+                     ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                     ListBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter">
         <Properties Background="@Color.Win98SelectionFillBrush" />
-    </Style>
-
-    <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Properties Background="@Color.Win98TitleActiveEndBrush" />
-    </Style>
-
-    <Style Selector="ListBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter">
-        <Properties Background="@Color.Win98DarkShadowBrush" />
     </Style>
 
     <Style Selector="ListBoxItem:selected, ListBoxItem:selected:pointerover">
@@ -66,12 +58,10 @@
                     Foreground="@Color.TitleInkBrush" />
     </Style>
 
-    <Style Selector="TreeViewItem:pointerover /template/ Border#PART_LayoutRoot">
-        <Properties Background="@Color.Win98LightShadowBrush" />
-    </Style>
-
-    <Style Selector="TreeViewItem:pressed /template/ Border#PART_LayoutRoot">
-        <Properties Background="@Color.Win98FaceBrush" />
+    <!-- Real Windows 98 Explorer trees do not highlight nodes on hover. -->
+    <Style Selector="TreeViewItem:pointerover /template/ Border#PART_LayoutRoot,
+                     TreeViewItem:pressed /template/ Border#PART_LayoutRoot">
+        <Properties Background="Transparent" />
     </Style>
 
     <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot,
@@ -79,7 +69,7 @@
         <Properties Background="@Color.Win98SelectionFillBrush" />
     </Style>
 
-    <Style Selector="TreeViewItem:selected">
+    <Style Selector="TreeViewItem:selected, TreeViewItem:selected:pointerover">
         <Properties Foreground="@Color.Win98SelectionInkBrush" />
     </Style>
 </Styles>

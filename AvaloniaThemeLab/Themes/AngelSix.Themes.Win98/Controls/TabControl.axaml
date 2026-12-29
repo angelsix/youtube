@@ -1,5 +1,5 @@
 <Styles>
-    <!-- Classic Windows 98 raised 3D tab container and overlapping bevelled tab headers. -->
+    <!-- Classic Windows 98 raised 3D tab container and overlapping bevelled tab headers with zero bold shift. -->
     <Style Selector="TabControl">
         <Properties Background="@Color.Win98FaceBrush"
                     Foreground="@Color.TitleInkBrush"
@@ -12,27 +12,31 @@
     <Style Selector="TabControl /template/ Border#PART_ContentContainer">
         <Properties Background="@Color.Win98FaceBrush"
                     CornerRadius="0"
-                    BoxShadow="@Theme.Win98WindowBevel" />
+                    BoxShadow="@Theme.Win98WindowBevel"
+                    ZIndex="1" />
     </Style>
 
+    <!-- Lift the tab strip above the content container and overlap its top 2px bevel so the active tab merges seamlessly. -->
     <Style Selector="TabControl /template/ ItemsPresenter#PART_ItemsPresenter">
-        <Properties Margin="Edges(Left: @Size.SpacingSm)" />
+        <Properties Margin="Edges(Left: @Size.SpacingSm, Bottom: Scaled(@Size.ThicknessMdDouble, -1))"
+                    ZIndex="2" />
     </Style>
 
     <Style Selector="TabItem">
-        <Properties Background="@Color.Win98LightShadowBrush"
+        <Properties Background="@Color.Win98FaceBrush"
                     Foreground="@Color.TitleInkBrush"
                     BorderBrush="Transparent"
                     BorderThickness="0"
                     CornerRadius="0"
                     FontSize="@Size.FontSizeMd"
+                    FontWeight="@Theme.FontWeightRegular"
                     MinHeight="@Size.ControlHeightSm"
                     Padding="Edges(@Size.SpacingXl, @Size.SpacingSm)"
-                    Margin="Edges(Top: @Size.SpacingSm, Right: @Size.ThicknessSmDouble)" />
+                    Margin="Edges(Top: @Size.SpacingSm, Right: @Size.ThicknessSmDouble, Bottom: @Size.ThicknessMdDouble)" />
     </Style>
 
     <Style Selector="TabItem /template/ Border#PART_LayoutRoot">
-        <Properties Background="@Color.Win98LightShadowBrush"
+        <Properties Background="@Color.Win98FaceBrush"
                     CornerRadius="0"
                     BoxShadow="@Theme.Win98TabBevel" />
     </Style>
@@ -41,19 +45,20 @@
         <Properties IsVisible="False" />
     </Style>
 
+    <!-- Real Windows 98 tabs do not shift color on hover. -->
     <Style Selector="TabItem:pointerover /template/ Border#PART_LayoutRoot">
         <Properties Background="@Color.Win98FaceBrush" />
     </Style>
 
-    <!-- Selected tab rises 2px, switches to active face fill and bold label, and overlaps the panel top bevel cleanly. -->
+    <!-- Selected tab keeps regular weight (zero horizontal shift), rises 2px, and fills over the panel top bevel. -->
     <Style Selector="TabItem:selected">
         <Properties Background="@Color.Win98FaceBrush"
                     Foreground="@Color.TitleInkBrush"
-                    FontWeight="@Theme.FontWeightBold"
+                    FontWeight="@Theme.FontWeightRegular"
                     BorderBrush="@Color.Win98HighlightBrush"
                     BorderThickness="Edges(Top: @Size.ThicknessSmDouble)"
-                    Margin="Edges(Top: 0, Right: @Size.ThicknessSmDouble, Bottom: Scaled(@Size.ThicknessMdDouble, -1))"
-                    Padding="Edges(@Size.SpacingXl, @Size.SpacingMd)"
+                    Margin="Edges(Top: 0, Right: @Size.ThicknessSmDouble, Bottom: 0)"
+                    Padding="Edges(Left: @Size.SpacingXl, Top: @Size.SpacingSm, Right: @Size.SpacingXl, Bottom: @Size.SpacingMd)"
                     ZIndex="2" />
     </Style>
 

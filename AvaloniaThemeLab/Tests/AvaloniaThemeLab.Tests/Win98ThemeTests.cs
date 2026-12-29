@@ -41,31 +41,99 @@ public sealed class Win98ThemeTests
 
         Assert.IsType<LinearGradientBrush>(win98.Win98TitleBarBrush);
         Assert.IsType<LinearGradientBrush>(win98.Win98InactiveTitleBarBrush);
+        Assert.IsType<LinearGradientBrush>(win98.Win98StartBannerBrush);
         Assert.IsType<DrawingBrush>(win98.Win98DitherTrackBrush);
         Assert.IsType<DrawingBrush>(win98.Win98ProgressBlockBrush);
+        Assert.IsType<DrawingBrush>(win98.Win98SliderThumbBrush);
+        Assert.IsType<DrawingBrush>(win98.Win98SliderVerticalThumbBrush);
 
         win98.IsDark = true;
         Assert.NotEqual(Color.Parse("#C0C0C0"), win98.Win98Face);
         Assert.NotEqual(Color.Parse("#FFFFFF"), win98.Win98FieldFill);
     }
 
+    [AvaloniaTheory]
+    [InlineData(0, 0)]
+    [InlineData(7, 0)]
+    [InlineData(8, 8)]
+    [InlineData(9, 8)]
+    [InlineData(15, 8)]
+    [InlineData(18, 18)]
+    [InlineData(27, 18)]
+    [InlineData(28, 28)]
+    [InlineData(145, 138)]
+    public void Win98ProgressQuantizer_quantizes_to_whole_8px_chunks_only(double rawLength, double expected)
+    {
+        var quantized = Win98ProgressQuantizer.QuantizeLength(rawLength, baseSize: 1.0);
+        Assert.Equal(expected, quantized, precision: 3);
+    }
+
     [AvaloniaFact]
-    public void Win98Showcase_renders_distinct_light_and_dark_frames_and_supports_live_interaction()
+    public void Win98Tabs_keep_regular_weight_and_zero_horizontal_shift_and_progressbar_quantizes_clip()
     {
         var win98 = new Win98Theme { IsDark = false };
         using var scope = TestTheme.Activate(win98, out _);
 
         var vm = new Win98ShowcaseVm.MainWindowViewModel(win98);
-        var window = new Win98ShowcaseView.MainWindow { DataContext = vm, Width = 1120, Height = 720 };
+        var window = new Win98ShowcaseView.MainWindow { DataContext = vm, Width = 1240, Height = 780 };
         window.Styles.Add(win98);
         try
         {
             window.Show();
             Pump(window);
 
-            // Verify key Win98 chrome and core controls are realized in the visual tree
+            // Tabs: selected tab keeps Regular weight and does not shift neighboring tabs horizontally
+            var tabs = window.GetVisualDescendants().OfType<TabItem>().ToList();
+            Assert.True(tabs.Count >= 3);
+            Assert.Equal(FontWeight.Regular, tabs[0].FontWeight);
+            var secondTabXBefore = tabs[1].Bounds.X;
+
+            vm.SelectedTabIndex = 1;
+            Pump(window);
+            Assert.Equal(FontWeight.Regular, tabs[1].FontWeight);
+            Assert.Equal(secondTabXBefore, tabs[1].Bounds.X, precision: 1);
+
+            // Switch back to General tab and verify ProgressBar has exact inner padding and whole-chunk Clip
+            vm.SelectedTabIndex = 0;
+            vm.ProgressValue = 68;
+            Pump(window);
+
+            var progressBar = window.GetVisualDescendants().OfType<ProgressBar>().First();
+            Assert.Equal(new Thickness(4), progressBar.Padding);
+
+            var indicator = progressBar.GetVisualDescendants().OfType<Border>().First(b => b.Name == "PART_Indicator");
+            var clip = Assert.IsType<RectangleGeometry>(indicator.Clip);
+            var expectedClip = Win98ProgressQuantizer.QuantizeLength(indicator.Bounds.Width, win98.BaseSize);
+            Assert.Equal(expectedClip, clip.Rect.Width, precision: 2);
+            Assert.True(clip.Rect.Width <= indicator.Bounds.Width);
+            Assert.Equal(0, (clip.Rect.Width + 2) % 10, precision: 2);
+        }
+        finally
+        {
+            window.Close();
+            window.Styles.Remove(win98);
+        }
+    }
+
+    [AvaloniaFact]
+    public void Win98Showcase_renders_distinct_light_and_dark_frames_and_supports_desktop_interaction()
+    {
+        var win98 = new Win98Theme { IsDark = false };
+        using var scope = TestTheme.Activate(win98, out _);
+
+        var vm = new Win98ShowcaseVm.MainWindowViewModel(win98);
+        var window = new Win98ShowcaseView.MainWindow { DataContext = vm, Width = 1240, Height = 780 };
+        window.Styles.Add(win98);
+        try
+        {
+            window.Show();
+            Pump(window);
+
+            // Verify reusable Win98 chrome & desktop widgets are realized in the visual tree
             Assert.NotEmpty(window.GetVisualDescendants().OfType<Win98WindowFrame>());
             Assert.NotEmpty(window.GetVisualDescendants().OfType<Win98StatusPane>());
+            Assert.NotEmpty(window.GetVisualDescendants().OfType<Win98Taskbar>());
+            Assert.NotEmpty(window.GetVisualDescendants().OfType<Win98StartMenu>());
             Assert.NotEmpty(window.GetVisualDescendants().OfType<TabControl>());
             Assert.NotEmpty(window.GetVisualDescendants().OfType<ProgressBar>());
             Assert.NotEmpty(window.GetVisualDescendants().OfType<TreeView>());
@@ -75,6 +143,40 @@ public sealed class Win98ThemeTests
             Assert.NotNull(lightFrame);
             var lightSamples = SampleGrid(lightFrame!);
             Assert.True(DistinctColorCount(lightSamples) >= 8);
+
+            // Start Menu toggle visibly changes the rendered desktop
+            vm.ToggleStartMenuCommand.Execute(null);
+            Assert.True(vm.IsStartMenuOpen);
+            Pump(window);
+            var startMenu = window.GetVisualDescendants().OfType<Win98StartMenu>().First();
+            Assert.True(startMenu.Bounds.Width >= 180, $"Expected StartMenu width >= 180, got {startMenu.Bounds.Width}");
+            Assert.True(startMenu.Bounds.Height >= 100, $"Expected StartMenu height >= 100, got {startMenu.Bounds.Height}");
+            using var startMenuFrame = window.CaptureRenderedFrame();
+            Assert.NotNull(startMenuFrame);
+            Assert.True(DifferenceRatio(lightSamples, SampleGrid(startMenuFrame!)) > 0.005);
+
+            // Opening Notepad closes Start Menu and focuses Notepad; Word Wrap & live stats work
+            vm.OpenNotepadCommand.Execute(null);
+            Assert.False(vm.IsStartMenuOpen);
+            Assert.True(vm.IsNotepadVisible);
+            Assert.True(vm.IsNotepadActive);
+            vm.NotepadText = "Line 1\nLine 2";
+            Assert.Equal("Ln 2, Chars 13", vm.NotepadStats);
+            vm.ToggleNotepadWordWrapCommand.Execute(null);
+            Assert.False(vm.NotepadWordWrap);
+
+            // Minimize & restore via Taskbar
+            vm.MinimizeNotepadCommand.Execute(null);
+            Assert.False(vm.IsNotepadVisible);
+            Assert.True(vm.IsNotepadOpen);
+            vm.ToggleNotepadTaskbarCommand.Execute(null);
+            Assert.True(vm.IsNotepadVisible);
+            Assert.True(vm.IsNotepadActive);
+
+            // Close window cleanly
+            vm.CloseNotepadCommand.Execute(null);
+            Assert.False(vm.IsNotepadOpen);
+            Assert.False(vm.IsNotepadVisible);
 
             // Exercise ViewModel commands and verify live state updates
             vm.ProgressValue = 90;
@@ -94,9 +196,9 @@ public sealed class Win98ThemeTests
             vm.SelectLightCommand.Execute(null);
             vm.SelectedTabIndex = 1;
             Pump(window);
-            using var hardwareTabFrame = window.CaptureRenderedFrame();
-            Assert.NotNull(hardwareTabFrame);
-            Assert.True(DifferenceRatio(lightSamples, SampleGrid(hardwareTabFrame!)) > 0.05);
+            using var deviceTabFrame = window.CaptureRenderedFrame();
+            Assert.NotNull(deviceTabFrame);
+            Assert.True(DifferenceRatio(lightSamples, SampleGrid(deviceTabFrame!)) > 0.05);
         }
         finally
         {

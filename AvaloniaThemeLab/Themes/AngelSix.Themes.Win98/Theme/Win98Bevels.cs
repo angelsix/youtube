@@ -45,6 +45,11 @@ public partial class Win98Theme
             Inset(2, 2, Win98Highlight)
         ]);
 
+    /// <summary>Top-edge raised highlight bevel for the classic bottom Windows 98 taskbar.</summary>
+    public BoxShadows Win98TaskbarBevel => new(
+        Inset(0, 1, Win98Highlight),
+        [Inset(0, 2, Win98LightShadow)]);
+
     /// <summary>Sunken 2px slider track groove.</summary>
     public BoxShadows Win98TrackGrooveBevel => new(
         Inset(-1, -1, Win98Highlight),
@@ -80,13 +85,34 @@ public partial class Win98Theme
         ]
     };
 
-    /// <summary>2x2 pixel checkerboard dither pattern for authentic Windows 98 scrollbar tracks.</summary>
+    /// <summary>Vertical classic Windows 98 Start Menu sidebar gradient (bottom #000080 navy to top #1084D0 sky blue).</summary>
+    [ThemeFallback(nameof(BannerFill))]
+    public IBrush Win98StartBannerBrush => new LinearGradientBrush
+    {
+        StartPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
+        EndPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative),
+        GradientStops =
+        [
+            new GradientStop(Win98TitleActiveStart, 0),
+            new GradientStop(Win98TitleActiveEnd, 1)
+        ]
+    };
+
+    /// <summary>2x2 pixel checkerboard dither pattern for authentic Windows 98 scrollbar tracks and active taskbar buttons.</summary>
     [ThemeFallback(nameof(SurfaceDefault))]
     public IBrush Win98DitherTrackBrush => CreateDitherBrush(Win98Highlight, Win98Face);
 
-    /// <summary>Iconic Windows 98 segmented navy progress blocks (10px block + 2px gap).</summary>
+    /// <summary>Iconic Windows 98 segmented navy progress blocks (8px block + 2px gap).</summary>
     [ThemeFallback(nameof(AccentPrimary))]
     public IBrush Win98ProgressBlockBrush => CreateSegmentedProgressBrush(Win98SelectionFill);
+
+    /// <summary>Classic Windows 98 11x21 pointed-bottom 3D bevelled horizontal trackbar thumb.</summary>
+    [ThemeFallback(nameof(SurfaceDefault))]
+    public IBrush Win98SliderThumbBrush => CreateSliderThumbBrush(vertical: false);
+
+    /// <summary>Classic Windows 98 21x11 pointed-right 3D bevelled vertical trackbar thumb.</summary>
+    [ThemeFallback(nameof(SurfaceDefault))]
+    public IBrush Win98SliderVerticalThumbBrush => CreateSliderThumbBrush(vertical: true);
 
     #endregion Pattern and Gradient Brushes
 
@@ -130,7 +156,7 @@ public partial class Win98Theme
 
     private IBrush CreateSegmentedProgressBrush(Color blockColor)
     {
-        var blockWidth = 10 * BaseSize;
+        var blockWidth = 8 * BaseSize;
         var gap = 2 * BaseSize;
         var stride = blockWidth + gap;
         var height = 32 * BaseSize;
@@ -147,6 +173,54 @@ public partial class Win98Theme
             Stretch = Stretch.None,
             SourceRect = new RelativeRect(0, 0, stride, height, RelativeUnit.Absolute),
             DestinationRect = new RelativeRect(0, 0, stride, height, RelativeUnit.Absolute)
+        };
+    }
+
+    private IBrush CreateSliderThumbBrush(bool vertical)
+    {
+        var group = new DrawingGroup();
+        var face = new SolidColorBrush(Win98Face);
+        var highlight = new Pen(new SolidColorBrush(Win98Highlight), 1);
+        var lightShadow = new Pen(new SolidColorBrush(Win98LightShadow), 1);
+        var shadow = new Pen(new SolidColorBrush(Win98Shadow), 1);
+        var darkShadow = new Pen(new SolidColorBrush(Win98DarkShadow), 1);
+
+        if (!vertical)
+        {
+            // Classic 11x21 Windows 98 pointed-bottom trackbar thumb
+            group.Children.Add(new GeometryDrawing
+            {
+                Brush = face,
+                Geometry = StreamGeometry.Parse("M 0,0 L 11,0 L 11,15 L 5.5,21 L 0,15 Z")
+            });
+            group.Children.Add(new GeometryDrawing { Pen = highlight, Geometry = StreamGeometry.Parse("M 0.5,15 L 0.5,0.5 L 10,0.5") });
+            group.Children.Add(new GeometryDrawing { Pen = highlight, Geometry = StreamGeometry.Parse("M 0.5,15 L 5.5,20") });
+            group.Children.Add(new GeometryDrawing { Pen = lightShadow, Geometry = StreamGeometry.Parse("M 1.5,14.5 L 1.5,1.5 L 9,1.5") });
+            group.Children.Add(new GeometryDrawing { Pen = shadow, Geometry = StreamGeometry.Parse("M 9.5,1.5 L 9.5,14.5 L 5.5,18.5") });
+            group.Children.Add(new GeometryDrawing { Pen = darkShadow, Geometry = StreamGeometry.Parse("M 10.5,0.5 L 10.5,15 L 5.5,20.5") });
+            return new DrawingBrush
+            {
+                Drawing = group,
+                Stretch = Stretch.Fill,
+                SourceRect = new RelativeRect(0, 0, 11, 21, RelativeUnit.Absolute)
+            };
+        }
+
+        // Classic 21x11 Windows 98 pointed-right vertical trackbar thumb
+        group.Children.Add(new GeometryDrawing
+        {
+            Brush = face,
+            Geometry = StreamGeometry.Parse("M 0,0 L 15,0 L 21,5.5 L 15,11 L 0,11 Z")
+        });
+        group.Children.Add(new GeometryDrawing { Pen = highlight, Geometry = StreamGeometry.Parse("M 0.5,10 L 0.5,0.5 L 15,0.5") });
+        group.Children.Add(new GeometryDrawing { Pen = lightShadow, Geometry = StreamGeometry.Parse("M 1.5,9 L 1.5,1.5 L 14.5,1.5") });
+        group.Children.Add(new GeometryDrawing { Pen = shadow, Geometry = StreamGeometry.Parse("M 1.5,9.5 L 14.5,9.5 L 18.5,5.5") });
+        group.Children.Add(new GeometryDrawing { Pen = darkShadow, Geometry = StreamGeometry.Parse("M 0.5,10.5 L 15,10.5 L 20.5,5.5") });
+        return new DrawingBrush
+        {
+            Drawing = group,
+            Stretch = Stretch.Fill,
+            SourceRect = new RelativeRect(0, 0, 21, 11, RelativeUnit.Absolute)
         };
     }
 
