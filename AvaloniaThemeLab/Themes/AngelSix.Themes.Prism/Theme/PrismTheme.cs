@@ -1,4 +1,5 @@
 using AngelSix.ThemeEngine;
+using AngelSix.ThemeEngine.Fonts;
 using AngelSix.ThemeEngine.Generated;
 using AngelSix.Themes.Default;
 using Avalonia;
@@ -10,8 +11,6 @@ namespace AngelSix.Themes.Prism;
 [Theme(FallbackHue = "Neutral")]
 public partial class PrismTheme : DefaultTheme
 {
-    private static readonly FontFamily headingFont = new("Avenir Next, Space Grotesk, Segoe UI Variable Display, $Default");
-
     #region Theme Overrides
 
     public override bool AutoHideScrollBars => true;
@@ -19,7 +18,7 @@ public partial class PrismTheme : DefaultTheme
     public override double PlaceholderOpacity => 0.72;
 
     // Distinct geometric display typography so Prism feels unmistakably different from Default (Inter) and Pencil (Fraunces/DM Sans).
-    public override FontFamily HeadingFontFamily => headingFont;
+    public override FontFamily HeadingFontFamily => Fonts.Montserrat;
 
     public override Color SectionFill => EffectiveIsDark ? TintDark(Color.Parse("#151326"), 0.14) : SaturationRamp.Mix(Color.Parse("#ECEAF8"), ActiveAccentSeed(), 0.06);
 
@@ -67,7 +66,7 @@ public partial class PrismTheme : DefaultTheme
 
     public PrismTheme()
     {
-        FontFamily = new FontFamily("Avenir Next, SF Pro Display, Segoe UI, $Default");
+        FontFamily = ThemeFonts.Inter;
         // Rich twilight-indigo neutral seeds (like Pencil's dark sage) so Prism never looks flat grey by default.
         AccentSurface = Color.Parse("#F4F2FC");
         AccentSurfaceDarkSeed = Color.Parse("#141229");

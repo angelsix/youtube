@@ -135,7 +135,7 @@ public partial class Win98Theme : DefaultTheme
     public Color Win98LedForeground => Color.Parse("#FF0000");
 
     /// <summary>Classic monospace font family for Minesweeper LED counters.</summary>
-    public FontFamily Win98LedFontFamily { get; } = new("Courier New, Consolas, Menlo, $Default");
+    public FontFamily Win98LedFontFamily => CodeFont;
 
     #endregion Win98 Palette Tokens
 
@@ -143,6 +143,7 @@ public partial class Win98Theme : DefaultTheme
 
     public Win98Theme()
     {
+        // Theme Exception: FontFamily: Proprietary Windows 98 system font fallback chain cannot be bundled in an MIT package.
         FontFamily = new FontFamily("Microsoft Sans Serif, MS Sans Serif, Tahoma, Geneva, Arial, $Default");
         Win98ProgressQuantizer.Register();
         AccentSurface = Color.Parse("#C0C0C0");

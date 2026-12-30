@@ -25,6 +25,7 @@ public partial class DefaultTheme
 {
     #region Properties
 
+    // Theme Exception: FontFamily: Platform-native monospace fallback chain for syntax-highlighted code blocks.
     public virtual FontFamily CodeFont => new("Menlo, Consolas, DejaVu Sans Mono, monospace");
     public virtual CodePalette Syntax => EffectiveIsDark
         ? new(Color.Parse("#FFAD88"), Color.Parse("#90D1FF"), Color.Parse("#B2DE9E"), Color.Parse("#ADB6AA"), Color.Parse("#E1B4FF"))

@@ -1,4 +1,5 @@
 using AngelSix.ThemeEngine;
+using AngelSix.ThemeEngine.Fonts;
 using AngelSix.ThemeEngine.Generated;
 using AngelSix.Themes.Default;
 using Avalonia;
@@ -18,7 +19,7 @@ public partial class CleanJuiceTheme : DefaultTheme
 
     public override double PlaceholderOpacity => 0.68;
 
-    public override FontFamily HeadingFontFamily => new("Avenir Next, Orbitron, Eurostile, Space Grotesk, Segoe UI Variable Display, $Default");
+    public override FontFamily HeadingFontFamily => Fonts.Montserrat;
 
     // Exact cleanjuice.retrosix.co.uk dark obsidian-navy surface hierarchy:
     // canvas #04080F, header/sidebar #03060B, card #080F17, elevated section #0E151F, crisp slate rule #212A35.
@@ -59,7 +60,7 @@ public partial class CleanJuiceTheme : DefaultTheme
 
     public CleanJuiceTheme()
     {
-        FontFamily = new FontFamily("Avenir Next, Space Grotesk, SF Pro Display, Segoe UI, $Default");
+        FontFamily = ThemeFonts.Inter;
         // Exact cleanjuice-bridge oklch-derived sRGB tokens: obsidian-navy dark canvas (#04080F) and clean lab-white light canvas (#F4F7FB).
         AccentSurface = Color.Parse("#F4F7FB");
         AccentSurfaceDarkSeed = Color.Parse("#04080F");

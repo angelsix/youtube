@@ -1,3 +1,7 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
 using AngelSix.Themes.Default;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
@@ -44,5 +48,41 @@ public sealed class FontRegistrationTests
 
         Assert.True(FontManager.Current.TryGetGlyphTypeface(new Typeface(unregistered), out var glyph));
         Assert.NotEqual("Inter", glyph!.FamilyName);
+    }
+
+    [AvaloniaFact]
+    public void All_themes_use_typed_fonts_or_explicit_font_exception_comments()
+    {
+        var labRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
+        var themesDir = Path.Combine(labRoot, "Themes");
+        Assert.True(Directory.Exists(themesDir), $"Themes directory not found at {themesDir}");
+
+        var pattern = new Regex(
+            @"(?:\bnew\s+FontFamily\s*\(\s*""[^""]+""|\bFontFamily\b[^;\r\n]*?(?:=|=>)\s*new\s*\(\s*""[^""]+"")",
+            RegexOptions.Compiled);
+
+        var violations = new System.Collections.Generic.List<string>();
+        foreach (var file in Directory.EnumerateFiles(themesDir, "*.cs", SearchOption.AllDirectories))
+        {
+            var normalized = file.Replace('\\', '/');
+            if (normalized.Contains("/obj/", StringComparison.OrdinalIgnoreCase)
+                || normalized.Contains("/bin/", StringComparison.OrdinalIgnoreCase)
+                || normalized.EndsWith(".g.cs", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            var text = File.ReadAllText(file);
+            var lines = text.Split('\n');
+            foreach (Match match in pattern.Matches(text))
+            {
+                var lineIndex = text[..match.Index].Count(static c => c == '\n');
+                var hasBypass = (lineIndex < lines.Length && lines[lineIndex].Contains("Theme Exception: FontFamily:", StringComparison.OrdinalIgnoreCase))
+                    || (lineIndex > 0 && lines[lineIndex - 1].Contains("Theme Exception: FontFamily:", StringComparison.OrdinalIgnoreCase));
+                if (!hasBypass)
+                    violations.Add($"{Path.GetRelativePath(labRoot, file)}:{lineIndex + 1}");
+            }
+        }
+
+        Assert.True(violations.Count == 0,
+            "Hand-typed FontFamily strings found without '// Theme Exception: FontFamily:' bypass:\n" + string.Join("\n", violations));
     }
 }

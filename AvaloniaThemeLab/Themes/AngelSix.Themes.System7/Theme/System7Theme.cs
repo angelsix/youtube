@@ -24,9 +24,9 @@ public partial class System7Theme : DefaultTheme
 
     public override bool AutoHideScrollBars => false;
 
-    public override FontFamily HeadingFontFamily => new("Geneva, Charcoal, Helvetica, $Default");
+    public override FontFamily HeadingFontFamily => FontFamily;
 
-    public override FontFamily CaptionFontFamily => new("Geneva, Charcoal, Helvetica, $Default");
+    public override FontFamily CaptionFontFamily => FontFamily;
 
     /// <summary>Authentic Classic Mac 12pt Geneva sizing with crisp 1-bit aliased rendering and clean multi-line metrics.</summary>
     public override double FontSize => BaseSize * 0.85;
@@ -128,6 +128,7 @@ public partial class System7Theme : DefaultTheme
 
     public System7Theme()
     {
+        // Theme Exception: FontFamily: Proprietary Classic Mac OS Geneva/Charcoal system font fallback chain cannot be bundled in an MIT package.
         FontFamily = new FontFamily("Geneva, Charcoal, Helvetica, $Default");
         AccentSurface = Color.Parse("#FFFFFF");
         AccentSurfaceDarkSeed = Color.Parse("#111111");

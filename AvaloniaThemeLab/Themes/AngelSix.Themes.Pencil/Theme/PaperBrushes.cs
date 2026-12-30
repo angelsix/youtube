@@ -17,7 +17,7 @@ public partial class PencilTheme
         GradientStops = [new GradientStop(CardFill, 0), new GradientStop(SurfaceDefault, 1)]
     };
 
-    public override FontFamily CaptionFontFamily { get; } = new("avares://AngelSix.Themes.Pencil/Fonts#Fraunces Caption");
+    public override FontFamily CaptionFontFamily => Fonts.FrauncesCaption;
     public override Color BodyInk => EffectiveIsDark ? Shade(0.78) : Color.Parse("#554E41");
     public override Color TitleInk => EffectiveIsDark ? Shade(0.97) : AccentNeutral;
     public override Color ButtonLine => EffectiveIsDark ? PageRule : Color.Parse("#8D7B61");
