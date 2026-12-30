@@ -83,7 +83,7 @@ public partial class Win98Theme : DefaultTheme
     public Color Win98FieldFill => EffectiveIsDark ? Color.Parse("#1A1A1F") : Color.Parse("#FFFFFF");
 
     /// <summary>Classic Windows 98 teal desktop backdrop (#008080 light, #093535 dark).</summary>
-    [ThemeFallback(nameof(AccentPrimary))]
+    [ThemeFallback(nameof(SectionFill))]
     public Color Win98Desktop => EffectiveIsDark ? Color.Parse("#093535") : Color.Parse("#008080");
 
     /// <summary>Active window titlebar gradient start (#000080 navy).</summary>
@@ -127,7 +127,7 @@ public partial class Win98Theme : DefaultTheme
     public Color Win98FocusInk => EffectiveIsDark ? Color.Parse("#FFFFFF") : Color.Parse("#000000");
 
     /// <summary>Classic Minesweeper LED counter background (#000000).</summary>
-    [ThemeFallback(nameof(Win98DarkShadow))]
+    [ThemeFallback(nameof(TitleInk))]
     public Color Win98LedBackground => Color.Parse("#000000");
 
     /// <summary>Classic Minesweeper 7-segment red LED foreground (#FF0000).</summary>
