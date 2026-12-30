@@ -354,11 +354,27 @@
   .cx-pane-head { display: none; font: 700 11px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); padding: 6px 14px; background: var(--paper); border-bottom: 1px solid var(--rule); }
   .cx-demo[data-mode="split"] .cx-pane-head { display: flex; justify-content: space-between; align-items: center; }
   .cx-code { margin: 0; padding: 12px 0; background: var(--code); font: 12.5px/1.6 var(--mono); overflow-x: auto; flex: 1; }
-  .cx-chunk { display: block; padding: 1px 14px; border-left: 3px solid transparent; transition: background .12s, border-color .12s; white-space: pre; }
-  .cx-chunk[data-map] { cursor: pointer; }
+  .cx-chunk { display: block; padding: 1px 14px; border-left: 3px solid transparent; transition: background .12s, border-color .12s, opacity .12s; white-space: pre; }
+  .cx-chunk[data-map] { cursor: pointer; background: oklch(0.95 0.02 200 / 35%); border-left-color: oklch(0.65 0.08 200 / 45%); }
+  .cx-pane-standard .cx-chunk[data-map] { background: oklch(0.95 0.03 85 / 35%); border-left-color: oklch(0.68 0.10 75 / 45%); }
+  html[data-theme="dark"] .cx-chunk[data-map] { background: oklch(0.28 0.04 200 / 35%); border-left-color: oklch(0.65 0.10 200 / 50%); }
+  html[data-theme="dark"] .cx-pane-standard .cx-chunk[data-map] { background: oklch(0.28 0.04 85 / 35%); border-left-color: oklch(0.70 0.12 85 / 50%); }
+  .cx-demo.has-lit .cx-chunk { opacity: 0.42; }
+  .cx-demo.has-lit .cx-chunk.is-lit { opacity: 1; }
   .cx-demo[data-mode="compact"] .cx-pane-compact .cx-chunk[data-map]:hover,
   .cx-chunk.is-lit { background: var(--teal-wash); border-left-color: var(--teal); }
   .cx-pane-standard .cx-chunk.is-lit { background: oklch(0.92 0.065 95 / 75%); border-left-color: oklch(0.55 0.14 75); }
+  .cx-doc-tok { cursor: help; text-decoration: underline dotted var(--teal); text-underline-offset: 3px; border-radius: 3px; padding: 0 2px; margin: 0 -2px; }
+  .cx-doc-tok:hover { background: var(--teal-wash); }
+  .cx-doc-pop { position: fixed; z-index: 95; width: 390px; max-width: min(390px, calc(100vw - 32px)); padding: 14px 16px; border-radius: 12px;
+                background: var(--card); color: var(--ink); border: 1.5px solid var(--ink); box-shadow: 4px 4px 0 0 var(--ink), 0 14px 36px oklch(0 0 0 / 28%);
+                pointer-events: none; display: none; font: 14px/1.45 var(--sans); }
+  .cx-doc-pop.show { display: block; }
+  .cx-doc-pop .dp-badge { font: 700 10.5px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--teal); margin-bottom: 5px; }
+  .cx-doc-pop .dp-sig { font: 600 13px/1.35 var(--mono); background: var(--paper-deep); border: 1px solid var(--rule); border-radius: 7px; padding: 6px 9px; margin-bottom: 8px; word-break: break-word; }
+  .cx-doc-pop .dp-desc { margin: 0 0 8px; font-size: 13.5px; color: var(--ink); }
+  .cx-doc-pop .dp-tip { font-size: 12.5px; color: var(--ink-soft); border-top: 1px solid var(--rule); padding-top: 7px; }
+  .cx-doc-pop .dp-tip b { display: inline-block; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; background: var(--teal-wash); color: var(--ink); border: 1px solid var(--ink); border-radius: 999px; padding: 1px 7px; margin-right: 6px; }
   .cx-pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0 22px; }
   .cx-pillar { border: 1.5px solid var(--ink); border-radius: 12px; padding: 14px 16px; background: var(--paper-deep); box-shadow: 2px 2px 0 0 var(--ink); }
   .cx-pillar .sigil { display: inline-grid; place-items: center; min-width: 34px; height: 34px; padding: 0 10px; border: 1.5px solid var(--ink); border-radius: 9px; background: var(--amber); font: 700 17px var(--mono); margin-bottom: 8px; }
@@ -2294,6 +2310,7 @@ Height=<span class="s">"{size:Scaled {size:IconSizeMd}, 2}"</span>   <span class
       chunk.addEventListener('mouseenter', e => {
         const mode = demo.dataset.mode;
         if (mode === 'split') {
+          demo.classList.add('has-lit');
           demo.querySelectorAll(`.cx-chunk[data-map="${key}"]`).forEach(el => el.classList.add('is-lit'));
         } else if (mode === 'compact' && chunk.closest('.cx-pane-compact')) {
           const stdChunks = [...demo.querySelectorAll(`.cx-pane-standard .cx-chunk[data-map="${key}"]`)];
@@ -2309,10 +2326,111 @@ Height=<span class="s">"{size:Scaled {size:IconSizeMd}, 2}"</span>   <span class
         if (cxTip.classList.contains('show')) positionTip(e);
       });
       chunk.addEventListener('mouseleave', () => {
+        demo.classList.remove('has-lit');
         demo.querySelectorAll('.cx-chunk.is-lit').forEach(el => el.classList.remove('is-lit'));
         cxTip.classList.remove('show');
       });
     });
+  });
+
+  // Feature-level hover documentation tooltips on Compact XAML tokens (static, no animations)
+  const COMPACT_DOCS = {
+    Skin: { badge: 'CONTROL SKIN', sig: '<Skin Target="Button">', desc: 'Compiles to a ResourceDictionary + ControlTheme with all standard Avalonia & ThemeEngine namespaces injected.', tip: 'Keeps control skins focused on properties, template, and states.' },
+    Properties: { badge: 'DEFAULT SETTERS', sig: '<Properties Background="@Color.BackgroundDefault" />', desc: 'Flattens default <Setter Property="..." Value="..." /> declarations into attributes on one element.', tip: 'Each attribute compiles to a standard Avalonia Setter on the ControlTheme.' },
+    States: { badge: 'PSEUDO-CLASS STATES', sig: '<States><Hover ... /><Pressed ... /></States>', desc: 'Groups visual state overrides (<Hover>, <Pressed>, <Disabled>, <Focused>, <Error>) cleanly inside a skin.', tip: 'Automatically emits preview pseudo-class selectors (.preview-hover, .preview-pressed).' },
+    Hover: { badge: 'STATE OVERRIDE', sig: '<Hover Background="@Color.HoverBackgroundDefault" />', desc: 'Compiles to ^:pointerover, ^.preview-hover Style setters on the ControlTheme.', tip: 'Use Element="PART_Border" to target a named template part.' },
+    Pressed: { badge: 'STATE OVERRIDE', sig: '<Pressed Background="@Color.PressedBackgroundDefault" />', desc: 'Compiles to ^:pressed, ^.preview-pressed Style setters on the ControlTheme.', tip: 'Combine with RenderTransform="Scale(@Size.PressedScale)".' },
+    Disabled: { badge: 'STATE OVERRIDE', sig: '<Disabled Opacity="@Size.DisabledOpacity" />', desc: 'Compiles to ^:disabled Style setters on the ControlTheme.', tip: 'Keeps disabled feedback consistent across themes.' },
+    Focused: { badge: 'STATE OVERRIDE', sig: '<Focused Element="PART_Border" BorderThickness="@Size.ThicknessSm" />', desc: 'Compiles to ^:focus-visible /template/ #PART_Border Style setters.', tip: 'Target any named template part with Element="PART_...".' },
+    Repeat: { badge: 'LIST SHORTHAND', sig: '<Repeat Items="$List" Spacing="@Size.SpacingMd">', desc: 'Compiles to ItemsControl + ItemsPanelTemplate + DataTemplate with zero wrapper boilerplate.', tip: 'The direct child element becomes the DataTemplate automatically.' },
+    Widget: { badge: 'IMPLICIT PAGE', sig: '<Widget x:DataType="vm:MyViewModel">', desc: 'Implicit Compact XAML root that injects Avalonia & ThemeEngine namespaces and infers Design.DataContext.', tip: 'BindingFirst is enabled automatically on <Widget> and xmlns-free pages.' },
+    Content: { badge: 'SLOT SHORTHAND', sig: '<Content>...</Content>', desc: 'Shorthand for <UserControl.Content> / <Window.Content>.', tip: 'Also works for <Header>, <Footer>, <Drawer>, and <Body>.' },
+    Has: { badge: 'PREDICATE', sig: 'IsVisible="Has(Icon.Data)"', desc: 'Compiles to a binding with ObjectConverters.IsNotNull.', tip: 'Companion: Missing(Prop) for ObjectConverters.IsNull.' },
+    Missing: { badge: 'PREDICATE', sig: 'IsVisible="Missing(Subtitle)"', desc: 'Compiles to a binding with ObjectConverters.IsNull.', tip: 'Use for fallback or empty-state elements.' },
+    Not: { badge: 'PREDICATE', sig: 'IsVisible="Not(IsReadOnly)"', desc: 'Boolean negation shorthand compiling to BoolConverters.Not.', tip: 'Also works inline inside And(...) / Or(...).' },
+    In: { badge: 'PREDICATE', sig: "In($Status, 'Failed', 'Timed Out')", desc: 'True when the bound value matches any candidate argument — works on strings, enums (by name), and numbers.', tip: "Wrap spaced strings in single quotes: In($Status, 'In Progress', 'Timed Out')." },
+    If: { badge: 'TERNARY', sig: 'If($IsArchived, 0.5, 1.0)', desc: 'Inline ternary MultiBinding that switches between two values, tokens, or bindings.', tip: 'Eliminates single-purpose bool IValueConverters.' },
+    HasText: { badge: 'PREDICATE', sig: 'HasText($CustomerEmail)', desc: 'True when the bound string is non-null and not whitespace.', tip: 'Companion: NoText($prop).' },
+    Gt: { badge: 'NUMERIC PREDICATE', sig: 'Gt($Total, 500)', desc: 'Numeric greater-than comparison across int, double, and decimal bindings.', tip: 'Full family: Gt(), Gte(), Lt(), Lte().' },
+    Equals: { badge: 'PREDICATE', sig: 'Equals($Kind, Static(enum:ItemType.Invoice))', desc: 'Compares a binding against a literal, another binding, or a typed Static(...) enum.', tip: 'Companion: NotEquals(...) and Same(...).' },
+    Static: { badge: 'TYPED STATIC', sig: 'Static(ns:Type.Member)', desc: 'Compiles to {x:Static ns:Type.Member} inside Compact XAML attributes.', tip: 'Protected from Rider Code Cleanup in Rider plugin 0.2.14+.' },
+    LinearGradient: { badge: 'REACTIVE BRUSH', sig: 'LinearGradient(From: @Color.A, To: @Color.B)', desc: 'Compiles to a theme-reactive LinearGradientBrush bound to live @Color tokens.', tip: 'Replaces 6+ lines of <LinearGradientBrush> + <GradientStop>.' },
+    Edges: { badge: 'SCALED THICKNESS', sig: 'Edges(Top: @Size.Lg, Horizontal = @Size.Xl)', desc: 'Theme-scaled Thickness helper accepting both : and = with forgiving whitespace.', tip: 'Supports All, Horizontal, Vertical, Left, Top, Right, Bottom.' },
+    Corners: { badge: 'SCALED RADIUS', sig: 'Corners(Radius: @Size.RadiusMd)', desc: 'Theme-scaled CornerRadius helper reactive to the active theme.', tip: 'Supports uniform Radius or per-corner arguments.' },
+    Scale: { badge: 'TRANSFORM HELPER', sig: 'RenderTransform="Scale(@Size.HoverScale)"', desc: 'Compiles to {theme:TransformScale {size:HoverScale}} for theme-driven hover/press scaling.', tip: 'Keeps interactive motion tokens consistent across controls.' },
+    Scaled: { badge: 'SCALED METRIC', sig: 'FontSize="Scaled(@Size.FontSizeXxl, 1.5)"', desc: 'Multiplies a theme @Size token by a scale factor at runtime.', tip: 'Updates automatically when the theme BaseSize changes.' },
+    Transitions: { badge: 'ANIMATION SHORTHAND', sig: 'Transitions="Opacity @Theme.AnimationDuration"', desc: 'Compiles to a full <Transitions> collection using theme-reactive durations.', tip: 'Eliminates multi-line <DoubleTransition>/<BrushTransition> boilerplate.' },
+    '@Color': { badge: 'LIVE COLOR TOKEN', sig: '@Color.TokenName', desc: 'Live theme color or brush token that updates atomically on Light/Dark or theme swaps.', tip: 'Replaces {color:TokenName} with IDE color-swatch completion.' },
+    '@Size': { badge: 'LIVE SIZE TOKEN', sig: '@Size.SpacingMd', desc: 'Theme-scaled spacing, radius, thickness, or font-size token.', tip: 'Replaces {size:TokenName} and scales with BaseSize.' },
+    '@Theme': { badge: 'LIVE THEME TOKEN', sig: '@Theme.AnimationDuration', desc: 'Non-color, non-size theme scalar, shadow, font, or animation duration.', tip: 'Replaces {theme:TokenName}.' },
+    '@Icons': { badge: 'ICON TOKEN', sig: '@Icons.ArrowRight', desc: 'Typed icon geometry from the theme icon pack.', tip: 'Replaces {icons:IconName}.' },
+    '$Binding': { badge: 'BINDINGFIRST', sig: '$Property / $CurrentItem.Prop', desc: 'Shorthand for {Binding Property}. Automatically ignores currency literals like $29.99.', tip: 'Works on all Compact XAML pages and BindingFirst="true" subtrees.' }
+  };
+
+  const docPop = document.createElement('div');
+  docPop.className = 'cx-doc-pop';
+  document.body.appendChild(docPop);
+
+  const decorateCompactTokens = (rootNode) => {
+    const tokenRe = /(@(?:Color|Size|Theme|Icons)\.[A-Za-z0-9_]+|\$[A-Za-z_][A-Za-z0-9_.[\]()?]*|\b(?:Skin|Properties|States|Hover|Pressed|Disabled|Focused|Repeat|Widget|Content|Has|Missing|Not|In|If|HasText|Gt|Equals|Static|LinearGradient|Edges|Corners|Scale|Scaled|Transitions)\b)/g;
+    const walker = document.createTreeWalker(rootNode, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    let n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue && tokenRe.test(n.nodeValue)) nodes.push(n);
+      tokenRe.lastIndex = 0;
+    }
+    for (const tn of nodes) {
+      const text = tn.nodeValue;
+      const frag = document.createDocumentFragment();
+      let last = 0, m;
+      tokenRe.lastIndex = 0;
+      while ((m = tokenRe.exec(text)) !== null) {
+        if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        const raw = m[0];
+        const key = raw.startsWith('@') ? raw.slice(0, raw.indexOf('.')) : (raw.startsWith('$') ? '$Binding' : raw);
+        if (COMPACT_DOCS[key]) {
+          const sp = document.createElement('span');
+          sp.className = 'cx-doc-tok';
+          sp.dataset.doc = key;
+          sp.textContent = raw;
+          frag.appendChild(sp);
+        } else {
+          frag.appendChild(document.createTextNode(raw));
+        }
+        last = m.index + raw.length;
+      }
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      tn.parentNode.replaceChild(frag, tn);
+    }
+  };
+
+  document.querySelectorAll('.cx-pane-compact .cx-code').forEach(decorateCompactTokens);
+
+  document.addEventListener('mouseover', e => {
+    const tok = e.target.closest('.cx-doc-tok[data-doc]');
+    if (!tok) return;
+    const info = COMPACT_DOCS[tok.dataset.doc];
+    if (!info) return;
+    docPop.innerHTML =
+      `<div class="dp-badge">${info.badge}</div>` +
+      `<div class="dp-sig">${info.sig.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>` +
+      `<p class="dp-desc">${info.desc.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>` +
+      `<div class="dp-tip"><b>TIP</b>${info.tip.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>`;
+    docPop.classList.add('show');
+    const r = tok.getBoundingClientRect();
+    const pr = docPop.getBoundingClientRect();
+    let left = r.left - pr.width - 14;
+    if (left < 16) left = Math.min(innerWidth - pr.width - 16, r.right + 14);
+    let top = r.top + r.height / 2 - pr.height / 2;
+    top = Math.max(16, Math.min(innerHeight - pr.height - 16, top));
+    docPop.style.left = Math.round(left) + 'px';
+    docPop.style.top = Math.round(top) + 'px';
+  });
+
+  document.addEventListener('mouseout', e => {
+    const tok = e.target.closest('.cx-doc-tok[data-doc]');
+    if (tok && !tok.contains(e.relatedTarget)) docPop.classList.remove('show');
   });
 </script>
 </body>

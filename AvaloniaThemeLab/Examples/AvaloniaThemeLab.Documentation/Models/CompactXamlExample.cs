@@ -4,7 +4,7 @@ using AngelSix.Mvvm;
 namespace AvaloniaThemeLab.Documentation.Models;
 
 /// <summary>One hover-linked chunk pairing Compact XAML with its expanded Standard Avalonia XAML.</summary>
-public sealed partial class CompactXamlChunk(string groupId, string label, string compactCode, string standardCode) : ViewModelBase
+public sealed partial class CompactXamlChunk(string groupId, string label, string compactCode, string standardCode, string? featureTip = null) : ViewModelBase
 {
     #region Properties
 
@@ -12,6 +12,7 @@ public sealed partial class CompactXamlChunk(string groupId, string label, strin
     public string Label { get; } = label;
     public string CompactCode { get; } = compactCode;
     public string StandardCode { get; } = standardCode;
+    public string FeatureTip { get; } = featureTip ?? label;
 
     #endregion Properties
 
@@ -19,6 +20,9 @@ public sealed partial class CompactXamlChunk(string groupId, string label, strin
 
     [Observable]
     public partial bool IsHighlighted { get; set; }
+
+    [Observable]
+    public partial bool IsDimmed { get; set; }
 
     #endregion Observable Properties
 }

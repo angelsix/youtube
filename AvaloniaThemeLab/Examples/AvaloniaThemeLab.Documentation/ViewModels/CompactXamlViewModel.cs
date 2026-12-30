@@ -65,6 +65,28 @@ public sealed partial class CompactXamlViewModel : PageViewModel
                 new("standard-win", "Standard mode & opting out: keep xmlns for native Avalonia XAML, use BindingFirst=\"false\" on a subtree for literal values, or start a native file with <!-- compact:off -->",
                     "<Window xmlns=\"https://github.com/avaloniaui\"\n        Background=\"{color:AccentBrush}\">",
                     "<Window xmlns=\"https://github.com/avaloniaui\"\n        Background=\"{color:AccentBrush}\">")
+            ]),
+        new(
+            "predicates-32",
+            "Compact XAML 3.2: Gradients & Predicates",
+            "Hover any block to see its hover tooltip and exact Standard Avalonia XAML expansion for LinearGradient(...), Edges(...), If(...), In(...), HasText(...), and Gt(...).",
+            [
+                new("grad", "LinearGradient(...) + forgiving Edges/Corners → reactive LinearGradientBrush & thickness markup",
+                    "<Border Padding=\"Edges(Top: @Size.SpacingLg, Horizontal = @Size.SpacingXl)\"\n        CornerRadius=\"Corners(Radius: @Size.RadiusMd)\"\n        Background=\"LinearGradient(From: @Color.AccentPrimary, To: @Color.AccentInfo)\">",
+                    "<Border Padding=\"{size:Edges Top={size:SpacingLg}, Left={size:SpacingXl}, Right={size:SpacingXl}}\"\n        CornerRadius=\"{size:Corners Radius={size:RadiusMd}}\">\n  <Border.Background>\n    <LinearGradientBrush StartPoint=\"0%,0%\" EndPoint=\"100%,0%\">\n      <GradientStop Color=\"{color:AccentPrimary}\" Offset=\"0\" />\n      <GradientStop Color=\"{color:AccentInfo}\" Offset=\"1\" />\n    </LinearGradientBrush>\n  </Border.Background>",
+                    "LinearGradient(From: @Color.A, To: @Color.B) compiles to a theme-reactive LinearGradientBrush; Edges/Corners accept forgiving whitespace and both : and =."),
+                new("if-trans", "If(...) + one-line Transitions → inline ternary MultiBinding + DoubleTransition",
+                    "  <Border Opacity=\"If($IsArchived, 0.5, 1.0)\"\n          Transitions=\"Opacity @Theme.AnimationDuration\">",
+                    "  <Border Opacity=\"{MultiBinding Converter={x:Static theme:PagePredicates.Choose}, ...}\">\n    <Border.Transitions>\n      <Transitions>\n        <DoubleTransition Property=\"Opacity\" Duration=\"{theme:AnimationDuration}\" />\n      </Transitions>\n    </Border.Transitions>",
+                    "If($cond, trueVal, falseVal) replaces one-off bool IValueConverters; Transitions compiles to a reactive <Transitions> block."),
+                new("in-has", "In(...) & HasText(...) → MultiBinding candidate matching & non-whitespace check",
+                    "    <Button Content=\"Retry\"\n            IsVisible=\"In($Status, 'Failed', 'Timed Out')\"\n            IsEnabled=\"HasText($CustomerEmail)\" />",
+                    "    <Button Content=\"Retry\"\n            IsVisible=\"{MultiBinding Converter={x:Static theme:PagePredicates.In}, ...}\"\n            IsEnabled=\"{Binding CustomerEmail, Converter={x:Static theme:PagePredicates.HasText}}\" />",
+                    "In($value, 'A', 'B', ...) matches strings, enums (by name), and numbers — wrap spaced strings in single quotes. HasText() checks non-null, non-whitespace strings."),
+                new("gt", "Gt($Total, 500) → inline numeric comparison (Gt / Gte / Lt / Lte)",
+                    "    <TextBlock Text=\"VIP\" IsVisible=\"Gt($Total, 500)\" />",
+                    "    <TextBlock Text=\"VIP\"\n               IsVisible=\"{Binding Total, Converter={x:Static theme:PagePredicates.Gt}, ConverterParameter=500}\" />",
+                    "Gt(), Gte(), Lt(), and Lte() compare int, double, and decimal bindings directly in XAML without custom converters.")
             ])
     ];
 
@@ -111,7 +133,12 @@ public sealed partial class CompactXamlViewModel : PageViewModel
             "Transitions & <States>",
             "Inline transition lists and flat state blocks instead of nested Style + Setter boilerplate.",
             "<Properties Transitions=\"Foreground(@Theme.AnimationNormalMs)\" />\n<States>\n  <Hover Background=\"@Color.HoverBackgroundDefault\"\n         RenderTransform=\"Scale(@Size.HoverScale)\" />\n</States>",
-            "<Setter Property=\"Transitions\">\n  <Transitions>\n    <BrushTransition Property=\"Foreground\" Duration=\"{theme:AnimationNormalMs}\" />\n  </Transitions>\n</Setter>\n<Style Selector=\"^:pointerover\">...</Style>")
+            "<Setter Property=\"Transitions\">\n  <Transitions>\n    <BrushTransition Property=\"Foreground\" Duration=\"{theme:AnimationNormalMs}\" />\n  </Transitions>\n</Setter>\n<Style Selector=\"^:pointerover\">...</Style>"),
+        new(
+            "If / In / HasText / Gt / LinearGradient",
+            "Compact XAML 3.2 inline predicates and reactive gradients eliminate one-off IValueConverters and multi-line gradient blocks. Wrap spaced values in single quotes inside In(...).",
+            "<Border Background=\"LinearGradient(From: @Color.AccentPrimary, To: @Color.AccentInfo)\"\n        Opacity=\"If($IsArchived, 0.5, 1.0)\">\n  <Button IsVisible=\"In($Status, 'Failed', 'Timed Out')\"\n          IsEnabled=\"HasText($CustomerEmail)\" />\n  <TextBlock Text=\"VIP\" IsVisible=\"Gt($Total, 500)\" />\n</Border>",
+            "<Border Opacity=\"{MultiBinding Converter={x:Static theme:PagePredicates.Choose}, ...}\">\n  <Border.Background>\n    <LinearGradientBrush StartPoint=\"0%,0%\" EndPoint=\"100%,0%\">...</LinearGradientBrush>\n  </Border.Background>\n  <Button IsVisible=\"{MultiBinding Converter={x:Static theme:PagePredicates.In}, ...}\"\n          IsEnabled=\"{Binding CustomerEmail, Converter={x:Static theme:PagePredicates.HasText}}\" />\n  <TextBlock Text=\"VIP\" IsVisible=\"{Binding Total, Converter={x:Static theme:PagePredicates.Gt}, ConverterParameter=500}\" />\n</Border>")
     ];
 
     public bool ShowCompact => ViewMode is "compact" or "split";
@@ -145,7 +172,16 @@ public sealed partial class CompactXamlViewModel : PageViewModel
 
     public IRelayCommand<CompactXamlChunk?> HighlightChunkCommand => Command<CompactXamlChunk?>(HighlightChunk);
 
-    public IRelayCommand ResetHighlightCommand => Command(() => HighlightChunk(SelectedSample.Chunks[0]));
+    public IRelayCommand ResetHighlightCommand => Command(() =>
+    {
+        foreach (var chunk in SelectedSample.Chunks)
+        {
+            chunk.IsHighlighted = false;
+            chunk.IsDimmed = false;
+        }
+
+        ActiveMappingLabel = "Hover over any code block below to highlight its exact expansion in both panes.";
+    });
 
     public IRelayCommand<string?> SetViewModeCommand => Command<string?>(mode =>
     {
@@ -173,7 +209,11 @@ public sealed partial class CompactXamlViewModel : PageViewModel
             return;
 
         foreach (var chunk in SelectedSample.Chunks)
-            chunk.IsHighlighted = ReferenceEquals(chunk, target);
+        {
+            var isHit = ReferenceEquals(chunk, target);
+            chunk.IsHighlighted = isHit;
+            chunk.IsDimmed = !isHit;
+        }
 
         ActiveMappingLabel = target.Label;
     }
