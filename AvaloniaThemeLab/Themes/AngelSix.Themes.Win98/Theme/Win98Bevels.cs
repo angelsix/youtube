@@ -1,5 +1,4 @@
 using AngelSix.ThemeEngine;
-using Avalonia;
 using Avalonia.Media;
 
 namespace AngelSix.Themes.Win98;
@@ -14,8 +13,6 @@ public partial class Win98Theme
     private IBrush? _win98StartBannerBrush;
     private IBrush? _win98DitherTrackBrush;
     private IBrush? _win98ProgressBlockBrush;
-    private IBrush? _win98SliderThumbBrush;
-    private IBrush? _win98SliderVerticalThumbBrush;
 
     #endregion Fields
 
@@ -84,14 +81,6 @@ public partial class Win98Theme
     [ThemeFallback(nameof(AccentPrimary))]
     public IBrush Win98ProgressBlockBrush { get { EnsureWin98BrushCache(); return _win98ProgressBlockBrush!; } }
 
-    /// <summary>Classic Windows 98 11x21 pointed-bottom 3D bevelled horizontal trackbar thumb.</summary>
-    [ThemeFallback(nameof(SurfaceDefault))]
-    public IBrush Win98SliderThumbBrush { get { EnsureWin98BrushCache(); return _win98SliderThumbBrush!; } }
-
-    /// <summary>Classic Windows 98 21x11 pointed-right 3D bevelled vertical trackbar thumb.</summary>
-    [ThemeFallback(nameof(SurfaceDefault))]
-    public IBrush Win98SliderVerticalThumbBrush { get { EnsureWin98BrushCache(); return _win98SliderVerticalThumbBrush!; } }
-
     #endregion Pattern and Gradient Brushes
 
     #region Methods
@@ -103,36 +92,9 @@ public partial class Win98Theme
             return;
 
         _win98BrushCacheKey = key;
-        _win98TitleBarBrush = new LinearGradientBrush
-        {
-            StartPoint = new RelativePoint(0, 0.5, RelativeUnit.Relative),
-            EndPoint = new RelativePoint(1, 0.5, RelativeUnit.Relative),
-            GradientStops =
-            [
-                new GradientStop(Win98TitleActiveStart, 0),
-                new GradientStop(Win98TitleActiveEnd, 1)
-            ]
-        };
-        _win98InactiveTitleBarBrush = new LinearGradientBrush
-        {
-            StartPoint = new RelativePoint(0, 0.5, RelativeUnit.Relative),
-            EndPoint = new RelativePoint(1, 0.5, RelativeUnit.Relative),
-            GradientStops =
-            [
-                new GradientStop(Win98TitleInactiveStart, 0),
-                new GradientStop(Win98TitleInactiveEnd, 1)
-            ]
-        };
-        _win98StartBannerBrush = new LinearGradientBrush
-        {
-            StartPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
-            EndPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative),
-            GradientStops =
-            [
-                new GradientStop(Win98TitleActiveStart, 0),
-                new GradientStop(Win98TitleActiveEnd, 1)
-            ]
-        };
+        _win98TitleBarBrush = GradientBrushes.Horizontal(Win98TitleActiveStart, Win98TitleActiveEnd);
+        _win98InactiveTitleBarBrush = GradientBrushes.Horizontal(Win98TitleInactiveStart, Win98TitleInactiveEnd);
+        _win98StartBannerBrush = GradientBrushes.VerticalUp(Win98TitleActiveStart, Win98TitleActiveEnd);
         _win98DitherTrackBrush = PatternBrushes.Dither50(Win98Highlight, Win98Face, scale: BaseSize);
         _win98ProgressBlockBrush = PatternBrushes.VerticalBlocks(
             Win98SelectionFill,
@@ -140,8 +102,6 @@ public partial class Win98Theme
             gapWidth: 2,
             height: 1,
             scale: BaseSize);
-        _win98SliderThumbBrush = CreateSliderThumbBrush(vertical: false);
-        _win98SliderVerticalThumbBrush = CreateSliderThumbBrush(vertical: true);
     }
 
     private BoxShadow Inset(double x, double y, Color color) => BevelShadows.InsetEdge(x, y, color, BaseSize);
@@ -150,54 +110,6 @@ public partial class Win98Theme
 
     private BoxShadows Bevel4(Color outerBottomRight, Color outerTopLeft, Color innerBottomRight, Color innerTopLeft) =>
         BevelShadows.Bevel4(outerBottomRight, outerTopLeft, innerBottomRight, innerTopLeft, BaseSize);
-
-    private IBrush CreateSliderThumbBrush(bool vertical)
-    {
-        var group = new DrawingGroup();
-        var face = new SolidColorBrush(Win98Face);
-        var highlight = new Pen(new SolidColorBrush(Win98Highlight), 1);
-        var lightShadow = new Pen(new SolidColorBrush(Win98LightShadow), 1);
-        var shadow = new Pen(new SolidColorBrush(Win98Shadow), 1);
-        var darkShadow = new Pen(new SolidColorBrush(Win98DarkShadow), 1);
-
-        if (!vertical)
-        {
-            // Classic 11x21 Windows 98 pointed-bottom trackbar thumb
-            group.Children.Add(new GeometryDrawing
-            {
-                Brush = face,
-                Geometry = StreamGeometry.Parse("M 0,0 L 11,0 L 11,15 L 5.5,21 L 0,15 Z")
-            });
-            group.Children.Add(new GeometryDrawing { Pen = highlight, Geometry = StreamGeometry.Parse("M 0.5,15 L 0.5,0.5 L 10,0.5") });
-            group.Children.Add(new GeometryDrawing { Pen = highlight, Geometry = StreamGeometry.Parse("M 0.5,15 L 5.5,20") });
-            group.Children.Add(new GeometryDrawing { Pen = lightShadow, Geometry = StreamGeometry.Parse("M 1.5,14.5 L 1.5,1.5 L 9,1.5") });
-            group.Children.Add(new GeometryDrawing { Pen = shadow, Geometry = StreamGeometry.Parse("M 9.5,1.5 L 9.5,14.5 L 5.5,18.5") });
-            group.Children.Add(new GeometryDrawing { Pen = darkShadow, Geometry = StreamGeometry.Parse("M 10.5,0.5 L 10.5,15 L 5.5,20.5") });
-            return new DrawingBrush
-            {
-                Drawing = group,
-                Stretch = Stretch.Fill,
-                SourceRect = new RelativeRect(0, 0, 11, 21, RelativeUnit.Absolute)
-            };
-        }
-
-        // Classic 21x11 Windows 98 pointed-right vertical trackbar thumb
-        group.Children.Add(new GeometryDrawing
-        {
-            Brush = face,
-            Geometry = StreamGeometry.Parse("M 0,0 L 15,0 L 21,5.5 L 15,11 L 0,11 Z")
-        });
-        group.Children.Add(new GeometryDrawing { Pen = highlight, Geometry = StreamGeometry.Parse("M 0.5,10 L 0.5,0.5 L 15,0.5") });
-        group.Children.Add(new GeometryDrawing { Pen = lightShadow, Geometry = StreamGeometry.Parse("M 1.5,9 L 1.5,1.5 L 14.5,1.5") });
-        group.Children.Add(new GeometryDrawing { Pen = shadow, Geometry = StreamGeometry.Parse("M 1.5,9.5 L 14.5,9.5 L 18.5,5.5") });
-        group.Children.Add(new GeometryDrawing { Pen = darkShadow, Geometry = StreamGeometry.Parse("M 0.5,10.5 L 15,10.5 L 20.5,5.5") });
-        return new DrawingBrush
-        {
-            Drawing = group,
-            Stretch = Stretch.Fill,
-            SourceRect = new RelativeRect(0, 0, 21, 11, RelativeUnit.Absolute)
-        };
-    }
 
     #endregion Methods
 }

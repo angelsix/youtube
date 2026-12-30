@@ -37,23 +37,51 @@
         <Properties Background="@Color.Win98FaceBrush" />
     </Style>
 
-    <!-- Pointed-bottom 11x21 horizontal thumb and pointed-right 21x11 vertical thumb with zero hover shift. -->
+    <!-- Pointed-bottom 11x21 horizontal thumb rendered via pure XAML vector paths (scales with BaseSize, zero code-behind DrawingGroup). -->
     <Style Selector="Slider:horizontal /template/ Thumb,
                      Slider:horizontal:pointerover /template/ Thumb,
                      Slider:horizontal:pressed /template/ Thumb">
         <Properties Width="Scaled(11)"
                     Height="Scaled(21)"
                     CornerRadius="0"
-                    Background="@Color.Win98SliderThumbBrush" />
+                    Background="Transparent" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Viewbox Stretch="Fill">
+                    <Canvas Width="11" Height="21">
+                        <Path Data="M 0,0 L 11,0 L 11,15 L 5.5,21 L 0,15 Z" Fill="@Color.Win98FaceBrush" />
+                        <Path Data="M 0.5,15 L 0.5,0.5 L 10,0.5" Stroke="@Color.Win98HighlightBrush" StrokeThickness="1" />
+                        <Path Data="M 0.5,15 L 5.5,20" Stroke="@Color.Win98HighlightBrush" StrokeThickness="1" />
+                        <Path Data="M 1.5,14.5 L 1.5,1.5 L 9,1.5" Stroke="@Color.Win98LightShadowBrush" StrokeThickness="1" />
+                        <Path Data="M 9.5,1.5 L 9.5,14.5 L 5.5,18.5" Stroke="@Color.Win98ShadowBrush" StrokeThickness="1" />
+                        <Path Data="M 10.5,0.5 L 10.5,15 L 5.5,20.5" Stroke="@Color.Win98DarkShadowBrush" StrokeThickness="1" />
+                    </Canvas>
+                </Viewbox>
+            </ControlTemplate>
+        </Setter>
     </Style>
 
+    <!-- Pointed-right 21x11 vertical thumb rendered via pure XAML vector paths. -->
     <Style Selector="Slider:vertical /template/ Thumb,
                      Slider:vertical:pointerover /template/ Thumb,
                      Slider:vertical:pressed /template/ Thumb">
         <Properties Width="Scaled(21)"
                     Height="Scaled(11)"
                     CornerRadius="0"
-                    Background="@Color.Win98SliderVerticalThumbBrush" />
+                    Background="Transparent" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Viewbox Stretch="Fill">
+                    <Canvas Width="21" Height="11">
+                        <Path Data="M 0,0 L 15,0 L 21,5.5 L 15,11 L 0,11 Z" Fill="@Color.Win98FaceBrush" />
+                        <Path Data="M 0.5,10 L 0.5,0.5 L 15,0.5" Stroke="@Color.Win98HighlightBrush" StrokeThickness="1" />
+                        <Path Data="M 1.5,9 L 1.5,1.5 L 14.5,1.5" Stroke="@Color.Win98LightShadowBrush" StrokeThickness="1" />
+                        <Path Data="M 1.5,9.5 L 14.5,9.5 L 18.5,5.5" Stroke="@Color.Win98ShadowBrush" StrokeThickness="1" />
+                        <Path Data="M 0.5,10.5 L 15,10.5 L 20.5,5.5" Stroke="@Color.Win98DarkShadowBrush" StrokeThickness="1" />
+                    </Canvas>
+                </Viewbox>
+            </ControlTemplate>
+        </Setter>
     </Style>
 
     <Style Selector="Slider /template/ TickBar">

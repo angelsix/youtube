@@ -460,6 +460,30 @@ public sealed class System7ThemeTests
             using var win98Frame = window.CaptureRenderedFrame();
             Assert.NotNull(win98Frame);
 
+            // Toggle between General Controls and Disk Cache tabs and back — content must never disappear
+            var tabControl = window.GetVisualDescendants().OfType<TabControl>().First();
+            var contentContainer = tabControl.GetVisualDescendants().OfType<Border>()
+                .First(b => b.Name == "PART_ContentContainer");
+            var host1 = tabControl.GetVisualDescendants().OfType<ContentPresenter>()
+                .First(p => p.Name == "PART_SelectedContentHost");
+            var host2 = tabControl.GetVisualDescendants().OfType<ContentPresenter>()
+                .FirstOrDefault(p => p.Name == "PART_SelectedContentHost2");
+
+            tabControl.SelectedIndex = 1;
+            Pump(window);
+            Assert.NotNull(tabControl.SelectedContent);
+            var selVisual = tabControl.SelectedContent as Visual;
+            Assert.True(contentContainer.Bounds.Height > 40,
+                $"Expected Disk Cache tab content container to stay visible (containerH={contentContainer.Bounds.Height}, h1={host1.Bounds.Height}/vis={host1.IsVisible}/c={host1.Content?.GetType().Name ?? "null"}/child={host1.Child?.GetType().Name ?? "null"}/tmpl={host1.ContentTemplate?.GetType().Name ?? "null"}/mValid={host1.IsMeasureValid}/selVParent={selVisual?.GetVisualParent()?.GetType().Name ?? "null"}/selLParent={(tabControl.SelectedContent as StyledElement)?.Parent?.GetType().Name ?? "null"}, h2={host2?.Bounds.Height}/vis={host2?.IsVisible}/c={host2?.Content?.GetType().Name ?? "null"}).");
+
+            tabControl.SelectedIndex = 0;
+            Pump(window);
+            Assert.NotNull(tabControl.SelectedContent);
+            Assert.True(contentContainer.Bounds.Height > 40,
+                $"Expected General Controls tab content container to stay visible after toggle (containerH={contentContainer.Bounds.Height}, h1={host1.Bounds.Height}/vis={host1.IsVisible}/c={host1.Content?.GetType().Name ?? "null"}, h2={host2?.Bounds.Height}/vis={host2?.IsVisible}/c={host2?.Content?.GetType().Name ?? "null"}).");
+            using var win98AfterTabToggle = window.CaptureRenderedFrame();
+            Assert.NotNull(win98AfterTabToggle);
+
             vm.SelectThemeCommand.Execute("Prism");
             Pump(window);
             Assert.Same(prism, themeContext.Active);
@@ -473,6 +497,7 @@ public sealed class System7ThemeTests
                 Directory.CreateDirectory(outDir);
                 SavePng(sys7Frame!, Path.Combine(outDir, "sys7_native.png"));
                 SavePng(win98Frame!, Path.Combine(outDir, "sys7_switched_to_win98.png"));
+                SavePng(win98AfterTabToggle!, Path.Combine(outDir, "sys7_switched_to_win98_after_tab_toggle.png"));
                 SavePng(prismFrame!, Path.Combine(outDir, "sys7_switched_to_prism.png"));
             }
 
