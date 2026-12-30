@@ -154,7 +154,7 @@ public sealed class Win98ThemeTests
             Assert.All(surfaces, s => Assert.Equal(new CornerRadius(0), s.CornerRadius));
             Assert.NotEmpty(window.GetVisualDescendants().OfType<Win98Taskbar>());
             Assert.NotEmpty(window.GetVisualDescendants().OfType<Win98StartMenu>());
-            Assert.NotEmpty(window.GetVisualDescendants().OfType<Win98StatusPane>());
+            Assert.NotEmpty(window.GetVisualDescendants().OfType<StatusPane>());
 
             using var lightFrame = window.CaptureRenderedFrame();
             Assert.NotNull(lightFrame);

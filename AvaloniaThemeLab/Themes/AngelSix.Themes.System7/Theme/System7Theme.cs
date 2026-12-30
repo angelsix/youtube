@@ -11,7 +11,7 @@ public partial class System7Theme : DefaultTheme
 {
     #region Fields
 
-    private bool? _cachedBrushPolarity;
+    private (bool IsDark, double Scale, Color Paper, Color Ink)? _cachedBrushKey;
     private IBrush? _cachedDesktopBrush;
     private IBrush? _cachedScrollTrackBrush;
     private IBrush? _cachedPinstripeBrush;
@@ -85,6 +85,12 @@ public partial class System7Theme : DefaultTheme
     [ThemeFallback(nameof(PageRule))]
     public Color System7DimInk => EffectiveIsDark ? Color.Parse("#9A9A9A") : Color.Parse("#767676");
 
+    [ThemeFallback(nameof(PageRule))]
+    public Color System7DesktopDarkStipple => EffectiveIsDark ? Color.Parse("#333333") : System7Ink;
+
+    [ThemeFallback(nameof(PageRule))]
+    public Color System7ScrollDarkStipple => EffectiveIsDark ? Color.Parse("#666666") : System7Ink;
+
     /// <summary>Hard 2px solid offset shadow for System 7 windows and dialogs.</summary>
     public BoxShadows System7WindowShadow => BevelShadows.HardOffset(ThicknessMdDouble, ThicknessMdDouble, System7Ink);
 
@@ -141,19 +147,14 @@ public partial class System7Theme : DefaultTheme
 
     private void EnsureBrushCache()
     {
-        if (_cachedBrushPolarity == EffectiveIsDark)
+        var key = (EffectiveIsDark, BaseSize, System7Paper, System7Ink);
+        if (_cachedBrushKey == key)
             return;
 
-        _cachedBrushPolarity = EffectiveIsDark;
-        _cachedDesktopBrush = PatternBrushes.Checker(
-            System7Paper,
-            EffectiveIsDark ? Color.Parse("#333333") : Color.Parse("#000000"),
-            cellSize: 2);
-        _cachedScrollTrackBrush = PatternBrushes.Checker(
-            System7Paper,
-            EffectiveIsDark ? Color.Parse("#666666") : Color.Parse("#000000"),
-            cellSize: 2);
-        _cachedPinstripeBrush = PatternBrushes.HorizontalStripes(System7Ink, System7Paper, stripeHeight: 1, gapHeight: 1);
+        _cachedBrushKey = key;
+        _cachedDesktopBrush = PatternBrushes.Checker(System7Paper, System7DesktopDarkStipple, cellSize: 2, scale: BaseSize);
+        _cachedScrollTrackBrush = PatternBrushes.Checker(System7Paper, System7ScrollDarkStipple, cellSize: 2, scale: BaseSize);
+        _cachedPinstripeBrush = PatternBrushes.HorizontalStripes(System7Ink, System7Paper, stripeHeight: 1, gapHeight: 1, scale: BaseSize);
     }
 
     #endregion Methods

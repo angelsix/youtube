@@ -66,15 +66,18 @@ public sealed partial class DialogHost
 
         if (existing is null)
         {
-            existing = new DialogOverlayLayer(host);
-            host.SetValue(overlayLayerProperty, existing);
-            AttachOverlay(host, existing);
+            var layer = new DialogOverlayLayer(host);
+            if (!AttachOverlay(host, layer))
+                return;
+
+            host.SetValue(overlayLayerProperty, layer);
+            existing = layer;
         }
 
         existing.UpdateRegistration(scope ?? DialogService.GlobalScopeKey, owner, GetService(host));
     }
 
-    private static void AttachOverlay(Control host, DialogOverlayLayer layer)
+    private static bool AttachOverlay(Control host, DialogOverlayLayer layer)
     {
         if (host is Panel panel && panel is not StackPanel && panel is not WrapPanel && panel is not DockPanel)
         {
@@ -84,8 +87,10 @@ public sealed partial class DialogHost
                 if (grid.RowDefinitions.Count > 1) Grid.SetRowSpan(layer, grid.RowDefinitions.Count);
                 if (grid.ColumnDefinitions.Count > 1) Grid.SetColumnSpan(layer, grid.ColumnDefinitions.Count);
             }
+            return true;
         }
-        else if (host is Decorator decorator && decorator.Child is { } child)
+
+        if (host is Decorator decorator && decorator.Child is { } child)
         {
             decorator.Child = null;
             var wrapper = new Panel();
@@ -93,7 +98,21 @@ public sealed partial class DialogHost
             wrapper.Children.Add(child);
             wrapper.Children.Add(layer);
             decorator.Child = wrapper;
+            return true;
         }
+
+        if (host is ContentControl contentControl && contentControl.Content is Control contentChild)
+        {
+            contentControl.Content = null;
+            var wrapper = new Panel();
+            wrapper.SetValue(syntheticWrapperProperty, true);
+            wrapper.Children.Add(contentChild);
+            wrapper.Children.Add(layer);
+            contentControl.Content = wrapper;
+            return true;
+        }
+
+        return false;
     }
 
     private static void DetachOverlay(Control host, DialogOverlayLayer layer)
@@ -101,11 +120,19 @@ public sealed partial class DialogHost
         if (layer.Parent is Panel parentPanel)
         {
             parentPanel.Children.Remove(layer);
-            if (parentPanel.GetValue(syntheticWrapperProperty) && host is Decorator decorator && ReferenceEquals(decorator.Child, parentPanel))
+            if (parentPanel.GetValue(syntheticWrapperProperty))
             {
                 var original = parentPanel.Children.Count > 0 ? parentPanel.Children[0] : null;
-                parentPanel.Children.Clear();
-                decorator.Child = original;
+                if (host is Decorator decorator && ReferenceEquals(decorator.Child, parentPanel))
+                {
+                    parentPanel.Children.Clear();
+                    decorator.Child = original;
+                }
+                else if (host is ContentControl contentControl && ReferenceEquals(contentControl.Content, parentPanel))
+                {
+                    parentPanel.Children.Clear();
+                    contentControl.Content = original;
+                }
             }
         }
     }

@@ -16,16 +16,36 @@ using Avalonia.Threading;
 namespace AvaloniaThemeLab.System7Showcase.ViewModels;
 
 /// <summary>Interactive draggable desktop icon entry shown on the System 7 desktop canvas.</summary>
-public sealed partial class DesktopIconItem(string id, string label, string iconKey, Geometry iconData, double x = 0, double y = 0) : ViewModelBase
+public sealed partial class DesktopIconItem : ViewModelBase
 {
-    public string Id { get; } = id;
-    public string Label { get; } = label;
-    public string IconKey { get; } = iconKey;
-    public Geometry IconData { get; } = iconData;
-    public double X { get; } = x;
-    public double Y { get; } = y;
+    public string Id { get; }
+    public string Label { get; }
+    public string IconKey { get; }
+    public Geometry IconData { get; }
+    public double DefaultX { get; }
+    public double DefaultY { get; }
 
+    [Observable] public partial double X { get; set; }
+    [Observable] public partial double Y { get; set; }
     [Observable] public partial bool IsSelected { get; set; }
+
+    public DesktopIconItem(string id, string label, string iconKey, Geometry iconData, double x = 0, double y = 0)
+    {
+        Id = id;
+        Label = label;
+        IconKey = iconKey;
+        IconData = iconData;
+        DefaultX = x;
+        DefaultY = y;
+        X = x;
+        Y = y;
+    }
+
+    public void ResetPosition()
+    {
+        X = DefaultX;
+        Y = DefaultY;
+    }
 }
 
 /// <summary>ViewModel driving the Classic Mac OS System 7 interactive desktop, menu bar, and <see cref="IDialogService"/> windows.</summary>
@@ -363,6 +383,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     {
         _cascadeOffset = 0;
         TrashItemCount = 3;
+        foreach (var item in DesktopItems)
+            item.ResetPosition();
         UpdateStatus("Desktop cleaned up.");
     }
 

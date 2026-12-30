@@ -22,7 +22,6 @@ public sealed partial class DialogSurface : ContentControl
     private bool _dragging;
     private bool _resizing;
     private DialogResizeEdge _activeResizeEdge;
-    private Control? _activeResizePart;
 
     #endregion Fields
 
@@ -147,7 +146,6 @@ public sealed partial class DialogSurface : ContentControl
             return;
 
         part.Cursor = new Cursor(cursor);
-        part.Tag = edge;
         part.PointerPressed += OnResizePointerPressed;
         part.PointerMoved += OnResizePointerMoved;
         part.PointerReleased += OnResizePointerReleased;
@@ -209,15 +207,24 @@ public sealed partial class DialogSurface : ContentControl
     private void OnResizePointerPressed(object? sender, PointerPressedEventArgs e)
     {
         Activated?.Invoke();
-        if (!IsResizable || IsMaximized || sender is not Control part || part.Tag is not DialogResizeEdge edge)
+        if (!IsResizable || IsMaximized || sender is not Control part)
             return;
 
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        DialogResizeEdge? resolvedEdge = null;
+        foreach (var (registeredPart, candidateEdge) in _resizeParts)
+        {
+            if (ReferenceEquals(registeredPart, part))
+            {
+                resolvedEdge = candidateEdge;
+                break;
+            }
+        }
+
+        if (resolvedEdge is null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             return;
 
         _resizing = true;
-        _activeResizeEdge = edge;
-        _activeResizePart = part;
+        _activeResizeEdge = resolvedEdge.Value;
         _dragOrigin = e.GetPosition(Parent as Visual);
         e.Pointer.Capture(part);
         e.Handled = true;
@@ -241,7 +248,6 @@ public sealed partial class DialogSurface : ContentControl
             return;
 
         _resizing = false;
-        _activeResizePart = null;
         e.Pointer.Capture(null);
         e.Handled = true;
     }

@@ -13,6 +13,13 @@ namespace AngelSix.Themes.Default;
 /// </summary>
 public sealed partial class MenuBehavior
 {
+    #region Fields
+
+    private static readonly AttachedProperty<DispatcherTimer?> pendingTimerProperty =
+        AvaloniaProperty.RegisterAttached<MenuBehavior, Menu, DispatcherTimer?>("PendingTimer");
+
+    #endregion Fields
+
     #region Properties
 
     /// <summary>When <see langword="true"/>, hovering over a parent <see cref="MenuItem"/> opens its submenu after <see cref="HoverDelayMsProperty"/>.</summary>
@@ -30,8 +37,20 @@ public sealed partial class MenuBehavior
     private static void OnHoverOpenSubmenuChanged(Menu menu, AvaloniaPropertyChangedEventArgs args)
     {
         menu.PointerMoved -= OnMenuPointerMoved;
+        menu.PointerExited -= OnMenuPointerExited;
+        CancelPendingTimer(menu);
+
         if (args.GetNewValue<bool>())
+        {
             menu.PointerMoved += OnMenuPointerMoved;
+            menu.PointerExited += OnMenuPointerExited;
+        }
+    }
+
+    private static void OnMenuPointerExited(object? sender, PointerEventArgs e)
+    {
+        if (sender is Menu menu)
+            CancelPendingTimer(menu);
     }
 
     private static void OnMenuPointerMoved(object? sender, PointerEventArgs e)
@@ -49,7 +68,13 @@ public sealed partial class MenuBehavior
             }
         }
 
-        if (hovered is null || hovered.IsSubMenuOpen)
+        if (hovered is null)
+        {
+            CancelPendingTimer(menu);
+            return;
+        }
+
+        if (hovered.IsSubMenuOpen)
             return;
 
         foreach (var item in menu.Items)
@@ -58,15 +83,31 @@ public sealed partial class MenuBehavior
                 sibling.Close();
         }
 
+        CancelPendingTimer(menu);
         if (hovered.ItemCount > 0)
         {
             var delay = Math.Max(0, GetHoverDelayMs(menu));
             var target = hovered;
-            DispatcherTimer.RunOnce(() =>
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(delay) };
+            timer.Tick += (_, _) =>
             {
+                timer.Stop();
+                if (ReferenceEquals(menu.GetValue(pendingTimerProperty), timer))
+                    menu.SetValue(pendingTimerProperty, null);
                 if (target.IsPointerOver && !target.IsSubMenuOpen)
                     target.Open();
-            }, TimeSpan.FromMilliseconds(delay));
+            };
+            menu.SetValue(pendingTimerProperty, timer);
+            timer.Start();
+        }
+    }
+
+    private static void CancelPendingTimer(Menu menu)
+    {
+        if (menu.GetValue(pendingTimerProperty) is { } existing)
+        {
+            existing.Stop();
+            menu.SetValue(pendingTimerProperty, null);
         }
     }
 

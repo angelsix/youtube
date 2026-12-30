@@ -66,12 +66,14 @@ public sealed partial class DesktopItemDrag
             control.AddHandler(InputElement.PointerPressedEvent, OnPointerPressed, RoutingStrategies.Tunnel);
             control.AddHandler(InputElement.PointerMovedEvent, OnPointerMoved, RoutingStrategies.Tunnel);
             control.AddHandler(InputElement.PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Tunnel);
+            control.PointerCaptureLost += OnPointerCaptureLost;
         }
         else
         {
             control.RemoveHandler(InputElement.PointerPressedEvent, OnPointerPressed);
             control.RemoveHandler(InputElement.PointerMovedEvent, OnPointerMoved);
             control.RemoveHandler(InputElement.PointerReleasedEvent, OnPointerReleased);
+            control.PointerCaptureLost -= OnPointerCaptureLost;
             control.SetValue(stateProperty, null);
         }
     }
@@ -119,7 +121,8 @@ public sealed partial class DesktopItemDrag
         var current = e.GetPosition(state.Canvas);
         var delta = current - state.Origin;
 
-        if (!state.Moved && (Math.Abs(delta.X) > 4 || Math.Abs(delta.Y) > 4))
+        var threshold = 4.0 * ((ThemeContext.Resolver?.Invoke()?.Active as ThemeBase)?.BaseSize ?? 1.0);
+        if (!state.Moved && (Math.Abs(delta.X) > threshold || Math.Abs(delta.Y) > threshold))
         {
             state.Moved = true;
             e.Pointer.Capture(control);
@@ -133,8 +136,9 @@ public sealed partial class DesktopItemDrag
         var nextX = Math.Clamp(state.StartLeft + delta.X, 0, maxX);
         var nextY = Math.Clamp(state.StartTop + delta.Y, 0, maxY);
 
-        Canvas.SetLeft(state.Target, nextX);
-        Canvas.SetTop(state.Target, nextY);
+        // Use SetCurrentValue so TwoWay Canvas.Left/Top bindings push dragged coordinates back to the ViewModel.
+        state.Target.SetCurrentValue(Canvas.LeftProperty, nextX);
+        state.Target.SetCurrentValue(Canvas.TopProperty, nextY);
         e.Handled = true;
     }
 
@@ -151,6 +155,12 @@ public sealed partial class DesktopItemDrag
             e.Pointer.Capture(null);
             e.Handled = true;
         }
+    }
+
+    private static void OnPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
+    {
+        if (sender is Control control)
+            control.SetValue(stateProperty, null);
     }
 
     #endregion Methods

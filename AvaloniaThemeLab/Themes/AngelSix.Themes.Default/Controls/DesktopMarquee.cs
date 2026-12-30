@@ -9,7 +9,7 @@ using Avalonia.Media;
 
 namespace AngelSix.Themes.Default;
 
-/// <summary>Attached behavior drawing a classic dotted desktop selection marquee ("ants nest") when dragging on empty desktop space.</summary>
+/// <summary>Attached behavior drawing a theme-bound dotted desktop selection marquee ("ants nest") when dragging on empty desktop space.</summary>
 public sealed partial class DesktopMarquee
 {
     #region Fields
@@ -25,6 +25,14 @@ public sealed partial class DesktopMarquee
     [Attached<Canvas>]
     public static readonly AttachedProperty<bool> EnabledProperty;
 
+    /// <summary>Optional theme-bound stroke brush for the selection marquee (defaults to the active theme's <see cref="DefaultTheme.BannerInk"/>).</summary>
+    [Attached<Canvas>]
+    public static readonly AttachedProperty<IBrush?> StrokeBrushProperty;
+
+    /// <summary>Optional theme-bound fill brush for the selection marquee (defaults to a translucent tint of the active theme's <see cref="DefaultTheme.AccentPrimary"/>).</summary>
+    [Attached<Canvas>]
+    public static readonly AttachedProperty<IBrush?> FillBrushProperty;
+
     #endregion Properties
 
     #region Methods
@@ -36,12 +44,14 @@ public sealed partial class DesktopMarquee
             canvas.PointerPressed += OnPointerPressed;
             canvas.PointerMoved += OnPointerMoved;
             canvas.PointerReleased += OnPointerReleased;
+            canvas.PointerCaptureLost += OnPointerCaptureLost;
         }
         else
         {
             canvas.PointerPressed -= OnPointerPressed;
             canvas.PointerMoved -= OnPointerMoved;
             canvas.PointerReleased -= OnPointerReleased;
+            canvas.PointerCaptureLost -= OnPointerCaptureLost;
             ClearMarquee(canvas);
         }
     }
@@ -54,13 +64,21 @@ public sealed partial class DesktopMarquee
         if (!e.GetCurrentPoint(canvas).Properties.IsLeftButtonPressed)
             return;
 
+        var activeTheme = ThemeContext.Resolver?.Invoke()?.Active as DefaultTheme;
+        var stroke = GetStrokeBrush(canvas)
+            ?? new SolidColorBrush(activeTheme?.BannerInk ?? activeTheme?.PageRule ?? Avalonia.Media.Colors.Gray);
+        var accent = activeTheme?.AccentPrimary ?? activeTheme?.BannerFill ?? Avalonia.Media.Colors.Gray;
+        var fill = GetFillBrush(canvas)
+            ?? new SolidColorBrush(Color.FromArgb(40, accent.R, accent.G, accent.B));
+        var thickness = activeTheme?.ThicknessSmDouble ?? 1.0;
+
         var origin = e.GetPosition(canvas);
         var rect = new Rectangle
         {
-            Stroke = Brushes.White,
-            StrokeThickness = 1,
+            Stroke = stroke,
+            StrokeThickness = thickness,
             StrokeDashArray = new AvaloniaList<double> { 1, 1 },
-            Fill = new SolidColorBrush(Color.FromArgb(40, 0, 0, 128)),
+            Fill = fill,
             IsHitTestVisible = false,
             ZIndex = 900
         };
@@ -100,6 +118,12 @@ public sealed partial class DesktopMarquee
 
         ClearMarquee(canvas);
         e.Pointer.Capture(null);
+    }
+
+    private static void OnPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
+    {
+        if (sender is Canvas canvas)
+            ClearMarquee(canvas);
     }
 
     private static void ClearMarquee(Canvas canvas)

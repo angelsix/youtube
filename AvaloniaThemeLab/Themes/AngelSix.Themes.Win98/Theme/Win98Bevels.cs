@@ -133,12 +133,13 @@ public partial class Win98Theme
                 new GradientStop(Win98TitleActiveEnd, 1)
             ]
         };
-        _win98DitherTrackBrush = PatternBrushes.Dither50(Win98Highlight, Win98Face);
+        _win98DitherTrackBrush = PatternBrushes.Dither50(Win98Highlight, Win98Face, scale: BaseSize);
         _win98ProgressBlockBrush = PatternBrushes.VerticalBlocks(
             Win98SelectionFill,
-            blockWidth: Math.Max(1, (int)Math.Round(8 * BaseSize)),
-            gapWidth: Math.Max(1, (int)Math.Round(2 * BaseSize)),
-            height: 1);
+            blockWidth: 8,
+            gapWidth: 2,
+            height: 1,
+            scale: BaseSize);
         _win98SliderThumbBrush = CreateSliderThumbBrush(vertical: false);
         _win98SliderVerticalThumbBrush = CreateSliderThumbBrush(vertical: true);
     }

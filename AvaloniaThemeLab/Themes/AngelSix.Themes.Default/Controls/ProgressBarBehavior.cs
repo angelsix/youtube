@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.ComponentModel;
 using System.Threading;
 using AngelSix.ThemeEngine;
 using Avalonia;
@@ -12,12 +14,18 @@ namespace AngelSix.Themes.Default;
 /// <summary>
 /// Attached behaviour that quantizes a <see cref="ProgressBar"/> indicator clip to whole discrete segments
 /// (e.g. classic segmented progress bars, VU meters, and battery gauges) so no block is ever rendered half-clipped.
+/// Automatically reacts to value, bounds, template, and live <see cref="ThemeBase.BaseSize"/> changes.
 /// </summary>
 public sealed partial class ProgressBarBehavior
 {
     #region Fields
 
+    private static readonly List<WeakReference<ProgressBar>> activeBars = [];
+    private static ThemeContext? subscribedContext;
     private static int registered;
+
+    private static readonly AttachedProperty<Border?> trackedIndicatorProperty =
+        AvaloniaProperty.RegisterAttached<ProgressBarBehavior, ProgressBar, Border?>("TrackedIndicator");
 
     #endregion Fields
 
@@ -35,7 +43,7 @@ public sealed partial class ProgressBarBehavior
 
     #region Methods
 
-    /// <summary>Ensures global class handlers are registered once so segmented progress bars update on value/bounds changes.</summary>
+    /// <summary>Ensures global class handlers are registered once so segmented progress bars update on value/bounds/theme changes.</summary>
     public static void EnsureRegistered()
     {
         if (Interlocked.Exchange(ref registered, 1) != 0)
@@ -46,7 +54,6 @@ public sealed partial class ProgressBarBehavior
         RangeBase.MinimumProperty.Changed.AddClassHandler<ProgressBar>((bar, _) => UpdateClip(bar));
         RangeBase.MaximumProperty.Changed.AddClassHandler<ProgressBar>((bar, _) => UpdateClip(bar));
         Visual.BoundsProperty.Changed.AddClassHandler<ProgressBar>((bar, _) => UpdateClip(bar));
-        Visual.BoundsProperty.Changed.AddClassHandler<Border>(OnIndicatorBoundsChanged);
     }
 
     /// <summary>Computes the quantized pixel length so only whole blocks of <paramref name="segmentWidth"/> + <paramref name="segmentGap"/> are shown.</summary>
@@ -66,27 +73,83 @@ public sealed partial class ProgressBarBehavior
     private static void OnSegmentWidthChanged(ProgressBar bar, AvaloniaPropertyChangedEventArgs args)
     {
         EnsureRegistered();
+        TrackBar(bar);
         UpdateClip(bar);
     }
 
     private static void OnSegmentGapChanged(ProgressBar bar, AvaloniaPropertyChangedEventArgs args)
     {
         EnsureRegistered();
+        TrackBar(bar);
         UpdateClip(bar);
     }
 
-    private static void OnTemplateApplied(ProgressBar bar, TemplateAppliedEventArgs e) =>
-        UpdateClip(bar, e.NameScope.Find<Border>("PART_Indicator"));
-
-    private static void OnIndicatorBoundsChanged(Border border, AvaloniaPropertyChangedEventArgs args)
+    private static void OnTemplateApplied(ProgressBar bar, TemplateAppliedEventArgs e)
     {
-        if (border.Name == "PART_Indicator" && border.TemplatedParent is ProgressBar bar)
-            UpdateClip(bar, border);
+        var previous = bar.GetValue(trackedIndicatorProperty);
+        if (previous is not null)
+            previous.PropertyChanged -= OnIndicatorPropertyChanged;
+
+        var indicator = e.NameScope.Find<Border>("PART_Indicator");
+        bar.SetValue(trackedIndicatorProperty, indicator);
+        if (indicator is not null)
+            indicator.PropertyChanged += OnIndicatorPropertyChanged;
+
+        if (GetSegmentWidth(bar) > 0)
+            TrackBar(bar);
+
+        UpdateClip(bar, indicator);
+    }
+
+    private static void OnIndicatorPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == Visual.BoundsProperty && sender is Border indicator && indicator.TemplatedParent is ProgressBar bar)
+            UpdateClip(bar, indicator);
+    }
+
+    private static void TrackBar(ProgressBar bar)
+    {
+        EnsureContextSubscription();
+        for (var i = activeBars.Count - 1; i >= 0; i--)
+        {
+            if (!activeBars[i].TryGetTarget(out var existing))
+                activeBars.RemoveAt(i);
+            else if (ReferenceEquals(existing, bar))
+                return;
+        }
+        activeBars.Add(new WeakReference<ProgressBar>(bar));
+    }
+
+    private static void EnsureContextSubscription()
+    {
+        var context = ThemeContext.Resolver?.Invoke();
+        if (context is null || ReferenceEquals(subscribedContext, context))
+            return;
+
+        if (subscribedContext is not null)
+            subscribedContext.PropertyChanged -= OnThemeContextChanged;
+
+        subscribedContext = context;
+        subscribedContext.PropertyChanged += OnThemeContextChanged;
+    }
+
+    private static void OnThemeContextChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(ThemeContext.Revision))
+            return;
+
+        for (var i = activeBars.Count - 1; i >= 0; i--)
+        {
+            if (activeBars[i].TryGetTarget(out var bar))
+                UpdateClip(bar);
+            else
+                activeBars.RemoveAt(i);
+        }
     }
 
     private static void UpdateClip(ProgressBar bar, Border? knownIndicator = null)
     {
-        var indicator = knownIndicator ?? bar.Find<Border>("PART_Indicator");
+        var indicator = knownIndicator ?? bar.GetValue(trackedIndicatorProperty) ?? bar.Find<Border>("PART_Indicator");
         if (indicator is null)
             return;
 
