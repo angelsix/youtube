@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using AngelSix.ThemeEngine;
 using AngelSix.Themes.Default;
+using AngelSix.Themes.Default.Dialogs;
 using AngelSix.Themes.Prism;
 using AngelSix.Themes.Win98;
 using Avalonia;

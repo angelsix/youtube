@@ -6,6 +6,7 @@ using AngelSix.Mvvm;
 using AngelSix.ThemeEngine;
 using AngelSix.Themes.CleanJuice;
 using AngelSix.Themes.Default;
+using AngelSix.Themes.Default.Dialogs;
 using AngelSix.Themes.Pencil;
 using AngelSix.Themes.Prism;
 using AngelSix.Themes.System7;

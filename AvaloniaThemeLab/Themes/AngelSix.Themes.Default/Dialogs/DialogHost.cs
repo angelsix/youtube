@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using AngelSix.Mvvm;
 using AngelSix.ThemeEngine;
+using AngelSix.Themes.Default;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -9,7 +10,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 
-namespace AngelSix.Themes.Default;
+namespace AngelSix.Themes.Default.Dialogs;
 
 /// <summary>Attached scope host allowing any Panel, Page, UserControl, or Window to host stacked, draggable, modal or non-modal dialogs inside its bounds.</summary>
 public sealed partial class DialogHost

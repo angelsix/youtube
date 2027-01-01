@@ -2,8 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using AngelSix.Mvvm;
+using AngelSix.Themes.Default;
 
-namespace AngelSix.Themes.Default;
+namespace AngelSix.Themes.Default.Dialogs;
 
 /// <summary>Outcome reported when a dialog closes or is refused.</summary>
 public enum DialogOutcome

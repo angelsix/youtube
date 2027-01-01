@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using AngelSix.ThemeEngine;
 using AngelSix.Themes.Default;
+using AngelSix.Themes.Default.Dialogs;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
@@ -41,6 +42,29 @@ public sealed class DialogSystemTests
     #endregion Types
 
     #region Methods
+
+    [AvaloniaFact]
+    public void Dialog_api_is_exported_under_the_dialogs_namespace()
+    {
+        Type[] dialogTypes =
+        [
+            typeof(DialogBackdrop), typeof(DialogConcurrency), typeof(DialogHost), typeof(DialogOptions),
+            typeof(DialogOutcome), typeof(DialogResizeEdge), typeof(DialogResult), typeof(DialogResult<>),
+            typeof(DialogService), typeof(DialogViewModel), typeof(DialogViewModel<>), typeof(DialogViewModelBase),
+            typeof(DialogViewRegistry), typeof(IDialogHandle), typeof(IDialogHandle<,>),
+            typeof(IDialogHostSurface), typeof(IDialogService),
+        ];
+
+        Assert.All(dialogTypes, type => Assert.Equal("AngelSix.Themes.Default.Dialogs", type.Namespace));
+    }
+
+    [AvaloniaFact]
+    public void Theme_root_does_not_export_colliding_dialog_types()
+    {
+        Assert.DoesNotContain(typeof(DefaultTheme).Assembly.GetExportedTypes(), type =>
+            type.Namespace == "AngelSix.Themes.Default" &&
+            type.Name is "IDialogService" or "DialogService" or "DialogResult" or "DialogResult`1");
+    }
 
     [AvaloniaFact]
     public async Task DialogService_returns_typed_generic_result_and_scopes_to_owner_parent()

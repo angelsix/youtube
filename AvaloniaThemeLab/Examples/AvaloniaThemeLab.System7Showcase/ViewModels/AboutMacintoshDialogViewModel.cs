@@ -1,5 +1,5 @@
 using AngelSix.Mvvm;
-using AngelSix.Themes.Default;
+using AngelSix.Themes.Default.Dialogs;
 
 namespace AvaloniaThemeLab.System7Showcase.ViewModels;
 

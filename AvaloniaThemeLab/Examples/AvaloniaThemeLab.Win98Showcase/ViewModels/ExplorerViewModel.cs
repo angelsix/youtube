@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Input;
 using AngelSix.Mvvm;
-using AngelSix.Themes.Default;
+using AngelSix.Themes.Default.Dialogs;
 using AngelSix.Themes.Win98;
 
 namespace AvaloniaThemeLab.Win98Showcase.ViewModels;

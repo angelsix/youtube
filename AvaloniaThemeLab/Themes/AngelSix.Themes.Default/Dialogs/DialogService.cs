@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 
-namespace AngelSix.Themes.Default;
+namespace AngelSix.Themes.Default.Dialogs;
 
 /// <summary>Maps dialog ViewModel types to View factories for DI-driven dialog presentation.</summary>
 public sealed class DialogViewRegistry

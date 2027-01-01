@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using AngelSix.ThemeEngine;
+using AngelSix.Themes.Default.Dialogs;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
