@@ -1172,7 +1172,7 @@ FontFamily = Fonts.DMSans;</code></pre>
     <div class="cx-pillar teal">
       <div class="sigil">@</div>
       <h4>Theme tokens</h4>
-      <p>All theme access lives under <code>@</code>: <code>@Color.</code>, <code>@Size.</code>, <code>@Icons.</code> and <code>@Theme.</code> — typing <code>@</code> reveals all four buckets with zero curly braces.</p>
+      <p>All theme access lives under <code>@</code>: <code>@Color.</code> (<code>Color</code> and <code>IBrush</code>), <code>@Size.</code> (numbers — <code>double</code>, <code>int</code>, <code>float</code>, <code>decimal</code> — plus <code>Thickness</code>, <code>CornerRadius</code>, <code>GridLength</code>, <code>Size</code>, <code>Point</code>), <code>@Icons.</code>, and <code>@Theme.</code> (everything else: <code>bool</code>, <code>FontFamily</code>, <code>TimeSpan</code>, <code>Alignment</code>, enums, strings) — typing <code>@</code> reveals all four buckets with zero curly braces.</p>
     </div>
     <div class="cx-pillar">
       <div class="sigil">Template.</div>
@@ -1844,8 +1844,8 @@ theme.IsDark = <span class="k">true</span>;</code></pre>
     <details class="term" data-kind="class"><summary><code>ResetToDefaults()</code><span class="kind">Core</span><span class="short">Puts every token back to its declared value.</span></summary>
       <div class="body">Covers <code>[Observable]</code> tokens, <code>IsDark</code>, <code>BaseSize</code> and generated ladder scales.</div></details>
 
-    <details class="term" data-kind="class"><summary><code>Stage</code><span class="kind">Core</span><span class="short">A stage of a ramp: Light1–Light20, Dark1–Dark20.</span></summary>
-      <div class="body">The value a stage default returns.</div></details>
+    <details class="term" data-kind="class"><summary><code>Stage</code><span class="kind">Core</span><span class="short">A stage of a ramp: Base, Light1–Light20, Dark1–Dark20.</span></summary>
+      <div class="body">The value a stage default returns. The enum defines up to 20 stages per side (40 total plus <code>Base</code>) so ramps can configure <code>Stages = 20</code>; default ramps use <code>Stages = 10</code> (<code>Light1</code>–<code>Light10</code> and <code>Dark1</code>–<code>Dark10</code>, 20 stages total). In dark mode, ramps mirror so <code>Light</code> stages step toward the dark canvas (higher numbers get darker) and <code>Dark</code> stages step toward white (higher numbers get lighter).</div></details>
 
     <details class="term" data-kind="class"><summary><code>Alignment</code><span class="kind">Core</span><span class="short">A horizontal and vertical alignment as one token.</span></summary>
       <div class="body">A settable token generates settable halves, <code>{Name}Horizontal</code> and <code>{Name}Vertical</code>.<pre><code><span class="c">// Quick: type aaalign, then Tab</span>

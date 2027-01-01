@@ -159,21 +159,19 @@
     <Template>
       <!-- Validation error message for the whole control -->
       <DataValidationErrors>
-        <!-- Layout root: value on the left, arrow right (its column is the arrow plus its margin) -->
-        <Grid ColumnDefinitions="*,Auto">
-          <Border Name="Background"
-                  Grid.Column="0"
-                  Grid.ColumnSpan="2"
-                  Background="Template.Background"
-                  BorderBrush="Template.BorderBrush"
-                  BorderThickness="Template.BorderThickness"
-                  CornerRadius="Template.CornerRadius">
-            <Skin.Styles>
-              <!-- Frame keeps its own height; the error message sits below it instead of sharing the 32px with the box -->
-              <Properties MinWidth="@Size.ControlMinWidth"
-                          MinHeight="@Size.ControlHeightSm" />
-            </Skin.Styles>
-          </Border>
+        <!-- Single frame border owning the box; content sits inside its stroke so height matches TextBox and Button -->
+        <Border Name="Background"
+                Background="Template.Background"
+                BorderBrush="Template.BorderBrush"
+                BorderThickness="Template.BorderThickness"
+                CornerRadius="Template.CornerRadius">
+          <Skin.Styles>
+            <!-- Frame keeps its own height; the error message sits below it instead of sharing the 32px with the box -->
+            <Properties MinWidth="@Size.ControlMinWidth"
+                        MinHeight="@Size.ControlHeightSm" />
+          </Skin.Styles>
+          <!-- Layout root: value on the left, arrow right (its column is the arrow plus its margin) -->
+          <Grid ColumnDefinitions="*,Auto">
           <TextBlock Name="PlaceholderTextBlock"
                      Grid.Column="0"
                      HorizontalAlignment="Template.HorizontalContentAlignment"
@@ -262,7 +260,8 @@
               </ScrollViewer>
             </Border>
           </Popup>
-        </Grid>
+          </Grid>
+        </Border>
       </DataValidationErrors>
 
       <Skin.Styles>

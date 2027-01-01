@@ -143,6 +143,60 @@ public sealed class TemplateGeometryTests
         }
     }
 
+    /// <summary>A narrow ScrollBar clamps its thumb within the bar's explicit cross-axis thickness.</summary>
+    [AvaloniaTheory]
+    [InlineData(Orientation.Vertical, 8)]
+    [InlineData(Orientation.Horizontal, 8)]
+    public void ScrollBar_narrow_thickness_propagates_to_thumb(Orientation orientation, double thickness)
+    {
+        var bar = new ScrollBar
+        {
+            Orientation = orientation,
+            AllowAutoHide = false,
+            Minimum = 0,
+            Maximum = 100,
+            ViewportSize = 50,
+            Width = orientation == Orientation.Vertical ? thickness : 240,
+            Height = orientation == Orientation.Vertical ? 240 : thickness,
+        };
+        var window = Show(bar);
+        try
+        {
+            var thumb = bar.GetVisualDescendants().OfType<Thumb>().Single(t => t.Name == "PART_Thumb");
+            var thumbCross = orientation == Orientation.Vertical ? thumb.Bounds.Width : thumb.Bounds.Height;
+            Assert.True(thumbCross <= thickness + 0.5,
+                $"{orientation} ScrollBar thickness={thickness}: PART_Thumb cross-axis was {thumbCross:0.##}, overflowing the bar");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    /// <summary>Default ComboBox and TextBox render at the same height on a horizontal row.</summary>
+    [AvaloniaFact]
+    public void ComboBox_and_TextBox_share_the_same_default_height()
+    {
+        var comboEmpty = new ComboBox();
+        var comboFilled = new ComboBox { ItemsSource = new[] { "test" }, SelectedIndex = 0 };
+        var textBox = new TextBox { Text = "test" };
+        var panel = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Children = { comboEmpty, comboFilled, textBox },
+        };
+        var window = Show(panel);
+        try
+        {
+            Assert.Equal(comboEmpty.Bounds.Height, textBox.Bounds.Height, 0.5);
+            Assert.Equal(comboFilled.Bounds.Height, textBox.Bounds.Height, 0.5);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     private static Window Show(Control content)
     {
         var window = new Window { Width = 600, Height = 600, Content = content };
