@@ -168,6 +168,43 @@ public sealed class System7ThemeTests
         }
     }
 
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void System7_control_panels_keep_the_hovered_checkbox_inside_the_tab_page(bool usePrism)
+    {
+        DefaultTheme theme = usePrism ? new PrismTheme() : new PencilTheme();
+        theme.Animation = 0;
+        using var scope = TestTheme.Activate(theme, out _);
+        var view = new System7ShowcaseView.ControlPanelsView
+        {
+            DataContext = new System7ShowcaseVm.ControlPanelsDialogViewModel()
+        };
+        var window = new Window { Width = 560, Height = 620, Content = view };
+        window.Styles.Add(theme);
+
+        try
+        {
+            window.Show();
+            Pump(window);
+            var checkBox = view.GetVisualDescendants().OfType<CheckBox>().First();
+            var pageClip = checkBox.GetVisualAncestors().First(ancestor => ancestor.ClipToBounds);
+            var pointer = checkBox.TranslatePoint(new Point(4, checkBox.Bounds.Height / 2), window)!.Value;
+            window.MouseMove(pointer);
+            Pump(window);
+
+            Assert.True(checkBox.IsPointerOver);
+            Assert.True(checkBox.RenderTransform!.Value.M11 > 1);
+            var left = checkBox.TranslatePoint(default, pageClip)!.Value.X;
+            Assert.True(left >= 0, $"Hovered checkbox extends {-left:F2}px past the tab page's left edge.");
+        }
+        finally
+        {
+            window.Close();
+            window.Styles.Remove(theme);
+        }
+    }
+
     [AvaloniaFact]
     public void System7_dialog_surface_skin_shows_pinstripes_and_close_box_when_active_and_plain_titlebar_when_inactive()
     {
