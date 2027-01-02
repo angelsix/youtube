@@ -72,6 +72,55 @@ public sealed class DatePickerTests
         }
     }
 
+    [AvaloniaFact]
+    public void DatePicker_segments_do_not_clip_at_auto_width_or_170px()
+    {
+        var autoPicker = new DatePicker
+        {
+            SelectedDate = new DateTimeOffset(2026, 12, 25, 0, 0, 0, TimeSpan.Zero),
+        };
+        var width170Picker = new DatePicker
+        {
+            SelectedDate = new DateTimeOffset(2026, 12, 25, 0, 0, 0, TimeSpan.Zero),
+            Width = 170,
+        };
+
+        var panel = new StackPanel
+        {
+            Spacing = 12,
+            Margin = new Thickness(16),
+            Children = { autoPicker, width170Picker },
+        };
+        var window = new Window { Width = 340, Height = 200, Content = panel };
+        TestTheme.With(null);
+
+        try
+        {
+            window.Show();
+            Pump(window);
+
+            foreach (var (label, picker) in new[] { ("auto", autoPicker), ("width170", width170Picker) })
+            {
+                var grid = picker.GetVisualDescendants().OfType<Grid>().First(g => g.Name == "PART_ButtonContentGrid");
+                var day = grid.Children.OfType<TextBlock>().First(t => t.Name == "PART_DayTextBlock");
+                var month = grid.Children.OfType<TextBlock>().First(t => t.Name == "PART_MonthTextBlock");
+                var year = grid.Children.OfType<TextBlock>().First(t => t.Name == "PART_YearTextBlock");
+
+                foreach (var tb in new[] { day, month, year })
+                {
+                    tb.Measure(Size.Infinity);
+                    var naturalWidth = tb.DesiredSize.Width;
+                    Assert.True(tb.Bounds.Width >= naturalWidth - 0.5,
+                        $"{label} DatePicker {tb.Name} ('{tb.Text}') clipped: Bounds.Width={tb.Bounds.Width:0.##} < naturalWidth={naturalWidth:0.##} (pickerWidth={picker.Bounds.Width:0.##}, gridWidth={grid.Bounds.Width:0.##})");
+                }
+            }
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaTheory]
     [InlineData(false)]
     [InlineData(true)]

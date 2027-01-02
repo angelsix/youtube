@@ -107,14 +107,16 @@
                   HorizontalAlignment="Stretch"
                   VerticalAlignment="Stretch"
                   TemplatedControl.IsTemplateFocusTarget="True">
-            <!-- Splits the button into day, month and year; the month weighs heaviest, it is the longest segment -->
-            <Grid Name="PART_ButtonContentGrid" ColumnDefinitions="78*,Auto,132*,Auto,78*">
+            <!-- Splits the button into day, month and year without starving the longest segment at narrow widths -->
+            <Grid Name="PART_ButtonContentGrid"
+                  ColumnDefinitions="Auto,Auto,*,Auto,Auto"
+                  local:DatePickerBehavior.FitSegments="True">
               <TextBlock Name="PART_DayTextBlock" Text="day"
                          HorizontalAlignment="Center"
                          VerticalAlignment="@Theme.StandardAlignmentVertical" />
               <TextBlock Name="PART_MonthTextBlock" Text="month"
                          Grid.Column="2"
-                         HorizontalAlignment="Left"
+                         HorizontalAlignment="Center"
                          VerticalAlignment="@Theme.StandardAlignmentVertical" />
               <TextBlock Name="PART_YearTextBlock" Text="year"
                          Grid.Column="4"
@@ -150,10 +152,10 @@
       </DataValidationErrors>
 
       <Skin.Styles>
-        <!-- Dividers: a hairline with air on either side, so the segments never touch -->
+        <!-- Dividers: a hairline with compact air on either side so narrow pickers do not clip segments -->
         <Style Selector="^ /template/ Rectangle#PART_FirstSpacer, ^ /template/ Rectangle#PART_SecondSpacer">
           <Properties Width="@Size.ThicknessSmDouble"
-                      Margin="Edges(Left: @Size.SpacingLg, Right: @Size.SpacingLg)" />
+                      Margin="Edges(Left: @Size.SpacingMd, Right: @Size.SpacingMd)" />
         </Style>
 
         <Style Selector="^:pointerover /template/ Button#PART_FlyoutButton,
